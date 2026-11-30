@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-30 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-31 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -561,11 +561,11 @@ const JOBS = {
 // 3차 전직 (Lv.75 + 균열 30단계): 궁극기 1개 + 상시 효과 1개
 const JOB3 = {
   knight:   { A:{ n3:'빛의 성채', ult:'holyFort', pas:{ dr:5, hpP:15 }, pd:'받는 피해 -5% · 최대 체력 +15%' }, B:{ n3:'피의 군주', ult:'slaughter', pas:{ atkP:25, critD:30, dr:5 }, pd:'공격력 +25% · 치명타 피해 +30% · 받는 피해 -5%' } },
-  wizard:   { A:{ n3:'원소의 현자', ult:'elemStorm', pas:{ atkP:10, cdr:10 }, pd:'공격력 +10% · 재사용 대기 -10%' }, B:{ n3:'공허의 화신', ult:'blackHole', pas:{ atkP:15, pen:15, dr:8 }, pd:'공격력 +15% · 저항 관통 +15% · 받는 피해 -8%' } },
+  wizard:   { A:{ n3:'원소의 현자', ult:'elemStorm', pas:{ atkP:20, cdr:10, dr:8 }, pd:'공격력 +20% · 재사용 대기 -10% · 받는 피해 -8%' }, B:{ n3:'공허의 화신', ult:'blackHole', pas:{ atkP:25, pen:15, dr:10 }, pd:'공격력 +25% · 저항 관통 +15% · 받는 피해 -10%' } },
   ranger:   { A:{ n3:'천공의 사수', ult:'skyBarrage', pas:{ crit:8, critD:30 }, pd:'치명타 +8% · 치명타 피해 +30%' }, B:{ n3:'짐승의 왕', ult:'beastKing', pas:{ atkP:22, mspd:10 }, pd:'공격력 +22% · 이동 속도 +10%' } },
   assassin: { A:{ n3:'그림자 군주', ult:'shadowLord', pas:{ crit:10, critD:40 }, pd:'치명타 +10% · 치명타 피해 +40%' }, B:{ n3:'역병신', ult:'pandemic', pas:{ atkP:10, pen:20 }, pd:'공격력 +10% · 저항 관통 +20%' } },
   cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15, atkP:15 }, pd:'최대 체력 +15% · 원소 저항 +15 · 공격력 +15%' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
-  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:15, minion:40, dr:8 }, pd:'소환수 공격력 +40% · 해골 최대 수 +2 · 최대 체력 +15% · 받는 피해 -8%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
+  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:20, minion:60, dr:12 }, pd:'소환수 공격력 +60% · 해골 최대 수 +2 · 최대 체력 +20% · 받는 피해 -12%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
 const J3_LV = 75, J3_RIFT = 30;
@@ -592,11 +592,11 @@ const SK = {
   meteorS:{ em:'☄', n:'운석 낙하', lv:12, mp:30, cd:11, auto:'atk', d:'잠시 뒤 운석이 떨어져 공격력 {m} (화염)', fx:[{a:'tgt', m:4.0, r:220, el:'fire', v:'meteor'}] },
   flameWall:{ em:'🔥', n:'화염 지대', lv:20, mp:24, cd:10, auto:'atk', d:'대상 지점을 불태워 4초간 총 공격력 {d} (화염)', fx:[{a:'tgt', m:0.3, r:220, el:'fire', dot:2.8, dt:4, zone:true, v:'boom'}] },
   frostNova:{ em:'💠', n:'서리 고리', lv:30, mp:26, cd:12, auto:'atk', d:'주변 공격력 {m} (냉기) + 1.5초 빙결', fx:[{a:'self', m:1.8, r:300, el:'frost', stun:1.5, v:'ring'}] },
-  blizzard:{ em:'🌨', n:'눈보라', lv:45, mp:36, cd:13, auto:'atk', d:'6번 쏟아지는 눈보라 회당 공격력 {m} (냉기) + 둔화', fx:[{a:'tgt', m:1.1, r:270, el:'frost', slow:2, rep:6, gap:0.5, v:'ice'}] },
-  armageddon:{ em:'🌋', n:'종말의 운석', lv:52, mp:44, cd:18, auto:'atk', d:'운석 7개 · 각각 공격력 {m} (화염)', fx:[{a:'meteors', m:2.6, n:7, r:170, el:'fire'}] },
+  blizzard:{ em:'🌨', n:'눈보라', lv:45, mp:36, cd:13, auto:'atk', d:'6번 쏟아지는 눈보라 회당 공격력 {m} (냉기) + 둔화', fx:[{a:'tgt', m:1.3, r:280, el:'frost', slow:2, rep:6, gap:0.5, v:'ice'}] },
+  armageddon:{ em:'🌋', n:'종말의 운석', lv:52, mp:44, cd:18, auto:'atk', d:'운석 7개 · 각각 공격력 {m} (화염)', fx:[{a:'meteors', m:3.0, n:7, r:180, el:'fire'}] },
   curse:{ em:'💀', n:'쇠약의 저주', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 6초간 받는 피해 +35% · 공격력 {m}', fx:[{a:'tgt', m:1.6, r:280, el:'arcane', curse:{ v:0.35, t:7 }, v:'ring'}] },
   drain:{ em:'🩸', n:'생명 흡수', lv:30, mp:24, cd:7, auto:'atk', d:'6마리에게 튕기며 공격력 {m} (비전) · 피해의 25% 회복', fx:[{a:'chain', m:3.2, n:6, el:'arcane', leech:0.25}] },
-  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:5.4, el:'arcane', kind:'void'}] },
+  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:6.2, el:'arcane', kind:'void'}] },
   soulBurst:{ em:'💥', n:'영혼 폭발', lv:52, mp:40, cd:14, auto:'atk', d:'주변 넓게 공격력 {m} (비전)', fx:[{a:'self', m:6.5, r:360, el:'arcane', v:'ring'}] },
   multi:{ em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, auto:'atk', d:'주변 적 8마리에게 화살 · 발당 공격력 {m}', fx:[{a:'multi', m:1.4, n:8}] },
   pierce:{ em:'➶', n:'화살비', lv:4, mp:18, cd:7, auto:'atk', d:'대상 지역에 화살비 · 범위 공격력 {m}', fx:[{a:'tgt', m:2.6, r:230, v:'rain', delay:0.3}] },
@@ -627,9 +627,9 @@ const SK = {
   consecrate:{ em:'✝', n:'축성', lv:8, mp:22, cd:12, auto:'atk', d:'주변을 축성해 5초간 총 공격력 {d} (신성)', fx:[{a:'self', m:0.4, r:270, el:'arcane', dot:4.6, dt:5, zone:true, v:'ring'}] },
   hammerThrow:{ em:'🪃', n:'망치 투척', lv:12, mp:16, cd:7, auto:'atk', d:'망치를 던져 범위 공격력 {m} + 1.5초 기절', fx:[{a:'proj', m:3.4, aoe:110, kind:'orb', el:'phys', stun:1.5}] },
   holyArmor:{ em:'🛡', n:'신성 갑옷', lv:20, mp:22, cd:18, auto:'guard', d:'8초간 받는 피해 -50% · 체력 20% 보호막', fx:[{a:'buff', k:'guard', t:8}, {a:'shield', p:0.2}] },
-  retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:4.3, r:280, el:'arcane', stun:1, v:'ring'}] },
+  retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:5.0, r:300, el:'arcane', stun:1, v:'ring'}] },
   avatar:{ em:'👼', n:'빛의 화신', lv:45, mp:30, cd:25, auto:'buff', bk:'avatar', d:'10초간 공격력·방어력 +50%', fx:[{a:'buff', k:'avatar', t:10}] },
-  divineHammer:{ em:'⚒', n:'신의 망치', lv:52, mp:34, cd:11, auto:'atk', d:'하늘에서 망치가 떨어져 공격력 {m} (신성) + 기절', fx:[{a:'tgt', m:6.8, r:220, el:'arcane', stun:1, v:'beam'}] },
+  divineHammer:{ em:'⚒', n:'신의 망치', lv:52, mp:34, cd:11, auto:'atk', d:'하늘에서 망치가 떨어져 공격력 {m} (신성) + 기절', fx:[{a:'tgt', m:7.8, r:240, el:'arcane', stun:1, v:'beam'}] },
   renew:{ em:'🌿', n:'소생', lv:20, mp:20, cd:14, auto:'buff', bk:'renew', d:'10초간 매초 체력 5% 회복', fx:[{a:'buff', k:'renew', t:10}] },
   lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:3.4, n:7, el:'arcane'}] },
   sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 보호막 25% + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'shield', p:0.25}, {a:'self', m:4.2, r:320, el:'arcane', v:'ring'}] },
