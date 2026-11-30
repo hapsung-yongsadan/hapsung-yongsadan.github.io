@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#07050c">
@@ -249,7 +251,7 @@
     <input id="nick" maxlength="8" placeholder="모험가 이름 (2~8글자)" autocomplete="off">
     <button id="startB">어둠 속으로</button>
     <button id="contB" class="hide">이어하기</button>
-    <div id="ver">시험판 · 1130-7 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-8 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1763,13 +1765,22 @@ function openMenu(){
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
+    '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
+    (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기<small>처음부터 다시 (되돌릴 수 없어요)</small></div><button class="btn red" id="delB">지우기</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
   $('cpB').onclick = openCoupon;
+  $('expB').onclick = () => { save(); const code = 'LUMI1:' + btoa(unescape(encodeURIComponent(lsGet(SAVE_KEY) || '')));
+    modal('📦 저장 코드', '<div class="note" style="margin-bottom:2cqw">아래 코드를 메모장이나 카톡 나에게 보내기에 붙여 두세요. 다른 기기에서 메뉴 → 저장 코드 → 넣기로 그대로 되살릴 수 있어요.</div><textarea id="codeT" readonly style="width:100%;height:30cqh;font-size:2.6cqw;background:#0c0806;color:#c8b890;border:2px solid #6a5232;border-radius:4px;padding:2cqw">' + code + '</textarea><button class="btn gold big" id="cpyB">📋 복사하기</button>');
+    $('cpyB').onclick = async () => { const t = $('codeT'); t.select(); t.setSelectionRange(0, 1e7); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch(e){ try { ok = document.execCommand('copy'); } catch(e2){} } toast(ok ? '📋 복사했어요 · 안전한 곳에 붙여 두세요' : '코드를 길게 눌러 직접 복사해 주세요'); }; };
+  $('impB').onclick = () => { modal('📦 저장 코드 넣기', '<div class="note" style="margin-bottom:2cqw">복사해 둔 저장 코드를 붙여 넣으세요. 지금 캐릭터는 보관함으로 옮겨져요.</div><textarea id="codeI" style="width:100%;height:30cqh;font-size:2.6cqw;background:#0c0806;color:#ffe8b8;border:2px solid #6a5232;border-radius:4px;padding:2cqw"></textarea><button class="btn gold big" id="impGo">되살리기</button>');
+    $('impGo').onclick = () => { let o = null; try { const v = $('codeI').value.trim().replace(/^LUMI1:/, ''); o = okSave(JSON.parse(decodeURIComponent(escape(atob(v))))); } catch(e){} if (!o){ toast('코드가 올바르지 않아요'); return; }
+      save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; location.reload(); }; };
+  if ($('prvB')) $('prvB').onclick = () => { const pv = parseSave(PREV_KEY); if (!pv) return; save(); const cur = lsGet(SAVE_KEY); lsSet(SAVE_KEY, JSON.stringify(pv)); if (cur) lsSet(PREV_KEY, cur); P = null; location.reload(); };
   $('saveB').onclick = () => { saver = !saver; lsSet('lumi_saver', saver ? '1' : '0'); resize(); openMenu(); };
   $('homeB').onclick = () => { closeModal(); if (MAP.town){ toast('이미 성채예요'); return; } setAuto(false); enterTown(); };
-  let arm = false; $('delB').onclick = () => { if (!arm){ arm = true; $('delB').textContent = '정말요?'; return; } lsSet(SAVE_KEY, ''); location.reload(); };
+  let arm = false; $('delB').onclick = () => { if (!arm){ arm = true; $('delB').textContent = '정말요?'; return; } save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, ''); lsSet(BAK_KEY, ''); P = null; location.reload(); };
 }
 
 // =================== NPC ===================
@@ -2047,10 +2058,20 @@ function offline(){
 }
 
 // =================== 저장 ===================
-function save(){ if (!P) return; P.ts = Date.now(); const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; lsSet(SAVE_KEY, JSON.stringify(o)); }
-function load(){ try { const s = lsGet(SAVE_KEY); if (!s) return null; const o = JSON.parse(s); return o && o.cls ? o : null; } catch(e){ return null; } }
-addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (P && !$('title').classList.contains('hide')) {} });
-addEventListener('pagehide', save);
+// 저장: 본 저장 + 1분마다 예비 저장(bak) + 새 캐릭터를 만들기 직전의 캐릭터(prev). 본 저장이 깨져도 예비에서 되살려요
+const BAK_KEY = 'lumi_save_bak', PREV_KEY = 'lumi_save_prev'; let bakT = 0;
+function saveStr(){ P.ts = Date.now(); const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return JSON.stringify(o); }
+function save(bak){ if (!P) return; let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
+const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 ? o : null;
+const parseSave = k => { try { const s = lsGet(k); return s ? okSave(JSON.parse(s)) : null; } catch(e){ return null; } };
+function load(){ return parseSave(SAVE_KEY) || parseSave(BAK_KEY); }
+addEventListener('visibilitychange', () => { if (document.hidden) save(true); else if (P && !$('title').classList.contains('hide')) {} });
+addEventListener('pagehide', () => save(true));
+// 새 버전 확인: 사파리가 옛 파일을 보여줄 때가 있어서, 서버의 최신 버전과 비교해 다르면 알려줌
+const MY_VER = ((document.getElementById('ver') || {}).textContent || '').match(/\d{4}-\d+/);
+async function verCheck(){ try { const t = await (await fetch(location.pathname + '?vc=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/시험판 · (\d{4}-\d+)/);
+  if (m && MY_VER && m[1] !== MY_VER[0]){ save(); toast('🔄 새 버전이 나왔어요 · 저장 후 새로고침해요'); setTimeout(() => { save(); P = null; location.replace(location.pathname + '?v=' + m[1]); }, 1800); } } catch(e){} }
+setTimeout(verCheck, 3000); setInterval(verCheck, 10 * 60000);
 
 // =================== 기록 (업적용) ===================
 function stat(k, v){ P.stat = P.stat || {}; P.stat[k] = (P.stat[k] || 0) + v; }
@@ -2320,11 +2341,13 @@ function title(){
   sel.querySelectorAll('.cl').forEach(el => { el.onclick = () => { selCls = el.dataset.k; audioInit(); sfx('flip'); title(); }; const c = el.querySelector('canvas'), f = ATL.f[CLASSES[el.dataset.k].spr[selG] + '_idle_anim_f0']; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const C2 = CLASSES[el.dataset.k]; if (C2.hue) g.drawImage(hueC(C2.spr[selG] + '_idle_anim_f0', C2.hue), 0, 0); else g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, 16, 28); });
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = '이어하기 · ' + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')'; }
+  else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, JSON.stringify(pv)); startGame(false); }; } }
 }
 $('startB').onclick = () => {
   audioInit(); const nick = $('nick').value.trim();
   if (nick.length < 2){ toast('이름을 2글자 이상 적어주세요'); $('nick').focus(); return; }
-  if (load() && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ 기존 캐릭터가 지워져요 · 다시 누르기'; return; }
+  const old = load(); if (old && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ ' + old.nick + ' Lv.' + old.lv + '이(가) 보관함으로 가요 · 다시 누르기'; return; }
+  if (old) lsSet(PREV_KEY, JSON.stringify(old));   // 덮어쓰기 전에 보관 (메뉴에서 되돌릴 수 있음)
   P = newPlayer(selCls, selG, nick); startGame(true);
 };
 $('contB').onclick = () => { audioInit(); P = load(); if (!P) return; startGame(false); };
