@@ -197,6 +197,20 @@
   .card.r4 .bk{animation:mythGlow .8s ease-in-out infinite alternate}
   .card.r5 .bk{animation:legGlow 1s ease-in-out infinite alternate;filter:hue-rotate(110deg)}
   @keyframes legGlow{from{box-shadow:0 0 6px #ff7a10}to{box-shadow:0 0 22px #ff9a30,0 0 40px rgba(255,120,20,.5)}}
+  #starFx{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 45%,rgba(60,40,10,.75),rgba(0,0,0,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw}
+  #starFx .sfS{font-size:34cqw;line-height:1;color:#c8b070;text-shadow:0 0 4cqw rgba(255,210,100,.6);animation:sfCh 1.7s ease-in forwards}
+  #starFx .sfT{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:6cqw;color:#ffe8b0;text-align:center}
+  #starFx .sfT small{display:block;font-family:'Jua';font-weight:400;font-size:3.4cqw;color:#c8b89a;margin-top:1.4cqw}
+  #starFx .sfG{width:60cqw;height:2cqw;background:#000;border:1px solid #6a5232}
+  #starFx .sfG i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8963a,#fff0a0);animation:sfGa 1.7s ease-in forwards}
+  #starFx .sfR{font-size:3.4cqw;color:#a89878}
+  #starFx.ok .sfS{animation:sfOk .9s ease-out forwards;color:#ffe060}
+  #starFx.no .sfS{animation:sfNo .6s ease-out forwards;color:#6a6070}
+  #starFx.ok .sfG,#starFx.no .sfG,#starFx.ok .sfR,#starFx.no .sfR{visibility:hidden}
+  @keyframes sfCh{0%{transform:scale(.7) rotate(0)}60%{transform:scale(1) rotate(8deg)}75%{transform:scale(1.05) translateX(-1.5cqw)}80%{transform:scale(1.08) translateX(1.5cqw)}85%{transform:scale(1.1) translateX(-2cqw)}90%{transform:scale(1.12) translateX(2cqw)}95%{transform:scale(1.15) translateX(-2cqw)}100%{transform:scale(1.18);text-shadow:0 0 10cqw rgba(255,230,140,1)}}
+  @keyframes sfGa{to{width:100%}}
+  @keyframes sfOk{0%{transform:scale(1.2)}35%{transform:scale(1.7) rotate(-12deg);text-shadow:0 0 16cqw #fff,0 0 30cqw #ffd060}100%{transform:scale(1.25) rotate(0);text-shadow:0 0 8cqw #ffd060}}
+  @keyframes sfNo{0%{transform:scale(1.2)}30%{transform:scale(1.1) translateY(2cqw) rotate(-10deg)}100%{transform:scale(.9) translateY(4cqw) rotate(14deg);opacity:.6}}
   @keyframes mythGlow{from{box-shadow:0 0 8px #ff2a4a}to{box-shadow:0 0 26px #ff4a6a,0 0 50px rgba(255,40,80,.6)}}
 
   /* 시작 화면 */
@@ -285,7 +299,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-34 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-35 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2083,7 +2097,8 @@ function openPet(){
     const fd = P.food || 0, can = fd > 0 && pt.lv < PET_MAX;
     h += '<div class="sec">🍖 먹이 ' + fmt(fd) + '개</div>' + (pt.lv < PET_MAX ? '<div style="display:flex;gap:1.6cqw"><button class="btn gold" style="flex:1" id="feedB"' + (can ? '' : ' disabled') + '>🍖 1개</button><button class="btn gold" style="flex:1" data-feed="10"' + (can ? '' : ' disabled') + '>10개</button><button class="btn gold" style="flex:1.4" data-feed="9999"' + (can ? '' : ' disabled') + '>모두 주기</button></div><div class="note" style="text-align:center;margin-top:1cqw">1개당 경험치 +' + fmt(petXpNeed(pt.lv) * 0.25) + ' · 만렙이 되면 남은 먹이는 아래에 써요</div>' : '');
     const QC = [100, 300, 1000]; if (pt.q < 3 && !petSp(pt).coin) h += '<button class="btn big" id="petQ" style="margin-top:1.6cqw"' + (fd >= QC[pt.q] ? '' : ' disabled') + '>✨ 자질 올리기 · <span style="color:' + PET_Q[pt.q].c + '">' + PET_Q[pt.q].n + '</span> → <span style="color:' + PET_Q[pt.q + 1].c + '">' + PET_Q[pt.q + 1].n + '</span> (먹이 ' + QC[pt.q] + ')</button>';
-    const sr = pt.star || 0, sc = 50 * (sr + 1); h += '<div class="sec">★ 신수의 별 ' + '★'.repeat(sr) + '<span style="opacity:.3">' + '★'.repeat(10 - sr) + '</span></div><div class="note" style="margin-bottom:1.2cqw">별 하나마다 숨결 피해 +10% · 공격력 보너스 +5% · 최대 ★10' + (pt.lv < PET_MAX ? ' · Lv.' + PET_MAX + '부터 올릴 수 있어요' : '') + '</div>' + (sr < 10 ? '<button class="btn big" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 올리기 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
+    const sr = pt.star || 0, sc = starCost(sr), rt = starRate(pt); h += '<div class="sec">★ 신수의 별 ' + '★'.repeat(sr) + '<span style="opacity:.3">' + '★'.repeat(10 - sr) + '</span></div><div class="note" style="margin-bottom:1.2cqw">별 하나마다 숨결 피해 +10% · 공격력 보너스 +5% · 최대 ★10' + (pt.lv < PET_MAX ? ' · Lv.' + PET_MAX + '부터 올릴 수 있어요' : '') + '</div>' +
+      (sr < 10 ? '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">★' + sr + ' → ★' + (sr + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (rt >= 50 ? '#9aff7a' : rt >= 20 ? '#ffd060' : '#ff6a6a') + '">' + rt.toFixed(1).replace('.0', '') + '%</b></div><div class="note">' + ((pt.sfail || 0) ? '실패 보정 +' + ((pt.sfail || 0) * 1.5).toFixed(1).replace('.0', '') + '%p (' + pt.sfail + '번 실패) · ' : '') + (sr >= 5 ? '<span style="color:#ff8a8a">실패하면 25% 확률로 별이 하나 깨져요</span>' : '★5부터는 실패하면 별이 깨질 수 있어요') + '</div></div><button class="btn big gold" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 각성 도전 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
   }
   if (P.pets.length > 1) h = '<div class="sec" style="margin-top:0">내 신수 ' + P.pets.length + '마리 · 눌러서 함께 다닐 신수 바꾸기</div><div style="display:flex;gap:2cqw;flex-wrap:wrap;margin-bottom:2cqw">' + P.pets.map((q, i) => '<div data-pi="' + i + '" style="width:15cqw;height:15cqw;border-radius:4px;border:2px solid ' + (q === pt ? '#ffd060' : '#4a3a22') + ';background:#0c0806;display:flex;align-items:center;justify-content:center">' + iconPH('p:' + petKey(q, petStage(q), 0), 44, 44) + '</div>').join('') + '</div>' + h;
   modal(pt.hatched ? '🐉 신수' : '🥚 신수', h);
@@ -2092,7 +2107,7 @@ function openPet(){
   const feed = n => { let c = 0; while (c < n && (P.food || 0) > 0 && P.pet.lv < PET_MAX){ P.food--; c++; petGain(Math.round(petXpNeed(P.pet.lv) * 0.25)); } if (c){ daily('feed', c); if (c > 1) toast('🍖 먹이 ' + c + '개를 먹였어요 · Lv.' + P.pet.lv); ST = calc(); sfx('pick'); save(); keepScroll(openPet); } };
   if ($('feedB')) $('feedB').onclick = () => feed(1); $('modB').querySelectorAll('[data-feed]').forEach(b => b.onclick = () => feed(+b.dataset.feed));
   if ($('petQ')) $('petQ').onclick = () => { const pt = P.pet, c = [100, 300, 1000][pt.q]; if (pt.q >= 3 || (P.food || 0) < c) return; P.food -= c; pt.q++; ST = calc(); banner('✨ ' + petName(pt), PET_Q[pt.q].n + ' 자질이 됐어요!'); flashScreen('rgba(255,220,120,.4)'); sfx('hatch'); save(); keepScroll(openPet); };
-  if ($('petS')) $('petS').onclick = () => { const pt = P.pet, sr = pt.star || 0, c = 50 * (sr + 1); if (sr >= 10 || pt.lv < PET_MAX || (P.food || 0) < c) return; P.food -= c; pt.star = sr + 1; ST = calc(); banner('★ 신수의 별 ' + pt.star, petName(pt) + ' · 숨결이 더 강해졌어요'); sfx('hatch'); save(); keepScroll(openPet); };
+  if ($('petS')) $('petS').onclick = () => starTry();
 }
 
 // =================== 메뉴 ===================
@@ -2229,6 +2244,22 @@ function openShop(){
 // 수수께끼 상자: 상자라서 등급과 상관없이 항상 미확인
 function mysteryItem(lv){ const it = mkItem(pick(SLOTS), P.cls, lv, Math.max(1, rollRar(ST.mf + 60))); it.unid = true; it.box = true; return it; }
 const eggCost = () => 30000 * P.pets.filter(q => !SPECIES[q.sp || 'dragon'].coin).length;
+// =================== 신수 별 각성 (확률 · 연출) ===================
+const STAR_P = [90, 80, 70, 60, 50, 40, 30, 20, 12, 6];
+const starCost = s => 30 + s * 20;
+const starRate = pt => Math.min(100, STAR_P[pt.star || 0] + Math.min(30, (pt.sfail || 0) * 1.5));
+let starBusy = false;
+function starTry(){ const pt = P.pet; if (!pt || starBusy) return; const sr = pt.star || 0, c = starCost(sr); if (sr >= 10 || pt.lv < PET_MAX || (P.food || 0) < c) return;
+  starBusy = true; P.food -= c; const rate = starRate(pt), ok = Math.random() * 100 < rate, brk = !ok && sr >= 5 && Math.random() < 0.25;
+  // 결과는 바로 저장 (창을 닫거나 새로고침해도 결과가 바뀌지 않게)
+  if (ok){ pt.star = sr + 1; pt.sfail = 0; } else { pt.sfail = (pt.sfail || 0) + 1; if (brk) pt.star = sr - 1; } ST = calc(); save();
+  const ov = document.createElement('div'); ov.id = 'starFx'; ov.innerHTML = '<div class="sfS">★</div><div class="sfT">별의 힘을 모으는 중…</div><div class="sfG"><i></i></div><div class="sfR">성공 확률 ' + rate.toFixed(1).replace('.0', '') + '%</div>'; $('stage').appendChild(ov);
+  const S = ov.querySelector('.sfS'), Tt = ov.querySelector('.sfT'); let tk = 0; const tick = setInterval(() => { tk++; sfx('flip'); if (tk > 9) clearInterval(tick); }, 150);
+  setTimeout(() => { ov.classList.add(ok ? 'ok' : 'no'); clearInterval(tick);
+    if (ok){ S.textContent = '★'; Tt.innerHTML = '★' + pt.star + ' 각성 성공!<small>' + esc(petName(pt)) + ' · 숨결 +' + pt.star * 10 + '%</small>'; sfx('hatch'); sfx('drop4'); flashScreen('rgba(255,230,120,.7)'); if (pt.star >= 7) brag('신수 ' + petName(pt) + '의 별을 ★' + pt.star + '까지 각성했어요!'); }
+    else { S.textContent = brk ? '✶' : '☆'; Tt.innerHTML = (brk ? '별이 하나 깨졌어요… ★' + pt.star : '각성 실패') + '<small>다음 도전 성공 확률 +1.5%p (지금 ' + starRate(pt).toFixed(1).replace('.0', '') + '%)</small>'; sfx('fail'); if (brk) flashScreen('rgba(255,30,30,.45)'); }
+    const done = () => { if (!ov.parentNode) return; ov.remove(); starBusy = false; keepScroll(openPet); }; ov.onclick = done; setTimeout(done, ok ? 2600 : 2000); }, 1700);
+}
 function openPetNpc(){
   let h = '<div class="talk">' + npcPH('lizard_f') + '<p><b>용 사육사 미라</b><br>';
   if (!P.pet && P.lv < 3) h += '어둠이 내린 뒤로 신수들은 모두 사라졌어요… 조금 더 강해지면(Lv.3) 다시 찾아오세요. 보여줄 게 있어요.</p></div>';
