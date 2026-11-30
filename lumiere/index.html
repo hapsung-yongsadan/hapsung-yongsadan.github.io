@@ -284,7 +284,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-21 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-22 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -948,7 +948,7 @@ function openCell(c, r, rad){ for (let dy = -rad; dy <= rad; dy++) for (let dx =
 function sumAff(){ const S = {}; for (const s of SLOTS){ const it = P.eq[s]; if (!it || it.unid) continue; for (const a of it.aff) S[a.k] = (S[a.k] || 0) + a.v; } return S; }
 function legs(){ const L = {}; for (const s of SLOTS){ const it = P.eq[s]; if (it && !it.unid && it.leg) L[it.leg] = true; } for (const k of (P.cube || [])) if (k) L[k] = true; return L; }
 function calc(){
-  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
+  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
   const wp = P.eq.weapon && !P.eq.weapon.unid ? P.eq.weapon : null; let arm = 0; for (const k of ['helm','armor','gloves','boots']){ const it = P.eq[k]; if (it && !it.unid) arm += (it.arm || 0) * enhMul(it); }
   const pet = petBonus(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
@@ -965,7 +965,7 @@ function calc(){
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 : 0); D.xp = A.xp || 0;
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(0.6, Math.min(40, A.cdr || 0) / 100 + blv('haste') * 0.15);
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
-  D.setSk = SB.sk; D.dr = Math.min(0.55, SB.dr / 100 + (C.dr || 0)); D.setCnt = SB.cnt;
+  D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100); D.setCnt = SB.cnt;
   D.res = Math.min(60, A.res || 0); D.pen = Math.min(50, A.pen || 0);
   D.range = C.range;
   return D;
@@ -1079,8 +1079,33 @@ function pickDrop(d){
   P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); brag('신화 장비를 손에 넣었어요!'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
   toast('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
 }
+// =================== 빛의 각인 (만렙 뒤 성장) ===================
+// Lv.100 이후 경험치 → 각인 레벨(끝없음) · 레벨마다 1점 · 각 능력은 상한이 있어 고르게 찍게 됨
+const PAR = [
+  { k:'atkP', g:'공격', n:'공격력', u:'%', v:0.5, max:100 }, { k:'crit', g:'공격', n:'치명타 확률', u:'%', v:0.1, max:50 }, { k:'critD', g:'공격', n:'치명타 피해', u:'%', v:1, max:50 },
+  { k:'hpP', g:'생존', n:'최대 체력', u:'%', v:0.5, max:100 }, { k:'dr', g:'생존', n:'받는 피해 감소', u:'%', v:0.1, max:50 }, { k:'res', g:'생존', n:'원소 저항', u:'', v:0.5, max:50 },
+  { k:'mf', g:'유틸', n:'아이템 발견', u:'%', v:1, max:100 }, { k:'gold', g:'유틸', n:'골드 획득', u:'%', v:1, max:100 }, { k:'mspd', g:'유틸', n:'이동 속도', u:'%', v:0.3, max:50 } ];
+const parNeed = n => Math.round(xpNeed(MAX_LV - 1) * 0.5 * (1 + n * 0.02));
+const parPts = () => (P.par && P.par.pts) || {};
+const parV = k => { const d = PAR.find(q => q.k === k); return d ? (parPts()[k] || 0) * d.v : 0; };
+const parFree = () => { if (!P.par) return 0; let u = 0; for (const k in P.par.pts) u += P.par.pts[k]; return Math.max(0, P.par.lv - u); };
+function parApply(A){ if (!P.par) return; for (const d of PAR) if (d.k !== 'dr' && P.par.pts[d.k]) A[d.k] = (A[d.k] || 0) + P.par.pts[d.k] * d.v; }
+function parGain(v){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }); R.xp += v; let up = 0;
+  while (R.xp >= parNeed(R.lv)){ R.xp -= parNeed(R.lv); R.lv++; up++; }
+  if (up){ addFx({ k:'ring', x:P.x, y:P.y - 40, r0:10, r1:220, life:0.7, c:'170,210,255' }); burst(P.x, P.y - 70, 30, '#bfe0ff'); sfx('lvl');
+    banner('✦ 빛의 각인 Lv.' + R.lv, '각인 점수 ' + parFree() + '점 · 캐릭터 창에서 찍어요'); if (R.lv % 10 === 0) brag('빛의 각인 ' + R.lv + '에 도달했어요!'); save(); } }
+function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = parFree();
+  let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5cqw;color:#bfe0ff">✦ 빛의 각인 Lv.' + R.lv + '</div><div class="note">Lv.' + MAX_LV + ' 이후 쌓이는 경험치로 끝없이 올라요 · 다음 각인까지 ' + Math.floor(R.xp / parNeed(R.lv) * 100) + '%</div>' +
+    '<div style="font-size:3.4cqw;margin-top:1.4cqw">남은 점수 <b style="font-weight:400;font-size:5.6cqw;color:#9ad8ff">' + free + '</b></div></div>';
+  let g0 = ''; for (const d of PAR){ if (d.g !== g0){ g0 = d.g; h += '<div class="sec">' + ({ 공격:'⚔', 생존:'🛡', 유틸:'🍀' })[d.g] + ' ' + d.g + '</div>'; } const n = R.pts[d.k] || 0;
+    h += '<div class="row"><div class="tx">' + d.n + ' <b style="font-weight:400;color:#9ad8ff">+' + +(n * d.v).toFixed(1) + d.u + '</b><small>' + n + ' / ' + d.max + '점 · 1점당 +' + d.v + d.u + '</small></div><button class="btn' + (free && n < d.max ? ' gold' : '') + '" data-pk="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+1</button><button class="btn" data-p5="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+5</button></div>'; }
+  const cost = 50000 + R.lv * 2000; h += '<button class="btn" id="parRe" style="width:100%;margin-top:2cqw">점수 초기화 (💰' + fmt(cost) + ')</button>';
+  modal('✦ 빛의 각인', h);
+  const add = (k, n) => { const d = PAR.find(q => q.k === k); const c = Math.min(n, parFree(), d.max - (R.pts[k] || 0)); if (c <= 0) return; R.pts[k] = (R.pts[k] || 0) + c; ST = calc(); save(); keepScroll(openPar); };
+  $('modB').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => add(b.dataset.pk, 1)); $('modB').querySelectorAll('[data-p5]').forEach(b => b.onclick = () => add(b.dataset.p5, 5));
+  $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요'); return; } P.gold -= cost; R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
 function gainXp(v){
-  if (v <= 0 || P.lv >= MAX_LV){ if (P.lv >= MAX_LV) P.xp = 0; return; } P.xp += v;
+  if (v <= 0) return; if (P.lv >= MAX_LV){ P.xp = 0; parGain(v); return; } P.xp += v;
   while (P.lv < MAX_LV && P.xp >= xpNeed(P.lv)){
     P.xp -= xpNeed(P.lv); const t0 = P.lv >= 10 ? 1 : 0; P.lv++; P.pts += 2; P.sp = (P.sp || 0) + 1; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp;
     addFx({ k:'ring', x:P.x, y:P.y - 40, r0:10, r1:200, life:0.6, c:'255,210,120' }); burst(P.x, P.y - 70, 34, '#ffd88a'); sfx('lvl');
@@ -1684,8 +1709,8 @@ function hud(dt){
   hudT -= dt; if (hudT > 0) return; hudT = 0.1;
   const C = CLASSES[P.cls];
   const fc = $('faceC'), fg = fc.getContext('2d'), ff = ATL.f[C.spr[P.g || 'm'] + '_idle_anim_f0']; if (ff && fc.dataset.ok !== P.cls){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(C.spr[P.g || 'm'] + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = P.cls; }
-  $('lvB').textContent = 'Lv.' + P.lv; $('nm').firstChild.textContent = P.nick; $('clsN').textContent = jobTitle();
-  const need = xpNeed(P.lv); $('xpB').querySelector('i').style.width = clamp(P.xp/need*100, 0, 100) + '%'; $('xpB').querySelector('b').textContent = (P.xp/need*100).toFixed(1) + '%';
+  $('lvB').textContent = P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv; $('nm').firstChild.textContent = P.nick; $('clsN').textContent = jobTitle();
+  const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; $('xpB').querySelector('b').textContent = (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%';
   $('goldB').innerHTML = '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : '');
   const orb = (id, v, m) => { const el = $(id); el.querySelector('i').style.height = clamp(v/m*100, 0, 100) + '%'; el.querySelector('b').innerHTML = Math.ceil(v) + '<br>' + m; };
   orb('hpO', P.hp, ST.maxHp); orb('mpO', P.mp, ST.maxMp);
@@ -1852,7 +1877,8 @@ function openChar(){
     '<b>받는 피해</b><br>· 물리: 방어력 ÷ (방어력 + 25 + 몬스터 레벨×9) 만큼 감소 → 같은 레벨 기준 ' + Math.round(defRed(ST.def, P.lv) * 100) + '%<br>· 원소: 원소 저항 + 방어 감소의 3/4 → ' + Math.round(Math.min(0.85, ST.res / 100 + defRed(ST.def, P.lv) * 0.75) * 100) + '% (저항 최대 60%)</div></details>';
   const LL = Object.keys(ST.L); if (LL.length) h += '<div class="sec">◆ 전설 능력</div>' + LL.map(k => '<div class="note r3" style="color:#ff9a3a;margin-bottom:1cqw">◆ ' + LEG[k].n + '</div>').join('');
   const JB = JOBS[P.cls]; h += '<div class="sec">✦ 전직</div>' + ['A','B'].map(k => { const J = JB[k], on = P.job === k; return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : P.job ? ' style="opacity:.45"' : '') + '><div class="tx">' + J.n1 + ' → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '<br>Lv.20 1차 · Lv.45 2차' + (on ? ' · <b style="font-weight:400;color:#ffd060">' + (P.job2 ? '2차 완료' : '1차 완료') + '</b>' : '') + '</small></div></div>'; }).join('');
-  modal('⚔ 캐릭터', h);
+  if (P.lv >= MAX_LV) h = '<button class="btn gold big" id="parB" style="margin-bottom:2cqw">✦ 빛의 각인 Lv.' + ((P.par || {}).lv || 0) + (parFree() ? ' · 남은 점수 ' + parFree() : '') + '</button>' + h;
+  modal('⚔ 캐릭터', h); if ($('parB')) $('parB').onclick = openPar;
   $('modB').querySelectorAll('.stat button').forEach(b => b.onclick = () => { if (P.pts <= 0) return; P.st[b.dataset.k]++; P.pts--; ST = calc(); save(); keepScroll(openChar); });
   if ($('jobB')) $('jobB').onclick = openJob; $('skB').onclick = openSkills;
 }
@@ -2273,7 +2299,7 @@ async function accImport(code, done){ const a = accClean(code); if (a.length !==
   if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet('lumi_acc', a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
 
 // =================== 랭킹 · 채팅 (루미에르 전용 Firebase: rank / chat) ===================
-const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠을 걷는 자','🕯 성채의 수호자'], v:r => 'Lv.' + r.lv },
+const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠을 걷는 자','🕯 성채의 수호자'], v:r => 'Lv.' + r.lv + (r.par ? ' ✦' + r.par : '') },
   rift:{ n:'균열', f:'rift', t:['🌀 심연의 정복자','🌀 균열 파괴자','🌀 균열 순례자'], v:r => r.rift + '단계' },
   pow:{ n:'전투력', f:'pow', t:['⚔ 최강의 용사','⚔ 무적의 전사','⚔ 강철의 의지'], v:r => fmt(Math.round(r.pow)) } };
 const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
@@ -2282,13 +2308,13 @@ let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
 async function pushRank(force){
   if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()) } }) }); } catch(e){}
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()) } }) }); } catch(e){}
 }
 const fv = f => f.integerValue != null ? +f.integerValue : f.doubleValue != null ? +f.doubleValue : f.stringValue != null ? f.stringValue : f.booleanValue != null ? f.booleanValue : null;
 const docObj = d => { const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.id = d.name.split('/').pop(); return o; };
 async function runQ(q){ const t = await fbToken(); const r = await fetch(FB_DOC + ':runQuery?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:q }) }); if (!r.ok) throw new Error('q ' + r.status); return (await r.json()).filter(x => x.document).map(x => docObj(x.document)); }
 async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.at < 180000) return c.list;
-  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:50 }); rankCache[tab] = { at:Date.now(), list }; return list; }
+  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:50 }); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
 let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
 async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse(); }
