@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-31 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-32 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -565,7 +565,7 @@ const JOB3 = {
   ranger:   { A:{ n3:'천공의 사수', ult:'skyBarrage', pas:{ crit:8, critD:30 }, pd:'치명타 +8% · 치명타 피해 +30%' }, B:{ n3:'짐승의 왕', ult:'beastKing', pas:{ atkP:22, mspd:10 }, pd:'공격력 +22% · 이동 속도 +10%' } },
   assassin: { A:{ n3:'그림자 군주', ult:'shadowLord', pas:{ crit:10, critD:40 }, pd:'치명타 +10% · 치명타 피해 +40%' }, B:{ n3:'역병신', ult:'pandemic', pas:{ atkP:10, pen:20 }, pd:'공격력 +10% · 저항 관통 +20%' } },
   cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15, atkP:15 }, pd:'최대 체력 +15% · 원소 저항 +15 · 공격력 +15%' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
-  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:20, minion:60, dr:12 }, pd:'소환수 공격력 +60% · 해골 최대 수 +2 · 최대 체력 +20% · 받는 피해 -12%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
+  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:30, minion:80, dr:15 }, pd:'소환수 공격력 +80% · 해골 최대 수 +2 · 최대 체력 +30% · 받는 피해 -15%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
 const J3_LV = 75, J3_RIFT = 30;
