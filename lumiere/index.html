@@ -102,6 +102,7 @@
   /* ---- 창 ---- */
   .modal{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:3cqw}
   .modal.on{display:flex}
+  .bagPop{position:sticky;bottom:-3cqw;margin:2cqw -3cqw -3cqw;padding:2.4cqw 3cqw 3cqw;background:linear-gradient(180deg,rgba(18,12,8,.97),#0a0604);border-top:2px solid #c8963a;box-shadow:0 -8px 20px rgba(0,0,0,.7);max-height:62cqh;overflow-y:auto;z-index:3}
   .box{width:100%;max-height:90cqh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1e1712,#0e0a08);border:2px solid #8a6a3a;border-radius:6px;padding:3.2cqw;box-shadow:0 0 0 2px #000,0 10px 40px #000,inset 0 0 30px rgba(0,0,0,.6)}
   .mh{display:flex;justify-content:space-between;align-items:center;font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:5cqw;color:#ffd88a;margin-bottom:2.4cqw;border-bottom:1px solid #4a3a22;padding-bottom:2cqw}
   .mh button{width:8cqw;height:8cqw;border-radius:4px;background:#2a1e14;border:1.5px solid #6a5232;font-size:4cqw;font-family:'Jua'}
@@ -248,7 +249,7 @@
     <input id="nick" maxlength="8" placeholder="모험가 이름 (2~8글자)" autocomplete="off">
     <button id="startB">어둠 속으로</button>
     <button id="contB" class="hide">이어하기</button>
-    <div id="ver">시험판 · 1130-6 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-7 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1626,18 +1627,25 @@ function openBag(){
   for (let k = 0; k < bagMax(); k++){ const i = order[k], it = P.bag[i];
     h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (i === bagSel && it ? ' sel' : '') + '" data-i="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
   h += '</div>';
-  if (bagSel >= 0 && P.bag[bagSel]){ const it = P.bag[bagSel], can = it.slot !== 'weapon' || it.cls === P.cls;
-    h += tipHTML(it, it.unid ? undefined : P.eq[it.slot] || null);
-    h += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell">팔기 💰' + sellPrice(it) + '</button></div>';
-    if (P.eq[it.slot] && !it.unid) h += '<div class="note" style="margin-top:2cqw;text-align:center">▼ 지금 착용 중</div>' + tipHTML(P.eq[it.slot]); }
+  let pop = '';
+  if (typeof bagSel === 'string' && P.eq[bagSel.slice(2)]){ const it = P.eq[bagSel.slice(2)];   // 착용 중인 장비 누름
+    pop = tipHTML(it) + '<div class="acts2"><button class="btn gold" data-a="uneq">벗기</button><button class="btn" data-a="close">닫기</button></div>'; }
+  else if (bagSel >= 0 && P.bag[bagSel]){ const it = P.bag[bagSel], can = it.slot !== 'weapon' || it.cls === P.cls;
+    pop = tipHTML(it, it.unid ? undefined : P.eq[it.slot] || null);
+    pop += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell">팔기 💰' + sellPrice(it) + '</button><button class="btn" data-a="close">닫기</button></div>';
+    if (P.eq[it.slot] && !it.unid) pop += '<div class="note" style="margin-top:2cqw;text-align:center">▼ 지금 착용 중</div>' + tipHTML(P.eq[it.slot]); }
   h += '<div class="acts2"><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
   if (unid) h += '<button class="btn gold big" data-a="goid">✦ 감정사에게 가기 (미확인 ' + unid + '개)</button>';
+  // 고른 아이템 정보는 화면 아래에 붙어서 떠요 (42칸 아래로 밀려 안 보이던 문제)
+  if (pop) h += '<div class="bagPop">' + pop + '</div>';
   modal('🎒 가방', h);
   const B = $('modB');
   B.querySelectorAll('.slot').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i < 0) return; bagSel = i; keepScroll(openBag); });
-  B.querySelectorAll('.es[data-eq]').forEach(el => el.onclick = () => { const s = el.dataset.eq, it = P.eq[s]; if (!it) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(it); P.eq[s] = null; bagSel = P.bag.length - 1; ST = calc(); keepScroll(openBag); });
+  B.querySelectorAll('.es[data-eq]').forEach(el => el.onclick = () => { const s = el.dataset.eq; if (!P.eq[s]) return; bagSel = 'e:' + s; keepScroll(openBag); });
   B.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a, it = P.bag[bagSel];
+    if (a === 'close'){ bagSel = -1; keepScroll(openBag); return; }
+    if (a === 'uneq'){ const s = bagSel.slice(2), e = P.eq[s]; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(e); P.eq[s] = null; bagSel = -1; toast(esc(itemName(e)) + ' 벗음'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'eq'){ const old = P.eq[it.slot]; P.eq[it.slot] = it; P.bag.splice(bagSel, 1); if (old) P.bag.push(old); toast('<span class="r' + it.rar + '">' + esc(itemName(it)) + '</span> 착용'); sfx('pick'); bagSel = -1; }
     if (a === 'sell'){ P.gold += sellPrice(it); P.bag.splice(bagSel, 1); sfx('coin'); bagSel = -1; }
     if (a === 'scroll'){ P.scrolls--; bagSel = -1; closeModal(); revealSeq([it], () => openBag()); return; }
@@ -1822,9 +1830,10 @@ function openSmith(){
     list.forEach((it, i) => h += '<div class="slot g' + it.rar + ' b' + it.rar + (i === smithSel ? ' sel' : '') + (SLOTS.some(s => P.eq[s] === it) ? ' eqd' : '') + '" data-s="' + i + '">' + iconPH(it.icon, 48, 48) + (it.enh ? '<span class="lv">+' + it.enh + '</span>' : '') + '</div>');
     h += '</div>';
     const it = list[smithSel];
-    if (it){ h += tipHTML(it);
+    if (it){ h += '<div class="bagPop">' + tipHTML(it);
       if (smithTab === 'enh'){ const c = enhCost(it); h += '<button class="btn gold big" id="enhB"' + (P.gold >= c.gold && M.dust >= c.dust && (it.enh||0) < 15 ? '' : ' disabled') + '>⬆ +' + ((it.enh||0) + 1) + ' 강화 · 성공 ' + c.rate + '% (💰' + fmt(c.gold) + ' · 가루 ' + c.dust + ')</button>'; }
       else { const c = rerollCost(it); h += '<div class="note" style="margin:1.6cqw 0">다시 굴릴 옵션을 고르세요</div>' + it.aff.map((a, k) => '<button class="btn" style="display:block;width:100%;margin-bottom:1cqw;text-align:left" data-rr="' + k + '"' + (P.gold >= c.gold && M.crys >= c.crys ? '' : ' disabled') + '>🎲 ' + affTxt(a) + '</button>').join('') + '<div class="note" style="text-align:center">비용 💰' + fmt(c.gold) + ' · 빛의 결정 ' + c.crys + '</div>'; } }
+    if (it) h += '</div>';
     h += '<div id="smList" data-n="' + list.length + '"></div>';
     smithList = list;
   }
