@@ -57,6 +57,9 @@
   .sb small{font-size:2.2cqw;color:#cbb892;margin-top:.5cqw}
   .sb i{position:absolute;top:-1.2cqw;right:-1.2cqw;min-width:4.2cqw;height:4.2cqw;border-radius:99px;background:#d8202a;border:1.5px solid #ffd0a0;font-style:normal;font-size:2.4cqw;line-height:3.8cqw;padding:0 .8cqw;display:none;color:#fff}
   .sb i.on{display:block}
+  .chatL{height:52cqh;overflow-y:auto;margin-top:2cqw;padding:2cqw;background:rgba(0,0,0,.45);border:1.5px solid #3a2a18;border-radius:4px;font-size:3.3cqw;line-height:1.5}
+  .chatL .cm{margin-bottom:1.2cqw;word-break:break-all} .chatL .cm b{font-weight:400;color:#9fe0ff;margin-right:1cqw} .chatL .cm small{font-size:2.4cqw;color:#8a7a5a;margin-right:1cqw}
+  .chatL .cs{margin-bottom:1.2cqw;color:#ffd060;font-size:3cqw} .ttl{font-style:normal;font-size:2.6cqw;color:#ffd060;margin-left:1cqw}
 
   /* ---- 아래 HUD ---- */
   .orb{position:absolute;bottom:2.4cqw;width:21cqw;height:21cqw;border-radius:50%;z-index:6;overflow:hidden;border:3px solid #6a5232;box-shadow:0 0 0 2px #000,0 0 18px rgba(0,0,0,.9),inset 0 0 14px rgba(0,0,0,.9);background:#0a0606;pointer-events:none}
@@ -226,6 +229,7 @@
     <button class="sb" id="mChar">⚔<small>캐릭터</small><i id="dChar"></i></button>
     <button class="sb" id="mPet">🥚<small>신수</small><i id="dPet"></i></button>
     <button class="sb" id="mQuest">📜<small>퀘스트</small><i id="dQuest"></i></button>
+    <button class="sb" id="mSoc">👥<small>랭킹·채팅</small></button>
     <button class="sb" id="mCoin">💠<small>희망상점</small><i id="dCoin"></i></button>
     <button class="sb" id="mMenu">⚙<small>메뉴</small></button>
   </div>
@@ -263,7 +267,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-11 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-12 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1028,7 +1032,7 @@ function pickDrop(d){
   if (d.kind === 'food'){ P.food = (P.food || 0) + 1; toast('🍖 신수 먹이를 주웠어요'); sfx('pick'); return true; }
   if (!d.it.unid && d.it.rar <= (P.autoSell ?? -1)){ const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
-  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4) stat('myth', 1); if (d.it.rar === 5) stat('set', 1);
+  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); brag('신화 장비를 손에 넣었어요!'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
   toast('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
 }
 function gainXp(v){
@@ -1040,7 +1044,7 @@ function gainXp(v){
     if (P.lv === 20 || P.lv === 45){ banner('⚔ ' + (P.lv === 20 ? '1차' : '2차') + ' 전직 가능!', '캐릭터 창에서 나아갈 길을 고르세요'); flashScreen('rgba(255,220,150,.4)'); }
     else if (t1 > t0 && !P.job){ banner('✦ ' + jobTitle() + ' ✦', '새로운 칭호를 얻었어요 · Lv.' + P.lv); flashScreen('rgba(255,220,150,.4)'); }
     else banner('LEVEL UP', 'Lv.' + P.lv + ' · 능력치 2점 획득');
-    skSync(true);
+    skSync(true); if (P.lv % 5 === 0) pushRank(true);
     questLv();
   }
 }
@@ -1625,6 +1629,7 @@ $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
 $('mMenu').onclick = () => openMenu();
 $('mCoin').onclick = () => openCoinShop();
+$('mSoc').onclick = () => openSocial();
 
 // 아이템 설명 (디아블로식)
 function tipHTML(it, cmp){
@@ -1832,7 +1837,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
-    '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
+    '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기<small>처음부터 다시 (되돌릴 수 없어요)</small></div><button class="btn red" id="delB">지우기</button></div>' +
@@ -2141,16 +2146,18 @@ addEventListener('visibilitychange', () => { if (document.hidden){ save(true); c
 addEventListener('pagehide', () => { save(true); cloudSave(true); });
 // =================== 서버 저장 (Firebase 'lumi_saves' · 계정 코드 = 문서 이름) ===================
 // 합성용사단과 같은 Firebase 프로젝트, 별도 컬렉션. 익명 로그인 후 계정 코드 문서에 저장 데이터를 통째로 보관
-const FB_KEY = 'AIzaSyC9aaKvIXlr8V3rIHVryyVWs0jOFaa48q4', FB_DOC = 'https://firestore.googleapis.com/v1/projects/brogame-24c11/databases/(default)/documents';
-let fbAuth = null; try { fbAuth = JSON.parse(lsGet('lumi_auth') || 'null'); } catch(e){}
+const LUMI_FB = { key:'', project:'' };   // 루미에르 전용 Firebase (apiKey · projectId)
+const FB_KEY = LUMI_FB.key, FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + LUMI_FB.project + '/databases/(default)/documents', FB_ON = () => !!(LUMI_FB.key && LUMI_FB.project);
+let fbAuth = null; try { fbAuth = JSON.parse(lsGet('lumi_auth2') || 'null'); } catch(e){}
 async function fbToken(){
+  if (!FB_ON()) throw new Error('no server');
   if (fbAuth && fbAuth.token && fbAuth.exp > Date.now() + 60e3) return fbAuth.token;
   let r, d;
   if (fbAuth && fbAuth.refresh){ r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(fbAuth.refresh) });
-    d = await r.json(); if (r.ok) fbAuth = { refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000 }; }
+    d = await r.json(); if (r.ok) fbAuth = { uid:d.user_id, refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000 }; }
   if (!r || !r.ok){ r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{"returnSecureToken":true}' });
-    d = await r.json(); if (!r.ok) throw new Error('login ' + r.status); fbAuth = { refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; }
-  lsSet('lumi_auth', JSON.stringify(fbAuth)); return fbAuth.token;
+    d = await r.json(); if (!r.ok) throw new Error('login ' + r.status); fbAuth = { uid:d.localId, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; }
+  lsSet('lumi_auth2', JSON.stringify(fbAuth)); return fbAuth.token;
 }
 async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + '?key=' + FB_KEY, opt); }
 const ACC_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -2160,16 +2167,67 @@ const accFmt = a => a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8);
 const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
 async function cloudSave(force){
-  if (!P || cloudBusy || P.dead) return; if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
+  if (!FB_ON() || !P || cloudBusy || P.dead) return; pushRank(); if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
   try { const s = saveStr(), body = JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:{ integerValue:String(P.lv) }, ts:{ integerValue:String(P.ts) }, data:{ stringValue:s } } });
-    const r = await fbReq('/lumi_saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
+    const r = await fbReq('/saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
   cloudBusy = false;
 }
-async function cloudLoad(acc){ try { const r = await fbReq('/lumi_saves/' + acc); if (!r.ok) return null; const d = await r.json(); return d.fields && d.fields.data ? okSave(JSON.parse(d.fields.data.stringValue)) : null; } catch(e){ return null; } }
+async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await fbReq('/saves/' + acc); if (!r.ok) return null; const d = await r.json(); return d.fields && d.fields.data ? okSave(JSON.parse(d.fields.data.stringValue)) : null; } catch(e){ return null; } }
 // 계정 코드로 다른 기기의 캐릭터 가져오기
 async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
   toast('☁ 서버에서 찾는 중…'); const o = await cloudLoad(a); if (!o){ toast('그 계정 코드로 저장된 캐릭터가 없어요'); return; }
   if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet('lumi_acc', a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
+
+// =================== 랭킹 · 채팅 (루미에르 전용 Firebase: rank / chat) ===================
+const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠을 걷는 자','🕯 성채의 수호자'], v:r => 'Lv.' + r.lv },
+  rift:{ n:'균열', f:'rift', t:['🌀 심연의 정복자','🌀 균열 파괴자','🌀 균열 순례자'], v:r => r.rift + '단계' },
+  pow:{ n:'전투력', f:'pow', t:['⚔ 최강의 용사','⚔ 무적의 전사','⚔ 강철의 의지'], v:r => fmt(Math.round(r.pow)) } };
+const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
+const myPow = () => { ST = calc(); return Math.round(ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd + ST.maxHp * 0.25 + ST.def * 2); };
+let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
+async function pushRank(force){
+  if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
+  try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()) } }) }); } catch(e){}
+}
+const fv = f => f.integerValue != null ? +f.integerValue : f.doubleValue != null ? +f.doubleValue : f.stringValue != null ? f.stringValue : f.booleanValue != null ? f.booleanValue : null;
+const docObj = d => { const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.id = d.name.split('/').pop(); return o; };
+async function runQ(q){ const t = await fbToken(); const r = await fetch(FB_DOC + ':runQuery?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:q }) }); if (!r.ok) throw new Error('q ' + r.status); return (await r.json()).filter(x => x.document).map(x => docObj(x.document)); }
+async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.at < 180000) return c.list;
+  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:50 }); rankCache[tab] = { at:Date.now(), list }; return list; }
+// 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
+let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
+async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse(); }
+    else { const l = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN', value:{ integerValue:String(chatLast) } } }, orderBy:[{ field:{ fieldPath:'ts' }, direction:'ASCENDING' }], limit:30 }); chatRows = chatRows.concat(l).slice(-80); }
+    if (chatRows.length) chatLast = chatRows[chatRows.length - 1].ts; chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; } }
+function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30;
+  el.innerHTML = chatRows.map(r => r.sys ? '<div class="cs">📣 ' + esc(r.text) + '</div>' : '<div class="cm"><b>' + esc(r.nick) + '</b><small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv + '</small> ' + esc(r.text) + '</div>').join('') || '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>';
+  if (atEnd) el.scrollTop = el.scrollHeight; }
+async function chatSend(text, sys){
+  text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
+  if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:{ uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()) } }) }); return r.ok; } catch(e){ return false; }
+}
+// 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
+const brag = t => chatSend(P.nick + '님이 ' + t, true);
+function openSocial(){
+  if (!FB_ON()){ modal('👥 랭킹 · 채팅', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
+  const tabs = '<div class="tabs"><button data-st="rank"' + (socTab === 'rank' ? ' class="on"' : '') + '>🏆 랭킹</button><button data-st="chat"' + (socTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button></div>';
+  clearInterval(chatT); chatT = null;
+  if (socTab === 'rank'){
+    modal('👥 랭킹 · 채팅', tabs + '<div class="tabs" style="margin-top:1.4cqw">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요</div>');
+    pushRank(true); loadRank(rankTab).then(list => { const el = $('rankL'); if (!el) return; const R2 = RANK_T[rankTab], me = fbAuth && fbAuth.uid;
+      el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(r.nick) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
+      .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
+  } else {
+    modal('👥 랭킹 · 채팅', tabs + '<div id="chatL" class="chatL"></div><div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div>');
+    chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
+    const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
+    $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  $('modB').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { socTab = b.dataset.st; openSocial(); });
+  $('modB').querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { rankTab = b.dataset.rt; openSocial(); });
+}
 
 // 새 버전 확인: 사파리가 옛 파일을 보여줄 때가 있어서, 서버의 최신 버전과 비교해 다르면 알려줌
 const MY_VER = ((document.getElementById('ver') || {}).textContent || '').match(/\d{4}-\d+/);
@@ -2393,7 +2451,7 @@ function riftTick(dt){ const R = MAP.rift; if (R.done || R.fail) return; R.time 
   if (!R.guard && R.prog >= 100){ R.guard = true; spawnMob(true); } }
 function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 4 : m.minion ? 0.3 : m.treasure ? 0 : 1));
   if (m.elite && Math.random() < 0.02 + R.t * 0.001) dropItem(m.x, m.y, setItem(m.lv)); }
-function riftWin(m){ const R = MAP.rift; R.done = true; MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
+function riftWin(m){ const R = MAP.rift; R.done = true; MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
   const lv = Math.max(1, P.lv), n = 2 + Math.floor(R.t / 5);
   for (let k = 0; k < 10; k++) dropGold(m.x + rnd(-120, 120), m.y + rnd(-60, 60), Math.round((60 + lv * 10) * (1 + R.t * 0.1) * rnd(0.8, 1.3)));
   for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), P.cls, lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
