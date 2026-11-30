@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-27 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-28 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1834,7 +1834,7 @@ function openBag(){
   else if (bagSel >= 0 && P.bag[bagSel]){ const it = P.bag[bagSel], can = it.slot !== 'weapon' || it.cls === P.cls;
     pop = tipHTML(it, it.unid ? undefined : P.eq[it.slot] || null);
     pop += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell"' + (it.lock ? ' disabled' : '') + '>팔기 💰' + sellPrice(it) + '</button></div>' +
-      (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ 각인' + ((P.codex || {})[it.leg] ? ' (이미 앎)' : '') + '</button>' : '') +
+      (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' + (() => { const n = P.bag.filter(x => x.unid && !x.lock).length, nr = P.bag.filter(x => x.unid && !x.lock && x.rar === it.rar).length; return n > 1 ? '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'r' ? ' red' : '') + '" data-a="salvR">' + (salvAllAsk === 'r' ? '정말? ' : '🔨 ') + '미확인 ' + RAR[it.rar].n + ' 모두 (' + nr + ')</button><button class="btn' + (salvAllAsk === 'a' ? ' red' : '') + '" data-a="salvA">' + (salvAllAsk === 'a' ? '정말? ' : '🔨 ') + '미확인 전부 (' + n + ')</button></div>' : ''; })() : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ 각인' + ((P.codex || {})[it.leg] ? ' (이미 앎)' : '') + '</button>' : '') +
         (it.set ? '<button class="btn gold" data-a="sswap"' + ((P.mat && P.mat.ess >= 3) && !it.lock ? '' : ' disabled') + '>◈ 다른 부위로 (정수 3)</button>' : '') + '<button class="btn" data-a="lock">' + (it.lock ? '🔓 잠금 풀기' : '🔒 잠그기') + '</button></div>') +
       '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="close">닫기</button></div>';
     if (P.eq[it.slot] && !it.unid) pop += '<div class="note" style="margin-top:2cqw;text-align:center">▼ 지금 착용 중</div>' + tipHTML(P.eq[it.slot]); }
@@ -1852,7 +1852,7 @@ function openBag(){
   const B = $('modB');
   B.querySelectorAll('.slot').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i < 0) return; const x = P.bag[i];
     if (bagPick){ if (x.lock){ toast('🔒 잠근 장비예요'); return; } if (bagPick.has(x.id)) bagPick.delete(x.id); else bagPick.add(x.id); keepScroll(openBag); return; }
-    bagSel = i; keepScroll(openBag); });
+    bagSel = i; salvAllAsk = null; keepScroll(openBag); });
   B.querySelectorAll('.es[data-eq]').forEach(el => el.onclick = () => { const s = el.dataset.eq; if (!P.eq[s]) return; bagSel = 'e:' + s; keepScroll(openBag); });
   B.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a, it = P.bag[bagSel];
@@ -1868,6 +1868,10 @@ function openBag(){
       P.bag = P.bag.filter(x => { if (!bagPick.has(x.id) || !canPick(x)) return true; n++; if (a === 'pkSell') g += sellPrice(x); else { const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } } return false; });
       P.gold += g; if (a === 'pkSalv') daily('salv', n); bagPick.clear(); toast(a === 'pkSell' ? '💰 ' + n + '개 판매 · +' + fmt(g) : '🔨 ' + n + '개 분해 · ' + matTxt(mt)); sfx(a === 'pkSell' ? 'coin' : 'boom'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'lock'){ it.lock = !it.lock; toast(it.lock ? '🔒 잠갔어요 · 판매·분해에서 빠져요' : '🔓 잠금을 풀었어요'); save(); keepScroll(openBag); return; }
+    if (a === 'salvR' || a === 'salvA'){ const key = a === 'salvR' ? 'r' : 'a'; if (salvAllAsk !== key){ salvAllAsk = key; keepScroll(openBag); return; } salvAllAsk = null;
+      const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {}, rr = it.rar; let n = 0;
+      P.bag = P.bag.filter(x => { if (x.unid && !x.lock && (key === 'a' || x.rar === rr)){ const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; } return true; });
+      bagSel = -1; daily('salv', n); toast('🔨 미확인 ' + n + '개 분해 · ' + matTxt(mt)); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; P.bag.splice(bagSel, 1); bagSel = -1; daily('salv', 1); toast('🔨 분해 · ' + matTxt(sv)); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'engr'){ P.codex = P.codex || {}; const known = P.codex[it.leg]; P.bag.splice(bagSel, 1); bagSel = -1;
       if (known){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 2; toast('이미 아는 능력이라 전설 정수 2개가 됐어요'); }
@@ -2061,7 +2065,7 @@ function openAppraiser(){
   if ($('idScB')) $('idScB').onclick = () => { const n2 = Math.min(P.scrolls, un.length), list = un.slice().sort((a, b) => b.rar - a.rar).slice(0, n2); P.scrolls -= n2; closeModal(); revealSeq(list, () => openAppraiser()); };
 }
 // 대장간: 분해 · 강화 · 재련
-let smithTab = 'salv', smithSel = -1, salvU = false;
+let smithTab = 'salv', smithSel = -1, salvU = false, salvAllAsk = null;
 const MAT = { dust:'마력 가루', crys:'빛의 결정', ess:'전설 정수' };
 function salvageOf(it){ if (it.rar === 5) return { crys:3, ess:3 }; return it.rar <= 1 ? { dust: 2 + it.rar * 2 + Math.floor(it.ilvl / 6) } : it.rar === 2 ? { dust:4, crys:1 + Math.floor(it.ilvl / 15) } : { crys:2, ess:1 + (it.rar === 4 ? 2 : 0) }; }
 const enhCost = it => ({ gold: Math.round(50 * Math.pow(1.45, it.enh || 0) * (1 + it.ilvl / 10)), dust: 3 + (it.enh || 0) * 2, rate: Math.max(25, 100 - (it.enh || 0) * 8) });
