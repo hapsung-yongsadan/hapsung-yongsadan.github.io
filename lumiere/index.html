@@ -54,6 +54,17 @@
   #mapN{position:absolute;right:2.4cqw;top:28cqw;width:25cqw;text-align:center;font-size:2.7cqw;color:#e8d2a8;z-index:5;pointer-events:none;text-shadow:0 1px 0 #000}
   #side{position:absolute;right:2.4cqw;top:33cqw;display:flex;flex-direction:column;gap:1.3cqw;z-index:6}
   .sb{width:12cqw;height:10.6cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000,inset 0 0 8px rgba(0,0,0,.8);font-size:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .sb.gone{display:none !important}
+  #chatT{position:absolute;left:2.4cqw;bottom:57cqw;width:62cqw;z-index:5;font-size:2.9cqw;line-height:1.45;padding:1.2cqw 1.8cqw;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0));color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
+  #chatT:empty{display:none}
+  #chatT div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #chatT b{font-weight:400;color:#ffd88a !important;margin-right:1cqw}
+  #chatT .cs{color:#9ad8ff}
+  #chatT .old{opacity:.55}
+  .moreG{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+  .moreG button{position:relative;padding:3cqw 1cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;font-size:7cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;color:#efe6d6}
+  .moreG button small{font-size:3cqw;color:#cbb892}
+  .moreG button i{position:absolute;top:-1cqw;right:-1cqw;min-width:4.4cqw;height:4.4cqw;border-radius:99px;background:#d8202a;border:1.5px solid #ffd0a0;font-style:normal;font-size:2.6cqw;line-height:4cqw;padding:0 .8cqw;color:#fff}
   .sb small{font-size:2.2cqw;color:#cbb892;margin-top:.5cqw}
   .sb i{position:absolute;top:-1.2cqw;right:-1.2cqw;min-width:4.2cqw;height:4.2cqw;border-radius:99px;background:#d8202a;border:1.5px solid #ffd0a0;font-style:normal;font-size:2.4cqw;line-height:3.8cqw;padding:0 .8cqw;display:none;color:#fff}
   .sb i.on{display:block}
@@ -259,11 +270,13 @@
     <button class="sb" id="mChar">⚔<small>캐릭터</small><i id="dChar"></i></button>
     <button class="sb" id="mPet">🥚<small>신수</small><i id="dPet"></i></button>
     <button class="sb" id="mQuest">📜<small>퀘스트</small><i id="dQuest"></i></button>
-    <button class="sb" id="mSoc">👥<small>랭킹·채팅</small></button>
-    <button class="sb" id="mCoin">💠<small>희망상점</small><i id="dCoin"></i></button>
-    <button class="sb hide" id="mPack">🧳<small>원격</small></button>
-    <button class="sb" id="mMenu">⚙<small>메뉴</small></button>
+    <button class="sb" id="mMore">☰<small>더보기</small><i id="dMore"></i></button>
+    <button class="sb gone" id="mSoc">👥<small>랭킹·채팅</small></button>
+    <button class="sb gone" id="mCoin">💠<small>희망상점</small><i id="dCoin"></i></button>
+    <button class="sb hide gone" id="mPack">🧳<small>원격</small></button>
+    <button class="sb gone" id="mMenu">⚙<small>메뉴</small></button>
   </div>
+  <div id="chatT"></div>
 
   <button id="ctrB" class="on">🛡 반격 켜짐</button>
   <button id="skAB" class="on">✨ 스킬 자동 켜짐</button>
@@ -1870,7 +1883,7 @@ function hud(dt){
   const wk = P.eq.weapon ? P.eq.weapon.icon : ''; if ($('bAtk').dataset.k !== wk){ $('bAtk').dataset.k = wk; iconTo($('bAtk').querySelector('canvas'), wk || BASES[P.cls][0][1]); }
   $('nHp').textContent = P.pots.hp; $('nMp').textContent = P.pots.mp;
   const dot = (id, v) => { const e = $(id); e.classList.toggle('on', !!v); e.textContent = v === true ? 'N' : v || ''; };
-  dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); dot('dPet', P.pet && !P.pet.hatched ? '' : (P.food && P.pet ? P.food : 0));
+  dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); dot('dPet', 0); dot('dMore', moreDot() ? '!' : 0);
   $('talkB').classList.toggle('on', !!nearNpc); if (nearNpc) $('talkB').textContent = '💬 ' + nearNpc.n;
   const ph = $('petHud'); ph.classList.toggle('on', !!P.pet); if (P.pet){ const pt = P.pet; $('petN').textContent = pt.hatched ? '🐉 Lv.' + pt.lv : '🥚 ' + Math.floor((pt.heat || 0) / 60 * 100) + '%'; ph.querySelector('i').style.width = (pt.hatched ? pt.xp / petXpNeed(pt.lv) : (pt.heat || 0) / 60) * 100 + '%'; }
   $('mPet').firstChild.textContent = P.pet && P.pet.hatched ? '🐉' : '🥚';
@@ -1890,7 +1903,7 @@ $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBa
 $('mChar').onclick = () => openChar();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
-$('mMenu').onclick = () => openMenu();
+$('mMenu').onclick = () => openMenu(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => { socTab = 'chat'; openSocial(); };
 $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack();
 $('mSoc').onclick = () => openSocial();
 
@@ -2136,12 +2149,32 @@ function openPet(){
 }
 
 // =================== 메뉴 ===================
+// =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
+const MORE = [
+  { id:'soc', em:'🏆', n:'랭킹·채팅', go:() => openSocial() },
+  { id:'coin', em:'💠', n:'희망상점', go:() => openCoinShop() },
+  { id:'pack', em:'🧳', n:'원격 상점', go:() => openPack(), show:() => packOn() },
+  { id:'att', em:'📅', n:'출석부', go:() => typeof openAttend === 'function' && openAttend(), dot:() => typeof attendReady === 'function' && attendReady() ? '!' : '' },
+  { id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
+  { id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
+  { id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
+  { id:'cp', em:'🎟', n:'쿠폰', go:() => openCoupon() },
+  { id:'menu', em:'⚙', n:'설정', go:() => openMenu() },
+];
+const moreDot = () => MORE.some(m => (!m.show || m.show()) && m.dot && m.dot());
+function openMore(){ modal('☰ 더보기', '<div class="moreG">' + MORE.filter(m => !m.show || m.show()).map(m => { const d = m.dot && m.dot(); return '<button data-mo="' + m.id + '">' + m.em + '<small>' + m.n + '</small>' + (d ? '<i>' + d + '</i>' : '') + '</button>'; }).join('') + '</div>');
+  $('modB').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const m = MORE.find(x => x.id === b.dataset.mo); closeModal(); setTimeout(() => m.go(), 30); }); }
+function tickerDraw(){ const el = $('chatT'); if (!el) return; if (!FB_ON() || !chatRows.length || lsGet('lumi_ticker') === '0'){ el.innerHTML = ''; return; } const now = Date.now();
+  el.innerHTML = chatRows.slice(-3).map(r => '<div class="' + (r.sys ? 'cs ' : '') + (now - r.ts > 10 * 60000 ? 'old' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick) + '</b>' + esc(r.text)) + '</div>').join(''); }
+function tickerTick(){ if (!FB_ON() || document.hidden || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
+setInterval(tickerTick, 25000); setTimeout(tickerTick, 4000);
 function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
     '<div class="row"><div class="ic">📖</div><div class="tx">조작<small>화면을 누르면 걸어가요 (누른 채 끌면 따라가요)<br>몬스터를 누르면 공격 · 자동 사냥은 전리품도 알아서 주워요<br>전설(주황) 이상은 미확인으로 떨어져요 → 감정!<br>가방에서 등급별 자동판매를 켤 수 있어요</small></div></div>' +
     '<div class="row"><div class="ic">🎟</div><div class="tx">쿠폰 입력<small>이벤트 쿠폰으로 희망코인을 받아요</small></div><button class="btn gold" id="cpB">입력</button></div>' +
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') === '0' ? '꺼짐' : '켜짐 · 왼쪽 아래에 최근 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') === '0' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
@@ -2149,6 +2182,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기<small>처음부터 다시 (되돌릴 수 없어요)</small></div><button class="btn red" id="delB">지우기</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
+  $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '0' ? '1' : '0'); tickerDraw(); openMenu(); };
   $('cpB').onclick = openCoupon;
   $('accCp').onclick = async () => { const c = accFmt(accId()); cloudSave(true); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch(e){} toast(ok ? '📋 계정 코드 ' + c + ' 복사했어요' : '계정 코드: ' + c); };
   $('accLd').onclick = () => { modal('☁ 다른 계정 불러오기', '<div class="note" style="margin-bottom:2cqw">다른 기기에서 쓰던 계정 코드를 넣으세요. 지금 캐릭터는 보관함으로 옮겨져요.</div><input id="accIn2" maxlength="14" placeholder="K7QM-2XRP-9D" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #4a6a9a;background:#0c0806;color:#fff;text-align:center"><button class="btn gold big" id="accGo2">불러오기</button>');
@@ -2565,6 +2599,7 @@ async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ 
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30;
   el.innerHTML = chatRows.map(r => r.sys ? '<div class="cs">📣 ' + esc(r.text) + '</div>' : '<div class="cm"><b>' + esc(r.nick) + '</b><small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv + '</small> ' + esc(r.text) + '</div>').join('') || '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>';
   if (atEnd) el.scrollTop = el.scrollHeight; }
+const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
 async function chatSend(text, sys){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
