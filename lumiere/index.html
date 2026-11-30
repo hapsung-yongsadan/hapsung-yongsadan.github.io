@@ -1032,13 +1032,13 @@ function mobStats(lv, boss){
   return { lv, hp, max:hp, atk: Math.round((12 + lv * 3.2) * (boss ? 2.4 : 1) * ak), def: Math.round(lv * 0.9 * (boss ? 1.5 : 1)), xp: Math.round((9 + lv * 4.6) * (boss ? 25 : 0.5)), gold: Math.round((3 + lv * 2.2) * (boss ? 30 : 0.55)) };   // 무리가 커진 만큼 한 마리당 경험치·골드는 낮춤
 }
 function spawnMob(boss, elite, opt){
-  if (MAP.town || (MAP.rift && MAP.rift.done)) return; opt = opt || {}; const Z = MAP.zone; let f, tries = 0; if (!boss && !elite && !MAP.rift && Z.rule === 'void' && Math.random() < 0.2) elite = true;
+  if (MAP.town || MAP.wb || (MAP.rift && MAP.rift.done)) return; opt = opt || {}; const Z = MAP.zone; let f, tries = 0; if (!boss && !elite && !MAP.rift && Z.rule === 'void' && Math.random() < 0.2) elite = true;
   const pool = boss ? (MAP.open2 || (MAP.open2 = MAP.floors.filter(q => q[0] > 2 && q[1] > 2 && q[0] < MAP.w - 3 && q[1] < MAP.h - 3 && openCell(q[0], q[1], 2)))) : MAP.floors;
   const src = pool.length ? pool : MAP.floors;
   if (!opt.at && opt.near){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 650 && dd < 1150 && wd > 0 && wd < 26){ opt.at = q; break; } } }
   if (opt.at) f = opt.at; else do { f = src[Math.floor(Math.random() * src.length)]; tries++; } while (tries < 60 && (Math.hypot((f[0]+0.5)*TS - P.x, (f[1]+0.5)*TS - P.y) < (boss ? 700 : 650) || Math.hypot((f[0]+0.5)*TS - MAP.start.x, (f[1]+0.5)*TS - MAP.start.y) < 500));
   const x = (f[0]+0.5)*TS, y = (f[1]+0.7)*TS;
-  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : B.lv, true); riftScale(bs); mobs.push({ ...bs, boss:true, n:(MAP.rift ? '균열 수호자 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
+  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : B.lv, true); riftScale(bs); mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
     MAP.bossUp = true; banner('💀 ' + B.n, '보스가 깨어났어요 · 지도의 💀 표시'); sfx('boom'); shake = 12; return; }
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
   const pack = opt.n || ri(8, 13), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
@@ -1139,7 +1139,7 @@ function hatch(){
 const pet = { x:0, y:0, cd:1, face:1, t:0 };
 
 // =================== 맵 들어가기 ===================
-function enterTown(){ buildTown(); P.where = 'town'; placeAt(MAP.start); banner('루미에르 성채', '마지막 빛이 남은 곳 · 분수 근처에서 빠르게 회복돼요'); afterEnter(); }
+function enterTown(){ if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb = null; } buildTown(); P.where = 'town'; placeAt(MAP.start); banner('루미에르 성채', '마지막 빛이 남은 곳 · 분수 근처에서 빠르게 회복돼요'); afterEnter(); }
 // 층: 2층은 몬스터 +2레벨·체력 +15%·경험치 +30%·아이템 발견 +35 · 3층은 그 두 배에 보스
 const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp:1 + f * 0.15, xp:1 + f * 0.3, mf:f * 35, el:f * 0.08 }; };
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
@@ -1285,7 +1285,8 @@ function playerHurt(v, lv, el){
 }
 function die(){
   if (P.buff.saint > 0){ P.buff.saint = 0; P.hp = Math.round(ST.maxHp * 0.5); P.buff.invul = 2; banner('✨ 성자의 기적', '쓰러지지 않고 버텼어요'); flashScreen('rgba(255,250,200,.6)'); sfx('hatch'); return; }
-  const RD = MAP.rift && !MAP.rift.done && P.riftAuto && autoOn ? MAP.rift : null; if (RD) RD.fail = true;
+  if (MAP.wb) wbEnd(true); if (MAP.rift && MAP.rift.tower) towerEnd(MAP.rift, '쓰러졌어요');
+  const RD = MAP.rift && !MAP.rift.tower && !MAP.rift.done && P.riftAuto && autoOn ? MAP.rift : null; if (RD) RD.fail = true;
   P.dead = true; P.hp = 0; P.target = null; setAuto(false); allies = [];
   const lose = Math.round(P.xp * 0.05); P.xp -= lose; sfx('fail');
   banner('당신은 쓰러졌습니다', '성채에서 다시 깨어나요' + (lose ? ' · 경험치 -' + fmt(lose) : ''));
@@ -1431,7 +1432,7 @@ function mobRole(m, d, dt){
   if (m.role === 'summon' && m.sk <= 0 && d < 600){ m.sk = rnd(8, 10); const Z = MAP.zone, base = Z.mobs.find(x => !x.role && !x.ranged) || Z.mobs[0];
     if (mobs.length < MOB_CAP + 6 && mobs.filter(o => o.minion && o.gid === m.gid && !o.dead).length < 4) for (let k = 0; k < 2; k++){ const st = mobStats(Math.max(1, m.lv - 2), false); st.hp = st.max = Math.round(st.hp * 0.4); st.xp = Math.round(st.xp * 0.3); st.gold = Math.round(st.gold * 0.2);
       const mm = mkMob(st, { ...base, n:'소환된 ' + base.n }, { minion:true, x:m.x + rnd(-60, 60), y:m.y + rnd(-20, 40), zi:m.zi, gid:m.gid }); if (walk(mm.x, mm.y)) { mobs.push(mm); addFx({ k:'ring', x:mm.x, y:mm.y - 10, r0:10, r1:70, life:0.4, c:'160,120,255' }); } } }
-  if (m.role === 'heal' && m.sk <= 0){ m.sk = 5; let w = null; for (const o of mobs) if (!o.dead && o !== m && o.hp < o.max * 0.8 && Math.hypot(o.x - m.x, o.y - m.y) < 420 && (!w || o.hp / o.max < w.hp / w.max)) w = o;
+  if (m.role === 'heal' && m.sk <= 0){ m.sk = 5; let w = null; for (const o of mobs) if (!o.dead && o !== m && !o.wb && o.hp < o.max * 0.8 && Math.hypot(o.x - m.x, o.y - m.y) < 420 && (!w || o.hp / o.max < w.hp / w.max)) w = o;
     if (w){ const v = Math.round(w.max * 0.2); w.hp = Math.min(w.max, w.hp + v); num(w.x, w.y - mobH(w) - 20, '+' + v, '#7aff7a', false, true); addFx({ k:'ring', x:w.x, y:w.y - 20, r0:10, r1:90, life:0.45, c:'120,255,140' }); addFx({ k:'bolt2', x:m.x, y:m.y - 60, x2:w.x, y2:w.y - 40, life:0.3 }); } }
   return false;
 }
@@ -1915,7 +1916,7 @@ function tgInfo(){ const el = $('tgInfo'), m = P.target && !P.target.dead ? P.ta
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); }
 
 // =================== 창 공통 ===================
-function modal(t, h){ $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
+function modal(t, h){ { const fc = document.getElementById('featC'); if (fc) fc.remove(); } $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
 function closeModal(){ $('mod').classList.remove('on'); }
 $('modX').onclick = closeModal;
 function keepScroll(fn){ const b = $('modB'), s = b.scrollTop; fn(); b.scrollTop = s; }
@@ -2536,7 +2537,7 @@ function autoTarget(){
   return best(m => walkDist(m.x, m.y) <= 30) || best();
 }
 function trackQuest(){
-  const el = $('qTrack'); if (MAP && MAP.rift){ riftTrack(el); return; } if (!P || P.q.i >= QUESTS.length - 1){ el.classList.remove('on'); return; }
+  const el = $('qTrack'); if (MAP && MAP.wb){ wbTrack(el); return; } if (MAP && MAP.rift){ riftTrack(el); return; } if (!P || P.q.i >= QUESTS.length - 1){ el.classList.remove('on'); return; }
   const q = Q(), done = P.q.acc && qDone(), h = '📜 <b>' + esc(q.t) + '</b><br>' + (!P.q.acc ? '수호천사 세라에게 받기' : done ? '완료! 보상 받으러 가기' : qProg()) + '<i>▶ 바로가기</i>';
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); el.classList.toggle('done', done || !P.q.acc);
 }
@@ -2669,10 +2670,13 @@ const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠
 const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
 const myPow = () => { ST = calc(); return Math.round(ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd + ST.maxHp * 0.25 + ST.def * 2); };
 let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
+// 1130-41 랭킹 문서 추가 필드: tw(주차×10000+탑 층) · wb(주차×1조+월드 보스 피해) · wbp(지난주 wb) · sn(시즌×1000+시즌 균열)
+function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b.prev.w === w - 1 ? b.prev : { w:w - 1, dmg:0 };
+  return { tw:{ integerValue:String(w * 10000 + (P.tower.best || 0)) }, wb:{ doubleValue:w * 1e12 + Math.round(b.dmg || 0) }, wbp:{ doubleValue:pv.w * 1e12 + Math.round(pv.dmg || 0) }, sn:{ integerValue:String(seasonNo() * 1000 + (P.season.rift || 0)) } }; }
 async function pushRank(force){
   if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()) } }) }); } catch(e){}
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) }); } catch(e){}
 }
 const fv = f => f.integerValue != null ? +f.integerValue : f.doubleValue != null ? +f.doubleValue : f.stringValue != null ? f.stringValue : f.booleanValue != null ? f.booleanValue : null;
 const docObj = d => { const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.id = d.name.split('/').pop(); return o; };
@@ -3013,7 +3017,7 @@ function floorTick(dt){
     if (MAP.hzList.length && Math.random() < dt * 10){ const j = MAP.hzList[Math.floor(Math.random() * MAP.hzList.length)], x = (j % MAP.w + Math.random()) * TS, y = (((j / MAP.w) | 0) + Math.random()) * TS; if (Math.abs(x - P.x) < 500 && Math.abs(y - P.y) < 800) fx.push({ k:'p', x, y, vx:0, vy:-rnd(30, 80), ng:true, t:0, life:rnd(0.5, 1), c:MAP.hzd.p, r:rnd(2, 4) }); } }
   if (!MAP.rift){ MAP.evT -= dt; if (MAP.evT <= 0){ MAP.evT = rnd(50, 90); const r = Math.random(); if (r < 0.45) goblinEvent(); else if (r < 0.85) ambushEvent(); } }
   const C = MAP.chest; if (C && !P.dead){ if (C.st === 0 && Math.hypot(P.x - C.x, P.y - C.y) < 90) chestWake(); else if (C.st === 1 && !mobs.some(m => !m.dead && m.gid === C.gid)) chestLoot(); }
-  if (MAP.rift) riftTick(dt); else zoneRule(dt);
+  if (MAP.wb) wbTick(dt); else if (MAP.rift) riftTick(dt); else zoneRule(dt);
 }
 // =================== 액트 2·3 보스 패턴 · 구역 규칙 ===================
 function bossMinions(m, n){ const Z = ZONES[m.zi]; if (!Z) return; const pool = Z.mobs.filter(q => q.role !== 'summon'), gid = Math.random();
@@ -3065,6 +3069,114 @@ function drawChest(){ const C = MAP.chest; if (!C) return; const fr = C.st === 2
   shadow(C.x, C.y, 28); spr(fr, C.x, C.y, { s:4.5 }); if (C.st === 0 && Math.hypot(P.x - C.x, P.y - C.y) < 700) label('☠ 저주받은 상자', C.x, C.y - 80, '#d8a8ff', 18); }
 
 // =================== 심연의 균열 ===================
+
+// =================== 주차 · 시즌 (한국 시간 월요일 0시 기준) ===================
+const WEEK0 = Date.UTC(2026, 10, 29, 15, 0), WEEK_MS = 7 * 864e5, SEASON_W = 8;   // 1주차 = 2026-11-30(월) · 시즌은 8주
+const weekNo = () => Math.floor((Date.now() - WEEK0) / WEEK_MS) + 1, weekLeft = () => WEEK0 + weekNo() * WEEK_MS - Date.now();
+const seasonNo = () => Math.floor((weekNo() - 1) / SEASON_W) + 1, seasonLeft = () => WEEK0 + seasonNo() * SEASON_W * WEEK_MS - Date.now();
+const leftTxt = ms => { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? d + '일 ' + h + '시간' : h + '시간 ' + Math.floor(ms % 36e5 / 6e4) + '분'; };
+function weekRoll(){ const w = weekNo(), s = seasonNo();
+  const t = P.tower || (P.tower = { w, best:0, top:0 }); if (t.w !== w){ t.prev = { w:t.w, best:t.best }; t.w = w; t.best = 0; }
+  const b = P.wb || (P.wb = { w, dmg:0, best:0 }); if (b.w !== w){ b.prev = { w:b.w, dmg:b.dmg }; b.w = w; b.dmg = 0; }
+  const z = P.season || (P.season = { s, rift:0 }); if (z.s !== s){ z.prev = { s:z.s, rift:z.rift }; z.s = s; z.rift = 0; } }
+async function rankBy(f, ttl){ rankCache['_' + f] = rankCache['_' + f] || {}; const c = rankCache['_' + f]; if (c.list && Date.now() - c.at < (ttl || 60000)) return c.list;
+  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:f }, direction:'DESCENDING' }], limit:50 }); c.list = list; c.at = Date.now(); return list; }
+const rankRow = (i, r, v, me) => '<div class="row"' + (me ? ' style="border-color:#c8963a"' : '') + '><div class="ic" style="font-size:4cqw">' + (i < 3 ? ['🥇','🥈','🥉'][i] : i + 1) + '</div><div class="tx">' + esc(r.nick || '?') + '<small>' + (r.title || '') + ' · Lv.' + (r.lv || 0) + '</small></div><b style="font-weight:400;color:#ffd88a">' + v + '</b></div>';
+
+// =================== 무한의 탑 ===================
+const TOWER_LV = 40, TOWER_T = 90;
+const TOWER_RW = [[60, 300], [50, 220], [40, 150], [30, 100], [20, 60], [10, 30]];   // 지난주 최고 층 → 희망코인
+const towerRw = f => { for (const [n, c] of TOWER_RW) if (f >= n) return c; return 0; };
+function enterTower(f){ weekRoll(); const zi = Math.floor((f - 1) / 5) % 6, Z = ZONES[zi];
+  buildDungeon(Z, 'rooms'); MAP.floor = 1; MAP.rift = { t:f, tower:f, time:TOWER_T, prog:0, guard:false, done:false, fail:false }; P.where = -1;
+  placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null;
+  for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.3);
+  banner('🗼 무한의 탑 ' + f + '층', TOWER_T + '초 안에 게이지를 채우고 수문장을 쓰러뜨리세요' + (f % 5 === 0 ? ' · 💎 보석 층' : '')); sfx('magic'); flashScreen('rgba(255,200,80,.35)'); afterEnter(); }
+function towerWin(m, R){ R.done = true; R.doneAt = T; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#ffd080'); } MAP.bossUp = false;
+  const f = R.tower, t = P.tower, first = f > t.best; t.best = Math.max(t.best, f); t.top = Math.max(t.top || 0, f);
+  for (let k = 0; k < 5; k++) dropGold(m.x + rnd(-100, 100), m.y + rnd(-50, 50), Math.round((50 + P.lv * 8) * (1 + f * 0.08)));
+  if (f % 5 === 0 && first) setTimeout(() => gemDrop(1 + Math.floor(f / 20), f + '층 돌파'), 500);
+  if (f % 10 === 0 && first) dropItem(m.x, m.y + 30, mkItem(pick(SLOTS), P.cls, P.lv + 2, Math.max(2, rollRar(ST.mf + 300))));
+  if (first && f >= 20 && f % 10 === 0) brag('무한의 탑 ' + f + '층을 돌파했어요!');
+  pushRank(true); save(); const nx = f + 1;
+  banner('🗼 ' + f + '층 돌파!', (first ? '이번 주 최고 기록! · ' : '') + '3초 뒤 ' + nx + '층으로 · 멈추려면 ⚙ 설정 → 성채로 귀환'); flashScreen('rgba(255,220,140,.45)'); sfx('lvl');
+  setTimeout(() => { if (MAP.rift === R && !P.dead) enterTower(nx); }, 3000); }
+function towerEnd(R, why){ if (R.ended) return; R.ended = true; R.fail = true; const best = (P.tower || {}).best || 0;
+  banner('🗼 무한의 탑 · ' + R.tower + '층에서 멈췄어요', why + ' · 이번 주 최고 ' + best + '층'); sfx('fail'); save();
+  setTimeout(() => { if (MAP.rift === R && !P.dead){ setAuto(false); enterTown(); } }, 3000); }
+async function openTower(){ weekRoll(); const t = P.tower, ok = P.lv >= TOWER_LV, st = Math.max(1, t.best - 4);
+  let h = '<div class="note" style="text-align:center">한 층씩 올라가요 · 층마다 ' + TOWER_T + '초 · 5층마다 💎 보석 · 10층마다 장비<br>쓰러지거나 시간이 다 되면 끝 · 월요일 0시에 주간 기록이 새로 시작돼요 (남은 ' + leftTxt(weekLeft()) + ')</div>';
+  h += '<div class="kv"><div>이번 주 최고<b>' + t.best + '층</b></div><div>역대 최고<b>' + (t.top || 0) + '층</b></div></div>';
+  if (t.prev && t.prev.w === weekNo() - 1 && !t.prev.cl){ const c = towerRw(t.prev.best); h += '<div class="row" style="border-color:#ffd060"><div class="ic">🎁</div><div class="tx">지난주 보상 · ' + t.prev.best + '층<small>' + (c ? '💠 희망코인 ' + c : '10층부터 보상이 있어요') + '</small></div>' + (c ? '<button class="btn gold" id="twCl">받기</button>' : '') + '</div>'; }
+  h += ok ? '<button class="btn gold big" data-tw="1">🗼 1층부터 도전</button>' + (st > 1 ? '<button class="btn gold big" data-tw="' + st + '">🗼 ' + st + '층부터 이어서 도전</button>' : '') : '<div class="note" style="text-align:center;color:#ff8a8a">Lv.' + TOWER_LV + '부터 도전할 수 있어요</div>';
+  h += '<div class="sec">🏆 주간 보상 (지난주 최고 층)</div><div class="note">' + TOWER_RW.slice().reverse().map(([n, c]) => n + '층 💠' + c).join(' · ') + '</div>';
+  h += '<div class="sec">🏆 이번 주 순위</div><div id="twRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
+  modal('🗼 무한의 탑', h);
+  $('modB').querySelectorAll('[data-tw]').forEach(b => b.onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } closeModal(); enterTower(+b.dataset.tw); setAuto(true); });
+  if ($('twCl')) $('twCl').onclick = () => { const c = towerRw(t.prev.best); t.prev.cl = 1; P.coin = (P.coin || 0) + c; banner('🗼 지난주 탑 보상', '💠 희망코인 +' + c); sfx('drop3'); save(); openTower(); };
+  if (!FB_ON()) { $('twRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
+  try { const w = weekNo(), l = (await rankBy('tw')).filter(r => Math.floor((r.tw || 0) / 10000) === w && r.tw % 10000 > 0).slice(0, 20); const el = $('twRk'); if (!el) return;
+    el.innerHTML = l.length ? l.map((r, i) => rankRow(i, r, (r.tw % 10000) + '층', r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 이번 주 기록이 없어요 · 첫 번째가 되어 보세요!</div>'; } catch(e){ const el = $('twRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
+
+// =================== 시즌 (8주 · 균열 최고 단계로 등급) ===================
+const SEASON_TIER = [ { n:'마스터', r:60, c:700, col:'#ff6ad8' }, { n:'다이아', r:50, c:500, col:'#9ae8ff' }, { n:'플래티넘', r:40, c:350, col:'#7affc8' }, { n:'골드', r:30, c:200, col:'#ffd060' }, { n:'실버', r:20, c:100, col:'#d8d8e8' }, { n:'브론즈', r:10, c:50, col:'#d89a6a' } ];
+const seasonTier = r => SEASON_TIER.find(x => r >= x.r) || null;
+const seasonReady = () => { if (!P) return false; weekRoll(); const z = P.season; return !!(z.prev && !z.prev.cl && z.prev.s === seasonNo() - 1 && seasonTier(z.prev.rift)); };
+function seasonRift(t){ weekRoll(); P.season.rift = Math.max(P.season.rift || 0, t); }
+async function openSeason(){ weekRoll(); const z = P.season, tr = seasonTier(z.rift);
+  let h = '<div style="text-align:center"><div class="serif" style="font-size:6cqw;color:#ffd88a">시즌 ' + seasonNo() + '</div><div class="note">끝나기까지 ' + leftTxt(seasonLeft()) + ' · 시즌 동안 돌파한 균열 최고 단계로 등급이 정해져요</div></div>';
+  h += '<div class="kv"><div>이번 시즌 균열<b>' + (z.rift || 0) + '단계</b></div><div>지금 등급<b style="color:' + (tr ? tr.col : '#8a7a62') + '">' + (tr ? tr.n : '없음') + '</b></div></div>';
+  if (seasonReady()){ const pt = seasonTier(z.prev.rift); h += '<div class="row" style="border-color:#ffd060"><div class="ic">🎁</div><div class="tx">시즌 ' + z.prev.s + ' 보상 · <span style="color:' + pt.col + '">' + pt.n + '</span><small>💠 희망코인 ' + pt.c + ' · 칭호 「시즌' + z.prev.s + ' ' + pt.n + '」</small></div><button class="btn gold" id="snCl">받기</button></div>'; }
+  h += '<div class="sec">🏅 등급과 시즌 보상</div>' + SEASON_TIER.map(x => '<div class="row"' + (tr === x ? ' style="border-color:' + x.col + '"' : '') + '><div class="tx"><span style="color:' + x.col + '">' + x.n + '</span><small>균열 ' + x.r + '단계 이상</small></div><b style="font-weight:400">💠' + x.c + '</b></div>').join('');
+  if ((P.titles || []).length) h += '<div class="sec">🎖 내 칭호</div><div class="note">' + P.titles.map(esc).join(' · ') + '</div>';
+  h += '<div class="sec">🏆 시즌 순위</div><div id="snRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
+  modal('🏅 시즌', h);
+  if ($('snCl')) $('snCl').onclick = () => { const pt = seasonTier(z.prev.rift); z.prev.cl = 1; P.coin = (P.coin || 0) + pt.c; P.titles = P.titles || []; P.titles.push('시즌' + z.prev.s + ' ' + pt.n); banner('🏅 시즌 ' + z.prev.s + ' 보상', pt.n + ' · 💠 +' + pt.c); sfx('drop4'); save(); openSeason(); };
+  if (!FB_ON()) { $('snRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
+  try { const S = seasonNo(), l = (await rankBy('sn')).filter(r => Math.floor((r.sn || 0) / 1000) === S && r.sn % 1000 > 0).slice(0, 20); const el = $('snRk'); if (!el) return;
+    el.innerHTML = l.length ? l.map((r, i) => rankRow(i, r, '균열 ' + (r.sn % 1000), r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 이번 시즌 기록이 없어요</div>'; } catch(e){ const el = $('snRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
+
+// =================== 월드 보스 (모든 용사가 함께 · 주간) ===================
+const WB_LV = 50, WB_T = 60, WB_TRY = 3;
+const WB_BOSS = [ { n:'세계의 재앙 아포칼립스', k:'big_demon', hue:1280 }, { n:'심연의 군주 바알', k:'ogre', hue:300 }, { n:'혼돈의 용 니드호그', k:'big_zombie', hue:1120 } ];
+const wbBoss = w => WB_BOSS[(w - 1) % WB_BOSS.length], wbHP = w => Math.round(WB_HP0 * (1 + (w - 1) * 0.08));
+let WB_HP0 = 1e9;   // 풀템 Lv.100 한 번(60초)에 약 240만 · 활발한 서버에서 일주일에 잡을 수 있는 정도
+const WB_RW = [[1, 400], [3, 250], [10, 120], [9999, 50]];   // 지난주 순위 → 희망코인 (참여만 해도 50)
+const wbTries = () => { const b = P.wb, d = today(); if (!b.tr || b.tr.d !== d) b.tr = { d, n:0, ad:0 }; return WB_TRY + b.tr.ad - b.tr.n; };
+const wbReady = () => { if (!P || P.lv < WB_LV) return false; weekRoll(); return wbTries() > 0 || !!(P.wb.prev && P.wb.prev.w === weekNo() - 1 && P.wb.prev.dmg > 0 && !P.wb.prev.cl); };
+function enterWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w);
+  buildDungeon(ZONES[11], 'rooms'); MAP.floor = 1; MAP.rift = null; MAP.wb = { time:WB_T, done:false }; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null; mobs = [];
+  const st = mobStats(P.lv + 5, true), f = cellNear(P.x, P.y, 220, 360) || [Math.floor(P.x / TS), Math.floor(P.y / TS) + 3];
+  const x = (f[0] + 0.5) * TS, y = (f[1] + 0.7) * TS, m = { ...st, hp:1e15, max:1e15, boss:true, wb:true, n:B.n, k:B.k, hue:B.hue, res:{}, el:'shock', sk:5, ccd:5, x, y, hx:x, hy:y, r:80, s:6.5, st:'chase', t:0, acd:2, slam:4, face:1, hit:0, slow:0, af:[], zi:11, aggro:true };
+  m.atk = Math.round(m.atk * 0.9); mobs.push(m); MAP.wb.boss = m;
+  banner('🌍 월드 보스 · ' + B.n, WB_T + '초 동안 최대한 많은 피해를! 모든 용사의 피해가 합쳐져요'); sfx('boom'); flashScreen('rgba(255,40,40,.4)'); shake = 18; afterEnter(); }
+function wbTick(dt){ const W = MAP.wb; if (!W || W.done) return; W.time -= dt; if (W.time <= 0){ W.time = 0; wbEnd(false); } }
+function wbEnd(died){ const W = MAP.wb; if (!W || W.done) return; W.done = true; const B = W.boss, dmg = Math.min(9e11, Math.max(0, Math.round(1e15 - B.hp)));
+  weekRoll(); P.wb.dmg = Math.min(9.99e11, P.wb.dmg + dmg); P.wb.best = Math.max(P.wb.best || 0, dmg);
+  const g = Math.round(P.lv * P.lv * 15 + dmg / 2e5), grade = dmg >= wbHP(weekNo()) * 0.02 ? 3 : dmg >= wbHP(weekNo()) * 0.005 ? 2 : 1; P.gold += g; const gk = gemDrop(grade, '월드 보스');
+  B.dead = true; burst(B.x, B.y - 60, 40, '#ff6a6a'); pushRank(true); save();
+  setTimeout(() => { if (!died) enterTown(); MAP.wb = null; modal('🌍 월드 보스 결과', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (died ? '쓰러졌지만 ' : '') + '피해 ' + fmt(dmg) + '</div><div class="note">이번 주 내 피해 합계 ' + fmt(P.wb.dmg) + '</div></div><div class="kv"><div>골드<b>💰' + fmt(g) + '</b></div><div>보석<b>' + gemName(gk) + '</b></div></div><button class="btn gold big" id="wbOk">좋아요</button>'); $('wbOk').onclick = () => { closeModal(); openWB(); }; }, died ? 2600 : 1500);
+  banner('🌍 전투 종료', '피해 ' + fmt(dmg) + (died ? ' · 쓰러졌어요' : '')); }
+async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), HP = wbHP(w), b = P.wb, ok = P.lv >= WB_LV, tries = wbTries();
+  let h = '<div style="text-align:center"><div class="serif" style="font-size:5.4cqw;color:#ff8a8a">' + B.n + '</div><div class="note">' + w + '주차 · 남은 ' + leftTxt(weekLeft()) + ' · 한 번에 ' + WB_T + '초 · 하루 ' + WB_TRY + '번</div></div>';
+  h += '<div id="wbBar"><div class="note" style="text-align:center">전 서버 피해를 불러오는 중…</div></div>';
+  h += '<div class="kv"><div>이번 주 내 피해<b>' + fmt(b.dmg) + '</b></div><div>오늘 남은 도전<b>' + tries + '번</b></div></div>';
+  if (b.prev && b.prev.w === w - 1 && b.prev.dmg > 0 && !b.prev.cl) h += '<div class="row" style="border-color:#ffd060"><div class="ic">🎁</div><div class="tx">지난주 보상<small>내 피해 ' + fmt(b.prev.dmg) + ' · 순위에 따라 💠50~400 (+ 토벌 성공 시 💠100)</small></div><button class="btn gold" id="wbCl">받기</button></div>';
+  h += ok ? (tries > 0 ? '<button class="btn gold big" id="wbGo">⚔ 도전하기</button>' : '<div class="note" style="text-align:center">오늘 도전을 다 썼어요</div>' + ((b.tr.ad || 0) < 1 ? adBtn('wbAd', '광고 보고 1번 더 도전') : '')) : '<div class="note" style="text-align:center;color:#ff8a8a">Lv.' + WB_LV + '부터 도전할 수 있어요</div>';
+  h += '<div class="sec">🎁 주간 보상 (지난주 순위)</div><div class="note">1위 💠400 · 2~3위 💠250 · 4~10위 💠120 · 참여 💠50 · 전 서버가 체력을 다 깎으면 모두 💠100 추가</div>';
+  h += '<div class="sec">🏆 이번 주 기여 순위</div><div id="wbRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
+  modal('🌍 월드 보스', h);
+  if ($('wbGo')) $('wbGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (wbTries() <= 0) return; P.wb.tr.n++; save(); closeModal(); enterWB(); setAuto(true); };
+  if ($('wbAd')) $('wbAd').onclick = () => watchAd('wb', () => { P.wb.tr.ad = (P.wb.tr.ad || 0) + 1; openWB(); });
+  if ($('wbCl')) $('wbCl').onclick = async () => { let rank = 9999, kill = false; try { const pw = w - 1, l = (await rankBy('wbp', 1000)).filter(r => Math.floor((r.wbp || 0) / 1e12) === pw); const me = l.findIndex(r => r.id === (fbAuth || {}).uid); if (me >= 0) rank = me + 1; kill = l.reduce((t, r) => t + (r.wbp - pw * 1e12), 0) >= wbHP(pw); } catch(e){}
+    if (!P.wb.prev || P.wb.prev.cl) return; const c = (WB_RW.find(([n]) => rank <= n) || [0, 50])[1] + (kill ? 100 : 0); P.wb.prev.cl = 1; P.coin = (P.coin || 0) + c; banner('🌍 지난주 월드 보스 보상', (rank < 9999 ? rank + '위 · ' : '') + '💠 +' + c + (kill ? ' (토벌 성공 보너스 포함)' : '')); sfx('drop3'); save(); openWB(); };
+  if (!FB_ON()) { $('wbBar').innerHTML = ''; $('wbRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
+  try { const l = (await rankBy('wb')).filter(r => Math.floor((r.wb || 0) / 1e12) === w).map(r => ({ ...r, d:r.wb - w * 1e12 })).filter(r => r.d > 0), tot = l.reduce((t, r) => t + r.d, 0), left = Math.max(0, HP - tot), pc = left / HP * 100;
+    const bar = $('wbBar'); if (bar) bar.innerHTML = '<div style="margin:2cqw 0"><div style="height:4cqw;background:#000;border:2px solid #6a2a2a;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pc + '%;background:linear-gradient(90deg,#8a0a0a,#ff4a3a)"></div></div><div class="note" style="text-align:center;margin-top:.8cqw">' + (left <= 0 ? '<span style="color:#9aff7a">✦ 토벌 성공! 모두에게 보너스 💠100</span>' : '남은 체력 ' + fmt(left) + ' / ' + fmt(HP) + ' (' + pc.toFixed(1) + '%)') + ' · 참여 ' + l.length + '명</div></div>';
+    const el = $('wbRk'); if (el) el.innerHTML = l.length ? l.slice(0, 20).map((r, i) => rankRow(i, r, fmt(r.d), r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 아무도 도전하지 않았어요 · 첫 번째가 되어 보세요!</div>'; } catch(e){ const el = $('wbRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
+function wbTrack(el){ const W = MAP.wb, tt = Math.max(0, Math.ceil(W.time)), d = W.boss ? Math.max(0, 1e15 - W.boss.hp) : 0;
+  el.innerHTML = '🌍 <b>월드 보스</b> · <span style="color:' + (tt < 15 ? '#ff7a7a' : '#ffd88a') + '">0:' + String(tt).padStart(2, '0') + '</span> · 피해 <b style="color:#ff8a8a">' + fmt(d) + '</b>'; el.classList.add('on'); }
+
 const RIFT_T = 180;
 const riftK = t => ({ hp:Math.pow(1.09, t - 1), atk:Math.pow(1.05, t - 1), xp:1 + t * 0.05 });
 function riftScale(st){ if (!MAP || !MAP.rift) return; const k = riftK(MAP.rift.t); st.hp = st.max = Math.round(st.hp * k.hp); st.atk = Math.round(st.atk * k.atk); st.xp = Math.round(st.xp * k.xp); }
@@ -3080,12 +3192,13 @@ function enterRift(t){ const zi = Math.floor(Math.random() * 6), Z = ZONES[zi], 
   for (let k = 0; k < 16; k++) spawnMob(false, Math.random() < 0.35);
   banner('🌀 심연의 균열 ' + t + '단계', '3분 안에 게이지를 채우고 균열 수호자를 쓰러뜨리세요'); sfx('magic'); flashScreen('rgba(120,40,255,.45)'); afterEnter(); }
 function riftTick(dt){ const R = MAP.rift; if (R.done || R.fail) return; R.time -= dt;
+  if (R.time <= 0 && R.tower){ R.time = 0; towerEnd(R, '시간 초과'); return; }
   if (R.time <= 0){ R.time = 0; R.fail = true; banner('🌀 균열 실패', '시간이 다 됐어요 · 곧 성채로 돌아가요'); sfx('fail'); setTimeout(() => { if (MAP.rift === R){ const again = P.riftAuto && autoOn; if (!again) setAuto(false); enterTown(); if (again) riftAgainAt(riftRetryT(R.t)); } }, 3200); return; }
   if (!R.guard && R.prog >= 100){ R.guard = true; spawnMob(true); } }
-function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 3 : m.minion ? 0.2 : m.treasure ? 0 : 0.6));
-  R.bk = R.bk || {}; if (P.blessOn) for (const th of [25, 50, 75]) if (R.prog >= th && !R.bk[th]){ R.bk[th] = 1; setTimeout(openBless, 250); break; }
+function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 3 : m.minion ? 0.2 : m.treasure ? 0 : 0.6) * (R.tower ? 2.6 : 1));
+  R.bk = R.bk || {}; if (P.blessOn && !R.tower) for (const th of [25, 50, 75]) if (R.prog >= th && !R.bk[th]){ R.bk[th] = 1; setTimeout(openBless, 250); break; }
   if (m.elite && Math.random() < 0.02 + R.t * 0.001) dropItem(m.x, m.y, setItem(m.lv)); }
-function riftWin(m){ const R = MAP.rift; R.done = true; riftFailN = 0; riftFailT = 0; R.doneAt = T; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#b080ff'); } /* 균열이 닫히며 남은 괴물은 사라짐 (전리품 없음) */ MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
+function riftWin(m){ const R = MAP.rift; if (R.tower) return towerWin(m, R); R.done = true; seasonRift(R.t); riftFailN = 0; riftFailT = 0; R.doneAt = T; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#b080ff'); } /* 균열이 닫히며 남은 괴물은 사라짐 (전리품 없음) */ MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
   const lv = Math.max(1, P.lv), n = 2 + Math.floor(R.t / 5);
   for (let k = 0; k < 10; k++) dropGold(m.x + rnd(-120, 120), m.y + rnd(-60, 60), Math.round((60 + lv * 10) * (1 + R.t * 0.1) * rnd(0.8, 1.3)));
   for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), P.cls, lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
@@ -3133,7 +3246,7 @@ function blessTick(dt){ const R = MAP && MAP.rift; if (!R || !R.bl || R.done || 
       for (const o of mobs) if (!o.dead && (o.bladeT || 0) < T && Math.hypot(o.x - bx, o.y - 30 - by) < o.r + 34){ o.bladeT = T + 0.45; hitMob(o, mul, { noElem:true, quiet:true }); } } } }
 function drawBlades(){ if (!blades.length) return; for (const b of blades){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(200,180,255,.5)', 'rgba(0,0,0,0)'), b.x, b.y, 40); cx.restore(); spr('weapon_knife', b.x, b.y, { s:4, rot: b.a + Math.PI, cy:30 }); } }
 function riftTrack(el){ const R = MAP.rift, tt = Math.max(0, Math.ceil(R.time));
-  const h = '🌀 <b>균열 ' + R.t + '단계</b> · ' + (R.done ? '<span style="color:#7aff7a">돌파!</span> 전리품을 줍고 ▲ 사다리로' : R.fail ? '<span style="color:#ff7a7a">실패</span>' : '<span style="color:' + (tt < 30 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + '</span>' + (R.guard ? ' · 💀 수호자를 쓰러뜨리세요' : '')) +
+  const h = (R.tower ? '🗼 <b>무한의 탑 ' + R.tower + '층</b> · ' : '🌀 <b>균열 ' + R.t + '단계</b> · ') + (R.done ? '<span style="color:#7aff7a">돌파!</span> 전리품을 줍고 ▲ 사다리로' : R.fail ? '<span style="color:#ff7a7a">실패</span>' : '<span style="color:' + (tt < 30 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + '</span>' + (R.guard ? ' · 💀 수호자를 쓰러뜨리세요' : '')) +
     '<br><span style="display:inline-block;width:44cqw;height:2.2cqw;background:#000;border:1px solid #6a3aaa;vertical-align:middle;position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:' + R.prog + '%;background:linear-gradient(90deg,#5a1aff,#d08aff)"></span></span> ' + Math.floor(R.prog) + '%';
   const bl = R.bl ? Object.entries(R.bl).map(([k, v]) => BLESS[k].e + (v > 1 ? v : '')).join(' ') : ''; const h2 = bl ? h + ' <span style="font-size:3cqw">' + bl + '</span>' : h;
   if (el.dataset.h !== h2){ el.dataset.h = h2; el.innerHTML = h2; } el.classList.add('on'); el.classList.toggle('done', R.done); }
