@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-33 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-34 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1778,8 +1778,11 @@ let saver = lsGet('lumi_saver') !== '0';   // 절전 모드 (기본 켜짐): 30�
 function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(saver ? 1.5 : 2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
 addEventListener('resize', resize);
 // 아이폰 사파리·카톡 브라우저: 아래 툴바에 가려지지 않게 실제 보이는 높이에 맞춤
-function fitVH(){ const h = (window.visualViewport && visualViewport.height) || innerHeight; document.documentElement.style.setProperty('--vh', Math.round(h) + 'px'); requestAnimationFrame(resize); }
-fitVH(); addEventListener('resize', fitVH); addEventListener('orientationchange', () => setTimeout(fitVH, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', fitVH);
+// 키보드가 올라와 있을 때는 높이를 바꾸지 않음 (채팅 칠 때 화면이 튀지 않게) · 키보드가 내려가면 제자리로
+const typing = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'); };
+function fitVH(){ if (typing()) return; document.documentElement.style.setProperty('--vh', Math.round(innerHeight) + 'px'); requestAnimationFrame(resize); }
+fitVH(); addEventListener('resize', fitVH); addEventListener('orientationchange', () => setTimeout(fitVH, 300));
+document.addEventListener('focusout', () => setTimeout(() => { if (!typing()){ window.scrollTo(0, 0); fitVH(); } }, 80));
 const lp = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) / r.width * W + cam.x, y:(e.clientY - r.top) / r.height * H + cam.y }; };
 let downAt = 0;
 cv.addEventListener('pointerdown', e => {
@@ -2490,7 +2493,7 @@ function openSocial(){
       el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(r.nick) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
       .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
   } else {
-    modal('👥 랭킹 · 채팅', tabs + '<div id="chatL" class="chatL"></div><div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div>');
+    modal('👥 랭킹 · 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
     chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
     const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); };
