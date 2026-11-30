@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-24 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-25 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -999,10 +999,11 @@ function calc(){
   return D;
 }
 const MAX_LV = 100, PET_MAX = 100;
-const xpNeed = lv => Math.round(100 * Math.pow(lv, 2.2) + 60);   // 예전보다 4~9배 느리게 (Lv.30까지 자동사냥 약 4~5시간 + 방치)
+const xpMul = lv => lv < 30 ? 1 : lv < 60 ? 1 + (lv - 30) * 0.03 : 1.9 + (lv - 60) * 0.1;   // 1130-25: Lv.30 이후 점점 느리게 (Lv.60 ×1.9 · Lv.99 ×5.8)
+const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv));   // 예전보다 4~9배 느리게 (Lv.30까지 자동사냥 약 4~5시간 + 방치)
 
 // =================== 신수 ===================
-const petXpNeed = lv => Math.round(40 * Math.pow(lv, 1.6) + 30);
+const petXpNeed = lv => Math.round((40 * Math.pow(lv, 1.6) + 30) * (lv < 30 ? 1 : 1 + (lv - 30) * 0.12));   // 1130-25: 진화 끝난 뒤(Lv.30~)는 점점 느리게 (Lv.60 ×4.6 · Lv.99 ×9.3)
 const petStage = pet => !pet || !pet.hatched ? 0 : pet.lv >= 30 ? 4 : pet.lv >= 20 ? 3 : pet.lv >= 10 ? 2 : 1;
 function petBonus(){ const pt = P && P.pet; if (!pt || !pt.hatched) return { atk:0, mf:0 }; const q = PET_Q[pt.q].m; const L1 = Math.min(pt.lv, 60) + Math.max(0, pt.lv - 60) * 0.5; return { atk: L1 * 0.006 * q, mf: pt.q >= 2 ? L1 * 0.5 * q : 0 }; }   // Lv.60 이후는 절반씩만 오름
 function petName(pt){ return pt.name || (petSp(pt).coin ? petStName(pt, petStage(pt)) : PET_EL[pt.el].n + '의 ' + petStName(pt, petStage(pt))); }
@@ -1113,7 +1114,7 @@ const PAR = [
   { k:'atkP', g:'공격', n:'공격력', u:'%', v:0.5, max:100 }, { k:'crit', g:'공격', n:'치명타 확률', u:'%', v:0.1, max:50 }, { k:'critD', g:'공격', n:'치명타 피해', u:'%', v:1, max:50 },
   { k:'hpP', g:'생존', n:'최대 체력', u:'%', v:0.5, max:100 }, { k:'dr', g:'생존', n:'받는 피해 감소', u:'%', v:0.1, max:50 }, { k:'res', g:'생존', n:'원소 저항', u:'', v:0.5, max:50 },
   { k:'mf', g:'유틸', n:'아이템 발견', u:'%', v:1, max:100 }, { k:'gold', g:'유틸', n:'골드 획득', u:'%', v:1, max:100 }, { k:'mspd', g:'유틸', n:'이동 속도', u:'%', v:0.3, max:50 } ];
-const parNeed = n => Math.round(xpNeed(MAX_LV - 1) * 0.5 * (1 + n * 0.02));
+const parNeed = n => Math.round(xpNeed(MAX_LV - 1) * 0.25 * (1 + n * 0.02));
 const parPts = () => (P.par && P.par.pts) || {};
 const parV = k => { const d = PAR.find(q => q.k === k); return d ? (parPts()[k] || 0) * d.v : 0; };
 const parFree = () => { if (!P.par) return 0; let u = 0; for (const k in P.par.pts) u += P.par.pts[k]; return Math.max(0, P.par.lv - u); };
@@ -2695,7 +2696,7 @@ function drawChest(){ const C = MAP.chest; if (!C) return; const fr = C.st === 2
 
 // =================== 심연의 균열 ===================
 const RIFT_T = 180;
-const riftK = t => ({ hp:Math.pow(1.09, t - 1), atk:Math.pow(1.05, t - 1), xp:1 + t * 0.08 });
+const riftK = t => ({ hp:Math.pow(1.09, t - 1), atk:Math.pow(1.05, t - 1), xp:1 + t * 0.05 });
 function riftScale(st){ if (!MAP || !MAP.rift) return; const k = riftK(MAP.rift.t); st.hp = st.max = Math.round(st.hp * k.hp); st.atk = Math.round(st.atk * k.atk); st.xp = Math.round(st.xp * k.xp); }
 let riftAgain = null;
 function riftAgainAt(t){ if (P.bag.length >= bagMax()){ setAuto(false); banner('🔁 자동 재입장 멈춤', '가방이 가득 찼어요 · 정리하고 다시 시작하세요'); return; }
