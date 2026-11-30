@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-28 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-29 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -564,7 +564,7 @@ const JOB3 = {
   wizard:   { A:{ n3:'원소의 현자', ult:'elemStorm', pas:{ atkP:10, cdr:10 }, pd:'공격력 +10% · 재사용 대기 -10%' }, B:{ n3:'공허의 화신', ult:'blackHole', pas:{ atkP:15, pen:15, dr:8 }, pd:'공격력 +15% · 저항 관통 +15% · 받는 피해 -8%' } },
   ranger:   { A:{ n3:'천공의 사수', ult:'skyBarrage', pas:{ crit:8, critD:30 }, pd:'치명타 +8% · 치명타 피해 +30%' }, B:{ n3:'짐승의 왕', ult:'beastKing', pas:{ atkP:22, mspd:10 }, pd:'공격력 +22% · 이동 속도 +10%' } },
   assassin: { A:{ n3:'그림자 군주', ult:'shadowLord', pas:{ crit:10, critD:40 }, pd:'치명타 +10% · 치명타 피해 +40%' }, B:{ n3:'역병신', ult:'pandemic', pas:{ atkP:10, pen:20 }, pd:'공격력 +10% · 저항 관통 +20%' } },
-  cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15 }, pd:'최대 체력 +15% · 원소 저항 +15' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
+  cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15, atkP:15 }, pd:'최대 체력 +15% · 원소 저항 +15 · 공격력 +15%' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
   necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:15, minion:40, dr:8 }, pd:'소환수 공격력 +40% · 해골 최대 수 +2 · 최대 체력 +15% · 받는 피해 -8%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
@@ -634,12 +634,12 @@ const SK = {
   lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:3.4, n:7, el:'arcane'}] },
   sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 보호막 25% + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'shield', p:0.25}, {a:'self', m:4.2, r:320, el:'arcane', v:'ring'}] },
   boneSpear:{ em:'🦴', n:'뼈의 창', lv:1, mp:9, cd:3, auto:'atk', d:'일직선으로 꿰뚫는 뼈 창 공격력 {m} (마법 · 저항 무시)', fx:[{a:'pierce', m:2.2, el:'arcane', kind:'bone'}] },
-  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.6}] },
+  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.8}] },
   corpseExp:{ em:'💥', n:'시체 폭발', lv:6, mp:14, cd:3.5, auto:'cexp', d:'대상 근처 시체를 터뜨려 넓게 공격력 {m} (화염) · 정예 시체는 1.5배', fx:[{a:'cexp', m:1.9, n:1, r:200, el:'fire'}] },
   ampDmg:{ em:'🩸', n:'피해 증폭', lv:10, mp:14, cd:10, auto:'atk', d:'범위 적이 8초간 받는 피해 +40% (해골 공격 포함)', fx:[{a:'tgt', m:0.3, r:280, el:'arcane', curse:{ v:0.4, t:8 }, v:'ring'}] },
   boneArmor:{ em:'🛡', n:'뼈 갑옷', lv:14, mp:18, cd:16, auto:'guard', d:'최대 체력 30% 보호막 · 해골들 체력 30% 회복', fx:[{a:'shield', p:0.3}, {a:'mheal', p:0.3}] },
-  skelMage:{ em:'🔮', n:'해골 마법사', lv:20, mp:14, cd:1.2, auto:'summon', d:'시체로 해골 마법사를 일으켜요 · 원소 마법 공격력 {m} (최대 1 + 레벨/3)', fx:[{a:'raise', kind:'mage', m:1.15}] },
-  golem:{ em:'🗿', n:'진흙 골렘', lv:30, mp:30, cd:8, auto:'summon', d:'커다란 골렘 하나 · 5초마다 주변 적을 도발해 대신 맞아줘요 · 공격력 {m}', fx:[{a:'golem', kind:'golem', m:0.9}] },
+  skelMage:{ em:'🔮', n:'해골 마법사', lv:20, mp:14, cd:1.2, auto:'summon', d:'시체로 해골 마법사를 일으켜요 · 원소 마법 공격력 {m} (최대 1 + 레벨/3)', fx:[{a:'raise', kind:'mage', m:1.4}] },
+  golem:{ em:'🗿', n:'진흙 골렘', lv:30, mp:30, cd:8, auto:'summon', d:'커다란 골렘 하나 · 5초마다 주변 적을 도발해 대신 맞아줘요 · 공격력 {m}', fx:[{a:'golem', kind:'golem', m:1.3}] },
   revive:{ em:'🧟', n:'되살리기', lv:45, mp:30, cd:2, auto:'summon', d:'시체를 그 괴물 그대로 50초간 되살려 함께 싸워요 · 공격력 {m} (최대 2 + 레벨/4)', fx:[{a:'raise', kind:'rev', m:1.9}] },
   armyBuff:{ em:'☠', n:'죽음의 군단', lv:52, mp:34, cd:22, auto:'buff', bk:'army', d:'10초간 소환수 공격력 +70% · 공격 속도 +40% · 체력 50% 회복', fx:[{a:'buff', k:'army', t:10}, {a:'mheal', p:0.5}] },
   poisonNova:{ em:'☣', n:'독 노바', lv:20, mp:22, cd:6, auto:'atk', d:'사방으로 퍼지는 독 고리 · 공격력 {m} + 4초간 독 {d}', fx:[{a:'nova', m:0.6, r:360, el:'phys', dot:3.2, dt:4, c:'150,255,90'}] },
