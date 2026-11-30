@@ -321,7 +321,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-41 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-42 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1199,7 +1199,7 @@ function killMob(m){
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   if (P.target === m) P.target = null;
 }
@@ -1216,6 +1216,7 @@ function pickDrop(d){
   if (d.kind === 'hp' || d.kind === 'mp'){ P.pots[d.kind]++; toast(d.kind === 'hp' ? '❤ 치유 물약' : '💧 마나 물약'); sfx('pick'); return true; }
   if (d.kind === 'scroll'){ P.scrolls = (P.scrolls || 0) + 1; toast('📜 감정 주문서를 주웠어요'); sfx('pick'); return true; }
   if (d.kind === 'food'){ P.food = (P.food || 0) + 1; toast('🍖 신수 먹이를 주웠어요'); sfx('pick'); return true; }
+  if (d.kind === 'luck' || d.kind === 'prot'){ P[d.kind] = (P[d.kind] || 0) + 1; banner(d.kind === 'luck' ? '🍀 행운의 주문서!' : '🛡 하락 방지 부적!', '강화·별 각성·돌파에 쓸 수 있어요'); sfx('drop3'); flashScreen('rgba(150,255,150,.3)'); return true; }
   const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
@@ -1779,6 +1780,7 @@ function drawDrop(d, beamPass){
   shadow(d.x, d.y, 14);
   if (d.kind === 'gold') spr('coin_anim_f' + (Math.floor(T*8 + d.x) % 4), d.x, y, { s:3 });
   else if (d.kind === 'hp') spr('flask_red', d.x, y, { s:3.5 }); else if (d.kind === 'mp') spr('flask_blue', d.x, y, { s:3.5 });
+  else if (d.kind === 'luck' || d.kind === 'prot'){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(d.kind === 'luck' ? 'rgba(120,255,140,.55)' : 'rgba(140,200,255,.55)', 'rgba(0,0,0,0)'), d.x, y - 18, 34 + Math.sin(T * 6) * 4, 34); cx.restore(); cx.save(); cx.globalAlpha = 1; cx.font = '42px serif'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.fillText(d.kind === 'luck' ? '🍀' : '🛡️', d.x, y - 4); cx.restore(); }
   else if (d.kind === 'scroll' || d.kind === 'food'){ const c = itemIconCanvas({ icon: d.kind === 'scroll' ? 'i:22' : 'i:61' }); cx.drawImage(c, d.x - 20, y - 36, 40, 40); }
   else { const it = d.it, c = itemIconCanvas(it); cx.save(); cx.translate(d.x, y - 22); cx.rotate(Math.sin(d.t*3)*0.1); cx.drawImage(c, -22, -22, 44, 44); cx.restore(); }
 }
@@ -2268,14 +2270,18 @@ const ENH_P = [100, 95, 90, 85, 80, 70, 60, 50, 40, 30, 22, 15, 10, 6, 3];
 const enhDrop = e => e >= 9 ? 50 : e >= 6 ? 30 : 0;
 const enhCost = it => { const e = it.enh || 0; return { gold: Math.round(50 * Math.pow(1.45, e) * (1 + it.ilvl / 10)), dust: 3 + e * 2, crys: e >= 5 ? (e - 4) * 3 : 0, ess: e >= 10 ? (e - 9) * 2 : 0, rate: Math.min(100, ENH_P[Math.min(14, e)] + Math.min(15, it.efail || 0)) }; };
 const enhOk = (c, M) => P.gold >= c.gold && M.dust >= c.dust && (M.crys || 0) >= c.crys && (M.ess || 0) >= c.ess;
+const CRAFT = { luck:{ em:'🍀', n:'행운의 주문서', d:'강화·별 각성·돌파·합성 성공 확률 +10%p', ess:30, crys:50 }, prot:{ em:'🛡', n:'하락 방지 부적', d:'실패해도 단계가 내려가지 않아요', ess:50, crys:80 } };
+const craftDay = () => { const c = P.craft || (P.craft = {}); if (c.d !== today()){ P.craft = { d:today() }; } return P.craft; };
 const gemOutCost = () => Math.round(500 + P.lv * P.lv * 2);
 const rerollCost = it => ({ gold: 200 + it.ilvl * 30, crys: it.rar >= 3 ? 3 : 1 });
 function openSmith(){
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
   let h = '<div class="talk">' + npcPH('dwarf_m') + '<p><b>대장장이 브론</b><br>쓸모없는 고철은 녹여서 재료로, 쓸 만한 놈은 더 날카롭게. 흥, 뭘 할 건가?</p></div>';
   h += '<div class="note" style="text-align:center;margin-bottom:1.6cqw">✦ ' + MAT.dust + ' ' + M.dust + ' · ' + MAT.crys + ' ' + M.crys + ' · ' + MAT.ess + ' ' + M.ess + '</div>';
-  h += '<div class="tabs"><button data-t="salv"' + (smithTab === 'salv' ? ' class="on"' : '') + '>🔨 분해</button><button data-t="enh"' + (smithTab === 'enh' ? ' class="on"' : '') + '>⬆ 강화</button><button data-t="rer"' + (smithTab === 'rer' ? ' class="on"' : '') + '>🎲 재련</button><button data-t="gem"' + (smithTab === 'gem' ? ' class="on"' : '') + '>💎 보석</button></div>';
-  if (smithTab === 'salv'){
+  h += '<div class="tabs"><button data-t="salv"' + (smithTab === 'salv' ? ' class="on"' : '') + '>🔨 분해</button><button data-t="enh"' + (smithTab === 'enh' ? ' class="on"' : '') + '>⬆ 강화</button><button data-t="rer"' + (smithTab === 'rer' ? ' class="on"' : '') + '>🎲 재련</button><button data-t="gem"' + (smithTab === 'gem' ? ' class="on"' : '') + '>💎 보석</button><button data-t="craft"' + (smithTab === 'craft' ? ' class="on"' : '') + '>📜 제작</button></div>';
+  if (smithTab === 'craft'){ const C = craftDay();
+    h += '<div class="note" style="margin-bottom:1.6cqw">재료로 강화권을 만들어요 · 종류마다 하루 1장 · 매일 0시에 다시 만들 수 있어요</div>' + Object.entries(CRAFT).map(([k, c]) => { const ok = !C[k] && M.ess >= c.ess && M.crys >= c.crys; return '<div class="row"><div class="ic">' + c.em + '</div><div class="tx">' + c.n + ' <small>(보유 ' + (P[k] || 0) + ')</small><small>' + c.d + '<br>전설 정수 ' + c.ess + ' · 빛의 결정 ' + c.crys + (C[k] ? ' · <span style="color:#9aff7a">오늘 만들었어요</span>' : '') + '</small></div><button class="btn gold" data-cr="' + k + '"' + (ok ? '' : ' disabled') + '>제작</button></div>'; }).join(''); }
+  else if (smithTab === 'salv'){
     const sel = r => P.bag.filter(i => !i.unid && i.rar === r).length;
     h += '<div class="note" style="margin-bottom:1.6cqw">장비를 녹여 재료를 얻어요. 일반·마법 → 마력 가루 · 희귀 → 빛의 결정 · 전설 이상 → 전설 정수</div>';
     [0,1,2].forEach(r => h += '<div class="row"><div class="tx"><span class="r' + r + '">' + RAR[r].n + '</span> 장비 모두 분해<small>가방에 ' + sel(r) + '개 (감정된 것만)</small></div><button class="btn" data-salv="' + r + '"' + (sel(r) ? '' : ' disabled') + '>분해</button></div>');
@@ -2306,6 +2312,7 @@ function openSmith(){
   modal('⚒ 대장간', h); drawNpcs();
   const B = $('modB');
   B.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { smithTab = b.dataset.t; smithSel = -1; openSmith(); });
+  B.querySelectorAll('button[data-cr]').forEach(b => b.onclick = () => { const k = b.dataset.cr, c = CRAFT[k], C = craftDay(); if (C[k] || M.ess < c.ess || M.crys < c.crys) return; M.ess -= c.ess; M.crys -= c.crys; C[k] = 1; P[k] = (P[k] || 0) + 1; banner(c.em + ' ' + c.n + ' 제작!', '보유 ' + P[k] + '장'); sfx('hatch'); save(); keepScroll(openSmith); });
   B.querySelectorAll('button[data-salvu]').forEach(b => b.onclick = () => { if (!salvU){ salvU = true; keepScroll(openSmith); return; } salvU = false; let n = 0; const mt = {};
     P.bag = P.bag.filter(it => { if (!it.lock){ const s = salvageOf(it); for (const k in s){ M[k] += s[k]; mt[k] = (mt[k] || 0) + s[k]; } n++; return false; } return true; });
     toast('🔨 장비 ' + n + '개 분해 · ' + matTxt(mt)); daily('salv', n); if (P.q.acc && Q().type === 'salv'){ P.q.c += n; if (qDone()) toast('📜 퀘스트 완료! 수호천사 세라에게'); } sfx('boom'); save(); keepScroll(openSmith); });
@@ -2747,11 +2754,11 @@ function openDaily(){
   dailyCheck(); const D = P.daily;
   let h = '<div class="note" style="margin-bottom:2cqw">매일 자정에 새 퀘스트 3개 · 하나마다 💠 희망코인 ' + DAILY_COIN + ' · 💰' + fmt(dailyGold()) + ' · 📜1<br>세 개 모두 끝내면 보너스 💠 ' + DAILY_BONUS + ' · 🍖2</div>';
   D.list.forEach((q, i) => { const done = q.c >= q.n; h += '<div class="row"' + (q.got ? ' style="opacity:.5"' : done ? ' style="border-color:#7aff7a"' : '') + '><div class="ic">' + (q.got ? '✅' : '📅') + '</div><div class="tx">' + q.t + '<small>' + Math.min(q.c, q.n) + ' / ' + q.n + '</small></div><button class="btn gold" data-d="' + i + '"' + (done && !q.got ? '' : ' disabled') + '>' + (q.got ? '받음' : '받기') + '</button></div>'; });
-  const all = D.list.every(q => q.got); h += '<button class="btn gold big" id="dBon"' + (all && !D.bonus ? '' : ' disabled') + '>' + (D.bonus ? '✅ 오늘 보너스 받음' : '🎁 모두 완료 보너스 💠' + DAILY_BONUS) + '</button>';
+  const all = D.list.every(q => q.got); h += '<button class="btn gold big" id="dBon"' + (all && !D.bonus ? '' : ' disabled') + '>' + (D.bonus ? '✅ 오늘 보너스 받음' : '🎁 모두 완료 보너스 💠' + DAILY_BONUS + ' + 🍀1') + '</button>';
   h += '<div class="note" style="text-align:center;margin-top:2cqw">연속 완료 ' + ((P.stat && P.stat.days) || 0) + '일</div>';
   modal('📅 일일 퀘스트', h);
   $('modB').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const q = D.list[+b.dataset.d]; if (q.got || q.c < q.n) return; q.got = true; P.coin = (P.coin || 0) + DAILY_COIN; P.gold += dailyGold(); P.scrolls = (P.scrolls || 0) + 1; sfx('coin'); toast('💠 +' + DAILY_COIN); save(); openDaily(); });
-  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + DAILY_BONUS; P.food = (P.food || 0) + 2; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', '💠 희망코인 +' + DAILY_BONUS); save(); openDaily(); };
+  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + DAILY_BONUS; P.food = (P.food || 0) + 2; P.luck = (P.luck || 0) + 1; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', '💠 희망코인 +' + DAILY_BONUS + ' · 🍀 행운의 주문서 1'); save(); openDaily(); };
 }
 
 // =================== 업적 ===================
@@ -3204,7 +3211,7 @@ function riftWin(m){ const R = MAP.rift; if (R.tower) return towerWin(m, R); R.d
   for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), P.cls, lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
   if (Math.random() < Math.min(1, 0.35 + R.t * 0.02)) dropItem(m.x, m.y + 30, setItem(lv + 2));
   if (R.t >= 20 && Math.random() < 0.3) dropItem(m.x + 40, m.y + 30, setItem(lv + 2));
-  dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll');
+  dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll'); if (Math.random() < 0.02 + R.t * 0.001) dropMisc(m.x - 40, m.y + 20, 'luck'); if (Math.random() < 0.01) dropMisc(m.x + 60, m.y + 20, 'prot');
   const tt = Math.ceil(R.time); banner('🌀 균열 ' + R.t + '단계 돌파!', '남은 시간 ' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + (step === 2 ? ' · 빨라서 두 단계 위가 열렸어요' : '') + (R.t > prev ? ' · 최고 기록!' : '')); flashScreen('rgba(200,150,255,.5)'); sfx('lvl'); save(); }
 // =================== 균열의 축복 (뱀파이어 서바이벌식 3장 중 1장) ===================
 // 진행 25·50·75%에서 3장 중 하나 · 같은 축복을 또 고르면 강해짐 (최대 3) · 균열이 끝나면 사라짐
