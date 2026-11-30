@@ -71,6 +71,8 @@
   .pb b{position:absolute;right:.4cqw;bottom:0;font-weight:400;font-size:2.5cqw;text-shadow:0 1px 0 #000,0 0 3px #000}
   #autoB{position:absolute;left:2.4cqw;bottom:39.5cqw;z-index:6;font-size:3cqw;padding:1.6cqw 3cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000}
   #ctrB{position:absolute;left:2.4cqw;bottom:48cqw;z-index:6;font-size:2.7cqw;padding:1.2cqw 2.4cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
+  #skAB{position:absolute;left:25cqw;bottom:48cqw;z-index:6;font-size:2.7cqw;padding:1.2cqw 2.4cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
+  #skAB.on{border-color:#c8a0ff;color:#f0e0ff;background:linear-gradient(180deg,#3a2060,#140828)}
   #ctrB.on{border-color:#7ac8ff;color:#d8f0ff;background:linear-gradient(180deg,#1a3a5a,#081828)}
   #autoB.on{background:linear-gradient(180deg,#c8701a,#5a2a04);border-color:#ffc060;color:#fff;box-shadow:0 0 0 1.5px #000,0 0 14px rgba(255,140,30,.7)}
   #acts{position:absolute;right:2.4cqw;bottom:2.4cqw;width:46cqw;height:46cqw;z-index:6;pointer-events:none}
@@ -222,6 +224,7 @@
   </div>
 
   <button id="ctrB" class="on">🛡 반격 켜짐</button>
+  <button id="skAB" class="on">✨ 스킬 자동 켜짐</button>
   <button id="autoB">⚔ 자동 사냥</button>
   <div id="pots"><button class="pb" id="pHp"><canvas width="16" height="16"></canvas><b id="nHp">0</b></button><button class="pb" id="pMp"><canvas width="16" height="16"></canvas><b id="nMp">0</b></button></div>
   <div class="orb" id="hpO"><i></i><b></b></div>
@@ -251,7 +254,7 @@
     <input id="nick" maxlength="8" placeholder="모험가 이름 (2~8글자)" autocomplete="off">
     <button id="startB">어둠 속으로</button>
     <button id="contB" class="hide">이어하기</button>
-    <div id="ver">시험판 · 1130-8 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-9 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -538,7 +541,7 @@ const SK = {
   frost:{ em:'❄', n:'얼음 폭풍', lv:3, mp:20, cd:7, auto:'atk', d:'넓은 범위 공격력 {m} (냉기) + 3초 둔화', fx:[{a:'tgt', m:1.9, r:250, el:'frost', slow:3, v:'ice'}] },
   bolt:{ em:'⚡', n:'연쇄 번개', lv:7, mp:24, cd:9, auto:'atk', d:'적 8마리에게 튕기는 번개 공격력 {m} (번개)', fx:[{a:'chain', m:2.2, n:8, el:'shock'}] },
   meteorS:{ em:'☄', n:'운석 낙하', lv:12, mp:30, cd:11, auto:'atk', d:'잠시 뒤 운석이 떨어져 공격력 {m} (화염)', fx:[{a:'tgt', m:4.0, r:220, el:'fire', v:'meteor'}] },
-  flameWall:{ em:'🔥', n:'화염 지대', lv:20, mp:24, cd:10, auto:'atk', d:'대상 지점을 불태워 4초간 총 공격력 {d} (화염)', fx:[{a:'tgt', m:0.3, r:220, el:'fire', dot:2.8, dt:4, v:'boom'}] },
+  flameWall:{ em:'🔥', n:'화염 지대', lv:20, mp:24, cd:10, auto:'atk', d:'대상 지점을 불태워 4초간 총 공격력 {d} (화염)', fx:[{a:'tgt', m:0.3, r:220, el:'fire', dot:2.8, dt:4, zone:true, v:'boom'}] },
   frostNova:{ em:'💠', n:'서리 고리', lv:30, mp:26, cd:12, auto:'atk', d:'주변 공격력 {m} (냉기) + 1.5초 빙결', fx:[{a:'self', m:1.8, r:300, el:'frost', stun:1.5, v:'ring'}] },
   blizzard:{ em:'🌨', n:'눈보라', lv:45, mp:36, cd:13, auto:'atk', d:'6번 쏟아지는 눈보라 회당 공격력 {m} (냉기) + 둔화', fx:[{a:'tgt', m:1.1, r:270, el:'frost', slow:2, rep:6, gap:0.5, v:'ice'}] },
   armageddon:{ em:'🌋', n:'종말의 운석', lv:52, mp:44, cd:18, auto:'atk', d:'운석 7개 · 각각 공격력 {m} (화염)', fx:[{a:'meteors', m:2.6, n:7, r:170, el:'fire'}] },
@@ -566,13 +569,13 @@ const SK = {
   clone:{ em:'👥', n:'분신', lv:30, mp:24, cd:18, auto:'buff', bk:'twinB', d:'8초간 기본 공격이 두 번', fx:[{a:'buff', k:'twinB', t:8}] },
   lotus:{ em:'🪷', n:'죽음의 연꽃', lv:45, mp:32, cd:11, auto:'atk', d:'주변 4번 회전 베기 회당 공격력 {m}', fx:[{a:'self', m:1.5, r:260, rep:4, gap:0.25, v:'whirl'}] },
   assassinate:{ em:'⚔', n:'암살', lv:52, mp:30, cd:12, auto:'atk', d:'대상에게 순간이동해 공격력 {m} · 반드시 치명타', fx:[{a:'dash', m:7.0, r:0, crit:true}] },
-  venom:{ em:'🐍', n:'맹독 바르기', lv:20, mp:18, cd:18, auto:'buff', bk:'venom', d:'10초간 기본 공격마다 4초간 독 {d}', fx:[{a:'buff', k:'venom', t:10, dot:1.0}] },
-  toxicCloud:{ em:'☁', n:'독구름', lv:30, mp:24, cd:10, auto:'atk', d:'범위에 5초간 독 총 공격력 {d}', fx:[{a:'tgt', m:0.3, r:250, dot:3.0, dt:5, v:'boom'}] },
-  plague:{ em:'🦠', n:'역병 폭발', lv:45, mp:32, cd:12, auto:'atk', d:'범위 공격력 {m} + 5초간 독 {d}', fx:[{a:'tgt', m:2.0, r:300, dot:3.0, dt:5, v:'boom'}] },
+  venom:{ em:'🐍', n:'맹독 바르기', lv:20, mp:18, cd:18, auto:'buff', bk:'venom', d:'10초간 기본 공격마다 4초간 독 {d} · 주변 적에게도 독이 퍼져요', fx:[{a:'buff', k:'venom', t:10, dot:1.0}] },
+  toxicCloud:{ em:'☁', n:'독구름', lv:30, mp:24, cd:10, auto:'atk', d:'범위에 5초간 독 총 공격력 {d}', fx:[{a:'tgt', m:0.3, r:250, dot:3.0, dt:5, zone:true, v:'boom'}] },
+  plague:{ em:'🦠', n:'역병 폭발', lv:45, mp:32, cd:12, auto:'atk', d:'범위 공격력 {m} + 5초간 독 {d}', fx:[{a:'tgt', m:2.0, r:300, dot:3.0, dt:5, zone:true, v:'boom'}] },
   viper:{ em:'🐉', n:'독사의 일격', lv:52, mp:26, cd:8, auto:'atk', d:'대상에게 공격력 {m} + 맹독 {d}', fx:[{a:'single', m:3.0, dot:6.0, dt:5}] },
   smite:{ em:'🔨', n:'신성한 강타', lv:1, mp:10, cd:3.5, auto:'atk', d:'앞쪽 공격력 {m} (신성)', fx:[{a:'front', m:2.5, r:220, el:'arcane'}] },
   healS:{ em:'💖', n:'치유의 빛', lv:4, mp:20, cd:10, auto:'heal', d:'체력 30% 회복', fx:[{a:'heal', p:0.3}] },
-  consecrate:{ em:'✝', n:'축성', lv:8, mp:22, cd:12, auto:'atk', d:'주변을 축성해 5초간 총 공격력 {d} (신성)', fx:[{a:'self', m:0.4, r:270, el:'arcane', dot:3.8, dt:5, v:'ring'}] },
+  consecrate:{ em:'✝', n:'축성', lv:8, mp:22, cd:12, auto:'atk', d:'주변을 축성해 5초간 총 공격력 {d} (신성)', fx:[{a:'self', m:0.4, r:270, el:'arcane', dot:3.8, dt:5, zone:true, v:'ring'}] },
   hammerThrow:{ em:'🪃', n:'망치 투척', lv:12, mp:16, cd:7, auto:'atk', d:'망치를 던져 범위 공격력 {m} + 1.5초 기절', fx:[{a:'proj', m:2.8, aoe:110, kind:'orb', el:'phys', stun:1.5}] },
   holyArmor:{ em:'🛡', n:'신성 갑옷', lv:20, mp:22, cd:18, auto:'guard', d:'8초간 받는 피해 -50% · 체력 20% 보호막', fx:[{a:'buff', k:'guard', t:8}, {a:'shield', p:0.2}] },
   retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:3.5, r:270, el:'arcane', stun:1, v:'ring'}] },
@@ -948,7 +951,7 @@ const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0
 function enterZone(i, fl){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0; k < 8; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner(Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~'); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
-function afterEnter(){ if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
+function afterEnter(){ zones = []; if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
   $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? '심연의 균열 ' + MAP.rift.t + '단계' : MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
 
 // =================== 전투 ===================
@@ -968,7 +971,7 @@ function hitMob(m, mult, o){
   if (o.dot){ m.dots = m.dots || []; if (m.dots.length < 6) m.dots.push({ dps: ST.atk * o.dot.m / o.dot.t, t:o.dot.t, el:o.dot.el || el }); }
   if (o.leech) P.hp = Math.min(ST.maxHp, P.hp + v * o.leech);
   m.hp -= v; m.hit = 1; m.aggro = true; if (o.slow) m.slow = o.slow;
-  num(m.x + rnd(-24, 24), m.y - mobH(m) - 10, v, col, r.crit); sfx(r.crit ? 'crit' : 'hit');
+  num(m.x + rnd(-24, 24), m.y - mobH(m) - 10, v, o.quiet && !r.crit ? '#b8ff5a' : col, r.crit, o.quiet); if (!o.quiet) sfx(r.crit ? 'crit' : 'hit');
   if (r.crit) shake = Math.max(shake, 4);
   if (ST.L.vamp) P.hp = Math.min(ST.maxHp, P.hp + v * 0.04);
   if (r.crit && ST.L.chain && !o.chained){ let from = m, hitS = new Set([m]); for (let k = 0; k < 3; k++){ const t = nearestMob(from.x, from.y, 300, q => !hitS.has(q)); if (!t) break; hitS.add(t); addFx({ k:'bolt', x:from.x, y:from.y - 40, x2:t.x, y2:t.y - 40, life:0.25 }); hitMob(t, 1.5, { chained:true, noElem:true, el:'shock' }); from = t; } }
@@ -1080,8 +1083,11 @@ function castFx(S, sl, tg, id){
 }
 function aoeAt(x, y, r, m, o, yk){ for (const mm of mobs) if (!mm.dead && Math.hypot(mm.x - x, (mm.y - y) * (yk || 1)) < r + mm.r) hitMob(mm, m, o); }
 const elCol = el => el === 'fire' ? '255,140,40' : el === 'frost' ? '150,220,255' : el === 'shock' ? '255,240,120' : el === 'arcane' ? '255,230,160' : '255,200,140';
+let zones = [];
 function doFx(f, m, o, tg, tx, ty){
   const a = f.a, alive = tg && !tg.dead;
+  // 지속 장판: 범위에 남아서 0.5초마다 안에 있는 모든 적에게 피해 (나중에 들어온 적도)
+  if (f.zone && o.dot){ zones.push({ x: a === 'self' ? P.x : tx, y: a === 'self' ? P.y : ty, r:f.r, el:o.el, dotc: f.el ? null : 'poison', t:o.dot.t, life:o.dot.t, pm:o.dot.m / o.dot.t * 0.5, tk:0 }); o = Object.assign({}, o, { dot:null }); }
   if (a === 'self'){ if (f.v === 'whirl') addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); else addFx({ k:'ring', x:P.x, y:P.y - 20, r0:20, r1:f.r, life:0.45, c:elCol(o.el) }); burst(P.x, P.y - 20, 16, '#' + 'ffd8a0'); aoeAt(P.x, P.y, f.r, m, o); shake = Math.max(shake, 8); sfx(f.v === 'whirl' ? 'swing' : 'magic'); }
   else if (a === 'front'){ const cx2 = P.x + (P.face || 1) * f.r * 0.5; addFx({ k:'ring', x:cx2, y:P.y, r0:20, r1:f.r, life:0.4, c:elCol(o.el) }); addFx({ k:'slash', x:cx2, y:P.y - 40, life:0.22, dir:P.face || 1, big:true }); burst(cx2, P.y, 26, '#c8a070'); aoeAt(cx2, P.y, f.r, m, o, 1.3); shake = Math.max(shake, 10); sfx('boom'); }
   else if (a === 'tgt'){ const hit = () => { aoeAt(tx, ty, f.r, m, o, 1.2); shake = Math.max(shake, 8); };
@@ -1112,7 +1118,7 @@ function basicAttack(m){
   P.kick = 1; P.swing = 1; P.face = m.x >= P.x ? 1 : -1; const twice = (ST.L.twin && Math.random() < 0.25) || P.buff.twinB > 0;
   const once = () => {
     if (P.cls === 'knight'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.18, dir:P.face }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.6); sfx('swing'); }
-    else if (P.cls === 'assassin'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.14, dir:P.face }); hitMob(m, 1, P.buff.venom > 0 ? { dot:{ m:P.venomK || 1, t:4, el:'phys' } } : {}); sfx('swing'); }
+    else if (P.cls === 'assassin'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.14, dir:P.face }); hitMob(m, 1, P.buff.venom > 0 ? { dot:{ m:P.venomK || 1, t:4, el:'phys' } } : {}); if (P.buff.venom > 0) for (const o2 of mobs) if (o2 !== m && !o2.dead && Math.hypot(o2.x - m.x, o2.y - m.y) < 130) hitMob(o2, 0.3, { dot:{ m:(P.venomK || 1) * 0.6, t:4, el:'phys' }, quiet:true }); sfx('swing'); }
     else if (P.cls === 'cleric'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.2, dir:P.face, big:true }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.65); sfx('swing'); }
     else if (P.cls === 'wizard') shoot({ x:P.x + P.face*28, y:P.y - 96, tg:m, sp:900, kind:'orb', mult:1, aoe:95 });
     else shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1 });
@@ -1177,6 +1183,8 @@ function update(dt){
     const jd = joyDir(); let goal = jd ? { x:P.x + jd.x * 140, y:P.y + jd.y * 140, joy:true } : (tapMove || null);
     // 자동 사냥: 전리품 먼저 줍고, 없으면 가까운 몬스터
     if (autoOn && !jd && !tapMove && !town){
+      // 멀리 있는 목표로 가는 길에 쫓아와 때리는 몬스터가 있으면 그놈부터
+      if (P.target && !P.target.dead && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
       if (!P.target || P.target.dead){ const okD = d => !d.skip && d.z < 4 && walkDist(d.x, d.y) >= 0 && walkDist(d.x, d.y) <= 12; const d = drops.find(d => d.kind === 'item' && !d.full && okD(d)) || drops.find(d => d.kind !== 'item' && okD(d));
         if (d && !nearestMob(P.x, P.y, 200)){ goal = { x:d.x, y:d.y }; autoDrop = d; } else { autoDrop = null; P.target = autoTarget(); } } }
     if (P.target && P.target.dead) P.target = null;
@@ -1184,13 +1192,15 @@ function update(dt){
       const m = P.target, d = Math.hypot(m.x - P.x, m.y - P.y);
       if (d > ST.range + m.r * 0.5) goal = { x:m.x, y:m.y };
       else { goal = null; tapMove = null; if (P.atkT <= 0){ basicAttack(m); P.atkT = ST.aspd; } }
-      if (autoOn) for (let i = 0; i < 4; i++){ const id = P.deck[i]; if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? 400 : 120;
-        const ok = S.auto === 'atk' ? d < ST.range + far : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : false; if (ok){ useSkill(i); break; } }
     }
     if (goal && !goal.joy) goal = steer(goal, dt);
     if (goal){ const dx = goal.x - P.x, dy = goal.y - P.y, d = Math.hypot(dx, dy);
       if (d > 8){ const s = Math.min(d, ST.spd * dt * (goal.joy ? Math.min(1, Math.hypot(jd.x, jd.y) * 1.2) : 1)); moveEnt(P, dx/d*s, dy/d*s, 18); if (Math.abs(dx) > 4) P.face = dx >= 0 ? 1 : -1; P.run = true; } else { if (tapMove) tapMove = null; P.run = false; }
     } else P.run = false;
+    // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
+    if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
+      for (let i = 0; i < 4; i++){ const id = P.deck[i]; if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120;
+        const ok = S.auto === 'atk' ? d < ST.range + far : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ if (P.target){ P.target.noReach = T + 8; P.target = null; } else if (autoDrop){ autoDrop.skip = true; autoDrop = null; } pathC = null; } stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
@@ -1263,6 +1273,9 @@ function update(dt){
   // NPC
   nearNpc = null; if (town) for (const n of NPCS) if (Math.hypot(n.c*TS - P.x, n.r*TS - P.y) < 140) nearNpc = n;
   if (pendingNpc && Math.hypot(pendingNpc.c*TS - P.x, (pendingNpc.r*TS + 60) - P.y) < 40){ const n = pendingNpc; pendingNpc = null; openNpc(n); }
+  for (const z of zones){ z.t -= dt; z.tk -= dt; if (z.tk <= 0){ z.tk = 0.5; for (const mm of mobs) if (!mm.dead && Math.hypot(mm.x - z.x, (mm.y - z.y) * 1.2) < z.r + mm.r) hitMob(mm, z.pm, { el:z.el, noElem:true, quiet:true }); }
+    if (Math.random() < dt * 12){ const a2 = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * z.r; fx.push({ k:'p', x:z.x + Math.cos(a2) * rr, y:z.y + Math.sin(a2) * rr * 0.5, vx:0, vy:-rnd(30, 70), ng:true, t:0, life:rnd(0.4, 0.8), c: z.dotc ? '#a8ff5a' : z.el === 'fire' ? '#ffa040' : '#fff0b0', r:rnd(2, 4) }); } }
+  zones = zones.filter(z => z.t > 0);
   mercUpdate(dt); auraTick(dt); achTick(dt); if (!town) floorTick(dt);
   saveT += dt; if (saveT > 12){ saveT = 0; save(); dailyCheck(); }
 }
@@ -1342,6 +1355,8 @@ function render(dt){
   if (MAP.exit){ const e = MAP.exit; spr(MAP.town ? 'floor_stairs' : 'floor_ladder', e.x, e.y + 32);
     cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(190,140,255,.6)', 'rgba(120,60,255,0)'), e.x, e.y, 76 + Math.sin(T*3)*6); cx.restore();
     label(MAP.town ? '▼ 던전 입구' : '▲ 성채로 귀환', e.x, e.y - 50, '#d8c0ff', 20); }
+  // 지속 장판
+  for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); cx.restore(); }
   // 경고 원
   for (const f of fx) if (f.k === 'warn'){ const k = f.t / f.life; cx.fillStyle = 'rgba(200,20,20,' + (0.12 + k*0.22) + ')'; cx.strokeStyle = 'rgba(255,60,60,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(f.x, f.y, f.r, f.r*0.5, 0, 0, Math.PI*2); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(255,40,40,.3)'; cx.beginPath(); cx.ellipse(f.x, f.y, f.r*k, f.r*0.5*k, 0, 0, Math.PI*2); cx.fill(); }
   // 바닥 물건
@@ -1552,7 +1567,8 @@ function drink(k){
 $('pHp').onclick = () => drink('hp'); $('pMp').onclick = () => drink('mp');
 function setAuto(on){ autoOn = on; $('autoB').classList.toggle('on', on); $('autoB').textContent = on ? '⚔ 자동 사냥 중' : '⚔ 자동 사냥'; if (on && MAP && MAP.town) toast('던전에서 켜져요 · 아래쪽 던전 입구로'); }
 $('autoB').onclick = () => setAuto(!autoOn);
-function ctrDraw(){ const on = P ? (P.counter ?? true) : true; $('ctrB').classList.toggle('on', on); $('ctrB').textContent = on ? '🛡 반격 켜짐' : '🛡 반격 꺼짐'; }
+function ctrDraw(){ const on = P ? (P.counter ?? true) : true; $('ctrB').classList.toggle('on', on); $('ctrB').textContent = on ? '🛡 반격 켜짐' : '🛡 반격 꺼짐'; const sk = P ? (P.autoSk ?? true) : true; $('skAB').classList.toggle('on', sk); $('skAB').textContent = sk ? '✨ 스킬 자동 켜짐' : '✨ 스킬 자동 꺼짐'; }
+$('skAB').onclick = () => { P.autoSk = !(P.autoSk ?? true); ctrDraw(); toast(P.autoSk ? '✨ 조이스틱으로 움직여도 스킬을 알아서 써요' : '✨ 스킬은 직접 누를 때만 나가요 (자동 사냥 중엔 자동)'); save(); };
 $('ctrB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); toast(P.counter ? '🛡 맞으면 자동으로 반격해요' : '🛡 반격을 껐어요 · 맞아도 가만히 있어요'); save(); };
 $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
 addEventListener('keydown', e => { if (!P) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
@@ -2019,6 +2035,7 @@ $('qTrack').onclick = autoQuest;
 function autoTarget(){
   const ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0;
   const best = f => { let b = null, bd = 1e9; for (const m of mobs){ if (!ok(m) || (f && !f(m))) continue; const d = walkDist(m.x, m.y); if (d < bd){ bd = d; b = m; } } return b; };
+  { const near = best(m => m.st === 'chase' && !m.treasure && Math.hypot(m.x - P.x, m.y - P.y) < 260); if (near) return near; }
   const boss = mobs.find(m => m.boss && ok(m)); if (boss && (MAP.rift || P.lv >= boss.lv - 3)) return boss; if (boss && questBossOn && !P.bossWarn){ P.bossWarn = 1; toast('💀 ' + boss.n + ' Lv.' + boss.lv + ' · Lv.' + (boss.lv - 3) + '부터 자동으로 도전해요. 그 전엔 주변 몬스터를 사냥해요'); }
   if (questMob){ const t = best(m => m.n.replace('정예 ', '') === questMob); if (t) return t; }
   if (questEliteOn){ const t = best(m => m.elite && walkDist(m.x, m.y) <= 40); if (t) return t; }
