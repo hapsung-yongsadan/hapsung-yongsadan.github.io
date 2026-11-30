@@ -284,7 +284,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-17 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-18 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1166,7 +1166,7 @@ function doFx(f, m, o, tg, tx, ty){
       const nx = nearestMob(cur.x, cur.y, 420, mm => !hs.has(mm)) || (q > 0 ? nearestMob(cur.x, cur.y, 420, mm => mm !== cur) : null); setTimeout(() => step(nx, to, q + 1), 65); };
     step(tg, { x:P.x + (P.face || 1) * 20, y:P.y - 90 }, 0); }
   else if (a === 'blink'){ const jd = joyDir(), near = nearestMob(P.x, P.y, 160); let dx, dy;
-    if (jd){ dx = jd.x; dy = jd.y; } else if (autoOn && P.hp < ST.maxHp * 0.35 && near){ dx = P.x - near.x; dy = P.y - near.y; } else if (tg && !tg.dead){ dx = tg.x - P.x; dy = tg.y - P.y; } else { dx = P.face || 1; dy = 0; }
+    if (jd){ dx = jd.x; dy = jd.y; } else if (autoOn && near && teleDanger()){ let sx = 0, sy = 0; for (const o of mobs) if (!o.dead && Math.hypot(o.x - P.x, o.y - P.y) < 220){ sx += o.x - P.x; sy += o.y - P.y; } dx = -sx || P.x - near.x; dy = -sy || P.y - near.y; } else if (tg && !tg.dead){ dx = tg.x - P.x; dy = tg.y - P.y; } else { dx = P.face || 1; dy = 0; }
     const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl; let bx = P.x, by = P.y;
     for (let d = 16; d <= f.r; d += 16){ const x = P.x + dx * d, y = P.y + dy * d; if (walk(x - 19, y) && walk(x + 19, y) && walk(x, y - 10) && walk(x, y + 10)){ bx = x; by = y; } else if (d > 64) break; }
     if (tg && !tg.dead && !jd && Math.hypot(tg.x - bx, tg.y - by) < ST.range * 0.5){ const k2 = Math.max(0, Math.hypot(tg.x - P.x, tg.y - P.y) - ST.range * 0.7) / (Math.hypot(tg.x - P.x, tg.y - P.y) || 1); bx = P.x + (tg.x - P.x) * k2; by = P.y + (tg.y - P.y) * k2; if (!walk(bx, by)){ bx = P.x; by = P.y; } }
@@ -1285,7 +1285,7 @@ function update(dt){
     // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
     if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
       for (let i = 0; i < 4; i++){ const id = P.deck[i]; if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120, selfR = (S.fx.find(f => (f.a === 'self' || f.a === 'nova') && f.m >= 0.5) || {}).r;
-        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, P.skl[id], tg, d) : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 260 && d < 900) || (P.hp < ST.maxHp * 0.35 && !!nearestMob(P.x, P.y, 150))) : false; if (ok){ useSkill(i); break; } } }
+        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, P.skl[id], tg, d) : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ if (P.target){ P.target.noReach = T + 8; P.target = null; } else if (autoDrop){ autoDrop.skip = true; autoDrop = null; } pathC = null; } stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
@@ -2398,6 +2398,9 @@ const CONV = [
   { k:'sreset', n:'기술 초기화', d:'기술 점수를 모두 돌려받아요', p:300 }, { k:'preset', n:'능력치 초기화', d:'능력치 점수를 모두 돌려받아요', p:300 },
 ];
 let coinTab = 'cos';
+// 텔레포트 자동 사용: 체력이 절반 아래인데 몹이 붙었거나, 원거리 직업이 6마리 이상에게 둘러싸였을 때 빠져나감
+function teleDanger(){ let n = 0; for (const o of mobs) if (!o.dead && Math.hypot(o.x - P.x, o.y - P.y) < 140) n++;
+  return (P.hp < ST.maxHp * 0.5 && n > 0) || (!CLASSES[P.cls].melee && n >= 6); }
 // 희망 패키지: 30일 동안 어디서나 상점·대장간·감정·사육사 + 귀환/복귀 포탈
 const packOn = () => !!P && (P.pack || 0) > Date.now();
 const packLeft = () => { const ms = (P.pack || 0) - Date.now(), d = Math.floor(ms / 86400000), hh = Math.floor(ms % 86400000 / 3600000); return d > 0 ? d + '일 ' + hh + '시간' : hh + '시간'; };
