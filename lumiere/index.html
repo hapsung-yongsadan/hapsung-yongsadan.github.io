@@ -284,7 +284,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-18 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-19 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2234,7 +2234,7 @@ addEventListener('visibilitychange', () => { if (document.hidden){ save(true); c
 addEventListener('pagehide', () => { save(true); cloudSave(true); });
 // =================== 서버 저장 (Firebase 'lumi_saves' · 계정 코드 = 문서 이름) ===================
 // 합성용사단과 같은 Firebase 프로젝트, 별도 컬렉션. 익명 로그인 후 계정 코드 문서에 저장 데이터를 통째로 보관
-const LUMI_FB = { key:'', project:'' };   // 루미에르 전용 Firebase (apiKey · projectId)
+const LUMI_FB = { key:'AIzaSyAT7VjVU2eVa_Hi6IzVueVNf8ViCEjN8ic', project:'lumiere-online-e0a53' };   // 루미에르 전용 Firebase (apiKey · projectId)
 const FB_KEY = LUMI_FB.key, FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + LUMI_FB.project + '/databases/(default)/documents', FB_ON = () => !!(LUMI_FB.key && LUMI_FB.project);
 let fbAuth = null; try { fbAuth = JSON.parse(lsGet('lumi_auth2') || 'null'); } catch(e){}
 async function fbToken(){
