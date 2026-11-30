@@ -61,6 +61,14 @@
   #chatT b{font-weight:400;color:#ffd88a !important;margin-right:1cqw}
   #chatT .cs{color:#9ad8ff}
   #chatT .old{opacity:.55}
+  #featC{position:absolute;left:4cqw;right:4cqw;top:44cqw;z-index:30;display:flex;gap:2.4cqw;align-items:center;padding:2.6cqw 3cqw;border-radius:10px;background:linear-gradient(180deg,rgba(40,28,14,.97),rgba(16,10,6,.97));border:2px solid #c8963a;box-shadow:0 0 0 2px #000,0 6px 24px rgba(0,0,0,.7);animation:featIn .35s ease-out}
+  #featC .fi{font-size:9cqw}
+  #featC .ft{flex:1;display:flex;flex-direction:column;gap:.8cqw}
+  #featC .ft b{font-weight:400;color:#ffd88a;font-size:3.8cqw}
+  #featC .ft span{font-size:3.1cqw;color:#d8ccb4;line-height:1.4}
+  #featC .fb{display:flex;flex-direction:column;gap:1.2cqw}
+  #featC .fb .btn{font-size:3cqw;padding:1.4cqw 3cqw}
+  @keyframes featIn{from{transform:translateY(-4cqw);opacity:0}to{transform:none;opacity:1}}
   .moreG{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
   .moreG button{position:relative;padding:3cqw 1cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;font-size:7cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;color:#efe6d6}
   .moreG button small{font-size:3cqw;color:#cbb892}
@@ -2154,7 +2162,8 @@ const MORE = [
   { id:'soc', em:'🏆', n:'랭킹·채팅', go:() => openSocial() },
   { id:'coin', em:'💠', n:'희망상점', go:() => openCoinShop() },
   { id:'pack', em:'🧳', n:'원격 상점', go:() => openPack(), show:() => packOn() },
-  { id:'att', em:'📅', n:'출석부', go:() => typeof openAttend === 'function' && openAttend(), dot:() => typeof attendReady === 'function' && attendReady() ? '!' : '' },
+  { id:'att', em:'📅', n:'출석부', go:() => openAttend(), dot:() => attendReady() ? '!' : '' },
+  { id:'adbox', em:'🎁', n:'보급 상자', go:() => openAdBox(), dot:() => P && P.lv >= 5 && adLeft() > 0 ? '' : '' },
   { id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
   { id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
   { id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
@@ -2503,6 +2512,56 @@ function trackQuest(){
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); el.classList.toggle('done', done || !P.q.acc);
 }
 
+
+// =================== 광고 보상 자리 (출시 때 AdMob 연결 · 지금은 무료) ===================
+// window.LumiAds.show(kind) 가 Promise<boolean>을 돌려주면 진짜 광고, 없으면 시험판이라 바로 보상
+const AD_DAY = 6;   // 광고 보상 하루 최대 횟수 (종류 합계)
+function adLeft(){ const a = P.ad || (P.ad = { d:'', n:0 }); if (a.d !== today()){ a.d = today(); a.n = 0; } return AD_DAY - a.n; }
+async function watchAd(kind, give){ if (adLeft() <= 0){ toast('오늘 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
+  let ok = true; if (window.LumiAds && LumiAds.show){ try { ok = await LumiAds.show(kind); } catch(e){ ok = false; } }
+  else { toast('📺 시험판이라 광고 없이 바로 드려요'); await new Promise(r => setTimeout(r, 500)); }
+  if (!ok){ toast('광고를 끝까지 보지 못했어요'); return; } P.ad.n++; give(); save(); }
+const adBtn = (id, label) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft() > 0 ? '' : ' disabled') + '>📺 ' + label + ' <small style="opacity:.7">(오늘 ' + adLeft() + '번 남음)</small></button>';
+function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_DAY + '번 (출석·방치 2배와 합쳐서)</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기'));
+  if ($('adBox')) $('adBox').onclick = () => watchAd('box', () => { P.food = (P.food || 0) + 15; P.gold += adGold(); P.scrolls = (P.scrolls || 0) + 3; const lk = Math.random() < 0.2; if (lk) P.luck = (P.luck || 0) + 1; banner('🎁 보급 상자', '먹이 15 · 골드 ' + fmt(adGold()) + ' · 주문서 3' + (lk ? ' · 🍀 행운 1' : '')); sfx('drop3'); openAdBox(); }); }
+const adGold = () => Math.round(200 + P.lv * P.lv * 4);
+
+// =================== 출석부 (28일 순환) ===================
+const ATT = [ { em:'💰', n:'골드', g:p => ({ gold: Math.round(500 + p.lv * p.lv * 6) }) }, { em:'🍖', n:'먹이 30', g:() => ({ food:30 }) }, { em:'📜', n:'감정 주문서 10', g:() => ({ scrolls:10 }) },
+  { em:'💠', n:'희망코인 30', g:() => ({ coin:30 }) }, { em:'💎', n:'빛의 결정 20', g:() => ({ crys:20 }) }, { em:'🍀', n:'행운 주문서 1', g:() => ({ luck:1 }) }, { em:'💠', n:'희망코인 100 + 🛡 1', g:() => ({ coin:100, prot:1 }) } ];
+const attOf = n => n % 28 === 27 ? { em:'👑', n:'희망코인 300 + 🍀 3', g:() => ({ coin:300, luck:3 }) } : n % 14 === 13 ? { em:'✨', n:'희망코인 150 + 🛡 2', g:() => ({ coin:150, prot:2 }) } : ATT[n % 7];
+const attendReady = () => !!(P && (P.att || {}).d !== today());
+function attGive(g, mul){ for (const k in g){ const v = g[k] * mul; if (k === 'gold') P.gold += v; else if (k === 'coin') P.coin = (P.coin || 0) + v; else if (k === 'crys'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.crys += v; } else P[k] = (P[k] || 0) + v; } }
+function openAttend(){ const A = P.att || (P.att = { d:'', n:0 }), ready = attendReady(), cur = A.n % 28;
+  let h = '<div class="note" style="text-align:center;margin-bottom:2cqw">하루에 한 번 · 28일마다 처음부터 · 7일째·14일째·28일째에 큰 보상</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1.2cqw">';
+  for (let i = 0; i < 28; i++){ const R = attOf(i), done = i < cur, now = i === cur && ready;
+    h += '<div style="aspect-ratio:1;border-radius:6px;border:2px solid ' + (now ? '#ffd060' : done ? '#3a5a2a' : '#4a3a22') + ';background:' + (done ? 'rgba(60,120,40,.25)' : 'rgba(0,0,0,.35)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:4.4cqw;position:relative' + (now ? ';box-shadow:0 0 10px rgba(255,210,90,.6)' : '') + '">' + (done ? '✔' : R.em) + '<small style="font-size:2.2cqw;color:#a89878">' + (i + 1) + '일</small></div>'; }
+  h += '</div><div class="row" style="display:block;text-align:center;margin-top:2cqw"><div style="font-size:3.6cqw">' + (ready ? '오늘 보상 · ' : '내일 보상 · ') + attOf(cur).em + ' ' + attOf(cur).n + '</div><div class="note">지금까지 ' + (A.total || 0) + '일 출석</div></div>';
+  h += ready ? '<button class="btn gold big" id="attB">📅 출석하기</button>' + adBtn('attAd', '광고 보고 2배로 출석') : '<div class="note" style="text-align:center">오늘은 출석했어요 · 내일 또 만나요!</div>';
+  modal('📅 출석부', h);
+  const take = mul => { if (!attendReady()) return; const R = attOf(A.n % 28); attGive(R.g(P), mul); A.d = today(); A.n++; A.total = (A.total || 0) + 1; banner('📅 출석 ' + A.total + '일째', R.em + ' ' + R.n + (mul > 1 ? ' ×2' : '')); sfx('drop3'); save(); openAttend(); };
+  if ($('attB')) $('attB').onclick = () => take(1); if ($('attAd')) $('attAd').onclick = () => watchAd('attend', () => take(2)); }
+
+// =================== 새 기능 안내 (처음 열릴 때 한 번씩) ===================
+const FEAT = [
+  { id:'auto', c:() => P.lv >= 2, em:'⚔', t:'자동 사냥', d:'왼쪽 아래 「자동 사냥」을 누르면 알아서 싸우고 전리품도 주워요.' },
+  { id:'unid', c:() => P.bag.some(i => i.unid), em:'❓', t:'미확인 장비', d:'전설 이상은 정체를 모르는 상태로 떨어져요. 성채의 감정사 오르도에게 가져가면 옵션이 드러나요.', go:() => openBag() },
+  { id:'pet', c:() => !!P.pet, em:'🥚', t:'신수', d:'알은 사냥하면 따뜻해져서 부화해요. 먹이로 키우고, 같은 종을 모아 돌파·별 각성도 할 수 있어요.', go:() => openPet() },
+  { id:'job', c:() => jobReady(), em:'⚔', t:'전직', d:'전직할 수 있어요! 캐릭터 창에서 길을 골라 보세요. 길마다 기술이 완전히 달라요.', go:() => openChar() },
+  { id:'rift', c:() => P.lv >= 30, em:'🌀', t:'균열', d:'던전 입구에서 균열을 열 수 있어요. 단계가 오를수록 보상이 커지고, 3차 전직 조건이에요.', go:() => openGate() },
+  { id:'smith', c:() => P.lv >= 15, em:'⚒', t:'대장간 강화', d:'대장장이 브론에게 장비를 강화하고, 필요 없는 장비는 분해해 재료로 바꿔요.' },
+  { id:'att', c:() => P.lv >= 5, em:'📅', t:'출석부 · 보급 상자', d:'☰ 더보기 → 출석부에서 매일 보상을 받아요. 보급 상자도 있어요.', go:() => openAttend() },
+  { id:'tower', c:() => P.lv >= 40, em:'🗼', t:'무한의 탑', d:'☰ 더보기 → 무한의 탑. 한 층씩 올라가며 주간 최고 층으로 순위를 겨뤄요.', go:() => typeof openTower === 'function' && openTower() },
+  { id:'wb', c:() => P.lv >= 50, em:'🌍', t:'월드 보스', d:'☰ 더보기 → 월드 보스. 모든 용사가 함께 체력을 깎고, 기여도에 따라 매주 보상을 받아요.', go:() => typeof openWB === 'function' && openWB() },
+  { id:'par', c:() => P.lv >= MAX_LV, em:'✦', t:'빛의 각인', d:'만렙 이후 경험치는 「빛의 각인」으로 쌓여요. 캐릭터 창에서 포인트를 찍어 보세요.', go:() => openPar() },
+];
+let featAt = 0;
+function featTick(){ if (!P || P.dead || $('mod').classList.contains('on') || $('featC') || T < featAt) return; if (!P.seen){ P.seen = {}; for (const f of FEAT) if (!['att','tower','wb'].includes(f.id) && f.c()) P.seen[f.id] = 1; }   // 이미 아는 기능은 건너뛰고 새 기능만
+  const f = FEAT.find(x => !P.seen[x.id] && x.c()); if (!f) return; P.seen[f.id] = 1; featAt = T + 20; save();
+  const el = document.createElement('div'); el.id = 'featC'; el.innerHTML = '<div class="fi">' + f.em + '</div><div class="ft"><b>새 기능 · ' + f.t + '</b><span>' + f.d + '</span></div><div class="fb">' + (f.go ? '<button class="btn gold" id="featGo">열기</button>' : '') + '<button class="btn" id="featX">확인</button></div>'; $('stage').appendChild(el); sfx('magic');
+  const done = () => el.remove(); $('featX').onclick = done; if ($('featGo')) $('featGo').onclick = () => { done(); f.go(); }; setTimeout(done, 14000); }
+setInterval(() => { try { featTick(); } catch(e){} }, 2500);
+
 // =================== 방치 보상 (자리 비운 동안) ===================
 function offline(){
   const away = Math.min(8 * 3600, (Date.now() - (P.ts || Date.now())) / 1000);
@@ -2525,8 +2584,8 @@ function offline(){
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
-      '<button class="btn gold big" id="offOk">좋아요!</button>');
-    $('offOk').onclick = closeModal; if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
+      adBtn('offAd', '광고 보고 골드·경험치 한 번 더') + '<button class="btn gold big" id="offOk">좋아요!</button>');
+    $('offOk').onclick = closeModal; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { P.gold += gold; gainXp(xp); toast('📺 골드 ' + fmt(gold) + ' · 경험치 ' + fmt(xp) + ' 한 번 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
   }, 900);
 }
 
