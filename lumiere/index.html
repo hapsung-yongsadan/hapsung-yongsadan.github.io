@@ -285,7 +285,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-26 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-27 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -560,12 +560,12 @@ const JOBS = {
 };
 // 3차 전직 (Lv.75 + 균열 30단계): 궁극기 1개 + 상시 효과 1개
 const JOB3 = {
-  knight:   { A:{ n3:'빛의 성채', ult:'holyFort', pas:{ dr:5, hpP:15 }, pd:'받는 피해 -5% · 최대 체력 +15%' }, B:{ n3:'피의 군주', ult:'slaughter', pas:{ atkP:15, critD:30 }, pd:'공격력 +15% · 치명타 피해 +30%' } },
-  wizard:   { A:{ n3:'원소의 현자', ult:'elemStorm', pas:{ atkP:10, cdr:10 }, pd:'공격력 +10% · 재사용 대기 -10%' }, B:{ n3:'공허의 화신', ult:'blackHole', pas:{ atkP:10, pen:15 }, pd:'공격력 +10% · 저항 관통 +15%' } },
-  ranger:   { A:{ n3:'천공의 사수', ult:'skyBarrage', pas:{ crit:8, critD:30 }, pd:'치명타 +8% · 치명타 피해 +30%' }, B:{ n3:'짐승의 왕', ult:'beastKing', pas:{ atkP:12, mspd:10 }, pd:'공격력 +12% · 이동 속도 +10%' } },
+  knight:   { A:{ n3:'빛의 성채', ult:'holyFort', pas:{ dr:5, hpP:15 }, pd:'받는 피해 -5% · 최대 체력 +15%' }, B:{ n3:'피의 군주', ult:'slaughter', pas:{ atkP:25, critD:30, dr:5 }, pd:'공격력 +25% · 치명타 피해 +30% · 받는 피해 -5%' } },
+  wizard:   { A:{ n3:'원소의 현자', ult:'elemStorm', pas:{ atkP:10, cdr:10 }, pd:'공격력 +10% · 재사용 대기 -10%' }, B:{ n3:'공허의 화신', ult:'blackHole', pas:{ atkP:15, pen:15, dr:8 }, pd:'공격력 +15% · 저항 관통 +15% · 받는 피해 -8%' } },
+  ranger:   { A:{ n3:'천공의 사수', ult:'skyBarrage', pas:{ crit:8, critD:30 }, pd:'치명타 +8% · 치명타 피해 +30%' }, B:{ n3:'짐승의 왕', ult:'beastKing', pas:{ atkP:22, mspd:10 }, pd:'공격력 +22% · 이동 속도 +10%' } },
   assassin: { A:{ n3:'그림자 군주', ult:'shadowLord', pas:{ crit:10, critD:40 }, pd:'치명타 +10% · 치명타 피해 +40%' }, B:{ n3:'역병신', ult:'pandemic', pas:{ atkP:10, pen:20 }, pd:'공격력 +10% · 저항 관통 +20%' } },
-  cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15 }, pd:'최대 체력 +15% · 원소 저항 +15' }, B:{ n3:'성자', ult:'saint', pas:{ dr:5, hpP:10, res:10 }, pd:'받는 피해 -5% · 최대 체력 +10% · 원소 저항 +10' } },
-  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:10, minion:30 }, pd:'소환수 공격력 +30% · 해골 최대 수 +2 · 최대 체력 +10%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
+  cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15 }, pd:'최대 체력 +15% · 원소 저항 +15' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
+  necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:15, minion:40, dr:8 }, pd:'소환수 공격력 +40% · 해골 최대 수 +2 · 최대 체력 +15% · 받는 피해 -8%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
 const J3_LV = 75, J3_RIFT = 30;
@@ -580,10 +580,10 @@ const SK = {
   holyShield:{ em:'✨', n:'성스러운 방패', lv:30, mp:24, cd:20, auto:'guard', d:'최대 체력 35% 보호막', fx:[{a:'shield', p:0.35}] },
   judgment:{ em:'⚡', n:'심판의 일격', lv:45, mp:30, cd:9, auto:'atk', d:'신성한 번개 공격력 {m} (신성) + 1.5초 기절', fx:[{a:'tgt', m:6.6, r:200, el:'arcane', stun:1.5, v:'beam'}] },
   fortress:{ em:'🏰', n:'불굴의 요새', lv:52, mp:30, cd:30, auto:'guard', d:'10초간 받는 피해 -50% · 매초 체력 5% 회복', fx:[{a:'buff', k:'guard', t:10}, {a:'buff', k:'fortress', t:10}] },
-  frenzyS:{ em:'😡', n:'광란', lv:20, mp:10, cd:16, auto:'buff', bk:'rage', d:'체력 10%를 바쳐 8초간 공격력 +40% · 공격 속도 +25%', fx:[{a:'hpcost', p:0.1}, {a:'buff', k:'rage', t:8}] },
-  cleave:{ em:'🩸', n:'피의 절단', lv:30, mp:20, cd:6, auto:'atk', d:'앞쪽 넓게 공격력 {m} · 준 피해의 8% 흡수', fx:[{a:'front', m:3.6, r:260, leech:0.08}] },
-  bladestorm:{ em:'🌪', n:'칼날 폭풍', lv:45, mp:34, cd:12, auto:'atk', d:'주변을 5번 베어 회당 공격력 {m}', fx:[{a:'self', m:1.3, r:260, rep:5, gap:0.3, v:'whirl'}] },
-  execute:{ em:'🪓', n:'처형', lv:52, mp:26, cd:8, auto:'atk', d:'대상에게 공격력 {m} · 체력 30% 이하면 두 배', fx:[{a:'single', m:6.0, exec:true}] },
+  frenzyS:{ em:'😡', n:'광란', lv:20, mp:10, cd:16, auto:'buff', bk:'rage', d:'체력 10%를 바쳐 8초간 공격력 +40% · 공격 속도 +25% · 준 피해 3% 흡수', fx:[{a:'hpcost', p:0.1}, {a:'buff', k:'rage', t:8}] },
+  cleave:{ em:'🩸', n:'피의 절단', lv:30, mp:20, cd:6, auto:'atk', d:'앞쪽 넓게 공격력 {m} · 준 피해의 12% 흡수', fx:[{a:'front', m:5.0, r:300, leech:0.12}] },
+  bladestorm:{ em:'🌪', n:'칼날 폭풍', lv:45, mp:34, cd:12, auto:'atk', d:'주변을 5번 베어 회당 공격력 {m}', fx:[{a:'self', m:2.0, r:300, rep:5, gap:0.3, v:'whirl', leech:0.04}] },
+  execute:{ em:'🪓', n:'처형', lv:52, mp:26, cd:8, auto:'atk', d:'대상에게 공격력 {m} · 체력 30% 이하면 두 배', fx:[{a:'single', m:9.0, exec:true}] },
   fire:{ em:'🔥', n:'화염구', lv:1, mp:10, cd:3.5, auto:'atk', d:'폭발하는 화염구 · 범위 공격력 {m} (화염)', fx:[{a:'proj', m:2.3, aoe:140, kind:'fire', el:'fire', size:1.5}] },
   frost:{ em:'❄', n:'얼음 폭풍', lv:3, mp:20, cd:7, auto:'atk', d:'넓은 범위 공격력 {m} (냉기) + 3초 둔화', fx:[{a:'tgt', m:1.9, r:250, el:'frost', slow:3, v:'ice'}] },
   bolt:{ em:'⚡', n:'체인 라이트닝', lv:7, mp:24, cd:8, auto:'atk', d:'적 사이를 10번 튕기는 번개 · 튕길 때마다 공격력 {m} (번개)', fx:[{a:'chain', m:2.2, n:10, el:'shock', jag:true}] },
@@ -594,10 +594,10 @@ const SK = {
   frostNova:{ em:'💠', n:'서리 고리', lv:30, mp:26, cd:12, auto:'atk', d:'주변 공격력 {m} (냉기) + 1.5초 빙결', fx:[{a:'self', m:1.8, r:300, el:'frost', stun:1.5, v:'ring'}] },
   blizzard:{ em:'🌨', n:'눈보라', lv:45, mp:36, cd:13, auto:'atk', d:'6번 쏟아지는 눈보라 회당 공격력 {m} (냉기) + 둔화', fx:[{a:'tgt', m:1.1, r:270, el:'frost', slow:2, rep:6, gap:0.5, v:'ice'}] },
   armageddon:{ em:'🌋', n:'종말의 운석', lv:52, mp:44, cd:18, auto:'atk', d:'운석 7개 · 각각 공격력 {m} (화염)', fx:[{a:'meteors', m:2.6, n:7, r:170, el:'fire'}] },
-  curse:{ em:'💀', n:'쇠약의 저주', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 6초간 받는 피해 +35% · 공격력 {m}', fx:[{a:'tgt', m:1.2, r:280, el:'arcane', curse:{ v:0.35, t:7 }, v:'ring'}] },
-  drain:{ em:'🩸', n:'생명 흡수', lv:30, mp:24, cd:7, auto:'atk', d:'6마리에게 튕기며 공격력 {m} (비전) · 피해의 20% 회복', fx:[{a:'chain', m:2.6, n:6, el:'arcane', leech:0.2}] },
-  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:4.4, el:'arcane', kind:'void'}] },
-  soulBurst:{ em:'💥', n:'영혼 폭발', lv:52, mp:40, cd:14, auto:'atk', d:'주변 넓게 공격력 {m} (비전)', fx:[{a:'self', m:5.4, r:360, el:'arcane', v:'ring'}] },
+  curse:{ em:'💀', n:'쇠약의 저주', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 6초간 받는 피해 +35% · 공격력 {m}', fx:[{a:'tgt', m:1.6, r:280, el:'arcane', curse:{ v:0.35, t:7 }, v:'ring'}] },
+  drain:{ em:'🩸', n:'생명 흡수', lv:30, mp:24, cd:7, auto:'atk', d:'6마리에게 튕기며 공격력 {m} (비전) · 피해의 25% 회복', fx:[{a:'chain', m:3.2, n:6, el:'arcane', leech:0.25}] },
+  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:5.4, el:'arcane', kind:'void'}] },
+  soulBurst:{ em:'💥', n:'영혼 폭발', lv:52, mp:40, cd:14, auto:'atk', d:'주변 넓게 공격력 {m} (비전)', fx:[{a:'self', m:6.5, r:360, el:'arcane', v:'ring'}] },
   multi:{ em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, auto:'atk', d:'주변 적 8마리에게 화살 · 발당 공격력 {m}', fx:[{a:'multi', m:1.4, n:8}] },
   pierce:{ em:'➶', n:'화살비', lv:4, mp:18, cd:7, auto:'atk', d:'대상 지역에 화살비 · 범위 공격력 {m}', fx:[{a:'tgt', m:2.6, r:230, v:'rain', delay:0.3}] },
   dash:{ em:'💨', n:'바람 걸음', lv:8, mp:15, cd:18, auto:'guard', d:'6초간 이동 속도 +60%, 회피 +40% · 자동 사냥 중엔 위험할 때 써요', fx:[{a:'buff', k:'dash', t:6}] },
@@ -606,10 +606,10 @@ const SK = {
   eagle:{ em:'🦅', n:'매의 눈', lv:30, mp:20, cd:20, auto:'buff', bk:'eagle', d:'10초간 치명타 +25% · 치명타 피해 +50%', fx:[{a:'buff', k:'eagle', t:10}] },
   arrowStorm:{ em:'🌬', n:'폭풍 화살', lv:45, mp:34, cd:10, auto:'atk', d:'14마리에게 화살 두 번 · 발당 공격력 {m}', fx:[{a:'multi', m:2.5, n:14, rep:2, gap:0.35}] },
   deathMark:{ em:'☠', n:'죽음의 표식', lv:52, mp:28, cd:14, auto:'atk', d:'대상이 8초간 받는 피해 +50% · 이어서 공격력 {m}', fx:[{a:'single', m:0.1, curse:{ v:0.5, t:8 }}, {a:'proj', m:5.2, kind:'arrow', delay:0.2}] },
-  poisonArrow:{ em:'🧪', n:'독화살', lv:20, mp:18, cd:6, auto:'atk', d:'5마리에게 공격력 {m} + 4초간 독 {d}', fx:[{a:'multi', m:0.9, n:5, dot:1.2, dt:4}] },
-  trap:{ em:'💣', n:'폭발 덫', lv:30, mp:22, cd:9, auto:'atk', d:'1초 뒤 폭발 공격력 {m} (화염) + 1초 기절', fx:[{a:'tgt', m:3.4, r:210, el:'fire', stun:1, delay:1.0, v:'boom', warn:true}] },
-  thornRain:{ em:'🌿', n:'가시 비', lv:45, mp:32, cd:12, auto:'atk', d:'5번 쏟아지는 가시 회당 공격력 {m} + 독', fx:[{a:'tgt', m:1.2, r:250, rep:5, gap:0.4, dot:0.6, dt:4, v:'rain'}] },
-  netShot:{ em:'🕸', n:'그물 사격', lv:52, mp:26, cd:14, auto:'atk', d:'범위 공격력 {m} + 2.5초 속박', fx:[{a:'tgt', m:1.6, r:270, stun:2.5, v:'ring'}] },
+  poisonArrow:{ em:'🧪', n:'독화살', lv:20, mp:18, cd:6, auto:'atk', d:'5마리에게 공격력 {m} + 4초간 독 {d}', fx:[{a:'multi', m:1.4, n:6, dot:2.0, dt:4}] },
+  trap:{ em:'💣', n:'폭발 덫', lv:30, mp:22, cd:9, auto:'atk', d:'1초 뒤 폭발 공격력 {m} (화염) + 1초 기절', fx:[{a:'tgt', m:5.0, r:240, el:'fire', stun:1, delay:1.0, v:'boom', warn:true}] },
+  thornRain:{ em:'🌿', n:'가시 비', lv:45, mp:32, cd:12, auto:'atk', d:'5번 쏟아지는 가시 회당 공격력 {m} + 독', fx:[{a:'tgt', m:2.0, r:260, rep:5, gap:0.4, dot:1.0, dt:4, v:'rain'}] },
+  netShot:{ em:'🕸', n:'그물 사격', lv:52, mp:26, cd:14, auto:'atk', d:'범위 공격력 {m} + 2.5초 속박', fx:[{a:'tgt', m:3.0, r:280, stun:2.5, v:'ring'}] },
   flurry:{ em:'🗡', n:'연속 찌르기', lv:1, mp:9, cd:3, auto:'atk', d:'대상을 4번 찔러 회당 공격력 {m}', fx:[{a:'hits', m:0.75, n:4, gap:0.08}] },
   smoke:{ em:'💨', n:'연막', lv:4, mp:16, cd:14, auto:'buff', bk:'smoke', d:'주변 공격력 {m} · 5초간 회피 +40%', fx:[{a:'self', m:1.2, r:220, v:'ring'}, {a:'buff', k:'smoke', t:5}] },
   shadowStep:{ em:'👤', n:'그림자 걸음', lv:8, mp:14, cd:7, auto:'atk', d:'대상 뒤로 순간이동해 공격력 {m} · 반드시 치명타', fx:[{a:'dash', m:2.4, r:0, crit:true}] },
@@ -630,15 +630,15 @@ const SK = {
   retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:4.3, r:280, el:'arcane', stun:1, v:'ring'}] },
   avatar:{ em:'👼', n:'빛의 화신', lv:45, mp:30, cd:25, auto:'buff', bk:'avatar', d:'10초간 공격력·방어력 +50%', fx:[{a:'buff', k:'avatar', t:10}] },
   divineHammer:{ em:'⚒', n:'신의 망치', lv:52, mp:34, cd:11, auto:'atk', d:'하늘에서 망치가 떨어져 공격력 {m} (신성) + 기절', fx:[{a:'tgt', m:6.8, r:220, el:'arcane', stun:1, v:'beam'}] },
-  renew:{ em:'🌿', n:'소생', lv:20, mp:20, cd:14, auto:'buff', bk:'renew', d:'10초간 매초 체력 4% 회복', fx:[{a:'buff', k:'renew', t:10}] },
-  lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:2.8, n:7, el:'arcane'}] },
-  sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'self', m:3.6, r:320, el:'arcane', v:'ring'}] },
+  renew:{ em:'🌿', n:'소생', lv:20, mp:20, cd:14, auto:'buff', bk:'renew', d:'10초간 매초 체력 5% 회복', fx:[{a:'buff', k:'renew', t:10}] },
+  lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:3.4, n:7, el:'arcane'}] },
+  sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 보호막 25% + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'shield', p:0.25}, {a:'self', m:4.2, r:320, el:'arcane', v:'ring'}] },
   boneSpear:{ em:'🦴', n:'뼈의 창', lv:1, mp:9, cd:3, auto:'atk', d:'일직선으로 꿰뚫는 뼈 창 공격력 {m} (마법 · 저항 무시)', fx:[{a:'pierce', m:2.2, el:'arcane', kind:'bone'}] },
-  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.5}] },
+  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.6}] },
   corpseExp:{ em:'💥', n:'시체 폭발', lv:6, mp:14, cd:3.5, auto:'cexp', d:'대상 근처 시체를 터뜨려 넓게 공격력 {m} (화염) · 정예 시체는 1.5배', fx:[{a:'cexp', m:1.9, n:1, r:200, el:'fire'}] },
   ampDmg:{ em:'🩸', n:'피해 증폭', lv:10, mp:14, cd:10, auto:'atk', d:'범위 적이 8초간 받는 피해 +40% (해골 공격 포함)', fx:[{a:'tgt', m:0.3, r:280, el:'arcane', curse:{ v:0.4, t:8 }, v:'ring'}] },
   boneArmor:{ em:'🛡', n:'뼈 갑옷', lv:14, mp:18, cd:16, auto:'guard', d:'최대 체력 30% 보호막 · 해골들 체력 30% 회복', fx:[{a:'shield', p:0.3}, {a:'mheal', p:0.3}] },
-  skelMage:{ em:'🔮', n:'해골 마법사', lv:20, mp:14, cd:1.2, auto:'summon', d:'시체로 해골 마법사를 일으켜요 · 원소 마법 공격력 {m} (최대 1 + 레벨/3)', fx:[{a:'raise', kind:'mage', m:1.0}] },
+  skelMage:{ em:'🔮', n:'해골 마법사', lv:20, mp:14, cd:1.2, auto:'summon', d:'시체로 해골 마법사를 일으켜요 · 원소 마법 공격력 {m} (최대 1 + 레벨/3)', fx:[{a:'raise', kind:'mage', m:1.15}] },
   golem:{ em:'🗿', n:'진흙 골렘', lv:30, mp:30, cd:8, auto:'summon', d:'커다란 골렘 하나 · 5초마다 주변 적을 도발해 대신 맞아줘요 · 공격력 {m}', fx:[{a:'golem', kind:'golem', m:0.9}] },
   revive:{ em:'🧟', n:'되살리기', lv:45, mp:30, cd:2, auto:'summon', d:'시체를 그 괴물 그대로 50초간 되살려 함께 싸워요 · 공격력 {m} (최대 2 + 레벨/4)', fx:[{a:'raise', kind:'rev', m:1.9}] },
   armyBuff:{ em:'☠', n:'죽음의 군단', lv:52, mp:34, cd:22, auto:'buff', bk:'army', d:'10초간 소환수 공격력 +70% · 공격 속도 +40% · 체력 50% 회복', fx:[{a:'buff', k:'army', t:10}, {a:'mheal', p:0.5}] },
@@ -647,18 +647,18 @@ const SK = {
   corpseChain:{ em:'🔥', n:'연쇄 시체 폭발', lv:45, mp:28, cd:5, auto:'cexp', d:'대상 근처 시체 최대 6구를 차례로 터뜨려 각각 공격력 {m} (화염)', fx:[{a:'cexp', m:2.5, n:6, r:200, el:'fire'}] },
   boneStorm:{ em:'🌪', n:'뼈의 폭풍', lv:52, mp:36, cd:12, auto:'atk', d:'뼈 조각이 6번 쏟아져 회당 공격력 {m} (마법)', fx:[{a:'tgt', m:1.5, r:250, el:'arcane', rep:6, gap:0.35, v:'bone'}] },
   holyFort:{ em:'🏰', n:'성역의 방패', ult:true, lv:75, mp:40, cd:60, auto:'ultD', d:'5초간 무적 · 주변 적에게 공격력 {m} + 2초 기절', fx:[{a:'buff', k:'invul', t:5}, {a:'self', m:2.0, r:320, stun:2}] },
-  slaughter:{ em:'🩸', n:'학살', ult:true, lv:75, mp:40, cd:50, auto:'ult', d:'주변을 휩쓸어 공격력 {m} · 10초간 공격력·방어력 +50% · 체력 30% 회복', fx:[{a:'self', m:3.2, r:290, v:'whirl'}, {a:'buff', k:'avatar', t:10}, {a:'heal', p:0.3}] },
+  slaughter:{ em:'🩸', n:'학살', ult:true, lv:75, mp:40, cd:50, auto:'ult', d:'주변을 휩쓸어 공격력 {m} · 10초간 공격력·방어력 +50% · 체력 30% 회복', fx:[{a:'self', m:4.5, r:300, v:'whirl'}, {a:'buff', k:'avatar', t:10}, {a:'heal', p:0.3}] },
   elemStorm:{ em:'🌈', n:'원소 폭풍', ult:true, lv:75, mp:60, cd:50, auto:'ult', d:'화염·냉기·번개가 3번씩 번갈아 쏟아져 회당 공격력 {m}', fx:[{a:'tgt', m:1.8, r:230, el:'fire', rep:3, gap:0.6, v:'boom'}, {a:'tgt', m:1.8, r:230, el:'frost', slow:0.5, rep:3, gap:0.6, delay:0.2, v:'ice'}, {a:'tgt', m:1.8, r:230, el:'shock', rep:3, gap:0.6, delay:0.4, v:'beam'}] },
-  blackHole:{ em:'🕳', n:'블랙홀', ult:true, lv:75, mp:60, cd:50, auto:'ult', d:'주변 적을 한곳에 빨아들인 뒤 폭발 · 공격력 {m} (저항 무시)', fx:[{a:'vortex', m:5.0, r:440, el:'arcane'}] },
+  blackHole:{ em:'🕳', n:'블랙홀', ult:true, lv:75, mp:60, cd:50, auto:'ult', d:'주변 적을 한곳에 빨아들인 뒤 폭발 · 공격력 {m} (저항 무시)', fx:[{a:'vortex', m:6.5, r:440, el:'arcane'}] },
   skyBarrage:{ em:'🌠', n:'하늘 폭격', ult:true, lv:75, mp:50, cd:45, auto:'ult', d:'하늘에서 화살 24발이 쏟아져 발당 공격력 {m}', fx:[{a:'meteors', m:1.5, n:24, r:110, el:'phys', arrow:true}] },
-  beastKing:{ em:'🐺', n:'야수 무리', ult:true, lv:75, mp:50, cd:50, auto:'ult', d:'야수 4마리를 20초간 불러 함께 싸워요 · 야수 공격력 {m}', fx:[{a:'summonX', kind:'beast', n:4, m:0.9}] },
+  beastKing:{ em:'🐺', n:'야수 무리', ult:true, lv:75, mp:50, cd:50, auto:'ult', d:'야수 4마리를 20초간 불러 함께 싸워요 · 야수 공격력 {m}', fx:[{a:'summonX', kind:'beast', n:4, m:1.3}] },
   shadowLord:{ em:'👥', n:'그림자 분신', ult:true, lv:75, mp:45, cd:50, auto:'ult', d:'나와 똑같은 그림자 3체가 20초간 함께 싸워요 · 분신 공격력 {m}', fx:[{a:'summonX', kind:'shade', n:3, m:0.85}] },
   pandemic:{ em:'☠', n:'대역병', ult:true, lv:75, mp:50, cd:45, auto:'ult', d:'화면을 덮는 독 고리 · 공격력 {m} + 6초간 맹독 {d}', fx:[{a:'nova', m:1.2, r:540, el:'phys', dot:6, dt:6, c:'150,255,90'}] },
   seraph:{ em:'😇', n:'천사 강림', ult:true, lv:75, mp:50, cd:60, auto:'ult', d:'빛의 기둥 공격력 {m} · 15초간 공격력·방어력 +50% · 2초 무적', fx:[{a:'tgt', m:3.0, r:270, el:'arcane', v:'beam'}, {a:'buff', k:'avatar', t:15}, {a:'buff', k:'invul', t:2}] },
   saint:{ em:'✨', n:'성자의 기적', ult:true, lv:75, mp:50, cd:70, auto:'ultD', d:'체력·소환수 완전 회복 · 30초 안에 쓰러지면 한 번 버텨요', fx:[{a:'heal', p:1}, {a:'mheal', p:1}, {a:'buff', k:'saint', t:30}] },
   boneGiant:{ em:'🦴', n:'뼈 거인', ult:true, lv:75, mp:60, cd:60, auto:'ult', d:'거대한 뼈 거인을 30초간 불러요 · 휘두를 때마다 공격력 {m} 광역', fx:[{a:'summonX', kind:'giant', n:1, m:1.6}] },
   apocalypse:{ em:'🌋', n:'종말', ult:true, lv:75, mp:60, cd:40, auto:'apoc', d:'화면 안의 시체를 전부 동시에 터뜨려 각각 공격력 {m} (화염)', fx:[{a:'cexp', m:2.6, n:40, r:200, el:'fire', all:true}] },
-  judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:2.7, r:210, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
+  judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:3.4, r:220, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
 };
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
 function skDesc(id, sl){ const S = SK[id], k = skK(sl), f1 = S.fx.find(f => f.m >= 0.5) || S.fx[0], fd = S.fx.find(f => f.dot);
@@ -1057,6 +1057,7 @@ function hitMob(m, mult, o){
   num(m.x + rnd(-24, 24), m.y - mobH(m) - 10, v, o.quiet && !r.crit ? '#b8ff5a' : col, r.crit, o.quiet); if (!o.quiet) sfx(r.crit ? 'crit' : 'hit');
   if (r.crit) shake = Math.max(shake, 4);
   if (ST.L.vamp) P.hp = Math.min(ST.maxHp, P.hp + v * 0.04 * legX('vamp'));
+  if (P.buff.rage > 0 && !o.quiet) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03);
   if (blv('leech')) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03 * blv('leech'));
   if (r.crit && ST.L.chain && !o.chained){ let from = m, hitS = new Set([m]); for (let k = 0; k < Math.round(3 * legX('chain')); k++){ const t = nearestMob(from.x, from.y, 300 * legX('chain'), q => !hitS.has(q)); if (!t) break; hitS.add(t); addFx({ k:'bolt', x:from.x, y:from.y - 40, x2:t.x, y2:t.y - 40, life:0.25 }); hitMob(t, 1.5, { chained:true, noElem:true, el:'shock' }); from = t; } }
   if (m.hp <= 0) killMob(m);
@@ -2586,9 +2587,9 @@ let corpses = [], allies = [], allyIdx = 0;
 function addCorpse(m){ corpses.push({ x:m.x, y:m.y, k:m.k, hue:m.hue, s:m.s, ranged:m.ranged, el:m.el, elite:m.elite, boss:m.boss, n:m.n, t:20, f:m.face || 1 }); if (corpses.length > 40) corpses.shift(); }
 const corpseNear = (x, y, r) => corpses.find(c => !c.used && Math.hypot(c.x - x, c.y - y) < r);
 function takeCorpse(x, y, r){ let b = -1, bd = r; corpses.forEach((c, i) => { if (c.used) return; const d = Math.hypot(c.x - x, c.y - y); if (d < bd){ bd = d; b = i; } }); return b < 0 ? null : corpses.splice(b, 1)[0]; }
-const ALLY = { skel:{ k:'skelet', s:4.6, hp:0.45, range:70, acd:1.0, life:1e9 }, mage:{ k:'skelet', hue:250, s:4.6, hp:0.35, range:300, acd:1.5, life:1e9, ranged:true },
-  golem:{ k:'muddy', s:7.5, hp:1.8, range:80, acd:1.3, life:1e9 }, rev:{ hp:0.8, acd:1.25, life:50 },
-  beast:{ k:'wogol', hue:30, s:5.2, hp:0.5, range:70, acd:0.8, life:20 }, shade:{ k:'skelet', s:4.6, hp:0.5, range:80, acd:0.9, life:20 }, giant:{ k:'big_zombie', hue:1060, s:6, hp:2.5, range:110, acd:1.4, life:30 } };
+const ALLY = { skel:{ k:'skelet', s:4.6, hp:0.8, range:70, acd:1.0, life:1e9 }, mage:{ k:'skelet', hue:250, s:4.6, hp:0.6, range:300, acd:1.5, life:1e9, ranged:true },
+  golem:{ k:'muddy', s:7.5, hp:3, range:80, acd:1.3, life:1e9 }, rev:{ hp:1.2, acd:1.25, life:50 },
+  beast:{ k:'wogol', hue:30, s:5.2, hp:0.8, range:70, acd:0.8, life:20 }, shade:{ k:'skelet', s:4.6, hp:0.5, range:80, acd:0.9, life:20 }, giant:{ k:'big_zombie', hue:1060, s:6, hp:2.5, range:110, acd:1.4, life:30 } };
 const allyN = k => allies.filter(a => a.kind === k && !a.dead).length;
 const allyCap = (k, sl) => k === 'skel' ? Math.min(8, 2 + Math.floor((sl || 1) / 2)) + (J3() && J3().pas.minion ? 2 : 0) : k === 'mage' ? Math.min(5, 1 + Math.floor((sl || 1) / 3)) : k === 'rev' ? Math.min(5, 2 + Math.floor((sl || 1) / 4)) : 1;
 function canSummon(S, sl, tg, d){ const f = S.fx[0]; if (f.kind === 'golem') return !allies.some(a => a.kind === 'golem') && !!tg && d < ST.range + 300;
@@ -2597,7 +2598,7 @@ function spawnAlly(kind, mult, c){ const A = ALLY[kind], rev = kind === 'rev';
   const a = { ally:true, kind, x:c.x, y:c.y, k: rev || c.ov && c.k ? c.k : A.k, hue: rev || c.ov && c.k ? c.hue : A.hue, s: rev || c.ov && c.s ? c.s : A.s, max: Math.round(ST.maxHp * A.hp), atkM: mult, ranged: rev ? !!c.ranged : !!A.ranged,
     range: rev ? (c.ranged ? 260 : 70) : A.range, acd:A.acd, el: kind === 'mage' ? pick(['fire','frost','shock']) : rev ? (c.el || 'phys') : 'phys', life:A.life, face:P.face || 1, cd:rnd(0, 0.4), hit:0, i:allyIdx++, n: rev ? c.n : '' };
   a.hp = a.max; allies.push(a); addFx({ k:'ring', x:a.x, y:a.y - 10, r0:60, r1:6, life:0.35, c: kind === 'golem' ? '200,160,110' : '140,255,170' }); burst(a.x, a.y - 20, 18, kind === 'golem' ? '#b09070' : '#c8ffd0'); sfx('magic'); }
-function allyHurt(a, v, lv){ if (!a || a.dead) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def * 0.8, lv || P.lv)) * (a.kind === 'golem' ? 0.6 : 1))); a.hp -= d; a.hit = 1;
+function allyHurt(a, v, lv){ if (!a || a.dead) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def * 0.8, lv || P.lv)) * (a.kind === 'golem' || a.kind === 'giant' ? 0.4 : 0.6))); a.hp -= d; a.hit = 1;
   if (a.hp <= 0){ a.dead = true; burst(a.x, a.y - 30, 16, a.kind === 'golem' ? '#a08060' : '#e8e0c8'); if (a.kind === 'golem') toast('🗿 골렘이 부서졌어요'); } }
 function allyUpdate(dt){
   for (const c of corpses) c.t -= dt; if (corpses.length) corpses = corpses.filter(c => c.t > 0);
