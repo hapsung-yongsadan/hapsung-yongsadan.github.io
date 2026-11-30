@@ -170,6 +170,21 @@
 
   /* 감정 연출 */
   #idM .box{max-height:94cqh}
+  #bless{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(rgba(40,10,70,.75),rgba(0,0,0,.88));padding:0 4cqw}
+  #bless.on{display:flex}
+  #bless h3{font-weight:400;font-size:6cqw;color:#e8c8ff;text-shadow:0 0 12px #a050ff;margin:0 0 1cqw}
+  #bless .sub{font-size:3cqw;color:#b8a0d8;margin-bottom:4cqw;text-align:center}
+  #bless .bcs{display:flex;gap:2.4cqw;width:100%}
+  #bless .bc{flex:1;border-radius:8px;border:2px solid #7a4ac8;background:linear-gradient(180deg,#2a1640,#100818);padding:3cqw 1.6cqw;text-align:center;box-shadow:0 0 0 1.5px #000,0 0 18px rgba(150,80,255,.35);animation:bcIn .35s cubic-bezier(.3,1.6,.5,1) backwards}
+  #bless .bc:nth-child(2){animation-delay:.08s} #bless .bc:nth-child(3){animation-delay:.16s}
+  #bless .bc:active{transform:scale(.96)}
+  #bless .bc .e{font-size:11cqw;line-height:1.2}
+  #bless .bc b{display:block;font-weight:400;font-size:4cqw;color:#f3e2ff;margin:1cqw 0}
+  #bless .bc small{display:block;font-size:2.7cqw;color:#c8b8e0;line-height:1.45}
+  #bless .bc i{display:block;font-style:normal;font-size:2.6cqw;color:#ffd060;margin-top:1.4cqw}
+  #bless .bc.new i{color:#7aff9a}
+  #bless .cnt{margin-top:4cqw;font-size:3cqw;color:#9a88b8}
+  @keyframes bcIn{from{transform:translateY(30px) scale(.8);opacity:0}}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;perspective:800px;margin:2cqw 0}
   .card{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
   .card.open{transform:rotateY(180deg)}
@@ -254,6 +269,7 @@
   <div id="toast"></div>
   <div id="banner"><b></b><small></small></div>
 
+  <div id="bless"></div>
   <div class="modal" id="mod"><div class="box"><div class="mh"><span id="modT"></span><button id="modX">✕</button></div><div class="scr" id="modB"></div></div></div>
   <div class="modal" id="idM"><div class="box"><div class="mh"><span id="idT">감정</span><button id="idX">✕</button></div><div class="scr" id="idB"></div></div></div>
 
@@ -268,7 +284,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-16 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-17 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -943,11 +959,11 @@ function calc(){
   D.maxMp = Math.round(30 + s.int * 6 + P.lv * 3 + (A.mana || 0));
   D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0));
   D.crit = Math.min(0.85, 0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
-  D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0);
+  D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = Math.min(0.85, D.crit + blv('crit') * 0.1); D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = Math.min(0.6, (C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
   D.spd = 240 * (1 + (A.mspd || 0)/100) * (P.buff.dash > 0 ? 1.6 : 1) * (P.buff.chill > 0 ? 0.6 : 1);
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 : 0); D.xp = A.xp || 0;
-  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(40, A.cdr || 0) / 100;
+  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(0.6, Math.min(40, A.cdr || 0) / 100 + blv('haste') * 0.15);
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
   D.setSk = SB.sk; D.dr = Math.min(0.55, SB.dr / 100 + (C.dr || 0)); D.setCnt = SB.cnt;
   D.res = Math.min(60, A.res || 0); D.pen = Math.min(50, A.pen || 0);
@@ -1012,6 +1028,7 @@ function hitMob(m, mult, o){
   num(m.x + rnd(-24, 24), m.y - mobH(m) - 10, v, o.quiet && !r.crit ? '#b8ff5a' : col, r.crit, o.quiet); if (!o.quiet) sfx(r.crit ? 'crit' : 'hit');
   if (r.crit) shake = Math.max(shake, 4);
   if (ST.L.vamp) P.hp = Math.min(ST.maxHp, P.hp + v * 0.04);
+  if (blv('leech')) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03 * blv('leech'));
   if (r.crit && ST.L.chain && !o.chained){ let from = m, hitS = new Set([m]); for (let k = 0; k < 3; k++){ const t = nearestMob(from.x, from.y, 300, q => !hitS.has(q)); if (!t) break; hitS.add(t); addFx({ k:'bolt', x:from.x, y:from.y - 40, x2:t.x, y2:t.y - 40, life:0.25 }); hitMob(t, 1.5, { chained:true, noElem:true, el:'shock' }); from = t; } }
   if (m.hp <= 0) killMob(m);
 }
@@ -1027,7 +1044,8 @@ function killMob(m){
   if (P.cls === 'necro' && !m.treasure) addCorpse(m);
   P.kills = (P.kills || 0) + 1; questKill(m); daily('kill', 1); if (m.elite){ daily('elite', 1); stat('elite', 1); } if (m.boss) daily('boss', 1);
   // 전리품
-  const g = Math.round(m.gold * rnd(0.7, 1.3) * (1 + ST.gold/100)); dropGold(m.x, m.y, g);
+  const g = Math.round(m.gold * rnd(0.7, 1.3) * (1 + ST.gold/100) * (1 + blv('gold'))); dropGold(m.x, m.y, g);
+  if (blv('boom') && !m.boss) blessBoom(m);
   if (ST.L.greed && Math.random() < 0.05){ for (let k = 0; k < 8; k++) dropGold(m.x + rnd(-80, 80), m.y + rnd(-50, 50), Math.round(g * 0.6)); }
   const n = m.boss ? 4 : m.elite ? (Math.random() < 0.3 + ST.mf/800 ? (Math.random() < 0.15 ? 2 : 1) : 0) : m.minion ? 0 : Math.random() < 0.025 + ST.mf/900 ? 1 : 0;   // 일반 2.5% · 정예 30% (몬스터가 훨씬 많아져서)
   if (m.elite) questElite();
@@ -1349,7 +1367,7 @@ function update(dt){
   zones = zones.filter(z => z.t > 0);
   for (const n of novas){ n.r += n.R / 0.38 * dt; for (const mm of mobs) if (!mm.dead && !n.hit.has(mm) && Math.hypot(mm.x - n.x, (mm.y - n.y) * 1.25) < n.r + mm.r){ n.hit.add(mm); hitMob(mm, n.m, n.o); } }
   novas = novas.filter(n => n.r < n.R);
-  mercUpdate(dt); allyUpdate(dt); auraTick(dt); achTick(dt); if (!town) floorTick(dt);
+  mercUpdate(dt); allyUpdate(dt); blessTick(dt); auraTick(dt); achTick(dt); if (!town) floorTick(dt);
   saveT += dt; if (saveT > 12){ saveT = 0; save(); dailyCheck(); cloudSave(); }
 }
 const PET_DMG = { fire:'fire', ice:'frost', bolt:'shock', dark:'arcane', gold:'arcane', holy:'arcane', abyss:'arcane' };
@@ -1471,6 +1489,7 @@ function render(dt){
   }
   // 투사체
   for (const s of shots) drawShot(s);
+  drawBlades();
   // 효과
   cx.save(); cx.globalCompositeOperation = 'lighter';
   for (const f of fx){ const k = f.t / f.life;
@@ -2602,6 +2621,7 @@ function riftTick(dt){ const R = MAP.rift; if (R.done || R.fail) return; R.time 
   if (R.time <= 0){ R.time = 0; R.fail = true; banner('🌀 균열 실패', '시간이 다 됐어요 · 곧 성채로 돌아가요'); sfx('fail'); setTimeout(() => { if (MAP.rift === R){ setAuto(false); enterTown(); } }, 3200); return; }
   if (!R.guard && R.prog >= 100){ R.guard = true; spawnMob(true); } }
 function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 3 : m.minion ? 0.2 : m.treasure ? 0 : 0.6));
+  R.bk = R.bk || {}; for (const th of [25, 50, 75]) if (R.prog >= th && !R.bk[th]){ R.bk[th] = 1; setTimeout(openBless, 250); break; }
   if (m.elite && Math.random() < 0.02 + R.t * 0.001) dropItem(m.x, m.y, setItem(m.lv)); }
 function riftWin(m){ const R = MAP.rift; R.done = true; R.doneAt = T; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#b080ff'); } /* 균열이 닫히며 남은 괴물은 사라짐 (전리품 없음) */ MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
   const lv = Math.max(1, P.lv), n = 2 + Math.floor(R.t / 5);
@@ -2611,10 +2631,50 @@ function riftWin(m){ const R = MAP.rift; R.done = true; R.doneAt = T; for (const
   if (R.t >= 20 && Math.random() < 0.3) dropItem(m.x + 40, m.y + 30, setItem(lv + 2));
   dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll');
   const tt = Math.ceil(R.time); banner('🌀 균열 ' + R.t + '단계 돌파!', '남은 시간 ' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + (step === 2 ? ' · 빨라서 두 단계 위가 열렸어요' : '') + (R.t > prev ? ' · 최고 기록!' : '')); flashScreen('rgba(200,150,255,.5)'); sfx('lvl'); save(); }
+// =================== 균열의 축복 (뱀파이어 서바이벌식 3장 중 1장) ===================
+// 진행 25·50·75%에서 3장 중 하나 · 같은 축복을 또 고르면 강해짐 (최대 3) · 균열이 끝나면 사라짐
+const BLESS = {
+  boom:{ e:'💥', n:'연쇄 폭발', d:v => '몹이 죽으면 주변에 폭발 · 공격력 ' + (60 * v) + '%' },
+  zap:{ e:'⚡', n:'번개 오라', d:v => '1초마다 주변 ' + (2 + v) + '마리에게 번개 · 공격력 ' + (70 + 30 * v) + '%' },
+  blades:{ e:'🗡', n:'회전 칼날', d:v => '내 주위를 도는 칼날 ' + (1 + v) + '자루 · 닿으면 공격력 ' + (50 + 20 * v) + '%' },
+  nova:{ e:'💫', n:'파동', d:v => (5 - v) + '초마다 사방으로 퍼지는 파동 · 공격력 ' + (100 * v) + '%' },
+  leech:{ e:'🩸', n:'흡혈', d:v => '준 피해의 ' + (3 * v) + '%만큼 체력 회복' },
+  haste:{ e:'⏱', n:'가속', d:v => '기술 재사용 대기 -' + (15 * v) + '%' },
+  power:{ e:'🔥', n:'광폭', d:v => '공격력 +' + (20 * v) + '%' },
+  crit:{ e:'🎯', n:'급소', d:v => '치명타 +' + (10 * v) + '% · 치명타 피해 +' + (25 * v) + '%' },
+  ward:{ e:'🛡', n:'수호 구체', d:v => '8초마다 최대 체력 ' + (10 * v) + '% 보호막' },
+  gold:{ e:'💰', n:'황금 균열', d:v => '이번 균열 골드 ×' + (1 + v) },
+};
+const blv = k => (MAP && MAP.rift && MAP.rift.bl && MAP.rift.bl[k]) || 0;
+let blessUI = null;
+function openBless(){ const R = MAP && MAP.rift; if (!R || R.done || R.fail || blessUI || P.dead) return; R.bl = R.bl || {};
+  const pool = Object.keys(BLESS).filter(k => (R.bl[k] || 0) < 3); const opts = []; while (opts.length < 3 && pool.length) opts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (!opts.length) return; const el = $('bless'), n0 = Object.keys(R.bl).length;
+  el.innerHTML = '<h3>🌀 균열의 축복</h3><div class="sub">하나를 고르세요 · 같은 축복을 또 고르면 강해져요 (최대 3)<br>이번 균열이 끝나면 사라져요</div><div class="bcs">' + opts.map(k => { const v = R.bl[k] || 0, B = BLESS[k];
+    return '<div class="bc' + (v ? '' : ' new') + '" data-k="' + k + '"><div class="e">' + B.e + '</div><b>' + B.n + '</b><small>' + B.d(v + 1) + '</small><i>' + (v ? 'Lv.' + v + ' → ' + (v + 1) : '새 축복') + '</i></div>'; }).join('') + '</div><div class="cnt" id="blCnt"></div>';
+  el.classList.add('on'); sfx('hatch'); blessUI = { opts, t:3 };
+  const pickK = k => { if (!blessUI) return; clearInterval(blessUI.iv); blessUI = null; el.classList.remove('on'); R.bl[k] = (R.bl[k] || 0) + 1; ST = calc(); banner(BLESS[k].e + ' ' + BLESS[k].n + (R.bl[k] > 1 ? ' Lv.' + R.bl[k] : ''), BLESS[k].d(R.bl[k])); flashScreen('rgba(170,100,255,.45)'); sfx('lvl'); };
+  el.querySelectorAll('.bc').forEach(c => c.onclick = () => pickK(c.dataset.k));
+  if (autoOn){ $('blCnt').textContent = '자동 사냥 중 · 3초 뒤 자동으로 골라요'; blessUI.iv = setInterval(() => { if (!blessUI) return; blessUI.t--; if (blessUI.t <= 0){ const best = opts.find(k => R.bl[k]) || opts[0]; pickK(best); } else $('blCnt').textContent = '자동 사냥 중 · ' + blessUI.t + '초 뒤 자동으로 골라요'; }, 1000); }
+}
+function blessBoom(m){ const v = blv('boom'), x = m.x, y = m.y; addFx({ k:'ring', x, y:y - 20, r0:10, r1:150, life:0.25, c:'255,140,60', cb:null });
+  addFx({ k:'p', x, y, vx:0, vy:0, t:0, life:0.1, c:'#000', r:0, cb:() => { burst(x, y - 20, 10, '#ffa040'); for (const o of mobs) if (!o.dead && Math.hypot(o.x - x, o.y - y) < 140) hitMob(o, 0.6 * v, { el:'fire', noElem:true, quiet:true }); } }); }
+let blades = [], bladeA = 0;
+function blessTick(dt){ const R = MAP && MAP.rift; if (!R || !R.bl || R.done || P.dead){ blades.length = 0; return; } const bl = R.bl;
+  R.bt = R.bt || {}; for (const k in R.bt) R.bt[k] -= dt;
+  if (bl.zap && !(R.bt.zap > 0)){ R.bt.zap = 1; const list = mobs.filter(o => !o.dead && Math.hypot(o.x - P.x, o.y - P.y) < 380).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 2 + bl.zap);
+    for (const o of list){ addFx({ k:'bolt', x:P.x, y:P.y - 90, x2:o.x, y2:o.y - 40, life:0.18 }); hitMob(o, 0.7 + 0.3 * bl.zap, { el:'shock', noElem:true, quiet:true }); } }
+  if (bl.nova && !(R.bt.nova > 0)){ R.bt.nova = 5 - bl.nova; if (nearestMob(P.x, P.y, 420)) novas.push({ x:P.x, y:P.y, r:0, R:380, m:1.0 * bl.nova, o:{ el:'arcane', noElem:true, quiet:true }, hit:new Set(), c:'200,150,255' }); }
+  if (bl.ward && !(R.bt.ward > 0)){ R.bt.ward = 8; P.shield = Math.max(P.shield || 0, ST.maxHp * 0.1 * bl.ward); }
+  blades.length = 0; if (bl.blades){ bladeA += dt * 3.2; const n = 1 + bl.blades, mul = 0.5 + 0.2 * bl.blades;
+    for (let i = 0; i < n; i++){ const a = bladeA + i * Math.PI * 2 / n, bx = P.x + Math.cos(a) * 140, by = P.y - 30 + Math.sin(a) * 80; blades.push({ x:bx, y:by, a });
+      for (const o of mobs) if (!o.dead && (o.bladeT || 0) < T && Math.hypot(o.x - bx, o.y - 30 - by) < o.r + 34){ o.bladeT = T + 0.45; hitMob(o, mul, { noElem:true, quiet:true }); } } } }
+function drawBlades(){ if (!blades.length) return; for (const b of blades){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(200,180,255,.5)', 'rgba(0,0,0,0)'), b.x, b.y, 40); cx.restore(); spr('weapon_knife', b.x, b.y, { s:4, rot: b.a + Math.PI, cy:30 }); } }
 function riftTrack(el){ const R = MAP.rift, tt = Math.max(0, Math.ceil(R.time));
   const h = '🌀 <b>균열 ' + R.t + '단계</b> · ' + (R.done ? '<span style="color:#7aff7a">돌파!</span> 전리품을 줍고 ▲ 사다리로' : R.fail ? '<span style="color:#ff7a7a">실패</span>' : '<span style="color:' + (tt < 30 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + '</span>' + (R.guard ? ' · 💀 수호자를 쓰러뜨리세요' : '')) +
     '<br><span style="display:inline-block;width:44cqw;height:2.2cqw;background:#000;border:1px solid #6a3aaa;vertical-align:middle;position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:' + R.prog + '%;background:linear-gradient(90deg,#5a1aff,#d08aff)"></span></span> ' + Math.floor(R.prog) + '%';
-  if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); el.classList.toggle('done', R.done); }
+  const bl = R.bl ? Object.entries(R.bl).map(([k, v]) => BLESS[k].e + (v > 1 ? v : '')).join(' ') : ''; const h2 = bl ? h + ' <span style="font-size:3cqw">' + bl + '</span>' : h;
+  if (el.dataset.h !== h2){ el.dataset.h = h2; el.innerHTML = h2; } el.classList.add('on'); el.classList.toggle('done', R.done); }
 
 // =================== 세트 장비 (균열에서만) ===================
 RAR.push({ n:'세트', w:0, aff:[3,3], col:'#3aff8a' });
@@ -2700,7 +2760,7 @@ function frame(now){
   const gap = $('mod').classList.contains('on') ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
-  if (P && MAP && $('title').classList.contains('hide')){ T += dt; let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } render(dt); hud(dt); }
+  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } render(dt); hud(dt); }
   else { T += dt; titleBg(dt); }
 }
 resize();
