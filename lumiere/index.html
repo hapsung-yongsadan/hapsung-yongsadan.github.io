@@ -1173,7 +1173,7 @@ function pickDrop(d){
   if (d.kind === 'hp' || d.kind === 'mp'){ P.pots[d.kind]++; toast(d.kind === 'hp' ? '❤ 치유 물약' : '💧 마나 물약'); sfx('pick'); return true; }
   if (d.kind === 'scroll'){ P.scrolls = (P.scrolls || 0) + 1; toast('📜 감정 주문서를 주웠어요'); sfx('pick'); return true; }
   if (d.kind === 'food'){ P.food = (P.food || 0) + 1; toast('🍖 신수 먹이를 주웠어요'); sfx('pick'); return true; }
-  if ((!d.it.unid || (P.autoSell ?? -1) >= 3) && d.it.rar <= Math.min(3, P.autoSell ?? -1) && !d.it.set){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
+  const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
   P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); brag('신화 장비를 손에 넣었어요!'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
@@ -1925,8 +1925,8 @@ function openBag(){
   let h = '<div class="doll">' + SLOTS.map(s => { const it = P.eq[s]; return '<div class="es ' + (it ? 'g' + it.rar + ' b' + it.rar : 'empty') + '" data-eq="' + s + '">' + iconPH(it ? it.icon : (s === 'weapon' ? BASES[P.cls][0][1] : BASES[s][0][1])) + '<small>' + SLOTN[s] + '</small></div>'; }).join('') +
     '<div class="es" style="flex-direction:column;font-size:2.6cqw;color:#bba888;text-align:center;line-height:1.3">공격력<br><b style="font-weight:400;color:#fff;font-size:3.6cqw">' + ST.atk + '</b>방어력 ' + ST.def + '</div></div>';
   const unid = P.bag.filter(i => i.unid).length;
-  const asL = ['꺼짐','일반','마법 이하','희귀 이하','전설 이하'], asv = (P.autoSell ?? -1) + 1;
-  h += '<div class="row" style="padding:1.6cqw 2.4cqw;margin-bottom:1.6cqw"><div class="tx" style="font-size:3.2cqw">🔁 주울 때 자동' + (P.autoMode === 'salv' ? '분해' : '판매') + ' · <b class="' + (asv ? 'r' + (asv - 1) : '') + '" style="font-weight:400">' + asL[asv] + '</b><small>고른 등급 이하는 줍는 순간 ' + (P.autoMode === 'salv' ? '재료로 (가루·결정·정수)' : '골드로') + ' · 전설 이하는 미확인 전설도 · 신화·세트는 남겨요</small></div><button class="btn" data-a="amode" style="font-size:3cqw;white-space:nowrap">' + (P.autoMode === 'salv' ? '🔨 분해' : '💰 판매') + '</button><button class="btn' + (asv ? ' gold' : '') + '" data-a="asell">등급</button></div>';
+  const asL = ['꺼짐','일반','마법 이하','희귀 이하','전설 이하','전설 이하 + 세트'], asv = (P.autoSell ?? -1) + 1;
+  h += '<div class="row" style="padding:1.6cqw 2.4cqw;margin-bottom:1.6cqw"><div class="tx" style="font-size:3.2cqw">🔁 주울 때 자동' + (P.autoMode === 'salv' ? '분해' : '판매') + ' · <b class="' + (asv ? 'r' + (asv - 1) : '') + '" style="font-weight:400">' + asL[asv] + '</b><small>고른 등급 이하는 줍는 순간 ' + (P.autoMode === 'salv' ? '재료로 (가루·결정·정수)' : '골드로') + ' · 전설 이하는 미확인 전설도 · ' + (asv >= 5 ? '세트도 처리하고 신화만' : '신화·세트는') + ' 남겨요</small></div><button class="btn" data-a="amode" style="font-size:3cqw;white-space:nowrap">' + (P.autoMode === 'salv' ? '🔨 분해' : '💰 판매') + '</button><button class="btn' + (asv ? ' gold' : '') + '" data-a="asell">등급</button></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>가방 ' + P.bag.length + ' / ' + bagMax() + ' · 💰' + fmt(P.gold) + ' · 📜' + (P.scrolls || 0) + '</span><span>' + (unid ? '<b class="r2" style="font-weight:400">미확인 ' + unid + '개</b>' : '') + '</span></div><div class="grid">';
   const order = P.bag.map((it, i) => i); if (bagSort === 'rar') order.sort((a, b) => P.bag[b].rar - P.bag[a].rar || P.bag[b].ilvl - P.bag[a].ilvl);
   for (let k = 0; k < bagMax(); k++){ const i = order[k], it = P.bag[i];
@@ -1991,7 +1991,7 @@ function openBag(){
     if (a === 'scroll'){ P.scrolls--; bagSel = -1; closeModal(); revealSeq([it], () => openBag()); return; }
     if (a === 'sort'){ bagSort = bagSort === 'rar' ? 'new' : 'rar'; }
     if (a === 'amode'){ P.autoMode = P.autoMode === 'salv' ? 'sell' : 'salv'; toast(P.autoMode === 'salv' ? '🔨 이제 줍는 순간 분해해서 재료로 받아요' : '💰 이제 줍는 순간 팔아서 골드로 받아요'); save(); keepScroll(openBag); return; }
-    if (a === 'asell'){ P.autoSell = ((P.autoSell ?? -1) + 2) % 5 - 1; const n2 = ['자동판매 끔','일반 장비 자동판매','마법 이하 자동판매','희귀 이하 자동판매','전설 이하 자동판매 (미확인 전설 포함 · 신화·세트는 남겨요)'][P.autoSell + 1]; toast('🔁 ' + n2); bagSel = -1; }
+    if (a === 'asell'){ P.autoSell = ((P.autoSell ?? -1) + 2) % 6 - 1; const n2 = ['자동판매 끔','일반 장비 자동판매','마법 이하 자동판매','희귀 이하 자동판매','전설 이하 자동판매 (미확인 전설 포함 · 신화·세트는 남겨요)', '전설 이하 + 세트 장비까지 (신화만 남겨요)'][P.autoSell + 1]; toast('🔁 ' + n2); bagSel = -1; }
     if (a === 'best'){ let n = 0; for (const s of SLOTS){ let bi = -1, bs = itemScore(P.eq[s]); P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && itemScore(x) > bs){ bs = itemScore(x); bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요' : '지금이 가장 좋아요'); bagSel = -1; }
     if (a === 'sell0'){ let g = 0, n = 0; P.bag = P.bag.filter(x => { if (x.rar <= 1 && !x.unid && !x.lock){ g += sellPrice(x); n++; return false; } return true; }); P.gold += g; toast(n ? n + '개 판매 · 💰' + fmt(g) : '팔 장비가 없어요'); if (n) sfx('coin'); bagSel = -1; }
     if (a === 'goid'){ closeModal(); if (MAP.town){ const n = NPCS.find(x => x.id === 'appr'); tapMove = { x:n.c*TS, y:n.r*TS + 60 }; pendingNpc = n; } else toast('성채로 돌아가면 감정사가 있어요 (위쪽 ▲ 사다리)'); return; }
@@ -2447,7 +2447,7 @@ function offline(){
   const xp = Math.round(kills * m.xp * xm * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * (1 + ST.gold/100));
   let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
-  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), P.cls, m.lv, rar); if (it.rar <= (P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
+  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), P.cls, m.lv, rar); if (it.rar <= Math.min(3, P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
   M.dust += dust; P.bag.push(...got); P.gold += gold + autoGold; gainXp(xp);
   if (P.pet) for (let k = 0; k < Math.min(kills, 600); k++) petGain(Math.round(m.xp * 0.35 * xm));
   P.kills = (P.kills || 0) + kills;
