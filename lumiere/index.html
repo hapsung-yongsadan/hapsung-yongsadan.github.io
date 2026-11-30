@@ -68,6 +68,8 @@
   .pb canvas{width:80%;height:80%;image-rendering:pixelated}
   .pb b{position:absolute;right:.4cqw;bottom:0;font-weight:400;font-size:2.5cqw;text-shadow:0 1px 0 #000,0 0 3px #000}
   #autoB{position:absolute;left:2.4cqw;bottom:39.5cqw;z-index:6;font-size:3cqw;padding:1.6cqw 3cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000}
+  #ctrB{position:absolute;left:2.4cqw;bottom:48cqw;z-index:6;font-size:2.7cqw;padding:1.2cqw 2.4cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
+  #ctrB.on{border-color:#7ac8ff;color:#d8f0ff;background:linear-gradient(180deg,#1a3a5a,#081828)}
   #autoB.on{background:linear-gradient(180deg,#c8701a,#5a2a04);border-color:#ffc060;color:#fff;box-shadow:0 0 0 1.5px #000,0 0 14px rgba(255,140,30,.7)}
   #acts{position:absolute;right:2.4cqw;bottom:2.4cqw;width:46cqw;height:46cqw;z-index:6;pointer-events:none}
   #acts button{position:absolute;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -216,6 +218,7 @@
     <button class="sb" id="mMenu">⚙<small>메뉴</small></button>
   </div>
 
+  <button id="ctrB" class="on">🛡 반격 켜짐</button>
   <button id="autoB">⚔ 자동 사냥</button>
   <div id="pots"><button class="pb" id="pHp"><canvas width="16" height="16"></canvas><b id="nHp">0</b></button><button class="pb" id="pMp"><canvas width="16" height="16"></canvas><b id="nMp">0</b></button></div>
   <div class="orb" id="hpO"><i></i><b></b></div>
@@ -245,7 +248,7 @@
     <input id="nick" maxlength="8" placeholder="모험가 이름 (2~8글자)" autocomplete="off">
     <button id="startB">어둠 속으로</button>
     <button id="contB" class="hide">이어하기</button>
-    <div id="ver">시험판 · 1130-5 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-6 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -793,6 +796,7 @@ function genLayout(type, w, h, R){
     n[r*w + c] = (r < 2 || c < 1 || r >= h-1 || c >= w-1) ? 2 : wall >= 5 ? 2 : 1; } g = n; }
   return g;
 }
+function blockOk(g, w, c, r){ for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; if (g[(r+dy)*w + c+dx] !== 1) return false; } return true; }
 function buildDungeon(zone, type){
   mobs = []; drops = []; shots = []; type = type || 'cave'; const w = 46, h = 46, R = seeded(Date.now() & 0xffffff); let g = genLayout(type, w, h, R);
   // 가장 큰 바닥 덩어리
@@ -812,12 +816,15 @@ function buildDungeon(zone, type){
   MAP.lights.push({ x:MAP.exit.x, y:MAP.exit.y, r:240, c:'rgba(180,120,255,' });
   // 장식: 기둥·해골·상자·가시
   for (let i = 0; i < 90; i++){ const f = floors[Math.floor(R() * floors.length)]; if (Math.hypot(f[0] - s[0], f[1] - s[1]) < 4) continue;
-    const t = R(); if (t < 0.2){ MAP.deco.push({ t:'col', c:f[0], r:f[1] }); g2[f[1]*w + f[0]] = 3; if (R() < 0.35) MAP.lights.push({ x:(f[0]+0.5)*TS, y:(f[1]+0.5)*TS, r:220, c:'rgba(255,140,50,', torch:true }); }
-    else if (t < 0.45) MAP.deco.push({ t:'f', k:'skull', c:f[0], r:f[1] }); else if (t < 0.6) MAP.deco.push({ t:'f', k:pick(['crate','crate','bomb']), c:f[0], r:f[1], solid:true });
+    const t = R(), roomy = blockOk(g2, w, f[0], f[1]); if (t < 0.2 && roomy){ MAP.deco.push({ t:'col', c:f[0], r:f[1] }); g2[f[1]*w + f[0]] = 3; if (R() < 0.35) MAP.lights.push({ x:(f[0]+0.5)*TS, y:(f[1]+0.5)*TS, r:220, c:'rgba(255,140,50,', torch:true }); }
+    else if (t < 0.45) MAP.deco.push({ t:'f', k:'skull', c:f[0], r:f[1] }); else if (t < 0.6 && roomy){ MAP.deco.push({ t:'f', k:pick(['crate','crate','bomb']), c:f[0], r:f[1], solid:true }); g2[f[1]*w + f[0]] = 3; }
     else if (t < 0.75) MAP.deco.push({ t:'f', k:'floor_spikes_anim', c:f[0], r:f[1], anim:true }); else MAP.deco.push({ t:'f', k:pick(['hole','floor_ladder']) === 'hole' ? 'hole' : 'skull', c:f[0], r:f[1] }); }
   for (const d of MAP.deco) if (d.solid) g2[d.r*w + d.c] = 3;
   // 벽면 장식
   for (let r = 1; r < h-1; r++) for (let c = 0; c < w; c++) if (g2[r*w+c] === 2 && g2[(r+1)*w+c] === 1 && R() < 0.08){ const k = R(); if (k < 0.4){ MAP.deco.push({ t:'banner', c, r, col:pick(['red','green','blue','yellow']) }); } else if (k < 0.7){ MAP.deco.push({ t:'fount', c, r, col:pick(['red','blue']) }); MAP.lights.push({ x:(c+0.5)*TS, y:(r+0.8)*TS, r:220, c:'rgba(255,60,60,' }); } else MAP.deco.push({ t:'wall', k:pick(['wall_hole_1','wall_hole_2','wall_goo']), c, r }); }
+  // 시작점에서 걸어서 갈 수 있는 바닥만 남김 (몬스터·보스가 막힌 곳에 생기지 않게)
+  { const seen = new Uint8Array(w * h), q = [s[1]*w + s[0]]; seen[q[0]] = 1; while (q.length){ const j = q.pop(); for (const k of [j+1, j-1, j+w, j-w]) if (k >= 0 && k < w*h && !seen[k] && g2[k] === 1){ seen[k] = 1; q.push(k); } }
+    for (let i = floors.length - 1; i >= 0; i--) if (!seen[floors[i][1]*w + floors[i][0]]) floors.splice(i, 1); }
   MAP.floors = floors; MAP.type = type;
   if (type === 'hazard'){ MAP.hz = new Uint8Array(w * h); const HZc = HZ[Math.max(0, ZONES.indexOf(zone))]; MAP.hzd = HZc;
     for (let k = 0; k < 16; k++){ const f = floors[Math.floor(R() * floors.length)]; if (Math.hypot(f[0] - s[0], f[1] - s[1]) < 7) continue; const rad = 1 + Math.floor(R() * 2);
@@ -1113,7 +1120,7 @@ function basicAttack(m){
 
 // =================== 업데이트 ===================
 const mAtk = m => Math.round(m.atk * (m.af.includes('rage') && m.hp < m.max * 0.35 ? 1.4 : 1));
-function mobMelee(m){ playerHurt(mAtk(m), m.lv, m.el);
+function mobMelee(m){ hurtBy = m; playerHurt(mAtk(m), m.lv, m.el);
   if (m.af.includes('fire')) playerHurt(mAtk(m) * 0.3, m.lv, 'fire');
   if (m.af.includes('frost')) P.buff.chill = 2; }
 // 역할별 특수 행동. true를 돌려주면 이번 프레임의 일반 행동은 건너뜀
@@ -1145,7 +1152,7 @@ function mobRole(m, d, dt){
     if (w){ const v = Math.round(w.max * 0.2); w.hp = Math.min(w.max, w.hp + v); num(w.x, w.y - mobH(w) - 20, '+' + v, '#7aff7a', false, true); addFx({ k:'ring', x:w.x, y:w.y - 20, r0:10, r1:90, life:0.45, c:'120,255,140' }); addFx({ k:'bolt2', x:m.x, y:m.y - 60, x2:w.x, y2:w.y - 40, life:0.3 }); } }
   return false;
 }
-let saveT = 0, potT = 0, autoDrop = null; const stuck = { t:0, x:0, y:0 };
+let hurtBy = null, saveT = 0, potT = 0, autoDrop = null; const stuck = { t:0, x:0, y:0 };
 let calcT = 0;
 function update(dt){
   calcT -= dt; if (calcT <= 0){ calcT = 0.2; ST = calc(); }
@@ -1161,6 +1168,8 @@ function update(dt){
   potT -= dt; if (autoOn && !P.dead && potT <= 0){ if (P.hp < ST.maxHp * 0.45 && P.pots.hp > 0){ drink('hp'); potT = 1.5; } else if (P.mp < 14 && P.pots.mp > 0){ drink('mp'); potT = 1.5; } }
 
   if (!town) flowUpdate(dt);
+  // 반격: 자동 사냥이 꺼져 있어도 맞으면 때린 몬스터를 공격 (내가 움직이는 중엔 안 함)
+  if (hurtBy){ if ((P.counter ?? true) && !autoOn && !town && !P.dead && !hurtBy.dead && !(P.target && !P.target.dead) && !tapMove && !joyDir()) P.target = hurtBy; hurtBy = null; }
   if (!P.dead){
     const jd = joyDir(); let goal = jd ? { x:P.x + jd.x * 140, y:P.y + jd.y * 140, joy:true } : (tapMove || null);
     // 자동 사냥: 전리품 먼저 줍고, 없으면 가까운 몬스터
@@ -1211,7 +1220,7 @@ function update(dt){
       else { const ar = m.ranged ? 280 : m.r + 44;
         if (m.ranged && d < 150 && m.role !== 'bomb'){ const k = 1 / (d || 1); moveEnt(m, (m.x - TG.x)*k*sp*0.8*dt, (m.y - TG.y)*k*sp*0.8*dt, 16); m.run = true; }
         if (d > ar){ const g2 = TG === P ? mobSteer(m, dt) : TG, gd = Math.hypot(g2.x - m.x, g2.y - m.y) || 1; moveEnt(m, (g2.x - m.x)/gd*sp*dt, (g2.y - m.y)/gd*sp*dt, 16); m.face = TG.x >= m.x ? 1 : -1; m.run = true; }
-        else if (m.acd <= 0){ m.acd = (m.boss ? 1.5 : 1.4) * (m.af.includes('fast') ? 0.7 : 1); m.kick = 1; if (m.ranged) shots.push({ t:0, x:m.x, y:m.y - 60, tg:TG, sp:520, kind:'mob', dmg:mAtk(m), lv:m.lv, el:m.el }); else if (TG === merc) mercHurt(mAtk(m), m.lv); else mobMelee(m); }
+        else if (m.acd <= 0){ m.acd = (m.boss ? 1.5 : 1.4) * (m.af.includes('fast') ? 0.7 : 1); m.kick = 1; if (m.ranged) shots.push({ t:0, x:m.x, y:m.y - 60, tg:TG, sp:520, kind:'mob', dmg:mAtk(m), lv:m.lv, el:m.el, src:m }); else if (TG === merc) mercHurt(mAtk(m), m.lv); else mobMelee(m); }
         if (m.boss){ m.slam -= dt; if (m.slam <= 0){ m.slam = 6.5; const tx = P.x, ty = P.y; addFx({ k:'warn', x:tx, y:ty, r:180, life:1.1, cb:() => { if (!P.dead && Math.hypot(P.x - tx, P.y - ty) < 180) playerHurt(m.atk * 2.2, m.lv); burst(tx, ty, 34, '#ff7a4a'); addFx({ k:'ring', x:tx, y:ty, r0:20, r1:200, life:0.35, c:'255,90,60' }); shake = 14; sfx('boom'); } }); } } }
     } else if (m.st === 'back'){ const hd = Math.hypot(m.hx - m.x, m.hy - m.y); if (hd < 20){ m.st = 'idle'; m.hp = m.max; } else { moveEnt(m, (m.hx - m.x)/hd*sp*1.5*dt, (m.hy - m.y)/hd*sp*1.5*dt, 16); m.run = true; } }
     else { if (m.t <= 0){ m.t = rnd(2, 5); m.wx = m.hx + rnd(-160, 160); m.wy = m.hy + rnd(-160, 160); } if (m.wx != null){ const wd = Math.hypot(m.wx - m.x, m.wy - m.y); if (wd > 10){ moveEnt(m, (m.wx - m.x)/wd*50*dt, (m.wy - m.y)/wd*50*dt, 16); m.face = m.wx >= m.x ? 1 : -1; m.run = true; } } }
@@ -1231,7 +1240,7 @@ function update(dt){
     const tg = s.tg; if (!tg || tg.dead){ shots.splice(i, 1); continue; }
     const tx = tg.x, ty = tg === P ? P.y - 70 : tg.y - 40, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), st = s.sp * dt; s.a = Math.atan2(dy, dx);
     if (d <= st + 10){ shots.splice(i, 1);
-      if (s.kind === 'mob'){ if (s.tg === merc) mercHurt(s.dmg, s.lv); else playerHurt(s.dmg, s.lv, s.el); continue; }
+      if (s.kind === 'mob'){ if (s.tg === merc) mercHurt(s.dmg, s.lv); else { hurtBy = s.src || null; playerHurt(s.dmg, s.lv, s.el); } continue; }
       if (s.aoe){ addFx({ k:'ring', x:tx, y:ty, r0:10, r1:s.aoe * 1.3, life:0.3, c: s.kind === 'fire' ? '255,140,40' : s.kind === 'breath' ? hexRgb(PET_EL[s.el].c[4]) : '190,150,255' }); burst(tx, ty, s.kind === 'fire' ? 22 : 8, s.kind === 'fire' ? '#ffa040' : '#c8a8ff');
         if (s.kind === 'fire'){ shake = 6; sfx('boom'); }
         for (const m of mobs) if (!m.dead && Math.hypot(m.x - tx, m.y - 40 - ty) < s.aoe + m.r) hitMob(m, m === tg ? s.mult : s.mult * 0.6, Object.assign({ noElem: s.kind === 'breath', el:shotEl(s) }, s.o || {})); }
@@ -1540,6 +1549,8 @@ function drink(k){
 $('pHp').onclick = () => drink('hp'); $('pMp').onclick = () => drink('mp');
 function setAuto(on){ autoOn = on; $('autoB').classList.toggle('on', on); $('autoB').textContent = on ? '⚔ 자동 사냥 중' : '⚔ 자동 사냥'; if (on && MAP && MAP.town) toast('던전에서 켜져요 · 아래쪽 던전 입구로'); }
 $('autoB').onclick = () => setAuto(!autoOn);
+function ctrDraw(){ const on = P ? (P.counter ?? true) : true; $('ctrB').classList.toggle('on', on); $('ctrB').textContent = on ? '🛡 반격 켜짐' : '🛡 반격 꺼짐'; }
+$('ctrB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); toast(P.counter ? '🛡 맞으면 자동으로 반격해요' : '🛡 반격을 껐어요 · 맞아도 가만히 있어요'); save(); };
 $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
 addEventListener('keydown', e => { if (!P) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
 
@@ -1980,14 +1991,15 @@ function autoQuest(){
   else if (q.type === 'enh' || q.type === 'salv'){ goNpc('smith'); }
   else if (q.type === 'elite'){ questEliteOn = true; hunt(bestZone(), '정예 몬스터를 찾아 사냥 중'); }
   else if (q.type === 'lv') hunt(bestZone(), 'Lv.' + q.n + '까지 사냥 중');
-  else if (q.type === 'boss'){ questBossOn = true; hunt(q.zone - 1, ZONES[q.zone-1].boss.n + '을(를) 기다리며 사냥 중 (3층)', 3); }
+  else if (q.type === 'boss'){ questBossOn = true; P.bossWarn = 0; const Z = ZONES[q.zone-1], need = Z.boss.lv - 3, fl = floorOk(q.zone - 1, 3) ? 3 : floorOk(q.zone - 1, 2) ? 2 : 1;
+    const fl2 = Math.min(fl, 2); hunt(q.zone - 1, P.lv >= need ? Z.boss.n + '을(를) 기다리며 사냥 중 (3층)' : Z.boss.n + '(Lv.' + Z.boss.lv + ')에 도전하려면 Lv.' + need + '까지 ' + fl2 + '층에서 사냥해요', P.lv >= need ? 3 : fl2); }
   else hunt(bestZone(), '신수와 함께 사냥 중');
 }
 $('qTrack').onclick = autoQuest;
 function autoTarget(){
   const ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0;
   const best = f => { let b = null, bd = 1e9; for (const m of mobs){ if (!ok(m) || (f && !f(m))) continue; const d = walkDist(m.x, m.y); if (d < bd){ bd = d; b = m; } } return b; };
-  const boss = mobs.find(m => m.boss && ok(m)); if (boss && (questBossOn || P.lv >= boss.lv - 3)) return boss;
+  const boss = mobs.find(m => m.boss && ok(m)); if (boss && (MAP.rift || P.lv >= boss.lv - 3)) return boss; if (boss && questBossOn && !P.bossWarn){ P.bossWarn = 1; toast('💀 ' + boss.n + ' Lv.' + boss.lv + ' · Lv.' + (boss.lv - 3) + '부터 자동으로 도전해요. 그 전엔 주변 몬스터를 사냥해요'); }
   if (questMob){ const t = best(m => m.n.replace('정예 ', '') === questMob); if (t) return t; }
   if (questEliteOn){ const t = best(m => m.elite && walkDist(m.x, m.y) <= 40); if (t) return t; }
   return best(m => walkDist(m.x, m.y) <= 30) || best();
@@ -2312,7 +2324,7 @@ function startGame(fresh){
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
   if (!fresh) offline();
-  enterTown(); mercSpawn();
+  enterTown(); mercSpawn(); ctrDraw();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
 // 시작 화면 배경: 어두운 던전 + 불씨
