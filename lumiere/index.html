@@ -1147,7 +1147,7 @@ function enterZone(i, fl){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][f
   for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner(Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~' + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
-  $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? '심연의 균열 ' + MAP.rift.t + '단계' : MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
+  $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? (MAP.rift.tower ? '무한의 탑 ' + MAP.rift.tower + '층' : '심연의 균열 ' + MAP.rift.t + '단계') : MAP.wb ? '월드 보스' : MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
 
 // =================== 전투 ===================
 function dmgRoll(mult, def, fc){ const crit = fc || Math.random() < ST.crit; let v = ST.atk * mult * rnd(0.9, 1.1); v = Math.max(1, v - def * 0.6); if (crit) v *= ST.critD; return { v: Math.round(v), crit }; }
