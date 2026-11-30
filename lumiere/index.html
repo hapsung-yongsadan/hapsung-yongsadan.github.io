@@ -180,7 +180,9 @@
   @keyframes mythGlow{from{box-shadow:0 0 8px #ff2a4a}to{box-shadow:0 0 26px #ff4a6a,0 0 50px rgba(255,40,80,.6)}}
 
   /* 시작 화면 */
-  #title{position:absolute;inset:0;z-index:40;background:#050308;display:flex;flex-direction:column;align-items:center;padding:11cqh 5cqw 5cqw;overflow:hidden}
+  #title{position:absolute;inset:0;z-index:40;background:#050308;display:flex;flex-direction:column;align-items:center;padding:7cqh 5cqw 8cqw;overflow-y:auto;overflow-x:hidden}
+  #title > *{flex-shrink:0}
+  #tbg{position:fixed!important}
   #tbg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   #logo{position:relative;text-align:center;margin-bottom:1cqh}
   #logo b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:13cqw;line-height:1;color:#ffe8b8;text-shadow:0 0 20px rgba(255,170,60,.9),0 0 50px rgba(255,120,30,.5),0 4px 0 #2a1404;letter-spacing:.6cqw}
@@ -197,8 +199,11 @@
   #gsel button.on{color:#ffe0a0;border-color:#c8963a;background:#3a2410}
   #nick{width:100%;margin-top:3cqw;padding:2.8cqw;border-radius:4px;border:2px solid #6a5232;background:rgba(0,0,0,.6);color:#fff;text-align:center;position:relative}
   #startB{width:100%;margin-top:2.6cqw;font-size:5cqw;padding:3.2cqw;border-radius:4px;background:linear-gradient(180deg,#b8781e,#5a3204);color:#fff;border:2px solid #ffcc6a;box-shadow:0 0 0 2px #000,0 0 24px rgba(255,150,40,.45);position:relative;font-family:'Nanum Myeongjo',serif;font-weight:800}
-  #contB{width:100%;margin-top:2cqw;font-size:3.8cqw;padding:2.6cqw;border-radius:4px;background:rgba(30,20,12,.85);border:1.5px solid #6a5232;position:relative;color:#e8d2a8}
-  #ver{position:absolute;bottom:2cqw;font-size:2.4cqw;color:#5a4a3a}
+  #contB{width:100%;margin:0 0 3cqw;font-size:4.4cqw;padding:3cqw;border-radius:4px;background:linear-gradient(180deg,#3a6a2a,#14300c);border:2px solid #9aff7a;box-shadow:0 0 0 2px #000,0 0 18px rgba(120,255,90,.35);position:relative;color:#fff}
+  #accB{width:100%;margin-top:2cqw;font-size:3.2cqw;padding:2cqw;border-radius:4px;background:rgba(20,30,50,.8);border:1.5px solid #4a6a9a;color:#bcd8ff;position:relative}
+  #accBox{width:100%;display:flex;gap:2cqw;margin-top:1.6cqw;position:relative} #accBox.hide{display:none}
+  #accIn{flex:1;padding:2.4cqw;border-radius:4px;border:2px solid #4a6a9a;background:rgba(0,0,0,.6);color:#fff;text-align:center;font-size:3.6cqw;min-width:0} #accGo{padding:0 3cqw;border-radius:4px;background:#2a5a9a;border:1.5px solid #8ac0ff;color:#fff;font-size:3.4cqw}
+  #ver{position:relative;margin-top:3cqw;font-size:2.4cqw;color:#5a4a3a}
 </style>
 </head>
 <body>
@@ -249,12 +254,14 @@
     <canvas id="tbg"></canvas>
     <div id="logo"><b>루미에르</b><small>ONLINE</small></div>
     <div id="sub">빛이 꺼진 세계, 마지막 성채에서<br>어둠을 걷어낼 모험가를 기다립니다</div>
+    <button id="contB" class="hide">이어하기</button>
     <div class="cls" id="clsSel"></div>
     <div id="gsel"><button data-g="m" class="on">남자</button><button data-g="f">여자</button></div>
     <input id="nick" maxlength="8" placeholder="모험가 이름 (2~8글자)" autocomplete="off">
     <button id="startB">어둠 속으로</button>
-    <button id="contB" class="hide">이어하기</button>
-    <div id="ver">시험판 · 1130-9 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
+    <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
+    <div id="ver">시험판 · 1130-10 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1277,7 +1284,7 @@ function update(dt){
     if (Math.random() < dt * 12){ const a2 = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * z.r; fx.push({ k:'p', x:z.x + Math.cos(a2) * rr, y:z.y + Math.sin(a2) * rr * 0.5, vx:0, vy:-rnd(30, 70), ng:true, t:0, life:rnd(0.4, 0.8), c: z.dotc ? '#a8ff5a' : z.el === 'fire' ? '#ffa040' : '#fff0b0', r:rnd(2, 4) }); } }
   zones = zones.filter(z => z.t > 0);
   mercUpdate(dt); auraTick(dt); achTick(dt); if (!town) floorTick(dt);
-  saveT += dt; if (saveT > 12){ saveT = 0; save(); dailyCheck(); }
+  saveT += dt; if (saveT > 12){ saveT = 0; save(); dailyCheck(); cloudSave(); }
 }
 const PET_DMG = { fire:'fire', ice:'frost', bolt:'shock', dark:'arcane', gold:'arcane', holy:'arcane', abyss:'arcane' };
 const shotEl = s => s.kind === 'fire' ? 'fire' : s.kind === 'orb' || s.kind === 'void' ? 'arcane' : s.kind === 'breath' ? PET_DMG[s.el] || 'arcane' : 'phys';
@@ -1781,12 +1788,16 @@ function openMenu(){
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
+    '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기<small>처음부터 다시 (되돌릴 수 없어요)</small></div><button class="btn red" id="delB">지우기</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
   $('cpB').onclick = openCoupon;
+  $('accCp').onclick = async () => { const c = accFmt(accId()); cloudSave(true); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch(e){} toast(ok ? '📋 계정 코드 ' + c + ' 복사했어요' : '계정 코드: ' + c); };
+  $('accLd').onclick = () => { modal('☁ 다른 계정 불러오기', '<div class="note" style="margin-bottom:2cqw">다른 기기에서 쓰던 계정 코드를 넣으세요. 지금 캐릭터는 보관함으로 옮겨져요.</div><input id="accIn2" maxlength="14" placeholder="K7QM-2XRP-9D" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #4a6a9a;background:#0c0806;color:#fff;text-align:center"><button class="btn gold big" id="accGo2">불러오기</button>');
+    $('accGo2').onclick = () => accImport($('accIn2').value); };
   $('expB').onclick = () => { save(); const code = 'LUMI1:' + btoa(unescape(encodeURIComponent(lsGet(SAVE_KEY) || '')));
     modal('📦 저장 코드', '<div class="note" style="margin-bottom:2cqw">아래 코드를 메모장이나 카톡 나에게 보내기에 붙여 두세요. 다른 기기에서 메뉴 → 저장 코드 → 넣기로 그대로 되살릴 수 있어요.</div><textarea id="codeT" readonly style="width:100%;height:30cqh;font-size:2.6cqw;background:#0c0806;color:#c8b890;border:2px solid #6a5232;border-radius:4px;padding:2cqw">' + code + '</textarea><button class="btn gold big" id="cpyB">📋 복사하기</button>');
     $('cpyB').onclick = async () => { const t = $('codeT'); t.select(); t.setSelectionRange(0, 1e7); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch(e){ try { ok = document.execCommand('copy'); } catch(e2){} } toast(ok ? '📋 복사했어요 · 안전한 곳에 붙여 두세요' : '코드를 길게 눌러 직접 복사해 주세요'); }; };
@@ -2082,8 +2093,40 @@ function save(bak){ if (!P) return; let s; try { s = saveStr(); } catch(e){ retu
 const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 ? o : null;
 const parseSave = k => { try { const s = lsGet(k); return s ? okSave(JSON.parse(s)) : null; } catch(e){ return null; } };
 function load(){ return parseSave(SAVE_KEY) || parseSave(BAK_KEY); }
-addEventListener('visibilitychange', () => { if (document.hidden) save(true); else if (P && !$('title').classList.contains('hide')) {} });
-addEventListener('pagehide', () => save(true));
+addEventListener('visibilitychange', () => { if (document.hidden){ save(true); cloudSave(true); } else if (P && !$('title').classList.contains('hide')) {} });
+addEventListener('pagehide', () => { save(true); cloudSave(true); });
+// =================== 서버 저장 (Firebase 'lumi_saves' · 계정 코드 = 문서 이름) ===================
+// 합성용사단과 같은 Firebase 프로젝트, 별도 컬렉션. 익명 로그인 후 계정 코드 문서에 저장 데이터를 통째로 보관
+const FB_KEY = 'AIzaSyC9aaKvIXlr8V3rIHVryyVWs0jOFaa48q4', FB_DOC = 'https://firestore.googleapis.com/v1/projects/brogame-24c11/databases/(default)/documents';
+let fbAuth = null; try { fbAuth = JSON.parse(lsGet('lumi_auth') || 'null'); } catch(e){}
+async function fbToken(){
+  if (fbAuth && fbAuth.token && fbAuth.exp > Date.now() + 60e3) return fbAuth.token;
+  let r, d;
+  if (fbAuth && fbAuth.refresh){ r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(fbAuth.refresh) });
+    d = await r.json(); if (r.ok) fbAuth = { refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000 }; }
+  if (!r || !r.ok){ r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{"returnSecureToken":true}' });
+    d = await r.json(); if (!r.ok) throw new Error('login ' + r.status); fbAuth = { refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; }
+  lsSet('lumi_auth', JSON.stringify(fbAuth)); return fbAuth.token;
+}
+async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + '?key=' + FB_KEY, opt); }
+const ACC_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const accHas = () => !!lsGet('lumi_acc');
+function accId(){ let a = lsGet('lumi_acc'); if (!a){ a = ''; const r = crypto.getRandomValues(new Uint8Array(10)); for (const x of r) a += ACC_ABC[x % 32]; lsSet('lumi_acc', a); } return a; }
+const accFmt = a => a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8);
+const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
+async function cloudSave(force){
+  if (!P || cloudBusy || P.dead) return; if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
+  try { const s = saveStr(), body = JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:{ integerValue:String(P.lv) }, ts:{ integerValue:String(P.ts) }, data:{ stringValue:s } } });
+    const r = await fbReq('/lumi_saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
+  cloudBusy = false;
+}
+async function cloudLoad(acc){ try { const r = await fbReq('/lumi_saves/' + acc); if (!r.ok) return null; const d = await r.json(); return d.fields && d.fields.data ? okSave(JSON.parse(d.fields.data.stringValue)) : null; } catch(e){ return null; } }
+// 계정 코드로 다른 기기의 캐릭터 가져오기
+async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
+  toast('☁ 서버에서 찾는 중…'); const o = await cloudLoad(a); if (!o){ toast('그 계정 코드로 저장된 캐릭터가 없어요'); return; }
+  if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet('lumi_acc', a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
+
 // 새 버전 확인: 사파리가 옛 파일을 보여줄 때가 있어서, 서버의 최신 버전과 비교해 다르면 알려줌
 const MY_VER = ((document.getElementById('ver') || {}).textContent || '').match(/\d{4}-\d+/);
 async function verCheck(){ try { const t = await (await fetch(location.pathname + '?vc=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/시험판 · (\d{4}-\d+)/);
@@ -2352,11 +2395,15 @@ function newPlayer(cls, g, nick){
 
 // =================== 시작 화면 ===================
 let selCls = 'knight', selG = 'm', confirmNew = false;
+let tcDone = false;
+async function titleCloud(){ if (tcDone || !accHas()) return; tcDone = true; const cl = await cloudLoad(accId()), loc = load(); if (!cl || (loc && (loc.ts || 0) >= (cl.ts || 0) - 3000)) return;
+  $('contB').classList.remove('hide'); $('contB').innerHTML = '☁ 이어하기 · ' + esc(cl.nick) + ' (' + CLASSES[cl.cls].name + ' Lv.' + cl.lv + ') · 서버'; $('contB').onclick = () => { audioInit(); if (loc) lsSet(PREV_KEY, JSON.stringify(loc)); lsSet(SAVE_KEY, JSON.stringify(cl)); P = cl; startGame(false); }; }
 function title(){
   const sel = $('clsSel');
   sel.innerHTML = Object.entries(CLASSES).map(([k, C]) => '<div class="cl' + (k === selCls ? ' on' : '') + '" data-k="' + k + '"><canvas width="16" height="28"></canvas><b>' + C.name + '</b><small>' + C.desc + '</small></div>').join('');
   sel.querySelectorAll('.cl').forEach(el => { el.onclick = () => { selCls = el.dataset.k; audioInit(); sfx('flip'); title(); }; const c = el.querySelector('canvas'), f = ATL.f[CLASSES[el.dataset.k].spr[selG] + '_idle_anim_f0']; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const C2 = CLASSES[el.dataset.k]; if (C2.hue) g.drawImage(hueC(C2.spr[selG] + '_idle_anim_f0', C2.hue), 0, 0); else g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, 16, 28); });
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
+  titleCloud();
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = '이어하기 · ' + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')'; }
   else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, JSON.stringify(pv)); startGame(false); }; } }
 }
@@ -2365,9 +2412,11 @@ $('startB').onclick = () => {
   if (nick.length < 2){ toast('이름을 2글자 이상 적어주세요'); $('nick').focus(); return; }
   const old = load(); if (old && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ ' + old.nick + ' Lv.' + old.lv + '이(가) 보관함으로 가요 · 다시 누르기'; return; }
   if (old) lsSet(PREV_KEY, JSON.stringify(old));   // 덮어쓰기 전에 보관 (메뉴에서 되돌릴 수 있음)
-  P = newPlayer(selCls, selG, nick); startGame(true);
+  P = newPlayer(selCls, selG, nick); startGame(true); setTimeout(() => cloudSave(true), 3000);
 };
 $('contB').onclick = () => { audioInit(); P = load(); if (!P) return; startGame(false); };
+$('accB').onclick = () => { $('accBox').classList.toggle('hide'); $('accIn').focus(); };
+$('accGo').onclick = () => accImport($('accIn').value, o => { $('accB').textContent = '☁ ' + o.nick + ' Lv.' + o.lv + ' 불러오는 중…'; });
 function startGame(fresh){
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
