@@ -267,7 +267,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-13 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-14 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -497,7 +497,7 @@ function petCanvas(key){   // key = stage_el_frame
 
 // =================== 직업 ===================
 const CLASSES = {
-  knight: { name:'기사', spr:{m:'knight_m', f:'knight_f'}, main:'str', range:100, aspd:0.85, melee:true,
+  knight: { name:'기사', spr:{m:'knight_m', f:'knight_f'}, main:'str', dr:0.18, range:100, aspd:0.85, melee:true,
     desc:'묵직한 검과 갑옷<br>앞에서 버티는 전사', base:{str:6, dex:3, int:1, vit:6, luk:2},
     titles:['견습 기사','성전 기사','심연의 파수꾼','빛의 성기사'],
     skills:[ {id:'whirl', em:'🌀', n:'회오리 베기', lv:1, mp:10, cd:3.5, d:'주변 모든 적에게 공격력 190%'},
@@ -509,15 +509,15 @@ const CLASSES = {
     skills:[ {id:'fire',  em:'🔥', n:'화염구',   lv:1,  mp:10, cd:3.5, d:'폭발하는 화염구 · 범위 공격력 230%'},
              {id:'frost', em:'❄', n:'얼음 폭풍', lv:3,  mp:20, cd:7, d:'넓은 범위 공격력 190% + 3초 둔화'},
              {id:'bolt',  em:'⚡', n:'연쇄 번개', lv:7, mp:24, cd:9, d:'적 8마리에게 튕기는 번개 공격력 220%'} ] },
-  ranger: { name:'레인저', spr:{m:'elf_m', f:'elf_f'}, main:'dex', range:360, aspd:0.68,
+  ranger: { name:'레인저', spr:{m:'elf_m', f:'elf_f'}, main:'dex', dr:0.08, range:360, aspd:0.68,
     desc:'엘프 명사수<br>치명타와 기동력', base:{str:3, dex:7, int:1, vit:4, luk:3},
     titles:['숲의 사냥꾼','그림자 사수','바람의 명궁','빛의 화살'],
     skills:[ {id:'multi',  em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, d:'주변 적 7마리에게 화살 · 발당 공격력 120%'},
              {id:'pierce', em:'➶', n:'화살비', lv:4,  mp:18, cd:7, d:'대상 지역에 화살비 · 범위 공격력 260%'},
              {id:'dash',   em:'💨', n:'바람 걸음', lv:10, mp:15, cd:18, d:'6초간 이동 속도 +60%, 회피 +40%'} ] },
-  assassin: { name:'암살자', spr:{m:'lizard_m', f:'lizard_f'}, hue:150, main:'dex', range:95, aspd:0.55, melee:true, critB:0.1,
+  assassin: { name:'암살자', spr:{m:'lizard_m', f:'lizard_f'}, hue:150, main:'dex', range:95, aspd:0.55, melee:true, critB:0.1, dr:0.15, dodgeB:0.08,
     desc:'도마뱀족 그림자<br>치명타와 독', base:{str:3, dex:7, int:1, vit:4, luk:4}, titles:['그림자 견습생','밤의 칼날'] },
-  cleric: { name:'사제', spr:{m:'dwarf_m', f:'dwarf_f'}, hue:200, main:'int', range:110, aspd:0.82, melee:true, hpB:0.15,
+  cleric: { name:'사제', spr:{m:'dwarf_m', f:'dwarf_f'}, hue:200, main:'int', range:110, aspd:0.82, melee:true, hpB:0.15, dr:0.15,
     desc:'드워프 성직자<br>치유와 신성한 망치', base:{str:4, dex:2, int:6, vit:7, luk:2}, titles:['견습 사제','빛의 사제'] },
 };
 CLASSES.knight.sk = ['whirl','quake','guard','charge']; CLASSES.wizard.sk = ['fire','frost','bolt','meteorS','tele','nova']; CLASSES.ranger.sk = ['multi','pierce','dash','snipe'];
@@ -542,9 +542,9 @@ const SK = {
   quake:{ em:'💥', n:'대지 강타', lv:4, mp:18, cd:7, auto:'atk', d:'앞쪽 넓게 공격력 {m} + 2초 기절', fx:[{a:'front', m:3.0, r:230, stun:2}] },
   guard:{ em:'🛡', n:'수호의 맹세', lv:8, mp:20, cd:22, auto:'guard', d:'8초간 받는 피해 -50% · 체력 15% 회복', fx:[{a:'buff', k:'guard', t:8}, {a:'heal', p:0.15}] },
   charge:{ em:'🐎', n:'돌격', lv:12, mp:16, cd:8, auto:'atk', d:'대상에게 돌진해 주변 공격력 {m} + 1초 기절', fx:[{a:'dash', m:2.2, r:150, stun:1}] },
-  taunt:{ em:'🗣', n:'도발의 외침', lv:20, mp:20, cd:14, auto:'buff', bk:'bulwark', d:'주변 공격력 {m} · 8초간 방어력 +60%', fx:[{a:'self', m:0.8, r:320, v:'ring'}, {a:'buff', k:'bulwark', t:8}] },
+  taunt:{ em:'🗣', n:'도발의 외침', lv:20, mp:20, cd:14, auto:'buff', bk:'bulwark', d:'주변 공격력 {m} · 8초간 방어력 +60%', fx:[{a:'self', m:1.8, r:320, v:'ring'}, {a:'buff', k:'bulwark', t:8}] },
   holyShield:{ em:'✨', n:'성스러운 방패', lv:30, mp:24, cd:20, auto:'guard', d:'최대 체력 35% 보호막', fx:[{a:'shield', p:0.35}] },
-  judgment:{ em:'⚡', n:'심판의 일격', lv:45, mp:30, cd:9, auto:'atk', d:'신성한 번개 공격력 {m} (신성) + 1.5초 기절', fx:[{a:'tgt', m:5.0, r:200, el:'arcane', stun:1.5, v:'beam'}] },
+  judgment:{ em:'⚡', n:'심판의 일격', lv:45, mp:30, cd:9, auto:'atk', d:'신성한 번개 공격력 {m} (신성) + 1.5초 기절', fx:[{a:'tgt', m:6.6, r:200, el:'arcane', stun:1.5, v:'beam'}] },
   fortress:{ em:'🏰', n:'불굴의 요새', lv:52, mp:30, cd:30, auto:'guard', d:'10초간 받는 피해 -50% · 매초 체력 5% 회복', fx:[{a:'buff', k:'guard', t:10}, {a:'buff', k:'fortress', t:10}] },
   frenzyS:{ em:'😡', n:'광란', lv:20, mp:10, cd:16, auto:'buff', bk:'rage', d:'체력 10%를 바쳐 8초간 공격력 +40% · 공격 속도 +25%', fx:[{a:'hpcost', p:0.1}, {a:'buff', k:'rage', t:8}] },
   cleave:{ em:'🩸', n:'피의 절단', lv:30, mp:20, cd:6, auto:'atk', d:'앞쪽 넓게 공격력 {m} · 준 피해의 8% 흡수', fx:[{a:'front', m:3.6, r:260, leech:0.08}] },
@@ -560,18 +560,18 @@ const SK = {
   frostNova:{ em:'💠', n:'서리 고리', lv:30, mp:26, cd:12, auto:'atk', d:'주변 공격력 {m} (냉기) + 1.5초 빙결', fx:[{a:'self', m:1.8, r:300, el:'frost', stun:1.5, v:'ring'}] },
   blizzard:{ em:'🌨', n:'눈보라', lv:45, mp:36, cd:13, auto:'atk', d:'6번 쏟아지는 눈보라 회당 공격력 {m} (냉기) + 둔화', fx:[{a:'tgt', m:1.1, r:270, el:'frost', slow:2, rep:6, gap:0.5, v:'ice'}] },
   armageddon:{ em:'🌋', n:'종말의 운석', lv:52, mp:44, cd:18, auto:'atk', d:'운석 7개 · 각각 공격력 {m} (화염)', fx:[{a:'meteors', m:2.6, n:7, r:170, el:'fire'}] },
-  curse:{ em:'💀', n:'쇠약의 저주', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 6초간 받는 피해 +25%', fx:[{a:'tgt', m:0.5, r:260, el:'arcane', curse:{ v:0.25, t:6 }, v:'ring'}] },
-  drain:{ em:'🩸', n:'생명 흡수', lv:30, mp:24, cd:7, auto:'atk', d:'5마리에게 튕기며 공격력 {m} (비전) · 피해의 20% 회복', fx:[{a:'chain', m:1.9, n:5, el:'arcane', leech:0.2}] },
-  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:3.2, el:'arcane', kind:'void'}] },
-  soulBurst:{ em:'💥', n:'영혼 폭발', lv:52, mp:40, cd:14, auto:'atk', d:'주변 넓게 공격력 {m} (비전)', fx:[{a:'self', m:4.2, r:360, el:'arcane', v:'ring'}] },
-  multi:{ em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, auto:'atk', d:'주변 적 7마리에게 화살 · 발당 공격력 {m}', fx:[{a:'multi', m:1.2, n:7}] },
+  curse:{ em:'💀', n:'쇠약의 저주', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 6초간 받는 피해 +35% · 공격력 {m}', fx:[{a:'tgt', m:1.2, r:280, el:'arcane', curse:{ v:0.35, t:7 }, v:'ring'}] },
+  drain:{ em:'🩸', n:'생명 흡수', lv:30, mp:24, cd:7, auto:'atk', d:'6마리에게 튕기며 공격력 {m} (비전) · 피해의 20% 회복', fx:[{a:'chain', m:2.6, n:6, el:'arcane', leech:0.2}] },
+  voidOrb:{ em:'🌑', n:'공허의 구체', lv:45, mp:30, cd:9, auto:'atk', d:'일직선으로 관통하는 구체 공격력 {m} (비전)', fx:[{a:'pierce', m:4.4, el:'arcane', kind:'void'}] },
+  soulBurst:{ em:'💥', n:'영혼 폭발', lv:52, mp:40, cd:14, auto:'atk', d:'주변 넓게 공격력 {m} (비전)', fx:[{a:'self', m:5.4, r:360, el:'arcane', v:'ring'}] },
+  multi:{ em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, auto:'atk', d:'주변 적 8마리에게 화살 · 발당 공격력 {m}', fx:[{a:'multi', m:1.4, n:8}] },
   pierce:{ em:'➶', n:'화살비', lv:4, mp:18, cd:7, auto:'atk', d:'대상 지역에 화살비 · 범위 공격력 {m}', fx:[{a:'tgt', m:2.6, r:230, v:'rain', delay:0.3}] },
-  dash:{ em:'💨', n:'바람 걸음', lv:8, mp:15, cd:18, auto:'none', d:'6초간 이동 속도 +60%, 회피 +40%', fx:[{a:'buff', k:'dash', t:6}] },
-  snipe:{ em:'🏹', n:'저격', lv:12, mp:16, cd:6, auto:'atk', d:'대상에게 공격력 {m} · 반드시 치명타', fx:[{a:'proj', m:3.4, kind:'arrow', crit:true}] },
-  piercing:{ em:'➹', n:'관통 사격', lv:20, mp:18, cd:6, auto:'atk', d:'일직선 관통 화살 공격력 {m}', fx:[{a:'pierce', m:2.8, kind:'pierce'}] },
-  eagle:{ em:'🦅', n:'매의 눈', lv:30, mp:20, cd:20, auto:'buff', bk:'eagle', d:'8초간 치명타 +25% · 치명타 피해 +50%', fx:[{a:'buff', k:'eagle', t:8}] },
-  arrowStorm:{ em:'🌬', n:'폭풍 화살', lv:45, mp:34, cd:10, auto:'atk', d:'12마리에게 화살 두 번 · 발당 공격력 {m}', fx:[{a:'multi', m:1.5, n:12, rep:2, gap:0.35}] },
-  deathMark:{ em:'☠', n:'죽음의 표식', lv:52, mp:28, cd:14, auto:'atk', d:'대상이 8초간 받는 피해 +50% · 이어서 공격력 {m}', fx:[{a:'single', m:0.1, curse:{ v:0.5, t:8 }}, {a:'proj', m:3.6, kind:'arrow', delay:0.2}] },
+  dash:{ em:'💨', n:'바람 걸음', lv:8, mp:15, cd:18, auto:'guard', d:'6초간 이동 속도 +60%, 회피 +40% · 자동 사냥 중엔 위험할 때 써요', fx:[{a:'buff', k:'dash', t:6}] },
+  snipe:{ em:'🏹', n:'저격', lv:12, mp:16, cd:6, auto:'atk', d:'대상에게 공격력 {m} · 반드시 치명타', fx:[{a:'proj', m:4.4, kind:'arrow', crit:true}] },
+  piercing:{ em:'➹', n:'관통 사격', lv:20, mp:18, cd:6, auto:'atk', d:'일직선 관통 화살 공격력 {m}', fx:[{a:'pierce', m:4.5, kind:'pierce'}] },
+  eagle:{ em:'🦅', n:'매의 눈', lv:30, mp:20, cd:20, auto:'buff', bk:'eagle', d:'10초간 치명타 +25% · 치명타 피해 +50%', fx:[{a:'buff', k:'eagle', t:10}] },
+  arrowStorm:{ em:'🌬', n:'폭풍 화살', lv:45, mp:34, cd:10, auto:'atk', d:'14마리에게 화살 두 번 · 발당 공격력 {m}', fx:[{a:'multi', m:2.5, n:14, rep:2, gap:0.35}] },
+  deathMark:{ em:'☠', n:'죽음의 표식', lv:52, mp:28, cd:14, auto:'atk', d:'대상이 8초간 받는 피해 +50% · 이어서 공격력 {m}', fx:[{a:'single', m:0.1, curse:{ v:0.5, t:8 }}, {a:'proj', m:5.2, kind:'arrow', delay:0.2}] },
   poisonArrow:{ em:'🧪', n:'독화살', lv:20, mp:18, cd:6, auto:'atk', d:'5마리에게 공격력 {m} + 4초간 독 {d}', fx:[{a:'multi', m:0.9, n:5, dot:1.2, dt:4}] },
   trap:{ em:'💣', n:'폭발 덫', lv:30, mp:22, cd:9, auto:'atk', d:'1초 뒤 폭발 공격력 {m} (화염) + 1초 기절', fx:[{a:'tgt', m:3.4, r:210, el:'fire', stun:1, delay:1.0, v:'boom', warn:true}] },
   thornRain:{ em:'🌿', n:'가시 비', lv:45, mp:32, cd:12, auto:'atk', d:'5번 쏟아지는 가시 회당 공격력 {m} + 독', fx:[{a:'tgt', m:1.2, r:250, rep:5, gap:0.4, dot:0.6, dt:4, v:'rain'}] },
@@ -582,24 +582,24 @@ const SK = {
   fan:{ em:'🌀', n:'칼날 부채', lv:12, mp:18, cd:6, auto:'atk', d:'앞쪽 넓게 공격력 {m} + 4초간 출혈 {d}', fx:[{a:'front', m:2.2, r:240, dot:0.8, dt:4}] },
   backstab:{ em:'🔪', n:'급소 찌르기', lv:20, mp:16, cd:5, auto:'atk', d:'대상에게 공격력 {m} · 반드시 치명타', fx:[{a:'single', m:3.6, crit:true}] },
   clone:{ em:'👥', n:'분신', lv:30, mp:24, cd:18, auto:'buff', bk:'twinB', d:'8초간 기본 공격이 두 번', fx:[{a:'buff', k:'twinB', t:8}] },
-  lotus:{ em:'🪷', n:'죽음의 연꽃', lv:45, mp:32, cd:11, auto:'atk', d:'주변 4번 회전 베기 회당 공격력 {m}', fx:[{a:'self', m:1.5, r:260, rep:4, gap:0.25, v:'whirl'}] },
+  lotus:{ em:'🪷', n:'죽음의 연꽃', lv:45, mp:32, cd:11, auto:'atk', d:'주변 4번 회전 베기 회당 공격력 {m}', fx:[{a:'self', m:1.35, r:260, rep:4, gap:0.25, v:'whirl'}] },
   assassinate:{ em:'⚔', n:'암살', lv:52, mp:30, cd:12, auto:'atk', d:'대상에게 순간이동해 공격력 {m} · 반드시 치명타', fx:[{a:'dash', m:7.0, r:0, crit:true}] },
-  venom:{ em:'🐍', n:'맹독 바르기', lv:20, mp:18, cd:18, auto:'buff', bk:'venom', d:'10초간 기본 공격마다 4초간 독 {d} · 주변 적에게도 독이 퍼져요', fx:[{a:'buff', k:'venom', t:10, dot:1.0}] },
-  toxicCloud:{ em:'☁', n:'독구름', lv:30, mp:24, cd:10, auto:'atk', d:'범위에 5초간 독 총 공격력 {d}', fx:[{a:'tgt', m:0.3, r:250, dot:3.0, dt:5, zone:true, v:'boom'}] },
-  plague:{ em:'🦠', n:'역병 폭발', lv:45, mp:32, cd:12, auto:'atk', d:'범위 공격력 {m} + 5초간 독 {d}', fx:[{a:'tgt', m:2.0, r:300, dot:3.0, dt:5, zone:true, v:'boom'}] },
-  viper:{ em:'🐉', n:'독사의 일격', lv:52, mp:26, cd:8, auto:'atk', d:'대상에게 공격력 {m} + 맹독 {d}', fx:[{a:'single', m:3.0, dot:6.0, dt:5}] },
-  smite:{ em:'🔨', n:'신성한 강타', lv:1, mp:10, cd:3.5, auto:'atk', d:'앞쪽 공격력 {m} (신성)', fx:[{a:'front', m:2.5, r:220, el:'arcane'}] },
+  venom:{ em:'🐍', n:'맹독 바르기', lv:20, mp:18, cd:18, auto:'buff', bk:'venom', d:'10초간 기본 공격마다 4초간 독 {d} · 주변 적에게도 독이 퍼져요', fx:[{a:'buff', k:'venom', t:10, dot:1.4}] },
+  toxicCloud:{ em:'☁', n:'독구름', lv:30, mp:24, cd:10, auto:'atk', d:'범위에 5초간 독 총 공격력 {d}', fx:[{a:'tgt', m:0.3, r:250, dot:4.0, dt:5, zone:true, v:'boom'}] },
+  plague:{ em:'🦠', n:'역병 폭발', lv:45, mp:32, cd:12, auto:'atk', d:'범위 공격력 {m} + 5초간 독 {d}', fx:[{a:'tgt', m:2.7, r:310, dot:4.2, dt:5, zone:true, v:'boom'}] },
+  viper:{ em:'🐉', n:'독사의 일격', lv:52, mp:26, cd:8, auto:'atk', d:'대상에게 공격력 {m} + 맹독 {d}', fx:[{a:'single', m:3.8, dot:8.0, dt:5}] },
+  smite:{ em:'🔨', n:'신성한 강타', lv:1, mp:10, cd:3.5, auto:'atk', d:'앞쪽 공격력 {m} (신성)', fx:[{a:'front', m:2.9, r:230, el:'arcane'}] },
   healS:{ em:'💖', n:'치유의 빛', lv:4, mp:20, cd:10, auto:'heal', d:'체력 30% 회복', fx:[{a:'heal', p:0.3}] },
-  consecrate:{ em:'✝', n:'축성', lv:8, mp:22, cd:12, auto:'atk', d:'주변을 축성해 5초간 총 공격력 {d} (신성)', fx:[{a:'self', m:0.4, r:270, el:'arcane', dot:3.8, dt:5, zone:true, v:'ring'}] },
-  hammerThrow:{ em:'🪃', n:'망치 투척', lv:12, mp:16, cd:7, auto:'atk', d:'망치를 던져 범위 공격력 {m} + 1.5초 기절', fx:[{a:'proj', m:2.8, aoe:110, kind:'orb', el:'phys', stun:1.5}] },
+  consecrate:{ em:'✝', n:'축성', lv:8, mp:22, cd:12, auto:'atk', d:'주변을 축성해 5초간 총 공격력 {d} (신성)', fx:[{a:'self', m:0.4, r:270, el:'arcane', dot:4.6, dt:5, zone:true, v:'ring'}] },
+  hammerThrow:{ em:'🪃', n:'망치 투척', lv:12, mp:16, cd:7, auto:'atk', d:'망치를 던져 범위 공격력 {m} + 1.5초 기절', fx:[{a:'proj', m:3.4, aoe:110, kind:'orb', el:'phys', stun:1.5}] },
   holyArmor:{ em:'🛡', n:'신성 갑옷', lv:20, mp:22, cd:18, auto:'guard', d:'8초간 받는 피해 -50% · 체력 20% 보호막', fx:[{a:'buff', k:'guard', t:8}, {a:'shield', p:0.2}] },
-  retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:3.5, r:270, el:'arcane', stun:1, v:'ring'}] },
+  retribution:{ em:'☀', n:'응징', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (신성) + 1초 기절', fx:[{a:'self', m:4.3, r:280, el:'arcane', stun:1, v:'ring'}] },
   avatar:{ em:'👼', n:'빛의 화신', lv:45, mp:30, cd:25, auto:'buff', bk:'avatar', d:'10초간 공격력·방어력 +50%', fx:[{a:'buff', k:'avatar', t:10}] },
-  divineHammer:{ em:'⚒', n:'신의 망치', lv:52, mp:34, cd:11, auto:'atk', d:'하늘에서 망치가 떨어져 공격력 {m} (신성) + 기절', fx:[{a:'tgt', m:5.5, r:220, el:'arcane', stun:1, v:'beam'}] },
-  renew:{ em:'🌿', n:'소생', lv:20, mp:20, cd:16, auto:'buff', bk:'renew', d:'10초간 매초 체력 4% 회복', fx:[{a:'buff', k:'renew', t:10}] },
-  lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'5마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:2.0, n:5, el:'arcane'}] },
-  sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'self', m:2.6, r:300, el:'arcane', v:'ring'}] },
-  judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:1.9, r:210, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
+  divineHammer:{ em:'⚒', n:'신의 망치', lv:52, mp:34, cd:11, auto:'atk', d:'하늘에서 망치가 떨어져 공격력 {m} (신성) + 기절', fx:[{a:'tgt', m:6.8, r:220, el:'arcane', stun:1, v:'beam'}] },
+  renew:{ em:'🌿', n:'소생', lv:20, mp:20, cd:14, auto:'buff', bk:'renew', d:'10초간 매초 체력 4% 회복', fx:[{a:'buff', k:'renew', t:10}] },
+  lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:2.8, n:7, el:'arcane'}] },
+  sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'self', m:3.6, r:320, el:'arcane', v:'ring'}] },
+  judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:2.7, r:210, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
 };
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
 function skDesc(id, sl){ const S = SK[id], k = skK(sl), f1 = S.fx.find(f => f.m >= 0.5) || S.fx[0], fd = S.fx.find(f => f.dot);
@@ -879,18 +879,19 @@ function finishMap(R){
 function mobStats(lv, boss){
   // 같은 레벨 기준: 일반 몬스터는 기본 공격 3~5번, 한 대에 최대 체력의 약 5%
   const hp = Math.round((110 + lv * 40 + lv * lv * 0.9) * (boss ? 18 : 1));
-  return { lv, hp, max:hp, atk: Math.round((12 + lv * 3.2) * (boss ? 2.4 : 1)), def: Math.round(lv * 0.9 * (boss ? 1.5 : 1)), xp: Math.round((9 + lv * 4.6) * (boss ? 25 : 0.72)), gold: Math.round((3 + lv * 2.2) * (boss ? 30 : 0.75)) };   // 무리가 커진 만큼 한 마리당 경험치·골드는 낮춤
+  return { lv, hp, max:hp, atk: Math.round((12 + lv * 3.2) * (boss ? 2.4 : 1)), def: Math.round(lv * 0.9 * (boss ? 1.5 : 1)), xp: Math.round((9 + lv * 4.6) * (boss ? 25 : 0.5)), gold: Math.round((3 + lv * 2.2) * (boss ? 30 : 0.55)) };   // 무리가 커진 만큼 한 마리당 경험치·골드는 낮춤
 }
 function spawnMob(boss, elite, opt){
   if (MAP.town) return; opt = opt || {}; const Z = MAP.zone; let f, tries = 0;
   const pool = boss ? (MAP.open2 || (MAP.open2 = MAP.floors.filter(q => q[0] > 2 && q[1] > 2 && q[0] < MAP.w - 3 && q[1] < MAP.h - 3 && openCell(q[0], q[1], 2)))) : MAP.floors;
   const src = pool.length ? pool : MAP.floors;
+  if (!opt.at && opt.near){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 650 && dd < 1150 && wd > 0 && wd < 26){ opt.at = q; break; } } }
   if (opt.at) f = opt.at; else do { f = src[Math.floor(Math.random() * src.length)]; tries++; } while (tries < 60 && (Math.hypot((f[0]+0.5)*TS - P.x, (f[1]+0.5)*TS - P.y) < (boss ? 700 : 650) || Math.hypot((f[0]+0.5)*TS - MAP.start.x, (f[1]+0.5)*TS - MAP.start.y) < 500));
   const x = (f[0]+0.5)*TS, y = (f[1]+0.7)*TS;
   if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : B.lv, true); riftScale(bs); mobs.push({ ...bs, boss:true, n:(MAP.rift ? '균열 수호자 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
     MAP.bossUp = true; banner('💀 ' + B.n, '보스가 깨어났어요 · 지도의 💀 표시'); sfx('boom'); shake = 12; return; }
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
-  const pack = opt.n || ri(6, 10), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
+  const pack = opt.n || ri(8, 13), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
   for (let k = 0; k < pack; k++){ const c = cells[Math.floor(Math.random() * cells.length)] || f, el = elite && k === 0;
     const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = pick(Z.mobs), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : ri(lo, hi) + FLB().lv) + (el ? 1 : 0), 1, 99), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st);
     const zi = ZONES.indexOf(Z), af = [];
@@ -903,7 +904,7 @@ function mkMob(st, M, o){
   const res = Object.assign({}, M.res || {}); for (const k of ['fire','frost','shock']) res[k] = (res[k] || 0) + o.zi * 4;
   return { ...st, n:(o.elite ? '정예 ' : '') + M.n, k:M.k, hue:M.hue || 0, ranged:!!M.ranged, fast:!!M.fast, role:M.role || null, el:M.el || 'phys', res, elite:!!o.elite, af:o.af || [], minion:!!o.minion, gid:o.gid, x:o.x, y:o.y, hx:o.x, hy:o.y, r:28, s: o.elite ? 5 : o.minion ? 3.4 : 4, st: o.minion ? 'chase' : 'idle', aggro:!!o.minion, t:rnd(0, 2), acd:1, ccd:rnd(1, 4), sk:rnd(3, 7), face:1, hit:0, slow:0, tall:!!M.tall, zi:o.zi };
 }
-const MOB_CAP = 72;
+const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 몰려오게
 // 보스는 넓은 곳에서만 (벽에 끼지 않게)
 function openCell(c, r, rad){ for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (MAP.g[(r+dy)*MAP.w + c+dx] !== 1) return false; return true; }
 
@@ -923,12 +924,12 @@ function calc(){
   D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0));
   D.crit = Math.min(0.85, 0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0);
-  D.dodge = Math.min(0.6, s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
+  D.dodge = Math.min(0.6, (C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
   D.spd = 240 * (1 + (A.mspd || 0)/100) * (P.buff.dash > 0 ? 1.6 : 1) * (P.buff.chill > 0 ? 0.6 : 1);
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 : 0); D.xp = A.xp || 0;
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(40, A.cdr || 0) / 100;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
-  D.setSk = SB.sk; D.dr = Math.min(0.5, SB.dr / 100); D.setCnt = SB.cnt;
+  D.setSk = SB.sk; D.dr = Math.min(0.55, SB.dr / 100 + (C.dr || 0)); D.setCnt = SB.cnt;
   D.res = Math.min(60, A.res || 0); D.pen = Math.min(50, A.pen || 0);
   D.range = C.range;
   return D;
@@ -964,7 +965,7 @@ function enterTown(){ buildTown(); P.where = 'town'; placeAt(MAP.start); banner(
 const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp:1 + f * 0.15, xp:1 + f * 0.3, mf:f * 35, el:f * 0.08 }; };
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
 function enterZone(i, fl){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossUp = false; MAP.evT = rnd(35, 60);
-  for (let k = 0; k < 11; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner(Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~'); afterEnter(); }
+  for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner(Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~'); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
   $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? '심연의 균열 ' + MAP.rift.t + '단계' : MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
@@ -1005,7 +1006,7 @@ function killMob(m){
   // 전리품
   const g = Math.round(m.gold * rnd(0.7, 1.3) * (1 + ST.gold/100)); dropGold(m.x, m.y, g);
   if (ST.L.greed && Math.random() < 0.05){ for (let k = 0; k < 8; k++) dropGold(m.x + rnd(-80, 80), m.y + rnd(-50, 50), Math.round(g * 0.6)); }
-  const n = m.boss ? 4 : m.elite ? (Math.random() < 0.4 + ST.mf/800 ? (Math.random() < 0.15 ? 2 : 1) : 0) : m.minion ? 0 : Math.random() < 0.04 + ST.mf/700 ? 1 : 0;   // 일반 4% · 정예 40% (예전 13% · 100%)
+  const n = m.boss ? 4 : m.elite ? (Math.random() < 0.3 + ST.mf/800 ? (Math.random() < 0.15 ? 2 : 1) : 0) : m.minion ? 0 : Math.random() < 0.025 + ST.mf/900 ? 1 : 0;   // 일반 2.5% · 정예 30% (몬스터가 훨씬 많아져서)
   if (m.elite) questElite();
   if (MAP.rift) riftKill(m);
   if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, m.lv + 1, Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
@@ -1150,7 +1151,7 @@ function basicAttack(m){
     else if (P.cls === 'assassin'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.14, dir:P.face }); hitMob(m, 1, P.buff.venom > 0 ? { dot:{ m:P.venomK || 1, t:4, el:'phys' } } : {}); if (P.buff.venom > 0) for (const o2 of mobs) if (o2 !== m && !o2.dead && Math.hypot(o2.x - m.x, o2.y - m.y) < 130) hitMob(o2, 0.3, { dot:{ m:(P.venomK || 1) * 0.6, t:4, el:'phys' }, quiet:true }); sfx('swing'); }
     else if (P.cls === 'cleric'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.2, dir:P.face, big:true }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.65); sfx('swing'); }
     else if (P.cls === 'wizard') shoot({ x:P.x + P.face*28, y:P.y - 96, tg:m, sp:900, kind:'orb', mult:1, aoe:95 });
-    else shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1 });
+    else { shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1 }); const m2 = nearestMob(m.x, m.y, 300, o => o !== m); if (m2) shoot({ x:P.x + P.face*24, y:P.y - 74, tg:m2, sp:1400, kind:'arrow', mult:0.6 }); }
   };
   once(); if (twice) setTimeout(() => { if (!m.dead) once(); }, 120);
   if (ST.L.meteor && Math.random() < 0.12){ const tx = m.x, ty = m.y; addFx({ k:'meteor', x:tx, y:ty, life:0.55, cb:() => { addFx({ k:'ring', x:tx, y:ty - 10, r0:20, r1:200, life:0.4, c:'255,140,40' }); burst(tx, ty - 20, 40, '#ff9a3a'); shake = 12; sfx('boom'); for (const o of mobs) if (!o.dead && Math.hypot(o.x - tx, o.y - ty) < 170) hitMob(o, 3.2, { noElem:true, el:'fire' }); } }); }
@@ -1228,8 +1229,8 @@ function update(dt){
     } else P.run = false;
     // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
     if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
-      for (let i = 0; i < 4; i++){ const id = P.deck[i]; if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120;
-        const ok = S.auto === 'atk' ? d < ST.range + far : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 260 && d < 900) || (P.hp < ST.maxHp * 0.35 && !!nearestMob(P.x, P.y, 150))) : false; if (ok){ useSkill(i); break; } } }
+      for (let i = 0; i < 4; i++){ const id = P.deck[i]; if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120, selfR = (S.fx.find(f => (f.a === 'self' || f.a === 'nova') && f.m >= 0.5) || {}).r;
+        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 260 && d < 900) || (P.hp < ST.maxHp * 0.35 && !!nearestMob(P.x, P.y, 150))) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ if (P.target){ P.target.noReach = T + 8; P.target = null; } else if (autoDrop){ autoDrop.skip = true; autoDrop = null; } pathC = null; } stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
@@ -1239,7 +1240,9 @@ function update(dt){
     for (let i = drops.length - 1; i >= 0; i--){ const d = drops[i]; if (d.z > 4) continue; const rr = d.kind === 'gold' ? 90 : 70; if (Math.hypot(d.x - P.x, d.y - P.y) < rr && pickDrop(d)) drops.splice(i, 1); }
   }
   // 무리 다시 등장
-  if (!town && MAP.packT > 0){ MAP.packT -= dt; if (MAP.packT <= 0){ MAP.packT = 0; if (mobs.filter(o => !o.boss).length < MOB_CAP - 6) spawnMob(false, Math.random() < 0.3); if (mobs.filter(o => !o.boss).length < MOB_CAP - 12) MAP.packT = 3; } }
+  // 카오스 생츄어리: 화면 밖에서 새 무리가 계속 생겨 몰려오고, 3초마다 가장 가까운 쉬는 무리도 달려옴
+  if (!town && !P.dead){ MAP.hordeT = (MAP.hordeT || 0) - dt; if (MAP.hordeT <= 0){ MAP.hordeT = MAP.rift ? 0.7 : 1.0; if (mobs.length < MOB_CAP - 8) spawnMob(false, Math.random() < 0.3, { near:true, aggro: Math.random() < 0.85 }); }
+    MAP.wakeT = (MAP.wakeT || 0) - dt; if (MAP.wakeT <= 0){ MAP.wakeT = 3; const ch = mobs.filter(o => o.st === 'chase').length; if (ch < 30){ const w = nearestMob(P.x, P.y, 1400, o => o.st !== 'chase' && !o.boss && walkDist(o.x, o.y) >= 0); if (w) for (const o of mobs) if (o.gid === w.gid){ o.st = 'chase'; o.aggro = true; } } } }
   // 보스
   if (!town && !MAP.bossUp){ MAP.bossT -= dt; if (MAP.bossT <= 0){ spawnMob(true); MAP.bossT = 1e9; } }
   // 몬스터
@@ -1255,7 +1258,7 @@ function update(dt){
       if (m.hp <= 0){ killMob(m); continue; } }
     if (m.stun > 0){ m.stun -= dt; m.run = false; m.dash = 0; continue; }
     if (mobRole(m, d, dt)) continue;
-    if (!P.dead && m.st !== 'chase' && (d < (m.boss ? 520 : 420) || m.aggro)){ m.st = 'chase'; for (const o of mobs) if (o.gid === m.gid && o.st !== 'chase'){ o.st = 'chase'; o.aggro = true; } }
+    if (!P.dead && m.st !== 'chase' && (d < (m.boss ? 560 : 520) || m.aggro)){ m.st = 'chase'; for (const o of mobs) if (o.gid === m.gid && o.st !== 'chase'){ o.st = 'chase'; o.aggro = true; } }
     m.run = false;
     if (m.st === 'chase'){
       if (P.dead || Math.hypot(m.x - m.hx, m.y - m.hy) > 1100){ m.st = 'back'; m.aggro = false; }
@@ -2139,7 +2142,7 @@ function offline(){
   if (kills <= 0) return;
   const gap = P.lv - m.lv, xm = gap > 6 ? 0.2 : gap > 3 ? 0.6 : 1;
   const xp = Math.round(kills * m.xp * xm * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * (1 + ST.gold/100));
-  let nItems = Math.floor(kills * (0.045 + ST.mf/700)), got = [], dust = 0, autoGold = 0;
+  let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
   for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), P.cls, m.lv, rar); if (it.rar <= (P.autoSell ?? -1)){ autoGold += sellPrice(it); continue; } got.push(it); }
   M.dust += dust; P.bag.push(...got); P.gold += gold + autoGold; gainXp(xp);
@@ -2484,12 +2487,12 @@ function riftScale(st){ if (!MAP || !MAP.rift) return; const k = riftK(MAP.rift.
 function enterRift(t){ const zi = Math.floor(Math.random() * ZONES.length), Z = ZONES[zi], type = pick(['cave','rooms','hazard','bridges']);
   buildDungeon(Z, type); MAP.floor = 1; MAP.rift = { t, time:RIFT_T, prog:0, guard:false, done:false, fail:false }; P.where = -1;
   placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null;
-  for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.35);
+  for (let k = 0; k < 16; k++) spawnMob(false, Math.random() < 0.35);
   banner('🌀 심연의 균열 ' + t + '단계', '3분 안에 게이지를 채우고 균열 수호자를 쓰러뜨리세요'); sfx('magic'); flashScreen('rgba(120,40,255,.45)'); afterEnter(); }
 function riftTick(dt){ const R = MAP.rift; if (R.done || R.fail) return; R.time -= dt;
   if (R.time <= 0){ R.time = 0; R.fail = true; banner('🌀 균열 실패', '시간이 다 됐어요 · 곧 성채로 돌아가요'); sfx('fail'); setTimeout(() => { if (MAP.rift === R){ setAuto(false); enterTown(); } }, 3200); return; }
   if (!R.guard && R.prog >= 100){ R.guard = true; spawnMob(true); } }
-function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 4 : m.minion ? 0.3 : m.treasure ? 0 : 1));
+function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) return; R.prog = Math.min(100, R.prog + (m.elite ? 3 : m.minion ? 0.2 : m.treasure ? 0 : 0.6));
   if (m.elite && Math.random() < 0.02 + R.t * 0.001) dropItem(m.x, m.y, setItem(m.lv)); }
 function riftWin(m){ const R = MAP.rift; R.done = true; MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
   const lv = Math.max(1, P.lv), n = 2 + Math.floor(R.t / 5);
