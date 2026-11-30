@@ -1059,7 +1059,19 @@ const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 �
 function openCell(c, r, rad){ for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (MAP.g[(r+dy)*MAP.w + c+dx] !== 1) return false; return true; }
 
 // =================== 능력치 ===================
-function sumAff(){ const S = {}; for (const s of SLOTS){ const it = P.eq[s]; if (!it || it.unid) continue; for (const a of it.aff) S[a.k] = (S[a.k] || 0) + a.v; } return S; }
+function sumAff(){ const S = {}; for (const s of SLOTS){ const it = P.eq[s]; if (!it || it.unid) continue; for (const a of it.aff) S[a.k] = (S[a.k] || 0) + a.v; } return gemAff(S); }
+// =================== 보석 · 소켓 (디아블로식) ===================
+const GEMS = { ruby:{ n:'루비', em:'🔴', k:'atkP', v:[3,6,10,15,22], c:'#ff5a5a' }, sapph:{ n:'사파이어', em:'🔵', k:'hpP', v:[4,8,13,19,27], c:'#5aa8ff' }, emer:{ n:'에메랄드', em:'🟢', k:'crit', v:[1,2,3.5,5,7], c:'#5aff8a' },
+  topaz:{ n:'토파즈', em:'🟡', k:'mf', v:[8,16,26,38,55], c:'#ffd060' }, ameth:{ n:'자수정', em:'🟣', k:'cdr', v:[1,1.5,2.5,3.5,5], c:'#c87aff' }, diam:{ n:'다이아몬드', em:'⚪', k:'critD', v:[6,12,20,30,45], c:'#e8f8ff' } };
+const GEM_G = ['조각난', '흐릿한', '빛나는', '완벽한', '왕실의'], GEM_UP = [100, 80, 55, 30];   // 3개 → 다음 등급 성공 확률 (1→2, 2→3, 3→4, 4→5)
+const SOCK_MAX = it => it.rar >= 4 ? 3 : it.rar === 3 ? 2 : it.rar === 2 ? 1 : 0, SOCK_P = [100, 60, 30];   // 홈 뚫기 확률 (첫째·둘째·셋째)
+const sockCost = it => ({ gold: Math.round(2000 + it.ilvl * it.ilvl * 3) * ((it.sock || []).length + 1), crys: 10 * ((it.sock || []).length + 1) });
+const gemKey = (t, g) => t + g, gemOf = key => ({ t:key.replace(/\d$/, ''), g:+key.slice(-1) }), gemName = key => { const { t, g } = gemOf(key); return GEMS[t].em + ' ' + GEM_G[g - 1] + ' ' + GEMS[t].n; };
+const gemTxt = key => { const { t, g } = gemOf(key), G = GEMS[t]; return AFF[G.k].n.replace('{v}', G.v[g - 1]); };
+function gemAdd(key, n){ P.gems = P.gems || {}; P.gems[key] = (P.gems[key] || 0) + (n || 1); }
+function gemDrop(maxG, why){ const t = pick(Object.keys(GEMS)), g = Math.max(1, Math.min(5, maxG)); gemAdd(gemKey(t, g)); toast('💎 ' + gemName(gemKey(t, g)) + (why ? ' · ' + why : '')); return gemKey(t, g); }
+function gemAff(S){ for (const s of SLOTS){ const it = P.eq[s]; if (!it || it.unid || !it.sock) continue; for (const key of it.sock) if (key){ const { t, g } = gemOf(key), G = GEMS[t]; S[G.k] = (S[G.k] || 0) + G.v[g - 1]; } } return S; }
+
 function legs(){ const L = {}; for (const s of SLOTS){ const it = P.eq[s]; if (it && !it.unid && it.leg) L[it.leg] = (L[it.leg] || 0) + 1; } for (const k of (P.cube || [])) if (k) L[k] = (L[k] || 0) + 1; return L; }
 // 같은 전설 능력 겹치기: 1개 ×1 · 2개 ×1.4 · 3개 ×1.7 · 4개 이상 ×1.9 (범위·위력·확률이 함께 커짐)
 const legX = k => [0, 1, 1.4, 1.7, 1.9][Math.min(4, (ST.L && ST.L[k]) || 0)];
@@ -1187,7 +1199,7 @@ function killMob(m){
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ MAP.bossUp = false; MAP.bossT = 180; P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   if (P.target === m) P.target = null;
 }
@@ -1924,6 +1936,7 @@ function tipHTML(it, cmp){
   if (it.arm) h += '<div class="tb">방어력 ' + Math.round(it.arm * enhMul(it)) + (cmp !== undefined ? delta(it.arm * enhMul(it), cmp && cmp.arm ? cmp.arm * enhMul(cmp) : 0) : '') + '</div>';
   for (const a of it.aff) h += '<div class="ta' + (a.q > 0.95 ? ' pf' : '') + '">' + affTxt(a) + (a.q > 0.95 ? ' ✦' : '') + '</div>';
   if (it.leg){ h += '<div class="tl">◆ ' + LEG[it.leg].n + '</div>'; const dup = SLOTS.some(k => P.eq[k] && P.eq[k] !== it && !P.eq[k].unid && P.eq[k].leg === it.leg) || (P.cube || []).includes(it.leg); if (dup) h += '<div class="note" style="color:#9aff7a;margin-top:.6cqw">✦ 같은 전설 능력을 겹쳐 쓰고 있어요 · 2개 ×1.4 · 3개 ×1.7 · 4개 이상 ×1.9 (범위·위력·확률)</div>'; }
+  if (it.sock && it.sock.length) h += '<div style="margin-top:.8cqw">' + it.sock.map(k => k ? '<div class="ta" style="color:' + GEMS[gemOf(k).t].c + '">' + GEMS[gemOf(k).t].em + ' ' + gemTxt(k) + '</div>' : '<div class="ta" style="color:#8a7a62">◯ 빈 홈</div>').join('') + '</div>';
   if (it.set) h += setTip(it.set);
   if (cmp !== undefined){ const a = itemScore(it), b = itemScore(cmp); h += '<div class="tc">장비 점수 ' + a + (cmp ? ' (착용 중 ' + b + ')' : '') + (a > b ? ' <span class="up">더 좋아요</span>' : a < b ? ' <span class="dn">더 나빠요</span>' : '') + '</div>'; }
   h += '<div class="tc">판매 💰' + sellPrice(it) + (it.enh ? ' · 강화 +' + it.enh : '') + '</div></div>';
@@ -2254,12 +2267,13 @@ const ENH_P = [100, 95, 90, 85, 80, 70, 60, 50, 40, 30, 22, 15, 10, 6, 3];
 const enhDrop = e => e >= 9 ? 50 : e >= 6 ? 30 : 0;
 const enhCost = it => { const e = it.enh || 0; return { gold: Math.round(50 * Math.pow(1.45, e) * (1 + it.ilvl / 10)), dust: 3 + e * 2, crys: e >= 5 ? (e - 4) * 3 : 0, ess: e >= 10 ? (e - 9) * 2 : 0, rate: Math.min(100, ENH_P[Math.min(14, e)] + Math.min(15, it.efail || 0)) }; };
 const enhOk = (c, M) => P.gold >= c.gold && M.dust >= c.dust && (M.crys || 0) >= c.crys && (M.ess || 0) >= c.ess;
+const gemOutCost = () => Math.round(500 + P.lv * P.lv * 2);
 const rerollCost = it => ({ gold: 200 + it.ilvl * 30, crys: it.rar >= 3 ? 3 : 1 });
 function openSmith(){
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
   let h = '<div class="talk">' + npcPH('dwarf_m') + '<p><b>대장장이 브론</b><br>쓸모없는 고철은 녹여서 재료로, 쓸 만한 놈은 더 날카롭게. 흥, 뭘 할 건가?</p></div>';
   h += '<div class="note" style="text-align:center;margin-bottom:1.6cqw">✦ ' + MAT.dust + ' ' + M.dust + ' · ' + MAT.crys + ' ' + M.crys + ' · ' + MAT.ess + ' ' + M.ess + '</div>';
-  h += '<div class="tabs"><button data-t="salv"' + (smithTab === 'salv' ? ' class="on"' : '') + '>🔨 분해</button><button data-t="enh"' + (smithTab === 'enh' ? ' class="on"' : '') + '>⬆ 강화</button><button data-t="rer"' + (smithTab === 'rer' ? ' class="on"' : '') + '>🎲 재련</button></div>';
+  h += '<div class="tabs"><button data-t="salv"' + (smithTab === 'salv' ? ' class="on"' : '') + '>🔨 분해</button><button data-t="enh"' + (smithTab === 'enh' ? ' class="on"' : '') + '>⬆ 강화</button><button data-t="rer"' + (smithTab === 'rer' ? ' class="on"' : '') + '>🎲 재련</button><button data-t="gem"' + (smithTab === 'gem' ? ' class="on"' : '') + '>💎 보석</button></div>';
   if (smithTab === 'salv'){
     const sel = r => P.bag.filter(i => !i.unid && i.rar === r).length;
     h += '<div class="note" style="margin-bottom:1.6cqw">장비를 녹여 재료를 얻어요. 일반·마법 → 마력 가루 · 희귀 → 빛의 결정 · 전설 이상 → 전설 정수</div>';
@@ -2267,15 +2281,22 @@ function openSmith(){
     { const U = P.bag.filter(i => !i.lock), cnt = [0,0,0,0,0,0]; U.forEach(i => cnt[i.rar]++); const mt = {}; U.forEach(i => { const sv = salvageOf(i); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
       h += '<div class="row" style="border-color:#8a6a3a"><div class="tx">🔥 가방 장비 전부 분해<small>' + (U.length ? cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '<br>얻는 재료: ' + matTxt(mt) : '가방에 분해할 장비가 없어요') + '<br>미확인·감정한 장비 모두 녹여요 · 🔒 잠근 장비만 남아요</small></div><button class="btn' + (salvU ? ' red' : '') + '" data-salvu="1"' + (U.length ? '' : ' disabled') + '>' + (salvU ? '정말 분해 ' + U.length + '개' : '분해') + '</button></div>'; }
   } else {
-    const list = SLOTS.map(s => P.eq[s]).filter(Boolean).filter(i => !i.unid).concat(P.bag.filter(i => !i.unid && (smithTab === 'enh' || i.aff.length)));
+    const list = SLOTS.map(s => P.eq[s]).filter(Boolean).filter(i => !i.unid && (smithTab !== 'gem' || SOCK_MAX(i) > 0)).concat(P.bag.filter(i => !i.unid && (smithTab === 'enh' || (smithTab === 'gem' ? SOCK_MAX(i) > 0 : i.aff.length))));
     if (smithSel >= list.length) smithSel = -1;
-    h += '<div class="note" style="margin-bottom:1.6cqw">' + (smithTab === 'enh' ? '기본 능력(공격력·방어력)이 단계마다 +8% · 높을수록 확률이 낮아지고, +7 도전부터는 실패하면 단계가 내려갈 수 있어요 (장비는 부서지지 않아요)' : '옵션 하나를 골라 새로 굴려요. 더 좋게? 더 나쁘게? 운명은 주사위에!') + '</div><div class="grid">';
+    if (smithTab === 'gem'){ const own = Object.entries(P.gems || {}).filter(([k, n]) => n > 0);
+      h += '<div class="sec">💎 보석 주머니 · 합성</div>' + aidBar(true) + (own.length ? own.sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, n]) => { const { t, g } = gemOf(k); return '<div class="row"><div class="ic">' + GEMS[t].em + '</div><div class="tx"><span style="color:' + GEMS[t].c + '">' + gemName(k).slice(2) + ' ×' + n + '</span><small>' + gemTxt(k) + (g < 5 ? ' · 3개 → ' + GEM_G[g] + ' (' + GEM_UP[g - 1] + '%)' : ' · 최고 등급') + '</small></div>' + (g < 5 ? '<button class="btn gold" data-gup="' + k + '"' + (n >= 3 ? '' : ' disabled') + '>합성</button>' : '') + '</div>'; }).join('') : '<div class="note" style="text-align:center">아직 보석이 없어요 · 무한의 탑 5층마다, 월드 보스, 지역 보스에게서 얻어요</div>'); }
+    h += '<div class="note" style="margin-bottom:1.6cqw">' + (smithTab === 'gem' ? '희귀 1칸 · 전설 2칸 · 신화·세트 3칸까지 홈을 뚫어 보석을 박아요 · 홈 뚫기 확률 100% → 60% → 30% · 같은 보석 3개를 합치면 다음 등급 (실패하면 1개만 남아요)' : smithTab === 'enh' ? '기본 능력(공격력·방어력)이 단계마다 +8% · 높을수록 확률이 낮아지고, +7 도전부터는 실패하면 단계가 내려갈 수 있어요 (장비는 부서지지 않아요)' : '옵션 하나를 골라 새로 굴려요. 더 좋게? 더 나쁘게? 운명은 주사위에!') + '</div><div class="grid">';
     list.forEach((it, i) => h += '<div class="slot g' + it.rar + ' b' + it.rar + (i === smithSel ? ' sel' : '') + (SLOTS.some(s => P.eq[s] === it) ? ' eqd' : '') + '" data-s="' + i + '">' + iconPH(it.icon, 48, 48) + (it.enh ? '<span class="lv">+' + it.enh + '</span>' : '') + '</div>');
     h += '</div>';
     const it = list[smithSel];
     if (it){ h += '<div class="bagPop">' + tipHTML(it);
       if (smithTab === 'enh'){ const c = enhCost(it); const e = it.enh || 0, dr = enhDrop(e); h += '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">+' + e + ' → +' + (e + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (c.rate >= 50 ? '#9aff7a' : c.rate >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(c.rate) + '%</b>' + (luckOn() ? ' <span style="color:#9aff7a">+10 🍀</span>' : '') + '</div><div class="note">' + (it.efail ? '실패 보정 +' + Math.min(15, it.efail) + '%p · ' : '') + (dr ? '<span style="color:#ff8a8a">실패하면 ' + dr + '% 확률로 한 단계 내려가요</span>' : '+7 도전부터는 실패하면 단계가 내려갈 수 있어요') + '<br>비용 💰' + fmt(c.gold) + ' · 가루 ' + c.dust + (c.crys ? ' · 결정 ' + c.crys : '') + (c.ess ? ' · 정수 ' + c.ess : '') + '</div></div>' + aidBar();
         h += '<button class="btn gold big" id="enhB"' + (enhOk(c, M) && e < 15 ? '' : ' disabled') + '>' + (e >= 15 ? '✦ 최대 강화 (+15)' : '⬆ +' + (e + 1) + ' 강화 도전') + '</button>'; }
+      else if (smithTab === 'gem'){ const so = it.sock || [], mx = SOCK_MAX(it), c = sockCost(it);
+        h += '<div class="sec">💎 홈 ' + so.length + ' / ' + mx + '</div>' + so.map((k, j) => '<div class="row"><div class="ic">' + (k ? GEMS[gemOf(k).t].em : '◯') + '</div><div class="tx">' + (k ? '<span style="color:' + GEMS[gemOf(k).t].c + '">' + gemName(k).slice(2) + '</span><small>' + gemTxt(k) + '</small>' : '<span class="note">빈 홈 · 아래 보석을 눌러 박아요</span>') + '</div>' + (k ? '<button class="btn" data-gout="' + j + '">빼기 💰' + fmt(gemOutCost()) + '</button>' : '') + '</div>').join('');
+        if (so.length < mx) h += '<button class="btn gold big" id="sockB"' + (P.gold >= c.gold && M.crys >= c.crys ? '' : ' disabled') + '>⛏ 홈 뚫기 · 확률 ' + SOCK_P[so.length] + '% (💰' + fmt(c.gold) + ' · 결정 ' + c.crys + ')</button>';
+        const own = Object.entries(P.gems || {}).filter(([k, n]) => n > 0).sort((a, b) => gemOf(b[0]).g - gemOf(a[0]).g);
+        if (so.includes(null)) h += '<div class="note" style="margin:1.4cqw 0">박을 보석을 고르세요</div><div style="display:flex;flex-wrap:wrap;gap:1.2cqw">' + (own.length ? own.map(([k, n]) => '<button class="btn" style="font-size:3cqw;border-color:' + GEMS[gemOf(k).t].c + '" data-gin="' + k + '">' + gemName(k) + ' ×' + n + '</button>').join('') : '<span class="note">가진 보석이 없어요 · 무한의 탑·월드 보스·보스에게서 얻어요</span>') + '</div>'; }
       else { const c = rerollCost(it); h += '<div class="note" style="margin:1.6cqw 0">다시 굴릴 옵션을 고르세요</div>' + it.aff.map((a, k) => '<button class="btn" style="display:block;width:100%;margin-bottom:1cqw;text-align:left" data-rr="' + k + '"' + (P.gold >= c.gold && M.crys >= c.crys ? '' : ' disabled') + '>🎲 ' + affTxt(a) + '</button>').join('') + '<div class="note" style="text-align:center">비용 💰' + fmt(c.gold) + ' · 빛의 결정 ' + c.crys + '</div>'; } }
     if (it) h += '</div>';
     h += '<div id="smList" data-n="' + list.length + '"></div>';
@@ -2296,6 +2317,14 @@ function openSmith(){
     rollFx({ rate:R.r, ok:R.ok, brk:R.brk, saved:R.saved, lk:R.lk, big: it.enh >= 7, icon:true, sym:'⚒', symOk:'✦', symNo: R.brk ? '💢' : '⚒', title:'+' + (e + 1) + ' 강화 중…',
       okT:'<span class="r' + it.rar + '">+' + it.enh + ' 강화 성공!</span><small>' + esc(it.name) + ' · 기본 능력 +' + it.enh * 8 + '%</small>',
       noT:(R.brk ? '단계가 내려갔어요… +' + it.enh : '강화 실패') + '<small>다음 도전 확률 +1%p (지금 ' + pct(enhCost(it).rate) + '%)</small>', after:() => keepScroll(openSmith) }); };
+  if ($('sockB')) $('sockB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = sockCost(it); it.sock = it.sock || []; if (it.sock.length >= SOCK_MAX(it) || P.gold < c.gold || M.crys < c.crys) return; P.gold -= c.gold; M.crys -= c.crys;
+    const R = aidRoll(SOCK_P[it.sock.length], 0); if (R.ok) it.sock.push(null); save(); rollFx({ rate:R.r, ok:R.ok, lk:R.lk, icon:true, sym:'⛏', symOk:'◯', symNo:'💥', title:'홈을 뚫는 중…', okT:'홈이 생겼어요!<small>' + esc(it.name) + ' · 홈 ' + it.sock.length + '개</small>', noT:'장비가 버텼어요<small>재료만 사라졌어요 · 장비는 그대로예요</small>', after:() => keepScroll(openSmith) }); };
+  B.querySelectorAll('button[data-gin]').forEach(b => b.onclick = () => { const it = smithList[smithSel], k = b.dataset.gin, j = (it.sock || []).indexOf(null); if (j < 0 || !(P.gems[k] > 0)) return; P.gems[k]--; it.sock[j] = k; ST = calc(); sfx('magic'); toast('💎 ' + gemName(k) + ' 박음 · ' + gemTxt(k)); save(); keepScroll(openSmith); });
+  B.querySelectorAll('button[data-gout]').forEach(b => b.onclick = () => { const it = smithList[smithSel], j = +b.dataset.gout, k = it.sock[j]; if (!k || P.gold < gemOutCost()) return; P.gold -= gemOutCost(); gemAdd(k); it.sock[j] = null; ST = calc(); sfx('pick'); save(); keepScroll(openSmith); });
+  B.querySelectorAll('button[data-gup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.gup, { t, g } = gemOf(k); if (g >= 5 || !(P.gems[k] >= 3)) return; P.gems[k] -= 3; const R = aidRoll(GEM_UP[g - 1], 0), nk = gemKey(t, g + 1);
+    if (R.ok){ gemAdd(nk); if (g + 1 >= 4) brag(gemName(nk).slice(2) + ' 합성에 성공했어요!'); } else gemAdd(k, 1); save();
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:g + 1 >= 4, icon:true, sym:GEMS[t].em, symOk:'💎', symNo:'💨', title:GEM_G[g] + ' ' + GEMS[t].n + ' 합성 중…', okT:'<span style="color:' + GEMS[t].c + '">' + gemName(nk).slice(2) + '</span>!<small>' + gemTxt(nk) + '</small>', noT:'합성 실패<small>보석 1개만 남았어요</small>', after:() => keepScroll(openSmith) }); });
+  aidBind(openSmith);
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return; P.gold -= c.gold; M.crys -= c.crys;
     const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = rnd(0.5, 1), v = A.v(it.ilvl) * roll;
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
