@@ -300,7 +300,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-35 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-36 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -649,7 +649,7 @@ const SK = {
   lightBolt:{ em:'✨', n:'빛의 화살', lv:30, mp:20, cd:5, auto:'atk', d:'7마리에게 튕기는 빛 공격력 {m} (신성)', fx:[{a:'chain', m:3.4, n:7, el:'arcane'}] },
   sanctuary:{ em:'⛪', n:'성역', lv:45, mp:36, cd:16, auto:'heal', d:'체력 50% 회복 + 보호막 25% + 주변 공격력 {m} (신성)', fx:[{a:'heal', p:0.5}, {a:'shield', p:0.25}, {a:'self', m:4.2, r:320, el:'arcane', v:'ring'}] },
   boneSpear:{ em:'🦴', n:'뼈의 창', lv:1, mp:9, cd:3, auto:'atk', d:'일직선으로 꿰뚫는 뼈 창 공격력 {m} (마법 · 저항 무시)', fx:[{a:'pierce', m:2.2, el:'arcane', kind:'bone'}] },
-  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.8}] },
+  raiseSkel:{ em:'💀', n:'해골 일으키기', lv:3, mp:12, cd:1.2, auto:'summon', d:'시체 하나로 해골 전사를 일으켜요 (시체가 없으면 땅에서) · 해골 공격력 {m} · 기술 레벨이 오르면 더 많이 (최대 2 + 레벨/2)', fx:[{a:'raise', kind:'skel', m:0.8}] },
   corpseExp:{ em:'💥', n:'시체 폭발', lv:6, mp:14, cd:3.5, auto:'cexp', d:'대상 근처 시체를 터뜨려 넓게 공격력 {m} (화염) · 정예 시체는 1.5배', fx:[{a:'cexp', m:1.9, n:1, r:200, el:'fire'}] },
   ampDmg:{ em:'🩸', n:'피해 증폭', lv:10, mp:14, cd:10, auto:'atk', d:'범위 적이 8초간 받는 피해 +40% (해골 공격 포함)', fx:[{a:'tgt', m:0.3, r:280, el:'arcane', curse:{ v:0.4, t:8 }, v:'ring'}] },
   boneArmor:{ em:'🛡', n:'뼈 갑옷', lv:14, mp:18, cd:16, auto:'guard', d:'최대 체력 30% 보호막 · 해골들 체력 30% 회복', fx:[{a:'shield', p:0.3}, {a:'mheal', p:0.3}] },
@@ -764,6 +764,9 @@ const MYTH = {
   dragon:{ n:'용의 혈통', d:'신수 숨결 피해 ×2 · 신수 공격력 보너스 ×1.5' },
   storm: { n:'폭풍의 눈', d:'3초마다 주변에 회오리 (공격력 180%)' },
 };
+// 1130-36 신화 각인 강화: 8종을 다 배운 뒤 신화를 각인하면 능력 하나가 Lv.+1 (최대 Lv.5 · 1레벨마다 효과 +20%)
+const MYTH_P = [100, 100, 70, 50, 30];   // 지금 레벨 → 다음 레벨 성공 확률 (Lv.1→2 100% · 2→3 70% · 3→4 50% · 4→5 30%)
+const MYTH_MAX = 5, mythLv = k => (P && P.mcodex && P.mcodex[k]) || 0, mm = k => 1 + 0.2 * Math.max(0, mythLv(k) - 1);
 const mythSlots = () => trRank() >= 2 ? 2 : 1;
 const mythOn = k => !!(P && P.mcube && (P.mcube[0] === k || (mythSlots() >= 2 && P.mcube[1] === k)));
 // 4차 초월: 3차 전직 + 빛의 각인 50 / 100 / 200
@@ -1059,10 +1062,10 @@ function calc(){
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
   D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100); D.setCnt = SB.cnt;
   D.res = Math.min(60, A.res || 0); D.pen = Math.min(50, A.pen || 0);
-  if (mythOn('star')){ D.crit = Math.min(0.85, D.crit + 0.12); D.critD += 0.6; }
-  if (mythOn('titan')){ D.maxHp = Math.round(D.maxHp * 1.3); D.dr = Math.min(0.6, D.dr + 0.08); }
-  if (mythOn('voidE')) D.pen = Math.min(70, (A.pen || 0) + 20);
-  if (mythOn('time')) D.cdr = Math.min(0.7, D.cdr + 0.15);
+  if (mythOn('star')){ D.crit = Math.min(0.85, D.crit + 0.12 * mm('star')); D.critD += 0.6 * mm('star'); }
+  if (mythOn('titan')){ D.maxHp = Math.round(D.maxHp * (1 + 0.3 * mm('titan'))); D.dr = Math.min(0.65, D.dr + 0.08 * mm('titan')); }
+  if (mythOn('voidE')) D.pen = Math.min(80, (A.pen || 0) + 20 * mm('voidE'));
+  if (mythOn('time')) D.cdr = Math.min(0.75, D.cdr + 0.15 * mm('time'));
   if (mythOn('reap') && P.reap > 0) D.atk = Math.round(D.atk * (1 + P.reap / 100));
   D.range = C.range;
   return D;
@@ -1074,7 +1077,7 @@ const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv));   /
 // =================== 신수 ===================
 const petXpNeed = lv => Math.round((40 * Math.pow(lv, 1.6) + 30) * (lv < 30 ? 1 : 1 + (lv - 30) * 0.12));   // 1130-25: 진화 끝난 뒤(Lv.30~)는 점점 느리게 (Lv.60 ×4.6 · Lv.99 ×9.3)
 const petStage = pet => !pet || !pet.hatched ? 0 : pet.lv >= 30 ? 4 : pet.lv >= 20 ? 3 : pet.lv >= 10 ? 2 : 1;
-function petBonus(){ const pt = P && P.pet; if (!pt || !pt.hatched) return { atk:0, mf:0 }; const q = PET_Q[pt.q].m; const L1 = Math.min(pt.lv, 60) + Math.max(0, pt.lv - 60) * 0.5; return { atk: L1 * 0.006 * q * (1 + (pt.star || 0) * 0.05) * (mythOn('dragon') ? 1.5 : 1), mf: pt.q >= 2 ? L1 * 0.5 * q : 0 }; }   // Lv.60 이후는 절반씩만 오름
+function petBonus(){ const pt = P && P.pet; if (!pt || !pt.hatched) return { atk:0, mf:0 }; const q = PET_Q[pt.q].m; const L1 = Math.min(pt.lv, 60) + Math.max(0, pt.lv - 60) * 0.5; return { atk: L1 * 0.006 * q * (1 + (pt.star || 0) * 0.05) * (mythOn('dragon') ? 1 + 0.5 * mm('dragon') : 1), mf: pt.q >= 2 ? L1 * 0.5 * q : 0 }; }   // Lv.60 이후는 절반씩만 오름
 function petName(pt){ return pt.name || (petSp(pt).coin ? petStName(pt, petStage(pt)) : PET_EL[pt.el].n + '의 ' + petStName(pt, petStage(pt))); }
 function petGain(v){
   const pt = P.pet; if (!pt) return;
@@ -1135,7 +1138,7 @@ const mobH = m => { const f = ATL.f[frameOf(m.k, 'idle', 0)]; return f ? f[3] * 
 function killMob(m){
   m.dead = true; burst(m.x, m.y - 30, m.boss ? 50 : 14, m.boss ? '#ffb060' : '#c8b8a0'); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:10, r1:m.boss ? 260 : 80, life:0.35, c:'255,220,160' });
   const gap = P.lv - (MAP.rift ? Math.max(m.lv, Math.min(MAX_LV, 34 + MAP.rift.t)) : m.lv), xm = (gap > 6 ? 0.2 : gap > 3 ? 0.6 : gap < -3 ? 1.3 : 1) * (1 + ST.xp/100) * ((P.xpBoost || 0) > Date.now() ? 2 : 1);
-  gainXp(Math.round(m.xp * xm)); petGain(Math.round(m.xp * 0.35)); if (mythOn('reap')){ P.reap = Math.min(30, (P.reap || 0) + 1); P.reapT = 8; }
+  gainXp(Math.round(m.xp * xm)); petGain(Math.round(m.xp * 0.35)); if (mythOn('reap')){ P.reap = Math.min(30 * mm('reap'), (P.reap || 0) + 1); P.reapT = 8; }
   if (ST.lok) P.hp = Math.min(ST.maxHp, P.hp + ST.lok);
   P.mp = Math.min(ST.maxMp, P.mp + ST.maxMp * 0.03);
   if (ST.L.nova){ const nr = 180 * legX('nova'); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 1.3 * legX('nova'), { noElem:true, el:'fire' }); }
@@ -1267,7 +1270,7 @@ function useSkill(i){
   if (need && !tg){ toast('주변에 적이 없어요'); return; }
   if (need && Math.hypot(tg.x - P.x, tg.y - P.y) > ST.range + far){ P.target = tg; toast('조금 더 다가가야 해요'); return; }
   const f0 = S.fx[0];
-  if (f0.a === 'raise'){ if (!corpseNear(P.x, P.y, 520)){ toast('주변에 시체가 없어요'); return; } const cap = allyCap(f0.kind, sl); if (allyN(f0.kind) >= cap){ toast('더 부를 수 없어요 (최대 ' + cap + ')'); return; } }
+  if (f0.a === 'raise'){ const cap = allyCap(f0.kind, sl); if (allyN(f0.kind) >= cap){ toast('더 부를 수 없어요 (최대 ' + cap + ')'); return; } }
   if (f0.a === 'cexp' && !(f0.all ? corpseNear(P.x, P.y, 900) : corpseNear(tg ? tg.x : P.x, tg ? tg.y : P.y, 420))){ toast('터뜨릴 시체가 없어요'); return; }
   P.mp -= S.mp; P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
   castFx(S, sl, tg, id); ST = calc();
@@ -1328,7 +1331,7 @@ function doFx(f, m, o, tg, tx, ty){
   else if (a === 'buff'){ P.buff[f.k] = f.t; if (f.dot) P.venomK = f.dot * skK(P.skl[Object.keys(SK).find(id => SK[id].fx.includes(f))] || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
   else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
   else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
-  else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520); if (c) spawnAlly(f.kind, m, c); }
+  else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520) || { x:P.x + rnd(-90, 90), y:P.y + rnd(-40, 70) }; spawnAlly(f.kind, m, c); }   // 1130-36: 시체가 없으면 땅에서 뼈를 일으켜요
   else if (a === 'golem'){ for (const q of allies) if (q.kind === 'golem'){ q.dead = true; burst(q.x, q.y - 30, 20, '#a08060'); } allies = allies.filter(q => !q.dead); spawnAlly('golem', m, { x:P.x + (P.face || 1) * 60, y:P.y + 10 }); }
   else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
   else if (a === 'cexp'){ const cx0 = f.all ? P.x : alive ? tg.x : tx, cy0 = f.all ? P.y : alive ? tg.y : ty, list = corpses.filter(c => Math.hypot(c.x - cx0, c.y - cy0) < (f.all ? 900 : 420)).sort((p1, p2) => Math.hypot(p1.x - cx0, p1.y - cy0) - Math.hypot(p2.x - cx0, p2.y - cy0)).slice(0, f.n || 1);
@@ -1484,7 +1487,7 @@ function update(dt){
   const pt = P.pet;
   if (pt){ const fx2 = P.x - (P.face||1) * 80, fy = P.y - 10, dd = Math.hypot(fx2 - pet.x, fy - pet.y); if (dd > 6){ const s = Math.min(dd, Math.max(ST.spd * 1.1, dd * 3) * dt); pet.x += (fx2 - pet.x)/dd*s; pet.y += (fy - pet.y)/dd*s; } pet.face = P.face || 1;
     if (pt.hatched && !town && !P.dead){ pet.cd -= dt; if (pet.cd <= 0){ const t = P.target && !P.target.dead ? P.target : nearestMob(pet.x, pet.y, 420); if (t){ pet.cd = 1.6; pet.face = t.x >= pet.x ? 1 : -1;
-      const q = PET_Q[pt.q].m, mul = (0.3 + pt.lv * 0.025) * q * (1 + (pt.star || 0) * 0.1) * (mythOn('dragon') ? 2 : 1); shoot({ x:pet.x + pet.face*20, y:pet.y - 50, tg:t, sp:700, kind:'breath', el:pt.el, mult:mul, aoe: petStage(pt) >= 3 ? 90 : 0 }); } } } }
+      const q = PET_Q[pt.q].m, mul = (0.3 + pt.lv * 0.025) * q * (1 + (pt.star || 0) * 0.1) * (mythOn('dragon') ? 1 + mm('dragon') : 1); shoot({ x:pet.x + pet.face*20, y:pet.y - 50, tg:t, sp:700, kind:'breath', el:pt.el, mult:mul, aoe: petStage(pt) >= 3 ? 90 : 0 }); } } } }
   // 투사체
   for (let i = shots.length - 1; i >= 0; i--){
     const s = shots[i]; s.t += dt;
@@ -1908,9 +1911,9 @@ function openCube(){
   let h = '<div class="note" style="margin-bottom:2cqw">가방에서 전설·신화 장비를 눌러 <b style="font-weight:400;color:#ffb060">✦ 각인</b>하면 장비는 사라지고 그 전설 능력을 영원히 배워요. 배운 능력은 아래 3칸에 끼우면 장비 없이도 켜져요. (같은 능력을 또 각인하면 전설 정수 2개)</div>';
   h += '<div class="sec">끼운 능력 ' + P.cube.filter(Boolean).length + ' / 3</div>' + P.cube.map((k, i) => '<div class="row"' + (k ? ' style="border-color:#ff8a1e"' : '') + '><div class="ic">' + (k ? '✦' : '·') + '</div><div class="tx">' + (k ? '<span style="color:#ff9a3a">' + LEG[k].n + '</span>' : '<span class="note">빈 칸</span>') + '</div>' + (k ? '<button class="btn" data-out="' + i + '">빼기</button>' : '') + '</div>').join('');
   { P.mcube = P.mcube || [null, null]; const mk = P.mcodex || {}, ms = mythSlots();
-    h += '<div class="sec" style="color:#ff6a8a">🔥 신화 각인 ' + Object.keys(mk).length + ' / ' + Object.keys(MYTH).length + ' · ' + ms + '칸' + (ms < 2 ? ' (초월자 Ⅱ에 2칸)' : '') + '</div><div class="note" style="margin-bottom:1.4cqw">신화 장비를 각인하면 전설 능력과 함께 <b style="font-weight:400;color:#ff6a8a">신화 능력</b> 하나를 무작위로 배워요</div>';
-    for (let i = 0; i < ms; i++){ const k = P.mcube[i]; h += '<div class="row"' + (k ? ' style="border-color:#ff2a4a;box-shadow:0 0 10px rgba(255,40,80,.3)"' : '') + '><div class="ic">' + (k ? '🔥' : '·') + '</div><div class="tx">' + (k ? '<span style="color:#ff6a8a">' + MYTH[k].n + '</span><small>' + MYTH[k].d + '</small>' : '<span class="note">빈 신화 칸</span>') + '</div>' + (k ? '<button class="btn" data-mout="' + i + '">빼기</button>' : '') + '</div>'; }
-    h += Object.keys(MYTH).map(k => { const has = mk[k], on = P.mcube.slice(0, ms).includes(k); return '<div class="row"' + (has ? '' : ' style="opacity:.4"') + '><div class="ic">' + (has ? '🔥' : '🔒') + '</div><div class="tx">' + (has ? '<span style="color:#ff6a8a">' + MYTH[k].n + '</span><small>' + MYTH[k].d + '</small>' : '<span class="note">아직 모르는 신화 능력</span>') + '</div>' + (has ? '<button class="btn' + (on ? '' : ' gold') + '" data-min="' + k + '"' + (on ? ' disabled' : '') + '>' + (on ? '켜짐' : '끼우기') + '</button>' : '') + '</div>'; }).join(''); }
+    h += '<div class="sec" style="color:#ff6a8a">🔥 신화 각인 ' + Object.keys(mk).length + ' / ' + Object.keys(MYTH).length + ' · ' + ms + '칸' + (ms < 2 ? ' (초월자 Ⅱ에 2칸)' : '') + '</div><div class="note" style="margin-bottom:1.4cqw">신화 장비를 각인하면 전설 능력과 함께 <b style="font-weight:400;color:#ff6a8a">신화 능력</b> 하나를 무작위로 배워요 · 8종을 다 배운 뒤에는 각인할 때마다 능력 하나를 무작위로 <b style="font-weight:400;color:#ffd060">강화</b>해요 (Lv.2 100% · Lv.3 70% · Lv.4 50% · Lv.5 30% · 실패하면 전설 정수 3개 · 1레벨마다 효과 +20%)</div>';
+    for (let i = 0; i < ms; i++){ const k = P.mcube[i]; h += '<div class="row"' + (k ? ' style="border-color:#ff2a4a;box-shadow:0 0 10px rgba(255,40,80,.3)"' : '') + '><div class="ic">' + (k ? '🔥' : '·') + '</div><div class="tx">' + (k ? '<span style="color:#ff6a8a">' + MYTH[k].n + '</span> <b style="font-weight:400;color:#ffd060">Lv.' + mythLv(k) + '</b>' + (mythLv(k) > 1 ? ' <span style="color:#9aff7a;font-size:.85em">효과 ×' + mm(k).toFixed(1) + '</span>' : '') + '<small>' + MYTH[k].d + '</small>' : '<span class="note">빈 신화 칸</span>') + '</div>' + (k ? '<button class="btn" data-mout="' + i + '">빼기</button>' : '') + '</div>'; }
+    h += Object.keys(MYTH).map(k => { const has = mk[k], on = P.mcube.slice(0, ms).includes(k); return '<div class="row"' + (has ? '' : ' style="opacity:.4"') + '><div class="ic">' + (has ? '🔥' : '🔒') + '</div><div class="tx">' + (has ? '<span style="color:#ff6a8a">' + MYTH[k].n + '</span> <b style="font-weight:400;color:#ffd060">Lv.' + mythLv(k) + '</b>' + (mythLv(k) > 1 ? ' <span style="color:#9aff7a;font-size:.85em">효과 ×' + mm(k).toFixed(1) + '</span>' : '') + '<small>' + MYTH[k].d + '</small>' : '<span class="note">아직 모르는 신화 능력</span>') + '</div>' + (has ? '<button class="btn' + (on ? '' : ' gold') + '" data-min="' + k + '"' + (on ? ' disabled' : '') + '>' + (on ? '켜짐' : '끼우기') + '</button>' : '') + '</div>'; }).join(''); }
   h += '<div class="sec">배운 능력 ' + known.length + ' / ' + Object.keys(LEG).length + '</div>' + Object.keys(LEG).map(k => { const has = P.codex[k], on = P.cube.includes(k);
     return '<div class="row"' + (has ? '' : ' style="opacity:.4"') + '><div class="ic">' + (has ? '✦' : '🔒') + '</div><div class="tx">' + (has ? '<span style="color:#ff9a3a">' + LEG[k].n + '</span>' : '<span class="note">아직 각인하지 않은 능력</span>') + '</div>' + (has ? '<button class="btn' + (on ? '' : ' gold') + '" data-in="' + k + '"' + (on ? ' disabled' : '') + '>' + (on ? '켜짐' : '끼우기') + '</button>' : '') + '</div>'; }).join('');
   h += '<button class="btn big" id="cubeBack">🎒 가방으로</button>';
@@ -1981,8 +1984,11 @@ function openBag(){
       if (known){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 2; toast('이미 아는 능력이라 전설 정수 2개가 됐어요'); }
       else { P.codex[it.leg] = 1; banner('✦ 전설 각인', LEG[it.leg].n.slice(0, 30) + '…'); flashScreen('rgba(255,160,60,.35)'); sfx('hatch'); }
       if (it.rar === 4){ P.mcodex = P.mcodex || {}; const un = Object.keys(MYTH).filter(k => !P.mcodex[k]);
-        if (un.length){ const mk = pick(un); P.mcodex[mk] = 1; setTimeout(() => { banner('🔥 신화 각인 · ' + MYTH[mk].n, MYTH[mk].d + ' · 각인함에서 끼우세요'); flashScreen('rgba(255,40,80,.4)'); sfx('hatch'); }, known ? 300 : 1700); }
-        else { const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; toast('신화 능력을 모두 배워서 전설 정수 3개가 됐어요'); } }
+        const up = Object.keys(MYTH).filter(k => P.mcodex[k] && P.mcodex[k] < MYTH_MAX);
+        if (!un.length && up.length){ const mk = pick(up), lv0 = P.mcodex[mk], R = aidRoll(MYTH_P[lv0], 0); if (R.ok) P.mcodex[mk] = lv0 + 1; else { const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; } save(); ST = calc();
+          rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv0 + 1 >= 4, icon:true, sym:'🔥', symNo:'💨', title:MYTH[mk].n + ' Lv.' + (lv0 + 1) + ' 강화 중…', okT:'🔥 ' + MYTH[mk].n + ' Lv.' + (lv0 + 1) + '!<small>효과 ×' + mm(mk).toFixed(1) + (lv0 + 1 >= MYTH_MAX ? ' · 최대 레벨!' : '') + '</small>', noT:'신화의 힘이 흩어졌어요<small>레벨은 그대로 · 전설 정수 3개를 얻었어요</small>', after:() => keepScroll(openBag) }); return; }
+        else if (un.length){ const mk = pick(un); P.mcodex[mk] = 1; setTimeout(() => { banner('🔥 신화 각인 · ' + MYTH[mk].n, MYTH[mk].d + ' · 각인함에서 끼우세요'); flashScreen('rgba(255,40,80,.4)'); sfx('hatch'); }, known ? 300 : 1700); }
+        else { const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; toast('신화 능력이 모두 최대 레벨이라 전설 정수 3개가 됐어요'); } }
       save(); keepScroll(openBag); return; }
     if (a === 'sswap'){ const M = P.mat; if (!M || M.ess < 3) return; const S = SETS[it.set], other = S.sl.filter(k => k !== it.slot); M.ess -= 3; const nw = mkItem(pick(other), P.cls, it.ilvl, 5, { set:it.set, known:true }); P.bag[bagSel] = nw; toast('◈ ' + esc(nw.name) + '(으)로 바뀌었어요'); sfx('magic'); save(); keepScroll(openBag); return; }
     if (a === 'uneq'){ const s = bagSel.slice(2), e = P.eq[s]; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(e); P.eq[s] = null; bagSel = -1; toast(esc(itemName(e)) + ' 벗음'); ST = calc(); save(); keepScroll(openBag); return; }
@@ -2100,8 +2106,8 @@ function openPet(){
     const fd = P.food || 0, can = fd > 0 && pt.lv < PET_MAX;
     h += '<div class="sec">🍖 먹이 ' + fmt(fd) + '개</div>' + (pt.lv < PET_MAX ? '<div style="display:flex;gap:1.6cqw"><button class="btn gold" style="flex:1" id="feedB"' + (can ? '' : ' disabled') + '>🍖 1개</button><button class="btn gold" style="flex:1" data-feed="10"' + (can ? '' : ' disabled') + '>10개</button><button class="btn gold" style="flex:1.4" data-feed="9999"' + (can ? '' : ' disabled') + '>모두 주기</button></div><div class="note" style="text-align:center;margin-top:1cqw">1개당 경험치 +' + fmt(petXpNeed(pt.lv) * 0.25) + ' · 만렙이 되면 남은 먹이는 아래에 써요</div>' : '');
     const QC = [100, 300, 1000]; if (pt.q < 3 && !petSp(pt).coin) h += '<button class="btn big" id="petQ" style="margin-top:1.6cqw"' + (fd >= QC[pt.q] ? '' : ' disabled') + '>✨ 자질 올리기 · <span style="color:' + PET_Q[pt.q].c + '">' + PET_Q[pt.q].n + '</span> → <span style="color:' + PET_Q[pt.q + 1].c + '">' + PET_Q[pt.q + 1].n + '</span> (먹이 ' + QC[pt.q] + ')</button>';
-    const sr = pt.star || 0, sc = starCost(sr), rt = starRate(pt); h += '<div class="sec">★ 신수의 별 ' + '★'.repeat(sr) + '<span style="opacity:.3">' + '★'.repeat(10 - sr) + '</span></div><div class="note" style="margin-bottom:1.2cqw">별 하나마다 숨결 피해 +10% · 공격력 보너스 +5% · 최대 ★10' + (pt.lv < PET_MAX ? ' · Lv.' + PET_MAX + '부터 올릴 수 있어요' : '') + '</div>' +
-      (sr < 10 ? '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">★' + sr + ' → ★' + (sr + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (rt >= 50 ? '#9aff7a' : rt >= 20 ? '#ffd060' : '#ff6a6a') + '">' + rt.toFixed(1).replace('.0', '') + '%</b></div><div class="note">' + ((pt.sfail || 0) ? '실패 보정 +' + ((pt.sfail || 0) * 1.5).toFixed(1).replace('.0', '') + '%p (' + pt.sfail + '번 실패) · ' : '') + (sr >= 5 ? '<span style="color:#ff8a8a">실패하면 25% 확률로 별이 하나 깨져요</span>' : '★5부터는 실패하면 별이 깨질 수 있어요') + '</div></div>' + aidBar() + '<button class="btn big gold" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 각성 도전 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
+    const sr = pt.star || 0, sc = starCost(sr), rt = starRate(pt); h += '<div class="sec">★ 신수의 별 ' + '★'.repeat(sr) + '<span style="opacity:.3">' + '★'.repeat(STAR_MAX - sr) + '</span></div><div class="note" style="margin-bottom:1.2cqw">별 하나마다 숨결 피해 +10% · 공격력 보너스 +5% · 최대 ★' + STAR_MAX + (sr >= 10 ? ' · <span style="color:#ff9a6a">★10부터는 실패하면 35% 확률로 별이 깨져요</span>' : '') + '' + (pt.lv < PET_MAX ? ' · Lv.' + PET_MAX + '부터 올릴 수 있어요' : '') + '</div>' +
+      (sr < STAR_MAX ? '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">★' + sr + ' → ★' + (sr + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (rt >= 50 ? '#9aff7a' : rt >= 20 ? '#ffd060' : '#ff6a6a') + '">' + rt.toFixed(1).replace('.0', '') + '%</b></div><div class="note">' + ((pt.sfail || 0) ? '실패 보정 +' + ((pt.sfail || 0) * 1.5).toFixed(1).replace('.0', '') + '%p (' + pt.sfail + '번 실패) · ' : '') + (sr >= 5 ? '<span style="color:#ff8a8a">실패하면 ' + (sr >= 10 ? 35 : 25) + '% 확률로 별이 하나 깨져요</span>' : '★5부터는 실패하면 별이 깨질 수 있어요') + '</div></div>' + aidBar() + '<button class="btn big gold" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 각성 도전 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
   }
   if (P.pets.length > 1) h = '<div class="sec" style="margin-top:0">내 신수 ' + P.pets.length + '마리 · 눌러서 함께 다닐 신수 바꾸기</div><div style="display:flex;gap:2cqw;flex-wrap:wrap;margin-bottom:2cqw">' + P.pets.map((q, i) => '<div data-pi="' + i + '" style="width:15cqw;height:15cqw;border-radius:4px;border:2px solid ' + (q === pt ? '#ffd060' : '#4a3a22') + ';background:#0c0806;display:flex;align-items:center;justify-content:center">' + iconPH('p:' + petKey(q, petStage(q), 0), 44, 44) + '</div>').join('') + '</div>' + h;
   modal(pt.hatched ? '🐉 신수' : '🥚 신수', h);
@@ -2257,9 +2263,9 @@ function openShop(){
 function mysteryItem(lv){ const it = mkItem(pick(SLOTS), P.cls, lv, Math.max(1, rollRar(ST.mf + 60))); it.unid = true; it.box = true; return it; }
 const eggCost = () => 30000 * P.pets.filter(q => !SPECIES[q.sp || 'dragon'].coin).length;
 // =================== 신수 별 각성 (확률 · 연출) ===================
-const STAR_P = [90, 80, 70, 60, 50, 40, 30, 20, 12, 6];
+const STAR_P = [90, 80, 70, 60, 50, 40, 30, 20, 12, 6, 4, 3, 2, 1.5, 1], STAR_MAX = 15;   // 1130-36: ★11~15
 const starCost = s => 30 + s * 20;
-const starRate = pt => Math.min(100, STAR_P[pt.star || 0] + Math.min(30, (pt.sfail || 0) * 1.5));
+const starRate = pt => Math.min(100, STAR_P[pt.star || 0] + Math.min((pt.star || 0) >= 10 ? 10 : 30, (pt.sfail || 0) * ((pt.star || 0) >= 10 ? 0.5 : 1.5)));
 // 강화·각성 공용 연출: 게이지가 차오르며 흔들리다가 성공(금빛) / 실패(회색) / 하락(붉은 번쩍)
 let rollBusy = false;
 const pct = v => v.toFixed(1).replace('.0', '');
@@ -2276,14 +2282,14 @@ function rollFx(o){ rollBusy = true; const ov = document.createElement('div'); o
     if (o.ok){ if (o.symOk) S.innerHTML = o.symOk; Tt.innerHTML = o.okT; sfx('hatch'); if (o.big) sfx('drop4'); flashScreen(o.big ? 'rgba(255,230,120,.7)' : 'rgba(255,230,120,.4)'); }
     else { S.innerHTML = o.saved ? '🛡' : o.symNo || S.innerHTML; Tt.innerHTML = o.saved ? '하락 방지 부적이 막아 줬어요!<small>단계는 그대로예요 · 남은 부적 ' + (P.prot || 0) + '개</small>' : o.noT; sfx('fail'); if (o.brk) flashScreen('rgba(255,30,30,.45)'); }
     const done = () => { if (!ov.parentNode) return; ov.remove(); rollBusy = false; o.after && o.after(); }; ov.onclick = done; setTimeout(done, o.ok ? 2400 : 1900); }, 1700); }
-function starTry(){ const pt = P.pet; if (!pt || rollBusy) return; const sr = pt.star || 0, c = starCost(sr); if (sr >= 10 || pt.lv < PET_MAX || (P.food || 0) < c) return;
-  P.food -= c; const R = aidRoll(starRate(pt), sr >= 5 ? 25 : 0);
+function starTry(){ const pt = P.pet; if (!pt || rollBusy) return; const sr = pt.star || 0, c = starCost(sr); if (sr >= STAR_MAX || pt.lv < PET_MAX || (P.food || 0) < c) return;
+  P.food -= c; const R = aidRoll(starRate(pt), sr >= 10 ? 35 : sr >= 5 ? 25 : 0);
   // 결과는 바로 저장 (창을 닫거나 새로고침해도 결과가 바뀌지 않게)
   if (R.ok){ pt.star = sr + 1; pt.sfail = 0; } else { pt.sfail = (pt.sfail || 0) + 1; if (R.brk) pt.star = sr - 1; } ST = calc(); save();
   if (R.ok && pt.star >= 7) brag('신수 ' + petName(pt) + '의 별을 ★' + pt.star + '까지 각성했어요!');
   rollFx({ rate:R.r, ok:R.ok, brk:R.brk, saved:R.saved, lk:R.lk, big: pt.star >= 6, sym:'★', symNo: R.brk ? '✶' : '☆', title:'별의 힘을 모으는 중…',
     okT:'★' + pt.star + ' 각성 성공!<small>' + esc(petName(pt)) + ' · 숨결 +' + pt.star * 10 + '%</small>',
-    noT:(R.brk ? '별이 하나 깨졌어요… ★' + pt.star : '각성 실패') + '<small>다음 도전 성공 확률 +1.5%p (지금 ' + pct(starRate(pt)) + '%)</small>', after:() => keepScroll(openPet) }); }
+    noT:(R.brk ? '별이 하나 깨졌어요… ★' + pt.star : '각성 실패') + '<small>다음 도전 성공 확률 +' + (pt.star >= 10 ? '0.5' : '1.5') + '%p (지금 ' + pct(starRate(pt)) + '%)</small>', after:() => keepScroll(openPet) }); }
 function openPetNpc(){
   let h = '<div class="talk">' + npcPH('lizard_f') + '<p><b>용 사육사 미라</b><br>';
   if (!P.pet && P.lv < 3) h += '어둠이 내린 뒤로 신수들은 모두 사라졌어요… 조금 더 강해지면(Lv.3) 다시 찾아오세요. 보여줄 게 있어요.</p></div>';
@@ -2723,8 +2729,8 @@ function drawCosBack(){ const cs = P.cos || {};
 }
 function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){ P.reapT -= dt; if (P.reapT <= 0) P.reap = 0; }
   if (mythOn('wrath')){ P.wrT = (P.wrT ?? 3) - dt; if (P.wrT <= 0){ const ts = mobs.filter(m => !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 520).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 5);
-    if (ts.length){ P.wrT = 6; for (const t of ts){ addFx({ k:'bolt', x:t.x + rnd(-30, 30), y:t.y - 420, x2:t.x, y2:t.y - 40, life:0.35 }); burst(t.x, t.y - 40, 10, '#fff4a0'); hitMob(t, 4, { el:'shock' }); } shake = Math.max(shake, 6); sfx('crit'); } else P.wrT = 0.5; } }
-  if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8, { el:'phys' }); sfx('swing'); } } }
+    if (ts.length){ P.wrT = 6; for (const t of ts){ addFx({ k:'bolt', x:t.x + rnd(-30, 30), y:t.y - 420, x2:t.x, y2:t.y - 40, life:0.35 }); burst(t.x, t.y - 40, 10, '#fff4a0'); hitMob(t, 4 * mm('wrath'), { el:'shock' }); } shake = Math.max(shake, 6); sfx('crit'); } else P.wrT = 0.5; } }
+  if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8 * mm('storm'), { el:'phys' }); sfx('swing'); } } }
 }
 function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.c[1], r:rnd(2, 4) }); }
 function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360) + ',90%,70%)' : c.col; }
@@ -2762,12 +2768,12 @@ const ALLY = { skel:{ k:'skelet', s:4.6, hp:0.8, range:70, acd:1.0, life:1e9 }, 
 const allyN = k => allies.filter(a => a.kind === k && !a.dead).length;
 const allyCap = (k, sl) => k === 'skel' ? Math.min(8, 2 + Math.floor((sl || 1) / 2)) + (J3() && J3().pas.minion ? 2 : 0) : k === 'mage' ? Math.min(5, 1 + Math.floor((sl || 1) / 3)) : k === 'rev' ? Math.min(5, 2 + Math.floor((sl || 1) / 4)) : 1;
 function canSummon(S, sl, tg, d){ const f = S.fx[0]; if (f.kind === 'golem') return !allies.some(a => a.kind === 'golem') && !!tg && d < ST.range + 300;
-  return allyN(f.kind) < allyCap(f.kind, sl) && !!corpseNear(P.x, P.y, 520); }
+  return allyN(f.kind) < allyCap(f.kind, sl) && (!!corpseNear(P.x, P.y, 520) || (!!tg && d < ST.range + 400)); }
 function spawnAlly(kind, mult, c){ const A = ALLY[kind], rev = kind === 'rev';
   const a = { ally:true, kind, x:c.x, y:c.y, k: rev || c.ov && c.k ? c.k : A.k, hue: rev || c.ov && c.k ? c.hue : A.hue, s: rev || c.ov && c.s ? c.s : A.s, max: Math.round(ST.maxHp * A.hp), atkM: mult, ranged: rev ? !!c.ranged : !!A.ranged,
     range: rev ? (c.ranged ? 260 : 70) : A.range, acd:A.acd, el: kind === 'mage' ? pick(['fire','frost','shock']) : rev ? (c.el || 'phys') : 'phys', life:A.life, face:P.face || 1, cd:rnd(0, 0.4), hit:0, i:allyIdx++, n: rev ? c.n : '' };
   a.hp = a.max; allies.push(a); addFx({ k:'ring', x:a.x, y:a.y - 10, r0:60, r1:6, life:0.35, c: kind === 'golem' ? '200,160,110' : '140,255,170' }); burst(a.x, a.y - 20, 18, kind === 'golem' ? '#b09070' : '#c8ffd0'); sfx('magic'); }
-function allyHurt(a, v, lv){ if (!a || a.dead) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def * 0.8, lv || P.lv)) * (a.kind === 'golem' || a.kind === 'giant' ? 0.4 : 0.6))); a.hp -= d; a.hit = 1;
+function allyHurt(a, v, lv){ if (!a || a.dead) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def * 0.8, lv || P.lv)) * (a.kind === 'golem' || a.kind === 'giant' ? 0.3 : 0.42))); a.hp -= d; a.hit = 1;
   if (a.hp <= 0){ a.dead = true; burst(a.x, a.y - 30, 16, a.kind === 'golem' ? '#a08060' : '#e8e0c8'); if (a.kind === 'golem') toast('🗿 골렘이 부서졌어요'); } }
 function allyUpdate(dt){
   for (const c of corpses) c.t -= dt; if (corpses.length) corpses = corpses.filter(c => c.t > 0);
@@ -2783,7 +2789,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * (army ? 1.7 : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1), o = { noElem:true, quiet:true, el:a.el };
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1), o = { noElem:true, quiet:true, el:a.el };
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
