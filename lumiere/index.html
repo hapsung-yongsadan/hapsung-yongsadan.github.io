@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-61 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-62 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1207,9 +1207,9 @@ function enterTown(){ if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb
 // 층: 2층은 몬스터 +2레벨·체력 +15%·경험치 +30%·아이템 발견 +35 · 3층은 그 두 배에 보스
 const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp:1 + f * 0.15, xp:1 + f * 0.3, mf:f * 35, el:f * 0.08 }; };
 // =================== 악몽 난이도 (2회차) ===================
-// 보통 빛의 근원 보스를 잡으면 열림 · 같은 12개 사냥터를 몬스터 Lv.100~110으로 · 강함은 균열 8단계(1막 지하묘지) ~ 28단계(빛의 근원) 정도
+// 보통 빛의 근원 보스를 잡으면 열림 · 같은 12개 사냥터를 몬스터 Lv.100~110으로 · 강함은 균열 16단계(1막 지하묘지) ~ 28단계(빛의 근원) 정도 (1201: 8단계는 장비 좋은 유저가 원킬해서 올림)
 // 지옥: 악몽 빛의 근원 보스를 잡으면 열림 · 몬스터 Lv.110~120 · 균열 20단계 ~ 38단계 정도 (+ 레벨·저항 40%·정예 특성 +2)
-const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:8, tn:20, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, res:40, af:2, xg:2 }];
+const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, res:40, af:2, xg:2 }];
 const NM_LV = (i, d) => 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
 const nmClr = d => d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
 const nmUnlock = (d) => (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
