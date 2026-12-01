@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-63 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-64 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1208,8 +1208,9 @@ function enterTown(){ if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb
 const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp:1 + f * 0.15, xp:1 + f * 0.3, mf:f * 35, el:f * 0.08 }; };
 // =================== 악몽 난이도 (2회차) ===================
 // 보통 빛의 근원 보스를 잡으면 열림 · 같은 12개 사냥터를 몬스터 Lv.100~110으로 · 강함은 균열 16단계(1막 지하묘지) ~ 28단계(빛의 근원) 정도 (1201: 8단계는 장비 좋은 유저가 원킬해서 올림)
+// 1202 상향: 장비·각인 다 갖춘 계정이 악몽·지옥을 녹여서 체력 악몽 ×2.2·지옥 ×4.5, 공격 악몽 ×1.3·지옥 ×1.6 추가
 // 지옥: 악몽 빛의 근원 보스를 잡으면 열림 · 몬스터 Lv.110~120 · 균열 20단계 ~ 38단계 정도 (+ 레벨·저항 40%·정예 특성 +2)
-const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, res:40, af:2, xg:2 }];
+const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, hx:2.2, ax:1.3, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, hx:4.5, ax:1.6, res:40, af:2, xg:2 }];
 const NM_LV = (i, d) => 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
 const nmClr = d => d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
 const nmUnlock = (d) => (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
@@ -1219,7 +1220,7 @@ const TR_P = 1 / 1000;   // 지옥에서 신화가 나올 때 초월로 바뀔 �
 const ilCap = () => nmOn() === 2 ? 120 : 110;
 // 1201 보통 난이도 상향: Lv.10까지는 그대로, Lv.60부터 체력 ×1.35·공격 ×1.25 (사이는 비례) · 균열·악몽·지옥에는 안 붙음
 function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
-function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp); st.atk = Math.round(st.atk * k.atk); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
+function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
 function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
