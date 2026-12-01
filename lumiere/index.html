@@ -321,7 +321,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-45 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-46 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1932,7 +1932,7 @@ $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBa
 $('mChar').onclick = () => openChar();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
-$('mMenu').onclick = () => openMenu(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => { socTab = 'chat'; openSocial(); };
+$('mMenu').onclick = () => openMenu(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => openChat('chat');
 $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack();
 $('mSoc').onclick = () => openSocial();
 
@@ -2198,7 +2198,9 @@ function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:
 function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').classList.contains('on')){ if ((n || 0) < 20) setTimeout(() => patchCheck((n || 0) + 1), 3000); return; } openPatch(); }
 // =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
 const MORE = [
-  { id:'soc', em:'🏆', n:'랭킹·채팅', go:() => openSocial() },
+  { id:'soc', em:'🏆', n:'랭킹', go:() => { socTab = 'rank'; openSocial(); } },
+  { id:'chat', em:'💬', n:'채팅', go:() => openChat('chat') },
+  { id:'sysm', em:'📣', n:'시스템 소식', go:() => openChat('sys') },
   { id:'coin', em:'💠', n:'희망상점', go:() => openCoinShop() },
   { id:'pack', em:'🧳', n:'원격 상점', go:() => openPack(), show:() => packOn() },
   { id:'att', em:'📅', n:'출석부', go:() => openAttend(), dot:() => attendReady() ? '!' : '' },
@@ -2214,7 +2216,8 @@ const moreDot = () => MORE.some(m => (!m.show || m.show()) && m.dot && m.dot());
 function openMore(){ modal('☰ 더보기', '<div class="moreG">' + MORE.filter(m => !m.show || m.show()).map(m => { const d = m.dot && m.dot(); return '<button data-mo="' + m.id + '">' + m.em + '<small>' + m.n + '</small>' + (d ? '<i>' + d + '</i>' : '') + '</button>'; }).join('') + '</div>');
   $('modB').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const m = MORE.find(x => x.id === b.dataset.mo); closeModal(); setTimeout(() => m.go(), 30); }); }
 function tickerDraw(){ const el = $('chatT'); if (!el) return; if (!FB_ON() || !chatRows.length || lsGet('lumi_ticker') === '0'){ el.innerHTML = ''; return; } const now = Date.now();
-  el.innerHTML = chatRows.slice(-3).map(r => '<div class="' + (r.sys ? 'cs ' : '') + (now - r.ts > 10 * 60000 ? 'old' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick) + '</b>' + esc(r.text)) + '</div>').join(''); }
+  const rows = chatRows.filter(r => !r.sys); if (!rows.length){ el.innerHTML = ''; return; }
+  el.innerHTML = rows.slice(-3).map(r => '<div class="' + (r.sys ? 'cs ' : '') + (now - r.ts > 10 * 60000 ? 'old' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick) + '</b>' + esc(r.text)) + '</div>').join(''); }
 function tickerTick(){ if (!FB_ON() || document.hidden || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
 setInterval(tickerTick, 25000); setTimeout(tickerTick, 4000);
 function openMenu(){
@@ -2719,8 +2722,17 @@ let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
 async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse(); }
     else { const l = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN', value:{ integerValue:String(chatLast) } } }, orderBy:[{ field:{ fieldPath:'ts' }, direction:'ASCENDING' }], limit:30 }); chatRows = chatRows.concat(l).slice(-80); }
     if (chatRows.length) chatLast = chatRows[chatRows.length - 1].ts; chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; } }
+let chatTab = 'chat';
+function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = null;
+  if (!FB_ON()){ modal('💬 채팅', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
+  const tabs = '<div class="tabs"><button data-ct="chat"' + (chatTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button><button data-ct="sys"' + (chatTab === 'sys' ? ' class="on"' : '') + '>📣 시스템</button></div>';
+  modal(chatTab === 'sys' ? '📣 시스템 소식' : '💬 채팅', tabs + (chatTab === 'chat' ? '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div>' : '<div class="note" style="margin-top:1.6cqw">아이템 획득 · 강화 성공 · 신수 각성 같은 자랑 소식이 여기에 모여요</div>') + '<div id="chatL" class="chatL"></div>');
+  $('modB').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => openChat(b.dataset.ct));
+  chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
+  if (chatTab === 'chat'){ const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
+    $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); }; } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30;
-  el.innerHTML = chatRows.map(r => r.sys ? '<div class="cs">📣 ' + esc(r.text) + '</div>' : '<div class="cm"><b>' + esc(r.nick) + '</b><small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv + '</small> ' + esc(r.text) + '</div>').join('') || '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>';
+  el.innerHTML = chatRows.filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(r.text) + '</div>' : '<div class="cm"><b>' + esc(r.nick) + '</b><small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv + '</small> ' + esc(r.text) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   if (atEnd) el.scrollTop = el.scrollHeight; }
 const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
 async function chatSend(text, sys){
@@ -2731,16 +2743,17 @@ async function chatSend(text, sys){
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
 const brag = t => chatSend(P.nick + '님이 ' + t, true);
 function openSocial(){
-  if (!FB_ON()){ modal('👥 랭킹 · 채팅', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
-  const tabs = '<div class="tabs"><button data-st="rank"' + (socTab === 'rank' ? ' class="on"' : '') + '>🏆 랭킹</button><button data-st="chat"' + (socTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button></div>';
+  if (socTab === 'chat'){ socTab = 'rank'; openChat(); return; }
+  if (!FB_ON()){ modal('🏆 랭킹', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
+  const tabs = '';
   clearInterval(chatT); chatT = null;
   if (socTab === 'rank'){
-    modal('👥 랭킹 · 채팅', tabs + '<div class="tabs" style="margin-top:1.4cqw">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요</div>');
+    modal('🏆 랭킹', tabs + '<div class="tabs">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요</div>');
     pushRank(true); loadRank(rankTab).then(list => { const el = $('rankL'); if (!el) return; const R2 = RANK_T[rankTab], me = fbAuth && fbAuth.uid;
       el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(r.nick) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
       .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
   } else {
-    modal('👥 랭킹 · 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
+    modal('💬 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
     chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
     const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); };
