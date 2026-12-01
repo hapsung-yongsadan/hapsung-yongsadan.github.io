@@ -1988,13 +1988,13 @@ function openBag(){
   h += '</div>';
   let pop = '';
   if (typeof bagSel === 'string' && P.eq[bagSel.slice(2)]){ const it = P.eq[bagSel.slice(2)];   // 착용 중인 장비 누름
-    pop = tipHTML(it) + '<div class="acts2"><button class="btn gold" data-a="uneq">벗기</button><button class="btn" data-a="close">닫기</button></div>'; }
+    pop = tipHTML(it) + '<div class="acts2"><button class="btn gold" data-a="uneq">벗기</button>' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>'; }
   else if (bagSel >= 0 && P.bag[bagSel]){ const it = P.bag[bagSel], can = it.slot !== 'weapon' || it.cls === P.cls;
     pop = tipHTML(it, it.unid ? undefined : P.eq[it.slot] || null);
     pop += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell"' + (it.lock ? ' disabled' : '') + '>팔기 💰' + sellPrice(it) + '</button></div>' +
       (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' + (() => { const n = P.bag.filter(x => x.unid && !x.lock).length, nr = P.bag.filter(x => x.unid && !x.lock && x.rar === it.rar).length; return n > 1 ? '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'r' ? ' red' : '') + '" data-a="salvR">' + (salvAllAsk === 'r' ? '정말? ' : '🔨 ') + '미확인 ' + RAR[it.rar].n + ' 모두 (' + nr + ')</button><button class="btn' + (salvAllAsk === 'a' ? ' red' : '') + '" data-a="salvA">' + (salvAllAsk === 'a' ? '정말? ' : '🔨 ') + '미확인 전부 (' + n + ')</button></div>' : ''; })() : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ ' + (it.rar === 4 ? '신화 각인' : '각인') + ((P.codex || {})[it.leg] && it.rar !== 4 ? ' (이미 앎)' : '') + '</button>' : '') +
         (it.set ? '<button class="btn gold" data-a="sswap"' + ((P.mat && P.mat.ess >= 3) && !it.lock ? '' : ' disabled') + '>◈ 다른 부위로 (정수 3)</button>' : '') + '<button class="btn" data-a="lock">' + (it.lock ? '🔓 잠금 풀기' : '🔒 잠그기') + '</button></div>') +
-      '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="close">닫기</button></div>';
+      '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>';
     if (P.eq[it.slot] && !it.unid) pop += '<div class="note" style="margin-top:2cqw;text-align:center">▼ 지금 착용 중</div>' + tipHTML(P.eq[it.slot]); }
   h += '<div class="acts2"><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn' + (bagPick ? ' gold' : '') + '" data-a="pickM">' + (bagPick ? '☑ 고르는 중' : '☑ 여러 개 고르기') + '</button></div>';
   h += '<div class="acts2"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
@@ -2042,6 +2042,7 @@ function openBag(){
         else { const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; toast('신화 능력이 모두 최대 레벨이라 전설 정수 3개가 됐어요'); } }
       save(); keepScroll(openBag); return; }
     if (a === 'sswap'){ const M = P.mat; if (!M || M.ess < 3) return; const S = SETS[it.set], other = S.sl.filter(k => k !== it.slot); M.ess -= 3; const nw = mkItem(pick(other), P.cls, it.ilvl, 5, { set:it.set, known:true }); P.bag[bagSel] = nw; toast('◈ ' + esc(nw.name) + '(으)로 바뀌었어요'); sfx('magic'); save(); keepScroll(openBag); return; }
+    if (a === 'legch'){ const it = typeof bagSel === 'string' ? P.eq[bagSel.slice(2)] : P.bag[bagSel]; if (!it || !it.leg || !(P.legTk > 0)) return; legChange(it); return; }
     if (a === 'uneq'){ const s = bagSel.slice(2), e = P.eq[s]; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(e); P.eq[s] = null; bagSel = -1; toast(esc(itemName(e)) + ' 벗음'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'eq'){ const old = P.eq[it.slot]; P.eq[it.slot] = it; P.bag.splice(bagSel, 1); if (old) P.bag.push(old); toast('<span class="r' + it.rar + '">' + esc(itemName(it)) + '</span> 착용'); sfx('pick'); bagSel = -1; }
     if (a === 'sell'){ if (it.lock) return; P.gold += sellPrice(it); P.bag.splice(bagSel, 1); sfx('coin'); bagSel = -1; }
@@ -3321,11 +3322,22 @@ $('startB').onclick = () => {
 $('contB').onclick = () => { audioInit(); P = load(); if (!P) return; startGame(false); };
 $('accB').onclick = () => { $('accBox').classList.toggle('hide'); $('accIn').focus(); };
 $('accGo').onclick = () => accImport($('accIn').value, o => { $('accB').textContent = '☁ ' + o.nick + ' Lv.' + o.lv + ' 불러오는 중…'; });
+// 1130-44 시체 폭발 하향 보상: 착용 중인 시체 폭발 장비 1개당 「전설 능력 변경권」 1장 (한 번만)
+function novaComp(){ if (P.novaFix) return; P.novaFix = 1; const n = SLOTS.filter(s => P.eq[s] && !P.eq[s].unid && P.eq[s].leg === 'nova').length; if (!n) return;
+  P.legTk = (P.legTk || 0) + n; save();
+  setTimeout(() => { modal('🔄 하향 보상 안내', '<div class="note" style="font-size:3.4cqw;line-height:1.6">전설 능력 <b style="font-weight:400;color:#ff9a5a">「적 처치 시 시체 폭발」</b>이 너무 강해서 하향됐어요.<br>(연쇄 폭발 없음 · 피해 130% → 100%)<br><br>착용 중이던 시체 폭발 장비 <b style="font-weight:400;color:#ffd060">' + n + '개</b>만큼 <b style="font-weight:400;color:#9aff7a">「전설 능력 변경권」 ' + n + '장</b>을 드렸어요.<br>가방이나 캐릭터 창에서 장비를 누르고 <b style="font-weight:400;color:#ffd060">🔄 전설 능력 변경</b>을 누르면, 각인함에서 배운 다른 능력으로 바꿀 수 있어요. 옵션·강화·보석은 그대로예요.</div><button class="btn gold big" id="ncOk">확인</button>'); $('ncOk').onclick = closeModal; }, 2600); }
+function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !== it.leg && LEG[k]);
+  modal('🔄 전설 능력 변경', '<div class="note" style="margin-bottom:1.6cqw">' + esc(it.name) + '의 전설 능력을 바꿔요 · 변경권 ' + P.legTk + '장 · 옵션·강화·보석은 그대로<br>지금: <span style="color:#ff9a5a">' + LEG[it.leg].n + '</span></div>' +
+    (opts.length ? opts.map(k => '<div class="row"><div class="tx" style="font-size:3.1cqw;color:#ffb070">◆ ' + LEG[k].n + '</div><button class="btn gold" data-lc="' + k + '">이걸로</button></div>').join('') : '<div class="note" style="text-align:center">각인함에서 배운 다른 능력이 없어요</div>') +
+    '<button class="btn big" id="lcR" style="margin-top:1.6cqw">🎲 무작위로 바꾸기</button><div class="note" style="text-align:center;margin-top:.8cqw">무작위는 아직 안 배운 능력도 나올 수 있어요</div>');
+  const done = k => { if (!(P.legTk > 0)) return; P.legTk--; const o = it.leg; it.leg = k; ST = calc(); save(); closeModal(); banner('🔄 전설 능력 변경', LEG[k].n.slice(0, 34) + (LEG[k].n.length > 34 ? '…' : '')); sfx('hatch'); };
+  $('modB').querySelectorAll('[data-lc]').forEach(b => b.onclick = () => done(b.dataset.lc));
+  $('lcR').onclick = () => done(pick(Object.keys(LEG).filter(k => k !== it.leg && k !== 'nova'))); }
 function startGame(fresh){ allies = []; corpses = [];
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
-  if (!fresh) offline();
+  if (!fresh) offline(); novaComp();
   enterTown(); mercSpawn(); ctrDraw();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
