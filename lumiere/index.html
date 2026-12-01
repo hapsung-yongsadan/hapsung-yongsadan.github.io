@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-67 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-68 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2759,7 +2759,7 @@ setInterval(() => { try { featTick(); } catch(e){} }, 2500);
 
 // =================== 방치 보상 (자리 비운 동안) ===================
 // 실제 사냥 속도 기록: 사냥터(보통·악몽·지옥)에서 30초마다 분당 처치 수를 재서 평균 냄 → 오프라인 보상의 기준 (1202)
-const OFF_K = 0.5;   // 오프라인은 켜 두고 사냥할 때의 50%
+const OFF_K = 1;   // 오프라인도 켜 두고 사냥할 때와 같은 속도 (1202 그니님 요청으로 50%→100%)
 let kRateK = null;
 setInterval(() => { if (typeof P === 'undefined' || !P) return; const k = P.kills || 0, hunting = MAP && MAP.zone && !MAP.rift && !MAP.wb && !MAP.town && !resting && !document.hidden && P.where === P.lastHunt;
   if (hunting && kRateK != null){ const r = (k - kRateK) * 2, key = P.lastHunt + ':' + (MAP.nm || 0); if (P.kRateKey !== key){ P.kRateKey = key; P.kRate = r; } else P.kRate = P.kRate == null ? r : P.kRate * 0.8 + r * 0.2; } kRateK = k; }, 30000);
@@ -2782,7 +2782,7 @@ function offline(base){
   P.kills = (P.kills || 0) + kills;
   const h = Math.floor(away / 3600), mm = Math.floor(away % 3600 / 60), cnt = [0,0,0,0,0,0,0]; got.forEach(i => cnt[i.rar]++);
   setTimeout(() => {
-    modal('🌙 자리를 비운 동안', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (h ? h + '시간 ' : '') + mm + '분 동안 사냥했어요</div><div class="note" style="margin-top:1cqw">' + (d ? DIF[d].em + ' ' + DIF[d].n + ' · ' : '') + Z.name + (live != null ? ' · 켜 둘 때 속도의 ' + Math.round(OFF_K * 100) + '%' : '') + '</div></div>' +
+    modal('🌙 자리를 비운 동안', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (h ? h + '시간 ' : '') + mm + '분 동안 사냥했어요</div><div class="note" style="margin-top:1cqw">' + (d ? DIF[d].em + ' ' + DIF[d].n + ' · ' : '') + Z.name + (live != null ? (OFF_K >= 1 ? ' · 켜 둘 때와 같은 속도' : ' · 켜 둘 때 속도의 ' + Math.round(OFF_K * 100) + '%') : '') + '</div></div>' +
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
