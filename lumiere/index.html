@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-60 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-61 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2466,7 +2466,9 @@ function openSmith(){
     if (R.ok){ gemAdd(nk); if (g + 1 >= 4) brag(gemName(nk).slice(2) + ' 합성에 성공했어요!'); } else gemAdd(k, 1); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:g + 1 >= 4, icon:true, sym:GEMS[t].em, symOk:'💎', symNo:'💨', title:GEM_G[g] + ' ' + GEMS[t].n + ' 합성 중…', okT:'<span style="color:' + GEMS[t].c + '">' + gemName(nk).slice(2) + '</span>!<small>' + gemTxt(nk) + '</small>', noT:'합성 실패<small>보석 1개만 남았어요</small>', after:() => keepScroll(openSmith) }); });
   aidBind(openSmith);
-  B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return; P.gold -= c.gold; M.crys -= c.crys;
+  B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
+    // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
+    if ((it.aff[k].q || 0) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(it.aff[k].q * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
     const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = it.rar === 6 ? rnd(0.95, 1) : rnd(0.5, 1), v = A.v(it.ilvl) * roll;
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
