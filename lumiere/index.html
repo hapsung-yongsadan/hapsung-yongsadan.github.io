@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-58 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-59 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -634,6 +634,27 @@ const JOB3 = {
   necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:30, minion:80, dr:15 }, pd:'소환수 공격력 +80% · 해골 최대 수 +2 · 최대 체력 +30% · 받는 피해 -15%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
+// =================== 4차 전직 「각성」 (Lv.100 + 악몽 정복) ===================
+// 궁극기 위력 ×1.5 · 재사용 -20% · 직업마다 궁극기 추가 효과(ux) · 상시 효과는 약한 직업일수록 크게 (1201 비교 시험 기준)
+const J4_LV = 100, J4ok = () => P.lv >= J4_LV && !!(P.nmClr && P.nmClr[ZONES[11].id]);
+const fxSet = (fx, a, o) => { for (const f of fx) if (f.a === a && (!o.k || f.k === o.k)) Object.assign(f, o.v); return fx; };
+const JOB4 = {
+  knight:   { A:{ n4:'불멸의 수호자', pas:{ atkP:35, hpP:20, dr:5 }, pd:'공격력 +35% · 최대 체력 +20% · 받는 피해 -5%', ud:'무적 5초 → 8초 · 최대 체력 50% 보호막', ux:fx => fxSet(fx, 'buff', { k:'invul', v:{ t:8 } }).concat([{ a:'shield', p:0.5 }]) },
+              B:{ n4:'혈마제', pas:{ atkP:25, hpP:20 }, pd:'공격력 +25% · 최대 체력 +20%', ud:'회복 30% → 60% · 강화 10초 → 15초 · 휩쓸 때 피해의 5% 흡혈', ux:fx => fxSet(fxSet(fxSet(fx, 'heal', { v:{ p:0.6 } }), 'buff', { k:'avatar', v:{ t:15 } }), 'self', { v:{ leech:0.05 } }) } },
+  wizard:   { A:{ n4:'천변의 대마도사', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'원소마다 3번 → 5번 쏟아져요', ux:fx => fxSet(fx, 'tgt', { v:{ rep:5 } }) },
+              B:{ n4:'공허의 신', pas:{ atkP:35, hpP:20, dr:5 }, pd:'공격력 +35% · 최대 체력 +20% · 받는 피해 -5%', ud:'폭발 뒤 한 번 더 터지며 3초 기절', ux:fx => fx.concat([{ a:'self', m:3.0, r:440, el:'arcane', stun:3, delay:1.4, v:'boom' }]) } },
+  ranger:   { A:{ n4:'별을 쏘는 자', pas:{ atkP:15, hpP:10 }, pd:'공격력 +15% · 최대 체력 +10%', ud:'화살 24발 → 36발', ux:fx => fxSet(fx, 'meteors', { v:{ n:36 } }) },
+              B:{ n4:'야수신', pas:{ atkP:15, hpP:15 }, pd:'공격력 +15% · 최대 체력 +15%', ud:'야수 4마리 → 6마리', ux:fx => fxSet(fx, 'summonX', { v:{ n:6 } }) } },
+  assassin: { A:{ n4:'무영', pas:{ atkP:35, hpP:20, dr:5 }, pd:'공격력 +35% · 최대 체력 +20% · 받는 피해 -5%', ud:'분신 3체 → 5체', ux:fx => fxSet(fx, 'summonX', { v:{ n:5 } }) },
+              B:{ n4:'종말의 역병', pas:{ atkP:20, hpP:15 }, pd:'공격력 +20% · 최대 체력 +15%', ud:'독 고리 범위 +30% · 맹독 6초 → 10초', ux:fx => fxSet(fx, 'nova', { v:{ r:700, dt:10 } }) } },
+  cleric:   { A:{ n4:'대천사', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'강화 15초 → 20초 · 무적 2초 → 4초 · 최대 체력 40% 보호막', ux:fx => fxSet(fxSet(fx, 'buff', { k:'avatar', v:{ t:20 } }), 'buff', { k:'invul', v:{ t:4 } }).concat([{ a:'shield', p:0.4 }]) },
+              B:{ n4:'빛의 화신', pas:{ atkP:35, hpP:20, dr:5 }, pd:'공격력 +35% · 최대 체력 +20% · 받는 피해 -5%', ud:'버티기 30초 → 45초 · 최대 체력 60% 보호막', ux:fx => fxSet(fx, 'buff', { k:'saint', v:{ t:45 } }).concat([{ a:'shield', p:0.6 }]) } },
+  necro:    { A:{ n4:'불사의 제왕', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'뼈 거인 1체 → 2체', ux:fx => fxSet(fx, 'summonX', { v:{ n:2 } }) },
+              B:{ n4:'사신', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'터뜨린 뒤 주변 적에게 처형 일격 (체력 30% 이하면 두 배)', ux:fx => fx.concat([{ a:'nova', m:2.0, r:540, el:'fire', exec:true, delay:0.5, c:'255,120,60' }]) } },
+};
+const J4 = () => P.job4 && P.job ? JOB4[P.cls][P.job] : null;
+// 각성 궁극기: 원본 기술을 복사해서 바꿔 써요 (원본은 그대로)
+function ultX(id){ const S = SK[id], j = J4(); if (!S || !S.ult || !j) return S; return Object.assign({}, S, { cd:Math.round(S.cd * 0.8), x4:true, fx:j.ux(S.fx.map(f => Object.assign({}, f))) }); }
 const J3_LV = 75, J3_RIFT = 30;
 // 기술: fx = 효과 조각 목록. a: self 내 주변 · front 앞쪽 · tgt 대상 지점 · proj 투사체 · chain 연쇄 · multi 여러 대상 · pierce 관통 · dash 돌진 일격 · hits 연속 타격 · single 단일 · buff · heal · shield · meteors · hpcost
 // auto: 자동 사냥이 쓰는 조건 (atk 적이 있으면 · buff 버프가 꺼져 있으면 · heal 체력 55% 아래 · guard 체력 60% 아래 · none 안 씀). 기술 레벨마다 배율 +12%
@@ -729,8 +750,8 @@ const SK = {
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
 function skDesc(id, sl){ const S = SK[id], k = skK(sl), f1 = S.fx.find(f => f.m >= 0.5) || S.fx[0], fd = S.fx.find(f => f.dot);
   return S.d.replace('{m}', f1 && f1.m ? Math.round(f1.m * k * 100) + '%' : '').replace('{d}', fd ? '공격력 ' + Math.round(fd.dot * k * 100) + '%' : ''); }
-const jobTitle = () => P.job3 && P.job ? JOB3[P.cls][P.job].n3 : P.job ? JOBS[P.cls][P.job][P.job2 ? 'n2' : 'n1'] : CLASSES[P.cls].titles[P.lv >= 10 ? 1 : 0];
-const jobReady = () => (P.lv >= 20 && !P.job) || (P.lv >= 45 && P.job && !P.job2) || (P.lv >= J3_LV && P.job2 && !P.job3 && (P.riftMax || 0) >= J3_RIFT);
+const jobTitle = () => P.job4 && P.job3 && P.job ? JOB4[P.cls][P.job].n4 : P.job3 && P.job ? JOB3[P.cls][P.job].n3 : P.job ? JOBS[P.cls][P.job][P.job2 ? 'n2' : 'n1'] : CLASSES[P.cls].titles[P.lv >= 10 ? 1 : 0];
+const jobReady = () => (P.lv >= 20 && !P.job) || (P.lv >= 45 && P.job && !P.job2) || (P.lv >= J3_LV && P.job2 && !P.job3 && (P.riftMax || 0) >= J3_RIFT) || (P.job3 && !P.job4 && J4ok());
 const ultId = () => { const j = J3(); return j ? j.ult : null; };
 const deckId = i => i === 4 ? ultId() : P.deck[i];
 function skAvail(){ const ids = CLASSES[P.cls].sk.slice(); if (P.job){ const J = JOBS[P.cls][P.job]; ids.push(J.sk[0], J.sk[1]); if (P.job2) ids.push(J.sk[2], J.sk[3]); if (P.job3) ids.push(JOB3[P.cls][P.job].ult); } return ids; }
@@ -1113,7 +1134,7 @@ const legX = k => [0, 1, 1.4, 1.7, 1.9][Math.min(4, (ST.L && ST.L[k]) || 0)];
 const CRIT_MAX = 1, CAP_K = 0.5, CAP = { dodge:0.6, cdr:0.6, res:60, dr:0.6, aspd:0.2 }, BOSS_CRIT_RES = 0.3;
 const capS = (on, v) => '<small style="display:inline;color:' + (on ? '#ffd060' : '#8a7a62') + '"> ' + (on ? '최대' : '/ ' + v) + '</small>';
 function calc(){
-  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); A.atkP = (A.atkP || 0) + trRank() * 5; const j3 = J3(); if (j3) for (const k in j3.pas) if (k !== 'dr' && k !== 'minion') A[k] = (A[k] || 0) + j3.pas[k]; for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
+  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); A.atkP = (A.atkP || 0) + trRank() * 5; const j3 = J3(), j4 = J4(); if (j3) for (const k in j3.pas) if (k !== 'dr' && k !== 'minion') A[k] = (A[k] || 0) + j3.pas[k]; if (j4) for (const k in j4.pas) if (k !== 'dr') A[k] = (A[k] || 0) + j4.pas[k]; for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
   const wp = P.eq.weapon && !P.eq.weapon.unid ? P.eq.weapon : null; let arm = 0; for (const k of ['helm','armor','gloves','boots']){ const it = P.eq[k]; if (it && !it.unid) arm += (it.arm || 0) * enhMul(it); }
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
@@ -1130,7 +1151,7 @@ function calc(){
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(40, A.cdr || 0) / 100 + blv('haste') * 0.15; D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
-  D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100); D.setCnt = SB.cnt;
+  D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100); D.setCnt = SB.cnt;
   D.res = A.res || 0; D.pen = Math.min(50, A.pen || 0);
   if (mythOn('star')){ D.crit = D.crit + 0.12 * mm('star'); D.critD += 0.6 * mm('star'); }
   if (mythOn('titan')){ D.maxHp = Math.round(D.maxHp * (1 + 0.3 * mm('titan'))); D.dr = Math.min(0.65, D.dr + 0.08 * mm('titan')); }
@@ -1361,7 +1382,7 @@ function flashScreen(c){ const f = $('flash'); f.style.transition = 'none'; f.st
 function nearestMob(x, y, maxD, filter){ let b = null, bd = maxD; for (const m of mobs){ if (m.dead || (filter && !filter(m))) continue; const d = Math.hypot(m.x - x, m.y - y); if (d < bd){ bd = d; b = m; } } return b; }
 const TGT_FX = ['front','tgt','proj','chain','multi','pierce','dash','hits','single','meteors'];
 function useSkill(i){
-  if (P.dead) return; const id = deckId(i); if (!id){ if (i < 4) openSkills(); return; } const S = SK[id], sl = P.skl[id] || 1;
+  if (P.dead) return; const id = deckId(i); if (!id){ if (i < 4) openSkills(); return; } const S = ultX(id), sl = P.skl[id] || 1;
   if (P.cd[i] > 0) return; if (P.mp < S.mp){ toast('마나가 부족해요'); return; }
   const need = S.fx.some(f => TGT_FX.includes(f.a)), far = S.fx.some(f => f.a === 'dash') ? 420 : 160;
   let tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + far);
@@ -1374,7 +1395,7 @@ function useSkill(i){
   castFx(S, sl, tg, id); ST = calc();
 }
 function castFx(S, sl, tg, id, echo){
-  const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1);
+  const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1);
   if (rn === 'echo' && !echo && Math.random() < 0.3) setTimeout(() => { if (P.dead) return; num(P.x, P.y - 160, '메아리!', '#c8a0ff', false, true); castFx(S, sl, tg && !tg.dead ? tg : nearestMob(P.x, P.y, ST.range + 300), id, true); }, 380);
   for (const f0 of S.fx){ const f = rn === 'wide' && f0.r && f0.a !== 'blink' ? Object.assign({}, f0, { r:f0.r * 1.35 }) : f0;
     const o = { el: f.el || baseEl(), stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
@@ -2148,6 +2169,13 @@ function openChar(){
 // =================== 전직 ===================
 function openJob(){
   const JB = JOBS[P.cls];
+  if (P.job3 && !P.job4){ const J3d = JOB3[P.cls][P.job], J4d = JOB4[P.cls][P.job], U = SK[J3d.ult], nmD = !!(P.nmClr && P.nmClr[ZONES[11].id]), ok = J4ok();
+    modal('✦ 4차 전직 · 각성', '<div class="talk">' + npcPH('angel') + '<p><b>수호천사 세라</b><br>악몽마저 걷어낸 <b>' + J3d.n3 + '</b>… 이제 마지막 봉인을 풀 때예요. <b>' + J4d.n4 + '</b>(으)로 각성하세요.</p></div>' +
+      '<div class="note" style="margin-bottom:1.6cqw">조건: Lv.' + J4_LV + ' <span style="color:' + (P.lv >= J4_LV ? '#9aff7a' : '#ff8a8a') + '">(' + P.lv + ')</span> · 악몽 빛의 근원 보스 처치 <span style="color:' + (nmD ? '#9aff7a' : '#ff8a8a') + '">(' + (nmD ? '완료' : '아직') + ')</span></div>' +
+      '<div class="sec">궁극기 각성</div><div class="row" style="border-color:#ffe08a;box-shadow:0 0 10px rgba(255,220,120,.35)"><div class="ic" style="font-size:7cqw">' + U.em + '</div><div class="tx">' + U.n + ' ✦ 각성 <span class="note">재사용 ' + U.cd + '초 → ' + Math.round(U.cd * 0.8) + '초</span><small>위력 ×1.5 · ' + J4d.ud + '</small></div></div>' +
+      '<div class="sec">각성 상시 효과</div><div class="row"><div class="ic">✦</div><div class="tx">' + J4d.n4 + '의 힘<small>' + J4d.pd + '</small></div></div>' +
+      '<button class="btn gold big" id="j4"' + (ok ? '' : ' disabled') + '>✦ ' + J4d.n4 + '(으)로 각성</button>'); drawNpcs();
+    $('j4').onclick = () => { if (!J4ok()) return; P.job4 = true; P.cd[4] = 0; doneJob(J4d.n4); flashScreen('rgba(255,250,210,.8)'); brag(J4d.n4 + '(으)로 4차 전직 · 각성했어요!'); }; return; }
   if (P.job2 && !P.job3){ const J = JB[P.job], J3d = JOB3[P.cls][P.job], U = SK[J3d.ult], ok = P.lv >= J3_LV && (P.riftMax || 0) >= J3_RIFT;
     modal('⚔ 3차 전직', '<div class="talk">' + npcPH('angel') + '<p><b>수호천사 세라</b><br><b>' + J.n2 + '</b>의 경지를 넘어설 때예요. 이제 <b>' + J3d.n3 + '</b>(으)로 깨어나세요.</p></div>' +
       '<div class="note" style="margin-bottom:1.6cqw">조건: Lv.' + J3_LV + ' <span style="color:' + (P.lv >= J3_LV ? '#9aff7a' : '#ff8a8a') + '">(' + P.lv + ')</span> · 균열 ' + J3_RIFT + '단계 클리어 <span style="color:' + ((P.riftMax || 0) >= J3_RIFT ? '#9aff7a' : '#ff8a8a') + '">(' + (P.riftMax || 0) + ')</span></div>' +
@@ -2183,7 +2211,7 @@ function openSkills(){
   h += '<div class="sec">' + CLASSES[P.cls].name + ' 기본 기술</div>' + CLASSES[P.cls].sk.map(row).join('');
   if (P.job){ const J = JOBS[P.cls][P.job]; h += '<div class="sec">' + J.n1 + ' · ' + J.n2 + '</div>' + J.sk.map(id => av.includes(id) ? row(id) : '<div class="row" style="opacity:.4"><div class="ic" style="font-size:6cqw">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="dn">2차 전직 · Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join(''); }
   else h += '<div class="note" style="text-align:center;margin-top:2cqw">Lv.20에 전직하면 직업 기술 4개가 더 열려요</div>';
-  if (P.job3){ const j3 = J3(); h += '<div class="sec">' + j3.n3 + ' · 궁극기</div>' + row(j3.ult) + '<div class="note" style="margin-bottom:1cqw">✦ 상시 효과: ' + j3.pd + '</div>'; }
+  if (P.job3){ const j3 = J3(), j4 = J4(); h += '<div class="sec">' + (j4 ? j4.n4 : j3.n3) + ' · 궁극기' + (j4 ? ' <span style="color:#ffe08a">✦ 각성</span>' : '') + '</div>' + row(j3.ult) + (j4 ? '<div class="note" style="color:#ffe08a">✦ 각성: 위력 ×1.5 · 재사용 -20% · ' + j4.ud + '</div>' : '') + '<div class="note" style="margin-bottom:1cqw">✦ 상시 효과: ' + j3.pd + (j4 ? '<br>✦ 각성 효과: ' + j4.pd : '') + '</div>'; }
   else if (P.job2) h += '<div class="note" style="text-align:center;margin-top:2cqw">Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 → 3차 전직 · 궁극기와 상시 효과</div>';
   modal('✦ 기술 · 스킬덱', h);
   const B = $('modB');
