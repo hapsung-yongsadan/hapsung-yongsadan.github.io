@@ -57,6 +57,15 @@
   .sb.gone{display:none !important}
   #chatT{position:absolute;left:2.4cqw;bottom:57cqw;width:62cqw;z-index:5;font-size:2.9cqw;line-height:1.45;padding:1cqw 1.8cqw 1.2cqw;border-radius:8px;background:rgba(12,8,6,.8);border:1px solid rgba(200,150,58,.4);color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
   #chatT:empty{display:none}
+  #rest{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;padding:8cqw;text-align:center;background:radial-gradient(ellipse at 50% 35%,#1a1430,#05040a 70%);color:#e8dcc4}
+  #rest.on{display:flex}
+  #rest .rm{font-size:20cqw;animation:restF 4s ease-in-out infinite}
+  @keyframes restF{0%,100%{transform:translateY(0)}50%{transform:translateY(-2cqw)}}
+  #rest .rt{font-size:6.4cqw;color:#ffd88a}
+  #rest .rc{font-size:10cqw;color:#fff;letter-spacing:.4cqw;font-variant-numeric:tabular-nums}
+  #rest .rz{font-size:3.6cqw;color:#c8a0ff}
+  #rest .rn{font-size:3.3cqw;line-height:1.6;color:#a89878;margin:2cqw 0 4cqw}
+  #rest .rn b{color:#9ad8ff;font-weight:400}
   #chatT div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #chatT .ch{display:flex;justify-content:space-between;font-size:2.5cqw;color:#c8963a;border-bottom:1px solid rgba(200,150,58,.25);margin-bottom:.6cqw;padding-bottom:.3cqw}
   #chatT b{font-weight:400;color:#ffd88a !important;margin-right:1cqw}
@@ -267,6 +276,8 @@
 <div id="wrap"><div id="stage">
   <canvas id="cv"></canvas>
   <div id="flash"></div>
+  <div id="rest"><div class="rm">🌙</div><div class="rt serif">오프라인 방치 중</div><div class="rc" id="restC">0:00:00</div><div class="rz" id="restZ"></div>
+    <div class="rn">쉬는 동안에도 용사가 마지막 사냥터에서 사냥해요<br>최대 8시간 · 2분 이상 쉬면 보상이 쌓여요<br><b>이 화면에서 앱을 그냥 꺼도 괜찮아요</b></div><button class="btn gold big" id="restB">☀ 돌아가서 보상 받기</button></div>
 
   <div id="top">
     <div id="face"><canvas id="faceC" width="16" height="16"></canvas><span id="lvB">Lv.1</span></div>
@@ -324,7 +335,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-47 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-48 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1935,7 +1946,7 @@ $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBa
 $('mChar').onclick = () => openChar();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
-$('mMenu').onclick = () => openMenu(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => openChat('chat');
+$('mMenu').onclick = () => openMenu(); $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => openChat('chat');
 $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack();
 $('mSoc').onclick = () => openSocial();
 
@@ -2201,6 +2212,7 @@ function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:
 function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').classList.contains('on')){ if ((n || 0) < 20) setTimeout(() => patchCheck((n || 0) + 1), 3000); return; } openPatch(); }
 // =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
 const MORE = [
+  { id:'rest', em:'🌙', n:'오프라인 방치', go:() => startRest() },
   { id:'soc', em:'🏆', n:'랭킹', go:() => { socTab = 'rank'; openSocial(); } },
   { id:'chat', em:'💬', n:'채팅', go:() => openChat('chat') },
   { id:'sysm', em:'📣', n:'시스템 소식', go:() => openChat('sys') },
@@ -2223,7 +2235,7 @@ function tickerDraw(){ const el = $('chatT'); if (!el) return; if (!FB_ON() || l
   const rows = chatRows.filter(r => !r.sys).slice(-4); const top = rows.length ? rows[rows.length - 1].ts : 0;
   el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + esc(r.nick) + '</b>' + esc(r.text) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
-function tickerTick(){ if (!FB_ON() || document.hidden || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
+function tickerTick(){ if (!FB_ON() || document.hidden || resting || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
 setInterval(tickerTick, 6000); setTimeout(tickerTick, 2000);
 function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
@@ -2632,9 +2644,10 @@ function featTick(){ if (!P || P.dead || $('mod').classList.contains('on') || $(
 setInterval(() => { try { featTick(); } catch(e){} }, 2500);
 
 // =================== 방치 보상 (자리 비운 동안) ===================
-function offline(){
-  const away = Math.min(8 * 3600, (Date.now() - (P.ts || Date.now())) / 1000);
-  if (away < 120 || P.lastHunt == null) return;
+function offline(base){
+  if (!base){ base = P.restAt || P.ts; } P.restAt = null;
+  const away = Math.min(8 * 3600, (Date.now() - (base || Date.now())) / 1000);
+  if (away < 120 || P.lastHunt == null) return false;
   const Z = ZONES[P.lastHunt]; ST = calc();
   const lv = Math.round((Z.lv[0] + Z.lv[1]) / 2), m = mobStats(Math.min(lv, P.lv + 2), false), dps = ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd;
   const kpm = clamp(dps / m.hp * 60 * 0.3, 1, 30), kills = Math.floor(kpm * away / 60 * 0.6);
@@ -2654,9 +2667,17 @@ function offline(){
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
       adBtn('offAd', '광고 보고 골드·경험치 한 번 더') + '<button class="btn gold big" id="offOk">좋아요!</button>');
-    $('offOk').onclick = closeModal; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { P.gold += gold; gainXp(xp); toast('📺 골드 ' + fmt(gold) + ' · 경험치 ' + fmt(xp) + ' 한 번 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
+    $('offOk').onclick = () => { closeModal(); save(true); cloudSave(true); }; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { P.gold += gold; gainXp(xp); toast('📺 골드 ' + fmt(gold) + ' · 경험치 ' + fmt(xp) + ' 한 번 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
   }, 900);
+  return true;
 }
+// 오프라인 버튼: 게임을 멈추고 방치 보상을 쌓는 화면
+let resting = false, restIv = null;
+function startRest(){ if (!P) return; if (P.lastHunt == null){ toast('먼저 사냥터에서 사냥을 해 주세요'); return; } if (MAP && (MAP.rift || MAP.wb)){ toast('균열·탑·월드 보스 중에는 쓸 수 없어요'); return; }
+  closeModal(); resting = true; P.restAt = Date.now(); save(true); cloudSave(true);
+  const Z = ZONES[P.lastHunt]; $('restZ').textContent = '사냥터: ' + (Z ? Z.name : ''); const tk = () => { const a = Math.min(8 * 3600, Math.floor((Date.now() - P.restAt) / 1000)); $('restC').textContent = Math.floor(a / 3600) + ':' + String(Math.floor(a % 3600 / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0') + (a >= 8 * 3600 ? ' (가득)' : ''); };
+  tk(); clearInterval(restIv); restIv = setInterval(tk, 1000); $('rest').classList.add('on'); }
+function endRest(){ if (!resting) return; resting = false; clearInterval(restIv); $('rest').classList.remove('on'); const at = P.restAt; if (!offline(at)) toast('2분 이상 쉬어야 보상이 쌓여요'); save(true); }
 
 // =================== 저장 ===================
 // 저장: 본 저장 + 1분마다 예비 저장(bak) + 새 캐릭터를 만들기 직전의 캐릭터(prev). 본 저장이 깨져도 예비에서 되살려요
@@ -3395,6 +3416,7 @@ function frame(now){
   const gap = $('mod').classList.contains('on') ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (resting) return;
   if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } render(dt); hud(dt); }
   else { T += dt; titleBg(dt); }
 }
