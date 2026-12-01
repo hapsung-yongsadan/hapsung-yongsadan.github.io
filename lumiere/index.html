@@ -243,6 +243,8 @@
   @keyframes legGlow{from{box-shadow:0 0 6px #ff7a10}to{box-shadow:0 0 22px #ff9a30,0 0 40px rgba(255,120,20,.5)}}
   #starFx{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 45%,rgba(60,40,10,.75),rgba(0,0,0,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw}
   #starFx.ico .sfS{font-size:22cqw}
+  #starFx .sfK{position:absolute;bottom:8cqw;display:flex;gap:2.4cqw}
+  #starFx .sfK .btn{font-size:3.2cqw;padding:1.6cqw 3.6cqw;opacity:.85}
   #starFx .sfS{font-size:34cqw;line-height:1;color:#c8b070;text-shadow:0 0 4cqw rgba(255,210,100,.6);animation:sfCh 1.7s ease-in forwards}
   #starFx .sfT{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:6cqw;color:#ffe8b0;text-align:center}
   #starFx .sfT small{display:block;font-family:'Jua';font-weight:400;font-size:3.4cqw;color:#c8b89a;margin-top:1.4cqw}
@@ -348,7 +350,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-51 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-52 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2266,6 +2268,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🎟</div><div class="tx">쿠폰 입력<small>이벤트 쿠폰으로 희망코인을 받아요</small></div><button class="btn gold" id="cpB">입력</button></div>' +
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') === '0' ? '꺼짐' : '켜짐 · 메인 화면에 실시간 채팅 4줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') === '0' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
@@ -2274,6 +2277,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기<small>처음부터 다시 (되돌릴 수 없어요)</small></div><button class="btn red" id="delB">지우기</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
+  if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
   $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '0' ? '1' : '0'); tickerDraw(); openMenu(); };
   $('cpB').onclick = openCoupon;
   $('accCp').onclick = async () => { const c = accFmt(accId()); cloudSave(true); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch(e){} toast(ok ? '📋 계정 코드 ' + c + ' 복사했어요' : '계정 코드: ' + c); };
@@ -2446,13 +2450,21 @@ function aidBar(noProt){ return '<div style="display:flex;gap:1.6cqw;margin:1.2c
 function aidBind(re){ $('modB').querySelectorAll('[data-aid]').forEach(b => b.onclick = () => { const k = b.dataset.aid; if (!(P[k] > 0)){ toast((k === 'luck' ? '🍀 행운의 주문서' : '🛡 하락 방지 부적') + '가 없어요 · 희망의 상인 루나에게서 살 수 있어요'); return; } if (k === 'luck') P.useLuck = !P.useLuck; else P.useProt = !P.useProt; save(); keepScroll(re); }); }
 // 도전 한 번: 행운은 쓰고, 하락이 나오면 부적이 막아요
 function aidRoll(rate, dropP){ const lk = luckOn(); if (lk) P.luck--; const r = Math.min(100, rate + (lk ? 10 : 0)), ok = Math.random() * 100 < r; let brk = !ok && Math.random() * 100 < dropP, saved = false; if (brk && protOn()){ P.prot--; brk = false; saved = true; } return { r, ok, brk, saved, lk }; }
-function rollFx(o){ rollBusy = true; const ov = document.createElement('div'); ov.id = 'starFx'; if (o.icon) ov.classList.add('ico');
-  ov.innerHTML = '<div class="sfS">' + o.sym + '</div><div class="sfT">' + o.title + '</div><div class="sfG"><i></i></div><div class="sfR">성공 확률 ' + pct(o.rate) + '%' + (o.lk ? ' 🍀' : '') + '</div>'; $('stage').appendChild(ov);
-  const S = ov.querySelector('.sfS'), Tt = ov.querySelector('.sfT'); let tk = 0; const tick = setInterval(() => { tk++; sfx('flip'); if (tk > 9) clearInterval(tick); }, 150);
-  setTimeout(() => { clearInterval(tick); ov.classList.add(o.ok ? 'ok' : 'no');
+const fxSkip = () => lsGet('lumi_fxskip') === '1';
+function rollFx(o){
+  if (fxSkip()){ const t = o.ok ? o.okT : o.saved ? '🛡 하락 방지 부적이 막아 줬어요!<small>단계는 그대로예요 · 남은 부적 ' + (P.prot || 0) + '개</small>' : o.noT;
+    toast((o.ok ? '✦ ' : '') + String(t).replace(/<small>/, ' · ').replace(/<\/small>/, '')); if (o.ok){ sfx('hatch'); if (o.big){ sfx('drop4'); flashScreen('rgba(255,230,120,.5)'); } } else { sfx('fail'); if (o.brk) flashScreen('rgba(255,30,30,.35)'); }
+    o.after && o.after(); return; }
+  rollBusy = true; const ov = document.createElement('div'); ov.id = 'starFx'; if (o.icon) ov.classList.add('ico');
+  ov.innerHTML = '<div class="sfS">' + o.sym + '</div><div class="sfT">' + o.title + '</div><div class="sfG"><i></i></div><div class="sfR">성공 확률 ' + pct(o.rate) + '%' + (o.lk ? ' 🍀' : '') + '</div><div class="sfK"><button class="btn" data-k="go">⏭ 건너뛰기</button><button class="btn" data-k="off">연출 끄기</button></div>'; $('stage').appendChild(ov);
+  const S = ov.querySelector('.sfS'), Tt = ov.querySelector('.sfT'); let tk = 0, shown = false; const tick = setInterval(() => { tk++; sfx('flip'); if (tk > 9) clearInterval(tick); }, 150);
+  const done = () => { if (!ov.parentNode) return; ov.remove(); rollBusy = false; o.after && o.after(); };
+  const reveal = () => { if (shown) return; shown = true; clearTimeout(rt); clearInterval(tick); ov.classList.add(o.ok ? 'ok' : 'no'); S.style.animation = 'none';
     if (o.ok){ if (o.symOk) S.innerHTML = o.symOk; Tt.innerHTML = o.okT; sfx('hatch'); if (o.big) sfx('drop4'); flashScreen(o.big ? 'rgba(255,230,120,.7)' : 'rgba(255,230,120,.4)'); }
     else { S.innerHTML = o.saved ? '🛡' : o.symNo || S.innerHTML; Tt.innerHTML = o.saved ? '하락 방지 부적이 막아 줬어요!<small>단계는 그대로예요 · 남은 부적 ' + (P.prot || 0) + '개</small>' : o.noT; sfx('fail'); if (o.brk) flashScreen('rgba(255,30,30,.45)'); }
-    const done = () => { if (!ov.parentNode) return; ov.remove(); rollBusy = false; o.after && o.after(); }; ov.onclick = done; setTimeout(done, o.ok ? 2400 : 1900); }, 1700); }
+    ov.querySelector('[data-k="go"]').textContent = '확인'; setTimeout(done, o.ok ? 2400 : 1900); };
+  const rt = setTimeout(reveal, 1700);
+  ov.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k === 'off'){ lsSet('lumi_fxskip', '1'); toast('연출을 껐어요 · 설정에서 다시 켤 수 있어요'); } if (!shown) reveal(); else done(); }; }
 // =================== 신수 돌파 (같은 종 흡수 · 확률) ===================
 const BT_P = [80, 60, 40, 25, 12], BT_MAX = 5;
 const btRate = pt => Math.min(100, BT_P[pt.bt || 0] + (pt.bfail || 0) * 5);
