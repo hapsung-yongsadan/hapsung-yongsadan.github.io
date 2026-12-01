@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-62 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-63 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1217,7 +1217,9 @@ const nmOn = () => (MAP && MAP.nm && !MAP.rift && !MAP.wb && !MAP.town) ? MAP.nm
 const nmOk = (i, d) => { d = d || 1; return nmUnlock(d) && (i === 0 || !!nmClr(d)[ZONES[i - 1].id]); };
 const TR_P = 1 / 1000;   // 지옥에서 신화가 나올 때 초월로 바뀔 확률 (1201 측정: 풀세팅 지옥 사냥 시간당 신화 6~7개 → 초월은 약 150시간에 1개)
 const ilCap = () => nmOn() === 2 ? 120 : 110;
-function nmScale(st){ const d = nmOn(); if (!d) return; const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp); st.atk = Math.round(st.atk * k.atk); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
+// 1201 보통 난이도 상향: Lv.10까지는 그대로, Lv.60부터 체력 ×1.35·공격 ×1.25 (사이는 비례) · 균열·악몽·지옥에는 안 붙음
+function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
+function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp); st.atk = Math.round(st.atk * k.atk); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
 function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
