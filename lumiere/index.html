@@ -321,7 +321,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-43 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-44 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -766,7 +766,7 @@ const AFF = {
 const LEG = {
   meteor: { n:'공격 시 12% 확률로 하늘에서 운석이 떨어짐 (공격력 320% 범위)' },
   chain:  { n:'치명타 시 번개가 주변 적 3명에게 튕김 (공격력 150%)' },
-  nova:   { n:'적 처치 시 시체가 폭발해 주변에 공격력 130% 피해' },
+  nova:   { n:'적 처치 시 시체가 폭발해 주변에 공격력 100% 피해 (폭발로 쓰러진 적은 다시 터지지 않아요)' },
   vamp:   { n:'가한 피해의 4%만큼 체력 흡수' },
   frenzy: { n:'적 처치 시 4초간 공격 속도 +12% (최대 5중첩)' },
   aegis:  { n:'체력이 35% 아래로 떨어지면 최대 체력 40% 보호막 (12초마다)' },
@@ -830,6 +830,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
 }
 const itemName = it => it.unid ? '미확인 ' + RAR[it.rar].n + ' ' + SLOTN[it.slot] : (it.enh ? '+' + it.enh + ' ' : '') + it.name;
 const affTxt = a => AFF[a.k].n.replace('{v}', a.v);
+let novaBusy = false;
 const enhMul = it => 1 + (it.enh || 0) * 0.08;
 // 1130-43 강화하면 옵션 수치도 단계마다 +4% (반지·목걸이도 강화 효과가 생김)
 const ENH_AFF = 0.04, affMul = it => 1 + (it.enh || 0) * ENH_AFF;
@@ -1185,7 +1186,8 @@ function killMob(m){
   gainXp(Math.round(m.xp * xm)); petGain(Math.round(m.xp * 0.35)); if (mythOn('reap')){ P.reap = Math.min(30 * mm('reap'), (P.reap || 0) + 1); P.reapT = 8; }
   if (ST.lok) P.hp = Math.min(ST.maxHp, P.hp + ST.lok);
   P.mp = Math.min(ST.maxMp, P.mp + ST.maxMp * 0.03);
-  if (ST.L.nova){ const nr = 180 * legX('nova'); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 1.3 * legX('nova'), { noElem:true, el:'fire' }); }
+  // 1130-44 시체 폭발 하향: 연쇄 폭발 없음 · 피해 130%→100% · 겹쳐도 범위는 조금만 늘어요
+  if (ST.L.nova && !novaBusy){ const nr = 170 * (1 + (legX('nova') - 1) * 0.35); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); novaBusy = true; try { for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 1.0 * legX('nova'), { noElem:true, el:'fire' }); } finally { novaBusy = false; } }
   if (ST.L.frenzy) { P.frenzy = Math.min(Math.round(5 * legX('frenzy')), (P.frenzy || 0) + 1); P.frenzyT = 4; }
   if (P.cls === 'necro' && !m.treasure) addCorpse(m);
   P.kills = (P.kills || 0) + 1; questKill(m); daily('kill', 1); if (m.elite){ daily('elite', 1); stat('elite', 1); } if (m.boss) daily('boss', 1);
