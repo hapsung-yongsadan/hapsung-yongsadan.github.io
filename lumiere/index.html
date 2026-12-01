@@ -321,7 +321,7 @@
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-44 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-45 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2180,6 +2180,22 @@ function openPet(){
 }
 
 // =================== 메뉴 ===================
+
+// =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
+const PATCH = { v:'1130-45', t:'「끝없는 도전」 업데이트', list:[
+  ['🗼', '무한의 탑', 'Lv.40 · 층마다 90초 · 5층마다 보석 · 주간 최고 층 순위'],
+  ['🌍', '월드 보스', 'Lv.50 · 모든 용사가 함께 깎는 주간 보스 · 기여 순위 보상'],
+  ['💎', '보석 · 소켓', '대장간 💎 탭 · 홈 뚫기 · 보석 박기 · 3개 합성'],
+  ['🏅', '시즌제', '8주 동안 균열 최고 단계로 등급 · 시즌 보상과 칭호'],
+  ['🐉', '신수 대개편', '보유 효과 · 도감 · 같은 종 흡수 돌파 · 자질 계승'],
+  ['📅', '출석부 · 보급 상자', '28일 출석 보상 · 보급 상자 · 강화권 제작(대장간 📜)'],
+  ['⬆', '강화 개편', '강화하면 모든 옵션도 단계마다 +4% · 반지·목걸이도 강화 효과'],
+  ['⚖', '밸런스', '시체 폭발 하향(연쇄 없음 · 100%) · 착용 개수만큼 전설 능력 변경권 지급 · 망자의 왕 상향 · 몬스터 강화'],
+  ['🖥', '화면 정리', '버튼은 ☰ 더보기로 · 왼쪽 아래 실시간 채팅 3줄'] ] };
+function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">시험판 ' + PATCH.v + '</div></div>' +
+  PATCH.list.map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div></div>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
+  P.seenPatch = PATCH.v; save(); $('ptOk').onclick = closeModal; }
+function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').classList.contains('on')){ if ((n || 0) < 20) setTimeout(() => patchCheck((n || 0) + 1), 3000); return; } openPatch(); }
 // =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
 const MORE = [
   { id:'soc', em:'🏆', n:'랭킹·채팅', go:() => openSocial() },
@@ -2190,6 +2206,7 @@ const MORE = [
   { id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
   { id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
   { id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
+  { id:'patch', em:'📢', n:'업데이트 소식', go:() => openPatch() },
   { id:'cp', em:'🎟', n:'쿠폰', go:() => openCoupon() },
   { id:'menu', em:'⚙', n:'설정', go:() => openMenu() },
 ];
@@ -3337,7 +3354,7 @@ function startGame(fresh){ allies = []; corpses = [];
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
-  if (!fresh) offline(); novaComp();
+  if (!fresh){ offline(); novaComp(); setTimeout(patchCheck, 4500); } else P.seenPatch = PATCH.v;
   enterTown(); mercSpawn(); ctrDraw();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
