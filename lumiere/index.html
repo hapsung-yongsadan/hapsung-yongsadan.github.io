@@ -354,7 +354,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-71 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-72 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2866,13 +2866,19 @@ function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b
 async function pushRank(force){
   if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) }); } catch(e){}
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
+    // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
+    if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
 }
 const fv = f => f.integerValue != null ? +f.integerValue : f.doubleValue != null ? +f.doubleValue : f.stringValue != null ? f.stringValue : f.booleanValue != null ? f.booleanValue : null;
 const docObj = d => { const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.id = d.name.split('/').pop(); return o; };
 async function runQ(q){ const t = await fbToken(); const r = await fetch(FB_DOC + ':runQuery?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:q }) }); if (!r.ok) throw new Error('q ' + r.status); return (await r.json()).filter(x => x.document).map(x => docObj(x.document)); }
+// 1202 랭킹 중복 정리: 기기를 바꾸거나 계정 코드로 옮기면 서버 아이디(uid)가 새로 생겨 같은 닉네임이 두 줄로 남음 → 닉네임마다 가장 최근(ts) 기록만 남김
+// 1202 안 하는 사람 숨김(서버 기록은 그대로, 다시 하면 자동으로 다시 보임): Lv.10 미만으로 3일 이상 접속 없음 · 또는 30일 이상 접속 없음
+const rankAlive = r => { const age = Date.now() - (r.ts || 0); return !(((r.lv || 0) < 10 && age > 3 * 864e5) || age > 30 * 864e5); };
+function rankDedupe(list){ const best = {}; list = list.filter(rankAlive); for (const r of list){ const k = (r.nick || '').trim(); if (!k) continue; if (!best[k] || (r.ts || 0) > (best[k].ts || 0)) best[k] = r; } return list.filter(r => best[(r.nick || '').trim()] === r); }
 async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.at < 180000) return c.list;
-  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:50 }); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
+  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:80 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
 let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
 async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse(); }
@@ -2904,7 +2910,7 @@ function openSocial(){
   const tabs = '';
   clearInterval(chatT); chatT = null;
   if (socTab === 'rank'){
-    modal('🏆 랭킹', tabs + '<div class="tabs">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요</div>');
+    modal('🏆 랭킹', tabs + '<div class="tabs">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요<br>30일 넘게 접속 안 한 기록은 숨겨져요</div>');
     pushRank(true); loadRank(rankTab).then(list => { const el = $('rankL'); if (!el) return; const R2 = RANK_T[rankTab], me = fbAuth && fbAuth.uid;
       el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(r.nick) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
       .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
@@ -3307,7 +3313,7 @@ function weekRoll(){ const w = weekNo(), s = seasonNo();
   const b = P.wb || (P.wb = { w, dmg:0, best:0 }); if (b.w !== w){ b.prev = { w:b.w, dmg:b.dmg }; b.w = w; b.dmg = 0; }
   const z = P.season || (P.season = { s, rift:0 }); if (z.s !== s){ z.prev = { s:z.s, rift:z.rift }; z.s = s; z.rift = 0; } }
 async function rankBy(f, ttl){ rankCache['_' + f] = rankCache['_' + f] || {}; const c = rankCache['_' + f]; if (c.list && Date.now() - c.at < (ttl || 60000)) return c.list;
-  const list = await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:f }, direction:'DESCENDING' }], limit:50 }); c.list = list; c.at = Date.now(); return list; }
+  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:f }, direction:'DESCENDING' }], limit:80 })); c.list = list; c.at = Date.now(); return list; }
 const rankRow = (i, r, v, me) => '<div class="row"' + (me ? ' style="border-color:#c8963a"' : '') + '><div class="ic" style="font-size:4cqw">' + (i < 3 ? ['🥇','🥈','🥉'][i] : i + 1) + '</div><div class="tx">' + esc(r.nick || '?') + '<small>' + (r.title || '') + ' · Lv.' + (r.lv || 0) + '</small></div><b style="font-weight:400;color:#ffd88a">' + v + '</b></div>';
 
 // =================== 무한의 탑 ===================
