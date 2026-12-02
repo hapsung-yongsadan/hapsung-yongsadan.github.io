@@ -128,6 +128,9 @@
   #petHud small{font-size:2.3cqw;color:#cbe8b8;text-shadow:0 1px 0 #000}
 
   /* ---- 알림 ---- */
+  #loot{position:absolute;left:2.4cqw;top:62cqw;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:.6cqw;pointer-events:none;max-width:56cqw}
+  #loot>div{font-size:2.9cqw;padding:.5cqw 1.6cqw;border-radius:6px;background:rgba(12,8,6,.62);border-left:2px solid rgba(200,150,58,.6);color:#e8dcc4;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56cqw;transition:opacity .5s}
+  #loot>div.out{opacity:0}
   #toast{position:absolute;left:50%;top:36cqw;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:1cqw;pointer-events:none;width:92%}
   #toast div{background:rgba(6,4,10,.88);border:1px solid #5a4a2a;border-radius:4px;padding:1.3cqw 3.4cqw;font-size:3.1cqw;text-align:center;animation:tin .2s ease-out}
   @keyframes tin{from{opacity:0;transform:translateY(8px)}}
@@ -333,7 +336,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button class="sk hide" id="sk4"><span class="ski"></span><small></small><i class="cd"></i><i class="cdt"></i></button>
   </div>
 
-  <div id="toast"></div>
+  <div id="toast"></div><div id="loot"></div>
   <div id="banner"><b></b><small></small></div>
 
   <div id="bless"></div>
@@ -351,7 +354,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-70 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-71 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1295,15 +1298,15 @@ function dropItem(x, y, it){
 const bagMax = () => 42 + ((P && P.bagX) || 0) * 6;
 function pickDrop(d){
   if (d.kind === 'gold'){ P.gold += d.v; stat('gold', d.v); num(d.x, d.y - 40, '+' + fmt(d.v), '#ffd060', false, true); sfx('coin'); return true; }
-  if (d.kind === 'hp' || d.kind === 'mp'){ P.pots[d.kind]++; toast(d.kind === 'hp' ? '❤ 치유 물약' : '💧 마나 물약'); sfx('pick'); return true; }
-  if (d.kind === 'scroll'){ P.scrolls = (P.scrolls || 0) + 1; toast('📜 감정 주문서를 주웠어요'); sfx('pick'); return true; }
-  if (d.kind === 'food'){ P.food = (P.food || 0) + 1; toast('🍖 신수 먹이를 주웠어요'); sfx('pick'); return true; }
+  if (d.kind === 'hp' || d.kind === 'mp'){ P.pots[d.kind]++; lootLog(d.kind === 'hp' ? '❤ 치유 물약' : '💧 마나 물약'); sfx('pick'); return true; }
+  if (d.kind === 'scroll'){ P.scrolls = (P.scrolls || 0) + 1; lootLog('📜 감정 주문서'); sfx('pick'); return true; }
+  if (d.kind === 'food'){ P.food = (P.food || 0) + 1; lootLog('🍖 신수 먹이'); sfx('pick'); return true; }
   if (d.kind === 'luck' || d.kind === 'prot'){ P[d.kind] = (P[d.kind] || 0) + 1; banner(d.kind === 'luck' ? '🍀 행운의 주문서!' : '🛡 하락 방지 부적!', '강화·별 각성·돌파에 쓸 수 있어요'); sfx('drop3'); flashScreen('rgba(150,255,150,.3)'); return true; }
   const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
   P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); brag('신화 장비를 손에 넣었어요!'); } if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
-  toast('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
+  lootLog('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
 }
 // =================== 빛의 각인 (만렙 뒤 성장) ===================
 // Lv.100 이후 경험치 → 각인 레벨(끝없음) · 레벨마다 1점 · 각 능력은 상한이 있어 고르게 찍게 됨
@@ -1967,6 +1970,10 @@ $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
 addEventListener('keydown', e => { if (!P) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
 
 // =================== 알림 ===================
+// 줍기 기록: 화면 왼쪽에 작게 쌓임 (가운데 알림 대신) · 같은 게 연달아 오면 ×N 으로 합침 · 3초 뒤 사라짐
+function lootLog(h){ let t = $('loot'); if (!t){ t = document.createElement('div'); t.id = 'loot'; ($('toast').parentNode).appendChild(t); }
+  const last = t.lastElementChild; if (last && last.dataset.h === h && !last.classList.contains('out')){ last.dataset.n = (+last.dataset.n || 1) + 1; last.innerHTML = h + ' <b style="color:#ffd88a;font-weight:400">×' + last.dataset.n + '</b>'; clearTimeout(last._t); last._t = setTimeout(() => { last.classList.add('out'); setTimeout(() => last.remove(), 500); }, 3000); return; }
+  const el = document.createElement('div'); el.dataset.h = h; el.innerHTML = h; t.appendChild(el); while (t.children.length > 6) t.firstChild.remove(); el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 3000); }
 function toast(h){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
 let banT = null;
 function banner(a, b){ const el = $('banner'); el.querySelector('b').textContent = a; el.querySelector('small').textContent = b || ''; el.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => el.classList.remove('on'), 2400); }
