@@ -351,7 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-69 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1130-70 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -832,7 +832,7 @@ const MYTH = {
   titan: { n:'거인의 심장', d:'최대 체력 +30% · 받는 피해 -8%' },
   voidE: { n:'공허의 눈', d:'원소 관통 +20 (관통 최대 70)' },
   reap:  { n:'영혼 수확', d:'적을 쓰러뜨릴 때마다 공격력 +1% (최대 +30% · 8초 유지)' },
-  time:  { n:'시간의 지배자', d:'재사용 대기 -15% (최대 70%)' },
+  time:  { n:'시간의 지배자', d:'재사용 대기 -15% (최대 75%)' },
   dragon:{ n:'용의 혈통', d:'신수 숨결 피해 ×2 · 신수 공격력 보너스 ×1.5' },
   storm: { n:'폭풍의 눈', d:'3초마다 주변에 회오리 (공격력 180%)' },
 };
@@ -1149,7 +1149,7 @@ function calc(){
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
   D.spd = 240 * (1 + (A.mspd || 0)/100) * (P.buff.dash > 0 ? 1.6 : 1) * (P.buff.chill > 0 ? 0.6 : 1) * (P.buff.sand > 0 ? 0.75 : 1);
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
-  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = Math.min(40, A.cdr || 0) / 100 + blv('haste') * 0.15; D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
+  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
   D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100); D.setCnt = SB.cnt;
   D.res = A.res || 0; D.pen = Math.min(50, A.pen || 0);
@@ -1747,7 +1747,7 @@ function render(dt){
   if (MAP.town) for (const n of NPCS) L.push({ y:n.r*TS, n });
   for (const m of mobs) L.push({ y:m.y, m });
   for (const d of drops) L.push({ y:d.y, dr:d });
-  if (P.pet) L.push({ y:pet.y, pet:true });
+  if (P.pet && !petHide()) L.push({ y:pet.y, pet:true });
   if (MAP.chest) L.push({ y:MAP.chest.y, chest:true });
   L.push({ y:P.y, p:true }); if (merc) L.push({ y:merc.y, mc:true }); for (const a of allies) L.push({ y:a.y, al:a }); L.sort((a, b) => a.y - b.y);
   const vx0 = sx - 200, vx1 = sx + W + 200, vy0 = sy - 300, vy1 = sy + H + 300;
@@ -2314,6 +2314,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
+    '<div class="row"><div class="ic">🐉</div><div class="tx">데리고 다니는 신수<small>' + (petHide() ? '숨김 · 모습만 안 보이고 함께 싸워요' : '보임') + '</small></div><button class="btn" id="petHB">' + (petHide() ? '보이기' : '숨기기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') === '0' ? '꺼짐' : '켜짐 · 메인 화면에 실시간 채팅 4줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') === '0' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
@@ -2323,6 +2324,7 @@ function openMenu(){
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
+  if ($('petHB')) $('petHB').onclick = () => { lsSet('lumi_pethide', petHide() ? '0' : '1'); toast(petHide() ? '🐉 신수 모습을 숨겼어요 · 능력은 그대로예요' : '🐉 신수가 다시 보여요'); openMenu(); };
   $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '0' ? '1' : '0'); tickerDraw(); openMenu(); };
   $('cpB').onclick = openCoupon;
   $('accCp').onclick = async () => { const c = accFmt(accId()); cloudSave(true); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch(e){} toast(ok ? '📋 계정 코드 ' + c + ' 복사했어요' : '계정 코드: ' + c); };
@@ -2519,6 +2521,7 @@ function aidBind(re){ $('modB').querySelectorAll('[data-aid]').forEach(b => b.on
 // 도전 한 번: 행운은 쓰고, 하락이 나오면 부적이 막아요
 function aidRoll(rate, dropP){ const lk = luckOn(); if (lk) P.luck--; const r = Math.min(100, rate + (lk ? 10 : 0)), ok = Math.random() * 100 < r; let brk = !ok && Math.random() * 100 < dropP, saved = false; if (brk && protOn()){ P.prot--; brk = false; saved = true; } return { r, ok, brk, saved, lk }; }
 const fxSkip = () => lsGet('lumi_fxskip') === '1';
+const petHide = () => lsGet('lumi_pethide') === '1';   // 화면에서 신수 모습만 숨김 (능력·공격은 그대로)
 function rollFx(o){
   if (fxSkip()){ const t = o.ok ? o.okT : o.saved ? '🛡 하락 방지 부적이 막아 줬어요!<small>단계는 그대로예요 · 남은 부적 ' + (P.prot || 0) + '개</small>' : o.noT;
     toast((o.ok ? '✦ ' : '') + String(t).replace(/<small>/, ' · ').replace(/<\/small>/, '')); if (o.ok){ sfx('hatch'); if (o.big){ sfx('drop4'); flashScreen('rgba(255,230,120,.5)'); } } else { sfx('fail'); if (o.brk) flashScreen('rgba(255,30,30,.35)'); }
