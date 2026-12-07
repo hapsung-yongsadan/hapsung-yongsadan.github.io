@@ -272,11 +272,11 @@
   #logo b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:13cqw;line-height:1;color:#ffe8b8;text-shadow:0 0 20px rgba(255,170,60,.9),0 0 50px rgba(255,120,30,.5),0 4px 0 #2a1404;letter-spacing:.6cqw}
   #logo small{display:block;font-size:4cqw;letter-spacing:3cqw;color:#c8a46a;margin-top:1.6cqw;text-shadow:0 0 8px rgba(255,150,40,.6)}
   #sub{position:relative;font-size:3.2cqw;color:#bba888;margin:1.6cqw 0 4cqw;text-align:center;line-height:1.5}
-  .cls{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw;width:100%;position:relative}
-  .cl{flex:0 0 30%;border-radius:4px;background:linear-gradient(180deg,rgba(40,28,18,.85),rgba(10,6,4,.92));border:2px solid #4a3a22;padding:1.4cqw 1cqw 1.6cqw;text-align:center;transition:transform .15s;box-shadow:0 0 0 1.5px #000}
-  .cl canvas{width:42%;image-rendering:pixelated}
-  .cl b{display:block;font-weight:400;font-size:4.2cqw;margin-top:1cqw;color:#f3e2c0}
-  .cl small{display:block;font-size:2.4cqw;color:#9a8a6a;line-height:1.4;margin-top:.6cqw}
+  .cls{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqw;width:100%;position:relative}
+  .cl{flex:0 0 22.6%;border-radius:4px;background:linear-gradient(180deg,rgba(40,28,18,.85),rgba(10,6,4,.92));border:2px solid #4a3a22;padding:1.4cqw 1cqw 1.6cqw;text-align:center;transition:transform .15s;box-shadow:0 0 0 1.5px #000}
+  .cl canvas{width:50%;image-rendering:pixelated}
+  .cl b{display:block;font-weight:400;font-size:3.6cqw;white-space:nowrap;margin-top:1cqw;color:#f3e2c0}
+  .cl small{display:block;font-size:2.15cqw;word-break:keep-all;color:#9a8a6a;line-height:1.4;margin-top:.6cqw}
   .cl.on{border-color:#ffb84a;transform:translateY(-1.4cqw);box-shadow:0 0 0 1.5px #000,0 0 20px rgba(255,150,40,.5)}
   #gsel{display:none!important;gap:2cqw;margin-top:2.4cqw;position:relative}
   #gsel button{font-size:3.2cqw;padding:1.4cqw 4cqw;border-radius:4px;background:#1a120c;border:1.5px solid #4a3a22;color:#9a8a6a}
@@ -367,7 +367,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1207-05 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1208-01 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -403,7 +403,8 @@ function loadAssets(){
 // 1207 새 영웅 도트 (assets/heroes · 16×28 가로 9칸: 가만히 4 · 달리기 4 · 맞음 1): 시트 아래에 붙여 hero_<id> 프레임으로 등록 → 색·번쩍임·초상화 그대로 동작
 // 직업마다 기본 모습 → 전직 A/B 모습 (강령술사는 지금 그림 유지)
 const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:{ b:'pyromancer', A:'frostwitch', B:'archmage' }, ranger:{ b:'windarcher', A:'starshot', B:'hunter' },
-               assassin:{ b:'rogue', A:'nightcrow', B:'bladedancer' }, cleric:{ b:'shieldman', A:'paladin', B:'saint' } };
+               assassin:{ b:'rogue', A:'nightcrow', B:'bladedancer' }, cleric:{ b:'shieldman', A:'paladin', B:'saint' },
+               bard:{ b:'bard', A:'holyblade', B:'nun' } };
 function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
   return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png'; }))).then(list => {
     list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144); c.height = H + list.length * 28;
@@ -635,10 +636,12 @@ const CLASSES = {
     desc:'드워프 성직자<br>치유와 신성한 망치', base:{str:4, dex:2, int:6, vit:7, luk:2}, titles:['견습 사제','빛의 사제'] },
   necro: { name:'네크로맨서', spr:{m:'necromancer', f:'necromancer'}, ps:4.6, main:'int', range:320, aspd:0.95, dr:0.1,
     desc:'시체를 부리는 강령술사<br>해골 군단과 시체 폭발', base:{str:2, dex:3, int:7, vit:5, luk:3}, titles:['망자의 견습생','강령술사'] },
+  bard: { name:'음유시인', spr:{m:'elf_m', f:'elf_f'}, hue:40, main:'int', range:290, aspd:0.88, dr:0.12,
+    desc:'류트를 켜는 악사<br>노래로 싸우고 지켜요', base:{str:2, dex:4, int:6, vit:5, luk:3}, titles:['떠돌이 악사','음유시인'] },
 };
 CLASSES.knight.sk = ['whirl','quake','guard','charge']; CLASSES.wizard.sk = ['fire','frost','bolt','meteorS','tele','nova']; CLASSES.ranger.sk = ['multi','pierce','dash','snipe'];
 CLASSES.assassin.sk = ['flurry','smoke','shadowStep','fan']; CLASSES.cleric.sk = ['smite','healS','consecrate','hammerThrow'];
-CLASSES.necro.sk = ['boneSpear','raiseSkel','corpseExp','ampDmg','boneArmor'];
+CLASSES.necro.sk = ['boneSpear','raiseSkel','corpseExp','ampDmg','boneArmor']; CLASSES.bard.sk = ['discord','warSong','lullaby','echo'];
 // 전직: Lv.20에 두 길 중 하나 → Lv.45에 2차 전직. 길마다 기술 4개 (1차 2개 + 2차 2개)
 const JOBS = {
   knight:   { A:{ n1:'수호기사', n2:'성전의 수호자', role:'탱커', d:'단단한 방어와 보호막으로 버티며 적을 붙잡아요', sk:['taunt','holyShield','judgment','fortress'] },
@@ -653,6 +656,8 @@ const JOBS = {
               B:{ n1:'치유사제', n2:'대주교', role:'힐러', d:'회복과 신성 마법 · 파티의 생명줄이 될 길', sk:['renew','lightBolt','sanctuary','judgmentRay'] } },
   necro:    { A:{ n1:'소환술사', n2:'죽음의 군주', role:'소환 · 군단', d:'해골 법사와 골렘, 되살린 괴물로 군단을 이끌어요', sk:['skelMage','golem','revive','armyBuff'] },
               B:{ n1:'뼈술사', n2:'시체의 군주', role:'시체 폭발 · 광역', d:'독 노바와 연쇄 시체 폭발로 무리를 쓸어버려요', sk:['poisonNova','boneSpirit','corpseChain','boneStorm'] } },
+  bard:     { A:{ n1:'찬가의 기사', n2:'성가의 수호기사', role:'탱커', d:'노래로 보호막을 두르고 음파로 적을 붙잡아요', sk:['hymnShield','sonicBoom','anthem','resonance'] },
+              B:{ n1:'성가 수녀', n2:'레퀴엠의 지휘자', role:'저주 · 지원', d:'저주와 성가로 적을 약하게 만들고 나를 회복해요', sk:['requiem','choir','hymnHeal','finale'] } },
 };
 // 3차 전직 (Lv.75 + 균열 30단계): 궁극기 1개 + 상시 효과 1개
 const JOB3 = {
@@ -662,6 +667,7 @@ const JOB3 = {
   assassin: { A:{ n3:'그림자 군주', ult:'shadowLord', pas:{ crit:10, critD:40 }, pd:'치명타 +10% · 치명타 피해 +40%' }, B:{ n3:'역병신', ult:'pandemic', pas:{ atkP:10, pen:20 }, pd:'공격력 +10% · 저항 관통 +20%' } },
   cleric:   { A:{ n3:'천상의 기사', ult:'seraph', pas:{ hpP:15, res:15, atkP:15 }, pd:'최대 체력 +15% · 원소 저항 +15 · 공격력 +15%' }, B:{ n3:'성자', ult:'saint', pas:{ dr:10, hpP:15, res:15, atkP:10 }, pd:'받는 피해 -10% · 최대 체력 +15% · 원소 저항 +15 · 공격력 +10%' } },
   necro:    { A:{ n3:'망자의 왕', ult:'boneGiant', pas:{ hpP:30, minion:80, dr:15 }, pd:'소환수 공격력 +80% · 해골 최대 수 +2 · 최대 체력 +30% · 받는 피해 -15%' }, B:{ n3:'종말의 사도', ult:'apocalypse', pas:{ atkP:15, pen:10 }, pd:'공격력 +15% · 저항 관통 +10%' } },
+  bard:     { A:{ n3:'천상의 찬가', ult:'holyChorus', pas:{ hpP:20, dr:10, atkP:15 }, pd:'최대 체력 +20% · 받는 피해 -10% · 공격력 +15%' }, B:{ n3:'성가의 성녀', ult:'requiemMass', pas:{ atkP:20, pen:15 }, pd:'공격력 +20% · 저항 관통 +15%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
 // =================== 4차 전직 「각성」 (Lv.100 + 악몽 정복) ===================
@@ -681,6 +687,8 @@ const JOB4 = {
               B:{ n4:'빛의 화신', pas:{ atkP:35, hpP:20, dr:5 }, pd:'공격력 +35% · 최대 체력 +20% · 받는 피해 -5%', ud:'버티기 30초 → 45초 · 최대 체력 60% 보호막', ux:fx => fxSet(fx, 'buff', { k:'saint', v:{ t:45 } }).concat([{ a:'shield', p:0.6 }]) } },
   necro:    { A:{ n4:'불사의 제왕', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'뼈 거인 1체 → 2체', ux:fx => fxSet(fx, 'summonX', { v:{ n:2 } }) },
               B:{ n4:'사신', pas:{ atkP:25, hpP:15 }, pd:'공격력 +25% · 최대 체력 +15%', ud:'터뜨린 뒤 주변 적에게 처형 일격 (체력 30% 이하면 두 배)', ux:fx => fx.concat([{ a:'nova', m:2.0, r:540, el:'fire', exec:true, delay:0.5, c:'255,120,60' }]) } },
+  bard:     { A:{ n4:'불멸의 음유기사', pas:{ atkP:30, hpP:20, dr:5 }, pd:'공격력 +30% · 최대 체력 +20% · 받는 피해 -5%', ud:'무적 3초 → 5초 · 최대 체력 40% 보호막', ux:fx => fxSet(fx, 'buff', { k:'invul', v:{ t:5 } }).concat([{ a:'shield', p:0.4 }]) },
+              B:{ n4:'천상의 지휘자', pas:{ atkP:30, hpP:15 }, pd:'공격력 +30% · 최대 체력 +15%', ud:'저주 뒤 마지막 화음이 한 번 더 울려요', ux:fx => fx.concat([{ a:'nova', m:2.2, r:540, el:'arcane', delay:0.8, c:'255,210,120' }]) } },
 };
 const J4 = () => P.job4 && P.job ? JOB4[P.cls][P.job] : null;
 // 각성 궁극기: 원본 기술을 복사해서 바꿔 써요 (원본은 그대로)
@@ -775,6 +783,20 @@ const SK = {
   saint:{ em:'✨', n:'성자의 기적', ult:true, lv:75, mp:50, cd:70, auto:'ultD', d:'체력·소환수 완전 회복 · 30초 안에 쓰러지면 한 번 버텨요', fx:[{a:'heal', p:1}, {a:'mheal', p:1}, {a:'buff', k:'saint', t:30}] },
   boneGiant:{ em:'🦴', n:'뼈 거인', ult:true, lv:75, mp:60, cd:60, auto:'ult', d:'거대한 뼈 거인을 30초간 불러요 · 휘두를 때마다 공격력 {m} 광역', fx:[{a:'summonX', kind:'giant', n:1, m:1.6}] },
   apocalypse:{ em:'🌋', n:'종말', ult:true, lv:75, mp:60, cd:40, auto:'apoc', d:'화면 안의 시체를 전부 동시에 터뜨려 각각 공격력 {m} (화염)', fx:[{a:'cexp', m:2.6, n:40, r:200, el:'fire', all:true}] },
+  discord:{ em:'🎵', n:'불협화음', lv:1, mp:10, cd:3.5, auto:'atk', d:'앞쪽 넓게 음파 공격력 {m} (마법 · 저항 무시)', fx:[{a:'front', m:2.4, r:260, el:'arcane'}] },
+  warSong:{ em:'🎶', n:'전투의 노래', lv:4, mp:16, cd:20, auto:'buff', bk:'song', d:'12초간 공격력 +25% · 공격 속도 +20%', fx:[{a:'buff', k:'song', t:12}] },
+  lullaby:{ em:'🌙', n:'자장가', lv:8, mp:18, cd:9, auto:'atk', d:'범위 공격력 {m} (마법) + 1.5초 잠재우기 · 2초 둔화', fx:[{a:'tgt', m:1.8, r:280, el:'arcane', stun:1.5, slow:2, v:'ring'}] },
+  echo:{ em:'🔔', n:'메아리', lv:12, mp:18, cd:6, auto:'atk', d:'적 사이를 8번 튕기는 음표 · 튕길 때마다 공격력 {m} (마법)', fx:[{a:'chain', m:2.0, n:8, el:'arcane'}] },
+  hymnShield:{ em:'🛡', n:'수호의 찬가', lv:20, mp:22, cd:18, auto:'guard', d:'최대 체력 30% 보호막 · 6초간 받는 피해 -50%', fx:[{a:'shield', p:0.3}, {a:'buff', k:'guard', t:6}] },
+  sonicBoom:{ em:'💥', n:'음파 폭발', lv:30, mp:24, cd:8, auto:'atk', d:'주변 공격력 {m} (마법) + 1초 기절', fx:[{a:'self', m:4.8, r:300, el:'arcane', stun:1, v:'ring'}] },
+  anthem:{ em:'🎺', n:'영웅의 찬가', lv:45, mp:30, cd:25, auto:'buff', bk:'avatar', d:'10초간 공격력·방어력 +50% · 체력 25% 회복', fx:[{a:'buff', k:'avatar', t:10}, {a:'heal', p:0.25}] },
+  resonance:{ em:'〰', n:'공명', lv:52, mp:34, cd:11, auto:'atk', d:'주변에 4번 울리는 공명 회당 공격력 {m} (마법)', fx:[{a:'self', m:2.3, r:320, el:'arcane', rep:4, gap:0.35, v:'ring'}] },
+  requiem:{ em:'🕯', n:'레퀴엠', lv:20, mp:20, cd:12, auto:'atk', d:'범위 적이 7초간 받는 피해 +35% · 공격력 {m}', fx:[{a:'tgt', m:1.8, r:290, el:'arcane', curse:{ v:0.35, t:7 }, v:'ring'}] },
+  choir:{ em:'🎼', n:'성가대', lv:30, mp:22, cd:6, auto:'atk', d:'적을 쫓아가는 성가 8개 · 발당 공격력 {m} (마법)', fx:[{a:'multi', m:2.2, n:8, kind:'spirit', el:'arcane'}] },
+  hymnHeal:{ em:'💖', n:'치유의 성가', lv:45, mp:28, cd:16, auto:'heal', d:'체력 35% 회복 · 10초간 매초 체력 4% 회복', fx:[{a:'heal', p:0.35}, {a:'buff', k:'renew', t:10}] },
+  finale:{ em:'🎻', n:'피날레', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 화음 회당 공격력 {m} (마법)', fx:[{a:'tgt', m:3.1, r:230, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
+  holyChorus:{ em:'😇', n:'천상의 합창', ult:true, lv:75, mp:50, cd:60, auto:'ultD', d:'3초간 무적 · 주변 공격력 {m} + 2초 기절 · 15초간 전투의 노래', fx:[{a:'buff', k:'invul', t:3}, {a:'self', m:3.6, r:380, el:'arcane', stun:2, v:'ring'}, {a:'buff', k:'song', t:15}] },
+  requiemMass:{ em:'⛪', n:'진혼 미사', ult:true, lv:75, mp:60, cd:45, auto:'ult', d:'화면을 울리는 진혼곡 · 공격력 {m} (마법) · 10초간 받는 피해 +50%', fx:[{a:'self', m:5.5, r:500, el:'arcane', curse:{ v:0.5, t:10 }, v:'ring'}] },
   judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:3.4, r:220, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
 };
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
@@ -805,6 +827,7 @@ const BASES = {
   wizard: [ ['늪나무 지팡이','d:weapon_green_magic_staff'], ['핏빛 지팡이','d:weapon_red_magic_staff'], ['황금 홀','i:53'], ['서리 지팡이','i:80'], ['성광의 홀','i:77'] ],
   ranger: [ ['사냥 활','d:weapon_bow'], ['곡궁','i:34'], ['흑단 장궁','d:weapon_bow_2'] ],
   assassin: [ ['녹슨 단검','d:weapon_knife'], ['마체테','d:weapon_machete'], ['톱날검','d:weapon_saw_sword'], ['곡도','d:weapon_katana'], ['처형인의 칼','d:weapon_cleaver'], ['쌍날검','d:weapon_duel_sword'], ['혈석 단검','d:weapon_red_gem_sword'] ],
+  bard: [ ['떠돌이의 지휘봉','d:weapon_green_magic_staff'], ['핏빛 지휘봉','d:weapon_red_magic_staff'], ['황금 지휘봉','i:53'], ['서리 하프봉','i:80'], ['성가의 홀','i:77'] ],
   necro: [ ['죽은 나무 지팡이','d:weapon_green_magic_staff'], ['핏빛 지팡이','d:weapon_red_magic_staff'], ['흑요석 홀','i:53'], ['망자의 지팡이','i:80'], ['영혼의 홀','i:77'] ],
   cleric: [ ['나무 망치','d:weapon_hammer'], ['가시 몽둥이','d:weapon_baton_with_spikes'], ['철퇴','d:weapon_mace'], ['성스러운 홀','i:77'], ['파쇄 망치','d:weapon_big_hammer'], ['황금 홀','i:53'] ],
   helm:   [ ['가죽 두건','i:44'], ['철 투구','i:1'], ['기사 투구','i:45'], ['가시 투구','i:72'], ['면갑 투구','i:71'], ['황금 왕관 투구','i:4'] ],
@@ -896,9 +919,9 @@ function mkItem(slot, cls, ilvl, rar, opt){
   const list = slot === 'weapon' ? BASES[cls] : BASES[slot], tier = clamp(Math.floor(ilvl / 60 * list.length + rnd(-0.6, 0.6)), 0, list.length - 1), base = list[tier];
   const it = { id: ++UID, slot, cls: slot === 'weapon' ? cls : null, ilvl, rar, bn: base[0], icon: base[1], aff: [], enh: 0 };
   const lm = 1 + (rar === 6 ? 0.45 : rar >= 3 ? 0.25 : rar * 0.08);
-  if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * rnd(0.9, 1.1) * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : 1));
+  if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * rnd(0.9, 1.1) * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : cls === 'bard' ? 1.02 : 1));
   else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * rnd(0.9, 1.1));
-  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || slot !== 'weapon'));
+  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon'));
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
     const roll = rar === 6 ? rnd(0.95, 1) : rar === 4 ? rnd(0.85, 1) : rnd(0.5, 1), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
   if (rar === 5){ it.set = opt.set; it.name = SETS[opt.set].n + ' ' + SLOTN[slot]; }
@@ -1175,11 +1198,11 @@ function calc(){
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
   const B = P.buff || {};
-  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0)));
+  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.song > 0 ? 0.25 : 0)));
   D.def = Math.round((arm + s.vit * 0.9 + P.lv * 0.5 + (A.def || 0)) * (1 + (B.bulwark > 0 ? 0.6 : 0) + (B.avatar > 0 ? 0.5 : 0)));
   D.maxHp = Math.round((90 + s.vit * 14 + P.lv * 12 + (A.hp || 0)) * (1 + (A.hpP || 0)/100 + (C.hpB || 0) + own.hp));
   D.maxMp = Math.round(30 + s.int * 6 + P.lv * 3 + (A.mana || 0));
-  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0));
+  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0));
   D.crit = (0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = D.crit + blv('crit') * 0.1; D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
@@ -1270,7 +1293,7 @@ function afterEnter(){ zones = []; novas = []; corpses = []; for (const a of all
 function dmgRoll(mult, def, fc){ const crit = fc || Math.random() < ST.crit; let v = ST.atk * mult * rnd(0.9, 1.1); v = Math.max(1, v - def * 0.6); if (crit) v *= ST.critD; return { v: Math.round(v), crit }; }
 // 피해 = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타  ·  저항은 -50% ~ 75%
 const effRes = (m, el) => el === 'arcane' ? 0 : clamp((m.res[el] || 0) - (el === 'phys' ? 0 : ST.pen), -50, 75) / 100;
-const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' ? 'arcane' : 'phys';
+const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? 'arcane' : 'phys';
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   const el = o.el || baseEl(), r = dmgRoll(mult, m.def, o.crit), rs = effRes(m, el); let v = Math.round(r.v * (1 - rs)), col = r.crit ? '#ffd040' : rs < 0 ? '#9dff6a' : rs >= 0.35 ? '#a8a0a0' : '#ffffff';
@@ -1517,6 +1540,7 @@ function basicAttack(m){
     else if (P.cls === 'cleric'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.2, dir:P.face, big:true }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.65); sfx('swing'); }
     else if (P.cls === 'wizard') shoot({ x:P.x + P.face*28, y:P.y - 96, tg:m, sp:900, kind:'orb', mult:1, aoe:95 });
     else if (P.cls === 'necro') shoot({ x:P.x + P.face*28, y:P.y - 90, tg:m, sp:1000, kind:'bone', mult:1.05, aoe:60 });
+    else if (P.cls === 'bard'){ shoot({ x:P.x + P.face*26, y:P.y - 88, tg:m, sp:950, kind:'orb', mult:0.85, aoe:80 }); const m2 = nearestMob(m.x, m.y, 260, o => o !== m); if (m2) shoot({ x:P.x + P.face*26, y:P.y - 92, tg:m2, sp:950, kind:'orb', mult:0.45, aoe:60 }); }
     else { shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1 }); const m2 = nearestMob(m.x, m.y, 300, o => o !== m); if (m2) shoot({ x:P.x + P.face*24, y:P.y - 74, tg:m2, sp:1400, kind:'arrow', mult:0.6 }); }
   };
   once(); if (twice) setTimeout(() => { if (!m.dead) once(); }, 120);
@@ -1922,8 +1946,8 @@ function drawPlayer(){
   const wp = P.eq.weapon, wIcon = wp && !wp.unid ? wp.icon : null, swingA = (P.swing || 0);
   // 무기: 손 위치(몸 앞쪽 허리 높이)에 쥔 모습. 기사는 휘두를 때 크게 회전
   const drawW = () => { if (!wIcon) return; const bob = P.run ? Math.abs(Math.sin(T*16)) * 3 : 0, hx = P.x + kx + face * 16, hy = P.y - 34 - bob;
-    if (wIcon[0] === 'd'){ const f = ATL.f[wIcon.slice(2)] || [0,0,8,16], ws = P.cls === 'wizard' || P.cls === 'necro' ? clamp(62 / f[3], 1.5, 2.2) : clamp(44 / f[3], 1.2, 1.9);
-      const ang = C.melee ? face * (0.45 - swingA * 2.6) : P.cls === 'wizard' || P.cls === 'necro' ? face * (0.12 - swingA * 0.5) : face * 0.0;
+    if (wIcon[0] === 'd'){ const f = ATL.f[wIcon.slice(2)] || [0,0,8,16], ws = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? clamp(62 / f[3], 1.5, 2.2) : clamp(44 / f[3], 1.2, 1.9);
+      const ang = C.melee ? face * (0.45 - swingA * 2.6) : P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? face * (0.12 - swingA * 0.5) : face * 0.0;
       spr(wIcon.slice(2), hx, hy, { s:ws, rot: ang, flip: face < 0, cy: f[3] * ws * (P.cls === 'ranger' ? 0.5 : 0.88) }); }
     else { const c = itemIconCanvas(wp); cx.save(); cx.translate(hx, hy); cx.rotate(face * (C.melee ? 0.45 - swingA * 2.6 : 0.1)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -13, -32, 28, 28); cx.restore(); } };
   if (face < 0) drawW();
@@ -2207,7 +2231,7 @@ function openChar(){
   h += '<div class="kv"><div>공격력<b>' + ST.atk + '</b></div><div>방어력<b>' + ST.def + ' <small style="display:inline;color:#9ad8ff">(-' + Math.round(defRed(ST.def, P.lv) * 100) + '%)</small></b></div><div>최대 체력<b>' + ST.maxHp + '</b></div><div>최대 마나<b>' + ST.maxMp + '</b></div><div>공격 간격<b>' + ST.aspd.toFixed(2) + '초' + capS(ST.aspd <= CAP.aspd, '최소 0.2초') + (ST.aspdOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.aspdOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>치명타<b>' + (ST.crit*100).toFixed(1) + '%' + capS(ST.crit >= CRIT_MAX, '100%') + '</b></div><div>치명타 피해<b>×' + ST.critD.toFixed(2) + (ST.critOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘친 치명타 +' + Math.round(ST.critOver * CAP_K * 100) + '%p)</small>' : '') + '</b></div><div>회피<b>' + (ST.dodge*100).toFixed(1) + '%' + capS(ST.dodge >= CAP.dodge, '60%') + (ST.dodgeOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 이동 +' + Math.round(ST.dodgeOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>재사용 대기 감소<b>' + Math.round(ST.cdr*100) + '%' + capS(ST.cdr >= (mythOn('time') ? 0.75 : 0.6) - 1e-9, mythOn('time') ? '75%' : '60%') + (ST.cdrOver > 0.001 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.cdrOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>받는 피해 감소<b>' + Math.round(ST.dr*100) + '%' + capS(ST.dr >= (mythOn('titan') ? 0.65 : 0.6) - 1e-9, mythOn('titan') ? '65%' : '60%') + '</b></div><div>이동 속도<b>' + Math.round(ST.spd) + '</b></div><div>아이템 발견<b>+' + Math.round(ST.mf) + '%</b></div><div>골드 획득<b>+' + Math.round(ST.gold) + '%</b></div><div>경험치<b>+' + Math.round(ST.xp) + '%</b></div><div>원소 저항<b>' + Math.round(ST.res) + '%' + capS(ST.res >= CAP.res, '60%') + (ST.resOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 피해 감소 +' + Math.round(ST.resOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>저항 관통<b>' + Math.round(ST.pen) + '%' + capS(ST.pen >= (mythOn('voidE') ? 80 : 50), mythOn('voidE') ? '80%' : '50%') + '</b></div></div>' +
     '<details class="note" style="margin:2cqw 0 0"><summary style="color:#ffd88a">📏 능력치 최대치 보기</summary><div style="margin-top:1.4cqw;line-height:1.7">넘친 능력치는 버려지지 않고 <span style="color:#9aff7a">2:1로 다른 능력</span>이 돼요<br>· 치명타 확률 <b style="font-weight:400;color:#ffd88a">100%</b> → 넘치면 치명타 피해<br>· 회피 60% → 넘치면 이동 속도<br>· 재사용 대기 감소 60% (옵션은 40%까지 · 신화 「시간」 75%) → 넘치면 공격력<br>· 원소 저항 60% → 넘치면 받는 피해 감소<br>· 공격 간격 최소 0.2초 → 더 빠르면 공격력<br>· 받는 피해 감소 60% (신화 「타이탄」 65%) · 저항 관통 50% (신화 「공허」 80%) · 방어력 물리 감소 75%<br>· 공격력 · 체력 · 방어력 · 치명타 피해 · 이동 속도는 끝이 없어요<br>· <span style="color:#ff9a8a">균열 · 탑 · 월드 보스는 치명타 추가 피해를 30% 덜 받아요</span></div></details>' +
     '<details class="note" style="margin:2cqw 0"><summary style="color:#ffd88a">📐 피해 계산식 보기</summary><div style="margin-top:1.4cqw;line-height:1.6">' +
-    '<b>주는 피해</b> = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타(×' + ST.critD.toFixed(2) + ', ' + (ST.crit*100).toFixed(1) + '%)<br>· ' + (P.cls === 'necro' ? '뼈 마법은 저항 무시 · 시체 폭발은 화염 · 소환수는 내 공격력을 따라가요' : P.cls === 'wizard' ? '기본 공격은 비전(저항 무시), 기술은 화염·냉기·번개' : '기본 공격과 기술은 물리 · 갑옷형 몬스터는 물리 -40%') + '<br>· 원소 추가 피해 옵션은 그 원소의 저항을 따로 받아요 · 약점은 초록 숫자<br>' +
+    '<b>주는 피해</b> = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타(×' + ST.critD.toFixed(2) + ', ' + (ST.crit*100).toFixed(1) + '%)<br>· ' + (P.cls === 'necro' ? '뼈 마법은 저항 무시 · 시체 폭발은 화염 · 소환수는 내 공격력을 따라가요' : P.cls === 'wizard' ? '기본 공격은 비전(저항 무시), 기술은 화염·냉기·번개' : P.cls === 'bard' ? '기본 공격과 노래는 마법(저항 무시) · 음표가 옆 적에게도 튕겨요' : '기본 공격과 기술은 물리 · 갑옷형 몬스터는 물리 -40%') + '<br>· 원소 추가 피해 옵션은 그 원소의 저항을 따로 받아요 · 약점은 초록 숫자<br>' +
     '<b>받는 피해</b><br>· 물리: 방어력 ÷ (방어력 + 25 + 몬스터 레벨×9) 만큼 감소 → 같은 레벨 기준 ' + Math.round(defRed(ST.def, P.lv) * 100) + '%<br>· 원소: 원소 저항 + 방어 감소의 3/4 → ' + Math.round(Math.min(0.85, ST.res / 100 + defRed(ST.def, P.lv) * 0.75) * 100) + '% (저항 최대 60%)</div></details>';
   const LL = Object.keys(ST.L); if (LL.length) h += '<div class="sec">◆ 전설 능력</div>' + LL.map(k => '<div class="note r3" style="color:#ff9a3a;margin-bottom:1cqw">◆ ' + LEG[k].n + (ST.L[k] > 1 ? ' <b style="font-weight:400;color:#9aff7a">×' + ST.L[k] + ' 겹침 (위력 ' + legX(k) + '배)</b>' : '') + '</div>').join('');
   const JB = JOBS[P.cls]; h += '<div class="sec">✦ 전직</div>' + ['A','B'].map(k => { const J = JB[k], on = P.job === k; return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : P.job ? ' style="opacity:.45"' : '') + '><div class="tx">' + J.n1 + ' → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '<br>Lv.20 1차 · Lv.45 2차' + (on ? ' · <b style="font-weight:400;color:#ffd060">' + (P.job2 ? '2차 완료' : '1차 완료') + '</b>' : '') + '</small></div></div>'; }).join('');
@@ -2311,7 +2335,11 @@ function openPet(){
 // =================== 메뉴 ===================
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
-const PATCH = { v:'1207-01', t:'정식 시즌 1 시작', list:[
+const PATCH = { v:'1208-01', t:'새 직업 「음유시인」', list:[
+  ['🎵', '7번째 직업 음유시인', '노래로 싸우는 중거리 마법 직업 · 전투의 노래로 공격력·공격 속도 상승'],
+  ['🛡', '찬가의 기사 (A길)', '보호막과 음파로 버티는 탱커 · 성검사 모습으로 바뀌어요'],
+  ['🕯', '성가 수녀 (B길)', '레퀴엠 저주와 치유의 성가 · 수녀 모습으로 바뀌어요'],
+  ['🎼', '전용 세트 2종', '찬가의 기사단 · 레퀴엠 (3차·4차 전직까지 모두)'],
   ['🌅', '새 출발', '베타 캐릭터는 보관하고 모두 Lv.1부터 · 랭킹도 새로 시작'],
   ['🎖', '베타 테스터 보상', '☰ 더보기 → 🎟 쿠폰 · 칭호 「여명의 개척자」 · 전용 외형 · 새벽빛 이름표'],
   ['🧙', '새 영웅 모습', '직업마다 새 도트 그림 · 전직하면 A/B 길마다 모습이 바뀌어요'],
@@ -3597,6 +3625,8 @@ const SETS = {
   assassinB:{ n:'역병의 손길', sl:['weapon','armor','gloves','ring'], b2:{ atkP:15, res:10 }, b4:{ sk:['toxicCloud','plague','viper','fan'], mul:1, x:{ hpP:15 }, d:'독구름·역병 폭발·독사의 일격·칼날 부채 위력 +100% · 최대 체력 +15%' } },
   clericA:{ n:'빛의 성벽', sl:['helm','armor','boots','amulet'], b2:{ hpP:20, def:40 }, b4:{ sk:['retribution','divineHammer','smite'], mul:1, x:{ dr:15 }, d:'응징·신의 망치·신성한 강타 위력 +100% · 받는 피해 -15%' } },
   necroA:{ n:'망자의 군주', sl:['weapon','helm','armor','amulet'], b2:{ hpP:15, res:10 }, b4:{ sk:['raiseSkel','skelMage','revive','golem'], mul:1, x:{ dr:10 }, d:'해골·해골 마법사·되살리기·골렘 공격력 +100% · 받는 피해 -10%' } },
+  bardA:{ n:'찬가의 기사단', sl:['weapon','helm','armor','boots'], b2:{ hpP:15, res:10 }, b4:{ sk:['hymnShield','sonicBoom','resonance','discord'], mul:1, x:{ dr:10 }, d:'수호의 찬가·음파 폭발·공명·불협화음 위력 +100% · 받는 피해 -10%' } },
+  bardB:{ n:'레퀴엠', sl:['weapon','gloves','ring','amulet'], b2:{ atkP:15, cdr:8 }, b4:{ sk:['requiem','choir','finale','echo'], mul:1, x:{ pen:15 }, d:'레퀴엠·성가대·피날레·메아리 위력 +100% · 저항 관통 +15%' } },
   necroB:{ n:'뼈의 군주', sl:['weapon','gloves','ring','amulet'], b2:{ atkP:15, cdr:8 }, b4:{ sk:['boneSpear','boneSpirit','corpseExp','corpseChain','boneStorm'], mul:1, x:{ pen:15 }, d:'뼈의 창·뼈의 혼·시체 폭발·뼈의 폭풍 위력 +100% · 저항 관통 +15%' } },
   clericB:{ n:'대주교의 은총', sl:['weapon','helm','amulet','ring'], b2:{ hpP:15, cdr:8 }, b4:{ sk:['lightBolt','judgmentRay','sanctuary'], mul:1, x:{ res:15 }, d:'빛의 화살·천벌·성역 위력 +100% · 원소 저항 +15%' } },
 };
