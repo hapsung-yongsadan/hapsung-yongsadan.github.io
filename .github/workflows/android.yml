@@ -26,7 +26,20 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 0.1.${{ github.run_number }}-test
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk lumiere-test.apk
+      - name: 플레이스토어용 AAB 만들기 (서명 없음 · 서명은 열쇠를 가진 쪽에서 따로)
+        working-directory: app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: ./gradlew bundleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk lumiere-test.apk && cp android/app/build/outputs/bundle/release/app-release.aab lumiere-unsigned.aab
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-release
+          name: 루미에르 플레이스토어용 (서명 전)
+          prerelease: true
+          body: "서명 전 AAB (빌드 ${{ github.run_number }}) · 업로드 열쇠로 서명한 뒤 플레이 콘솔에 올림"
+          files: app/lumiere-unsigned.aab
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: app-test
