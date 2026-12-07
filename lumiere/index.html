@@ -55,7 +55,7 @@
   #side{position:absolute;right:2.4cqw;top:33cqw;display:flex;flex-direction:column;gap:1.3cqw;z-index:6}
   .sb{width:12cqw;height:10.6cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000,inset 0 0 8px rgba(0,0,0,.8);font-size:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
   .sb.gone{display:none !important}
-  #chatT{position:absolute;left:2.4cqw;bottom:57cqw;width:62cqw;z-index:5;font-size:2.9cqw;line-height:1.45;padding:1cqw 1.8cqw 1.2cqw;border-radius:8px;background:rgba(12,8,6,.8);border:1px solid rgba(200,150,58,.4);color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
+  #chatT{position:absolute;left:2.4cqw;bottom:53.5cqw;width:54cqw;z-index:5;font-size:2.4cqw;line-height:1.4;padding:0.8cqw 1.5cqw 1cqw;border-radius:8px;background:rgba(12,8,6,.8);border:1px solid rgba(200,150,58,.4);color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
   #chatT:empty{display:none}
   #rest{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;padding:8cqw;text-align:center;background:radial-gradient(ellipse at 50% 35%,#1a1430,#05040a 70%);color:#e8dcc4}
   #rest.on{display:flex}
@@ -103,9 +103,9 @@
   .pb{width:11.5cqw;height:11.5cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;position:relative;display:flex;align-items:center;justify-content:center}
   .pb canvas{width:80%;height:80%;image-rendering:pixelated}
   .pb b{position:absolute;right:.4cqw;bottom:0;font-weight:400;font-size:2.5cqw;text-shadow:0 1px 0 #000,0 0 3px #000}
-  #autoB{position:absolute;left:2.4cqw;bottom:39.5cqw;z-index:6;font-size:3cqw;padding:1.6cqw 3cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000}
-  #ctrB{position:absolute;left:2.4cqw;bottom:48cqw;z-index:6;font-size:2.7cqw;padding:1.2cqw 2.4cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
-  #skAB{position:absolute;left:25cqw;bottom:48cqw;z-index:6;font-size:2.7cqw;padding:1.2cqw 2.4cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
+  #autoB{position:absolute;left:2.4cqw;bottom:39cqw;z-index:6;font-size:2.4cqw;padding:1.1cqw 2.2cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000}
+  #ctrB{position:absolute;left:2.4cqw;bottom:47cqw;z-index:6;font-size:2.2cqw;padding:0.8cqw 1.8cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
+  #skAB{position:absolute;left:21cqw;bottom:47cqw;z-index:6;font-size:2.2cqw;padding:0.8cqw 1.8cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
   #skAB.on{border-color:#c8a0ff;color:#f0e0ff;background:linear-gradient(180deg,#3a2060,#140828)}
   #ctrB.on{border-color:#7ac8ff;color:#d8f0ff;background:linear-gradient(180deg,#1a3a5a,#081828)}
   #autoB.on{background:linear-gradient(180deg,#c8701a,#5a2a04);border-color:#ffc060;color:#fff;box-shadow:0 0 0 1.5px #000,0 0 14px rgba(255,140,30,.7)}
@@ -2378,7 +2378,7 @@ function openMore(){ modal('☰ 더보기', '<div class="moreG">' + MORE.filter(
   $('modB').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const m = MORE.find(x => x.id === b.dataset.mo); closeModal(); setTimeout(() => m.go(), 30); }); }
 let tkSeen = 0;
 function tickerDraw(){ const el = $('chatT'); if (!el) return; if (!FB_ON() || lsGet('lumi_ticker') === '0' || typeof P === 'undefined' || !P){ el.innerHTML = ''; return; } const now = Date.now();
-  const rows = chatRows.filter(r => !r.sys).slice(-4); const top = rows.length ? rows[rows.length - 1].ts : 0;
+  const rows = chatRows.filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
   el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + esc(r.nick) + '</b>' + esc(r.text) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
 function tickerTick(){ if (!FB_ON() || document.hidden || resting || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
