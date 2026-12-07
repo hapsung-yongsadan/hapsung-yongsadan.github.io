@@ -354,7 +354,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1207-02 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1207-03 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -3126,7 +3126,7 @@ function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; cons
 // =================== 쿠폰 ===================
 // 1207 비공개 테스트 전용 쿠폰 10개 (각 💠10,000 · 2026-12-31 자정까지) · 번호는 공개 파일에 적지 않음(sha256만)
 const CP_TEST_END = Date.UTC(2026, 11, 31, 15, 0);
-const COUPON_L = { '27a13b18f714bf6d911cf0abd5af071f21f64e9ff34be435afef9792695b6701':{ c:10000, until:CP_TEST_END }, 'f56440df96526e22a922058c7f0335956fb1e0051ff7a9a70f71725ac1301b3c':{ c:10000, until:CP_TEST_END }, 'fbd1be3b34c73a57a68434555c09eaa522fe8d2706b3c2f3b6aefe925c10c5b9':{ c:10000, until:CP_TEST_END }, '4c04d2f88a8da2b55f57fe8c27def97c4bfd738e18386e440f3e233947e907c2':{ c:10000, until:CP_TEST_END }, '79da9964c5ce8519cb39e72a132075a850cd616b063b6862a1e11dd62ca796dc':{ c:10000, until:CP_TEST_END }, '137ed3afb387e0d1752d4602332f42f9f72bea746978078bb08271b8efc145ce':{ c:10000, until:CP_TEST_END }, '34da97698eabf98ce3423fa16cf59827cb5fea3eb4f9bf78b45a28612b875cef':{ c:10000, until:CP_TEST_END }, 'cb6107d7fe6c9b479986c7ead942cd7405186a84c0f60ae6e1ea7819cf046655':{ c:10000, until:CP_TEST_END }, '6c9bd7f1a964499bba76a8dcbc68bf763a0b044e05c06c43536b9b20d4e0cfca':{ c:10000, until:CP_TEST_END }, '762ec360f28d57e2aaaee38c04e7451bf0db63ba300b6e245cdf9c85c80978f0':{ c:10000, until:CP_TEST_END } };   // 새 쿠폰은 sha256 값만 넣기 · 숫자 또는 { c:코인, until:끝나는 시각 }
+const COUPON_L = { '39dbfa422e7b3301417b8b92c15116f95fe88a29dc34b46d153b592b2ae57e60':{ c:10000, until:CP_TEST_END }, 'd5121ef50b9d5fd902b24169d9c20f1d26a5b890caef655b53ecb7082a40f974':{ c:10000, until:CP_TEST_END }, '792d84a87630853eb71316542f55fe5f49e28d461d41b095b6c2bf36871d49aa':{ c:10000, until:CP_TEST_END }, 'a17c7dde9670f51253fb1e8dda4770783cb50b5346f8a6d4db935bfe5ddbb986':{ c:10000, until:CP_TEST_END }, 'd970b8bcfd615bd92e2f4c1d70b5050503de9bae10bf8c202b4ed8137c47bd55':{ c:10000, until:CP_TEST_END }, '5c742bd19d65656d5125a18e020b47413495767824d885bd08d8d57ff2a4fedf':{ c:10000, until:CP_TEST_END }, '0de7d7dea15fa8789279473d023686cf590b7faa414b5686fc63509381e7567f':{ c:10000, until:CP_TEST_END }, '478681c274e3f92b21e5db5b771bfe287465db2fe7a1935347b5bb2eaab1e1ad':{ c:10000, until:CP_TEST_END }, 'd77cf5a4daabf372c9dd1490232f89555d9247d76fb313d2a3e4e23c611e4ab8':{ c:10000, until:CP_TEST_END }, 'bee389c74be60d3c16d5f6991fd3c32de8e35ecd7a549d08d32d627c62cefee9':{ c:10000, until:CP_TEST_END } };   // 새 쿠폰은 sha256 값만 넣기 · 숫자 또는 { c:코인, until:끝나는 시각 }
 // 개인 선물 쿠폰: 정해진 이름의 캐릭터만 한 번 쓸 수 있어요 (코인 + 내 길 세트 4부위 + 나머지 부위 신화, 모두 감정된 상태 · 내 레벨에 맞춰)
 const COUPON_G = {};
 function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('이 쿠폰은 「' + g.nick + '」 님 전용이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
@@ -3169,9 +3169,9 @@ function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3�
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function openCoupon(){
-  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button>' + betaRow());
+  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호 (띄어쓰기 상관없어요)" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button>' + betaRow());
   betaBind();
-  $('cpGo').onclick = async () => { const v = $('cpIn').value.trim().replace(/\s/g, '').toUpperCase(); if (!v) return; let h = ''; try { h = await sha256(v); } catch(e){ toast('이 기기에서는 쿠폰을 쓸 수 없어요'); return; }
+  $('cpGo').onclick = async () => { const v = $('cpIn').value.trim().replace(/\s/g, '').normalize('NFC').toUpperCase(); if (!v) return; let h = ''; try { h = await sha256(v); } catch(e){ toast('이 기기에서는 쿠폰을 쓸 수 없어요'); return; }
     P.usedC = P.usedC || []; if (COUPON_G[h]){ giftCoupon(h); return; } const cp = COUPON_L[h], c = cp && typeof cp === 'object' ? cp.c : cp; if (!c){ toast('없는 쿠폰이에요'); sfx('fail'); return; } if (cp.until && Date.now() > cp.until){ toast('기간이 끝난 쿠폰이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
     P.usedC.push(h); P.coin = (P.coin || 0) + c; save(); closeModal(); banner('🎟 쿠폰 사용', '💠 희망코인 +' + fmt(c)); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); };
 }
