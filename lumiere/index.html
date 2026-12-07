@@ -800,8 +800,11 @@ const SK = {
   judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:3.4, r:220, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
 };
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
+// 1208 피해가 없는 효과도 기술 레벨에 따라 강해지게 (그니님: 레벨 올려도 수치가 안 오름) · 지속 +5%/레벨 · 회복·보호막·저주 +6%/레벨 (Lv.10 → 지속 ×1.45 · 효과 ×1.54)
+const skT = sl => 1 + 0.05 * ((sl || 1) - 1), skE = sl => 1 + 0.06 * ((sl || 1) - 1);
 function skDesc(id, sl){ const S = SK[id], k = skK(sl), f1 = S.fx.find(f => f.m >= 0.5) || S.fx[0], fd = S.fx.find(f => f.dot);
-  return S.d.replace('{m}', f1 && f1.m ? Math.round(f1.m * k * 100) + '%' : '').replace('{d}', fd ? '공격력 ' + Math.round(fd.dot * k * 100) + '%' : ''); }
+  const bon = [], lv = sl || 1; if (lv > 1){ if (S.fx.some(f => f.a === 'buff' && f.k !== 'invul')) bon.push('지속 +' + Math.round((skT(lv) - 1) * 100) + '%'); if (S.fx.some(f => f.a === 'heal' || f.a === 'mheal' || f.a === 'shield' || f.curse)) bon.push((S.fx.some(f => f.curse) ? '저주' : S.fx.some(f => f.a === 'shield') ? '보호막' : '회복') + ' +' + Math.round((skE(lv) - 1) * 100) + '%'); }
+  return S.d.replace('{m}', f1 && f1.m ? Math.round(f1.m * k * 100) + '%' : '').replace('{d}', fd ? '공격력 ' + Math.round(fd.dot * k * 100) + '%' : '').replace('공격력 공격력', '공격력') + (bon.length ? ' <span style="color:#ffd060">(Lv.' + lv + ' ' + bon.join(' · ') + ')</span>' : ''); }
 const jobTitle = () => P.job4 && P.job3 && P.job ? JOB4[P.cls][P.job].n4 : P.job3 && P.job ? JOB3[P.cls][P.job].n3 : P.job ? JOBS[P.cls][P.job][P.job2 ? 'n2' : 'n1'] : CLASSES[P.cls].titles[P.lv >= 10 ? 1 : 0];
 const jobReady = () => (P.lv >= 20 && !P.job) || (P.lv >= 45 && P.job && !P.job2) || (P.lv >= J3_LV && P.job2 && !P.job3 && (P.riftMax || 0) >= J3_RIFT) || (P.job3 && !P.job4 && J4ok());
 const ultId = () => { const j = J3(); return j ? j.ult : null; };
@@ -1470,15 +1473,15 @@ function castFx(S, sl, tg, id, echo){
   const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1);
   if (rn === 'echo' && !echo && Math.random() < 0.3) setTimeout(() => { if (P.dead) return; num(P.x, P.y - 160, '메아리!', '#c8a0ff', false, true); castFx(S, sl, tg && !tg.dead ? tg : nearestMob(P.x, P.y, ST.range + 300), id, true); }, 380);
   for (const f0 of S.fx){ const f = rn === 'wide' && f0.r && f0.a !== 'blink' ? Object.assign({}, f0, { r:f0.r * 1.35 }) : f0;
-    const o = { el: f.el || baseEl(), stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
+    const o = { el: f.el || baseEl(), stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse ? { v:f.curse.v * skE(sl), t:f.curse.t } : f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
     const tx = tg ? tg.x : P.x + (P.face || 1) * 200, ty = tg ? tg.y : P.y;
     if (f.warn) addFx({ k:'warn', x:tx, y:ty, r:f.r, life:f.delay || 0.8 });
-    for (let r = 0; r < (f.rep || 1); r++){ const t = (f.delay || 0) + r * (f.gap || 0.3); const go = () => { if (!P.dead) doFx(f, (f.m || 0) * k, o, tg, tx, ty); }; if (t > 0) setTimeout(go, t * 1000); else go(); } }
+    for (let r = 0; r < (f.rep || 1); r++){ const t = (f.delay || 0) + r * (f.gap || 0.3); const go = () => { if (!P.dead) doFx(f, (f.m || 0) * k, o, tg, tx, ty, sl); }; if (t > 0) setTimeout(go, t * 1000); else go(); } }
 }
 function aoeAt(x, y, r, m, o, yk){ for (const mm of mobs) if (!mm.dead && Math.hypot(mm.x - x, (mm.y - y) * (yk || 1)) < r + mm.r) hitMob(mm, m, o); }
 const elCol = el => el === 'fire' ? '255,140,40' : el === 'frost' ? '150,220,255' : el === 'shock' ? '255,240,120' : el === 'arcane' ? '255,230,160' : '255,200,140';
 let zones = [], novas = [];
-function doFx(f, m, o, tg, tx, ty){
+function doFx(f, m, o, tg, tx, ty, sl){
   const a = f.a, alive = tg && !tg.dead;
   // 지속 장판: 범위에 남아서 0.5초마다 안에 있는 모든 적에게 피해 (나중에 들어온 적도)
   if (f.zone && o.dot){ zones.push({ x: a === 'self' ? P.x : tx, y: a === 'self' ? P.y : ty, r:f.r, el:o.el, dotc: f.el ? null : 'poison', t:o.dot.t, life:o.dot.t, pm:o.dot.m / o.dot.t * 0.5, tk:0 }); o = Object.assign({}, o, { dot:null }); }
@@ -1519,12 +1522,12 @@ function doFx(f, m, o, tg, tx, ty){
   else if (a === 'single'){ if (!alive) return; const mm = o.exec && tg.hp < tg.max * 0.3 ? 2 : 1; addFx({ k:'slash', x:tg.x, y:tg.y - 40, life:0.22, dir:P.face || 1, big:true }); if (m >= 0.5) burst(tg.x, tg.y - 30, 20, '#ffe0a0'); hitMob(tg, m * mm, o); if (m >= 0.5) shake = Math.max(shake, 8); sfx('crit'); }
   else if (a === 'meteors' && f.arrow){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-260, 260), y = ty + rnd(-170, 170); addFx({ k:'rain', x, y, life:0.25 }); setTimeout(() => { burst(x, y - 10, 8, '#e8d8b0'); aoeAt(x, y, f.r, m, o, 1.2); }, 120); if (q % 4 === 0) sfx('swing'); }, q * 70); }
   else if (a === 'meteors'){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-220, 220), y = ty + rnd(-150, 150); addFx({ k:'meteor', x, y, life:0.55, cb:() => { addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 24, '#ff9a3a'); sfx('boom'); shake = 10; aoeAt(x, y, f.r, m, o, 1.2); } }); }, q * 160); }
-  else if (a === 'buff'){ P.buff[f.k] = f.t; if (f.dot) P.venomK = f.dot * skK(P.skl[Object.keys(SK).find(id => SK[id].fx.includes(f))] || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
-  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
-  else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
+  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl); if (f.dot) P.venomK = f.dot * skK(P.skl[Object.keys(SK).find(id => SK[id].fx.includes(f))] || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
+  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
+  else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p * skE(sl)); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
   else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520) || { x:P.x + rnd(-90, 90), y:P.y + rnd(-40, 70) }; spawnAlly(f.kind, m, c); }   // 1130-36: 시체가 없으면 땅에서 뼈를 일으켜요
   else if (a === 'golem'){ for (const q of allies) if (q.kind === 'golem'){ q.dead = true; burst(q.x, q.y - 30, 20, '#a08060'); } allies = allies.filter(q => !q.dead); spawnAlly('golem', m, { x:P.x + (P.face || 1) * 60, y:P.y + 10 }); }
-  else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
+  else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p * skE(sl)); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
   else if (a === 'cexp'){ const cx0 = f.all ? P.x : alive ? tg.x : tx, cy0 = f.all ? P.y : alive ? tg.y : ty, list = corpses.filter(c => Math.hypot(c.x - cx0, c.y - cy0) < (f.all ? 900 : 420)).sort((p1, p2) => Math.hypot(p1.x - cx0, p1.y - cy0) - Math.hypot(p2.x - cx0, p2.y - cy0)).slice(0, f.n || 1);
     list.forEach((c, q) => { c.used = true; setTimeout(() => { const i2 = corpses.indexOf(c); if (i2 >= 0) corpses.splice(i2, 1); addFx({ k:'ring', x:c.x, y:c.y - 10, r0:20, r1:f.r, life:0.4, c:'255,110,60' }); burst(c.x, c.y - 20, 34, '#d03020'); burst(c.x, c.y - 20, 16, '#ffa040'); sfx('boom'); shake = Math.max(shake, 10);
       aoeAt(c.x, c.y, f.r, m * (c.boss ? 2 : c.elite ? 1.5 : 1), o, 1.2); }, q * 110); }); }
@@ -2293,7 +2296,7 @@ function doneJob(n){ closeModal(); ST = calc(); banner('✦ ' + n + ' ✦', '전
 // =================== 기술 · 스킬덱 ===================
 function openSkills(){
   skSync(false); const av = skAvail();
-  let h = '<div class="note" style="margin-bottom:1.6cqw">레벨마다 <b style="font-weight:400;color:#ffd060">기술 점수 1</b> · 기술 레벨마다 위력 +12% (최대 10) · 장착은 4개까지</div>';
+  let h = '<div class="note" style="margin-bottom:1.6cqw">레벨마다 <b style="font-weight:400;color:#ffd060">기술 점수 1</b> · 기술 레벨마다 위력 +12% · 지속 +5% · 회복·보호막·저주 +6% (최대 10) · 장착은 4개까지</div>';
   h += '<div style="display:flex;gap:2cqw;justify-content:center;margin-bottom:2cqw">' + [0,1,2,3].map(i => { const id = P.deck[i]; return '<div style="width:16cqw;height:16cqw;border-radius:50%;border:2.5px solid ' + (id ? '#c8963a' : '#4a3a5a') + ';background:radial-gradient(circle at 40% 35%,#2e2240,#0c0814);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6cqw">' + (id ? SK[id].em + '<small style="font-size:2cqw;color:#d8ccf0">' + SK[id].n + '</small>' : '<small style="font-size:2.4cqw;color:#6a5a7a">빈 칸</small>') + '</div>'; }).join('') + '</div>';
   h += '<div style="text-align:center;font-size:3.4cqw;margin-bottom:1.6cqw">남은 기술 점수 <b style="font-weight:400;font-size:5cqw;color:#ffd060">' + (P.sp || 0) + '</b></div>';
   const row = id => { const S = SK[id], sl = P.skl[id] || 0, lock = !sl, on = P.deck.includes(id);
