@@ -278,7 +278,7 @@
   .cl b{display:block;font-weight:400;font-size:4.2cqw;margin-top:1cqw;color:#f3e2c0}
   .cl small{display:block;font-size:2.4cqw;color:#9a8a6a;line-height:1.4;margin-top:.6cqw}
   .cl.on{border-color:#ffb84a;transform:translateY(-1.4cqw);box-shadow:0 0 0 1.5px #000,0 0 20px rgba(255,150,40,.5)}
-  #gsel{display:flex;gap:2cqw;margin-top:2.4cqw;position:relative}
+  #gsel{display:none!important;gap:2cqw;margin-top:2.4cqw;position:relative}
   #gsel button{font-size:3.2cqw;padding:1.4cqw 4cqw;border-radius:4px;background:#1a120c;border:1.5px solid #4a3a22;color:#9a8a6a}
   #gsel button.on{color:#ffe0a0;border-color:#c8963a;background:#3a2410}
   #nick{width:100%;margin-top:3cqw;padding:2.8cqw;border-radius:4px;border:2px solid #6a5232;background:rgba(0,0,0,.6);color:#fff;text-align:center;position:relative}
@@ -385,8 +385,20 @@ const SEASON = 1, SEASON_T = Date.UTC(2026, 11, 7, 9, 0), OLD_SAVE_KEY = 'lumi_s
 let ATL = null, IMD = null, IMI = null;
 function loadAssets(){
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  return Promise.all([fetch('assets/atlas.json').then(r => r.json()), img('assets/dungeon.png'), img('assets/items.png')]).then(([a, d, i]) => { ATL = a; IMD = d; IMI = i; for (let q = 0; q < 4; q++) if (a.f['necromancer_anim_f' + q] && !a.f['necromancer_idle_anim_f' + q]) a.f['necromancer_idle_anim_f' + q] = a.f['necromancer_anim_f' + q]; if (a.f.necromancer_anim_f0) a.f.necromancer_hit_anim_f0 = a.f.necromancer_anim_f0; });
+  return Promise.all([fetch('assets/atlas.json').then(r => r.json()), img('assets/dungeon.png'), img('assets/items.png')]).then(([a, d, i]) => { ATL = a; IMD = d; IMI = i; for (let q = 0; q < 4; q++) if (a.f['necromancer_anim_f' + q] && !a.f['necromancer_idle_anim_f' + q]) a.f['necromancer_idle_anim_f' + q] = a.f['necromancer_anim_f' + q]; if (a.f.necromancer_anim_f0) a.f.necromancer_hit_anim_f0 = a.f.necromancer_anim_f0; }).then(heroLoad);
 }
+// 1207 새 영웅 도트 (assets/heroes · 16×28 가로 9칸: 가만히 4 · 달리기 4 · 맞음 1): 시트 아래에 붙여 hero_<id> 프레임으로 등록 → 색·번쩍임·초상화 그대로 동작
+// 직업마다 기본 모습 → 전직 A/B 모습 (강령술사는 지금 그림 유지)
+const HERO = { knight:{ b:'jeonsa', A:'yulmu', B:'sagwa' }, wizard:{ b:'gomeo', A:'ekong', B:'jenwi' }, ranger:{ b:'ttong', A:'gatmeo', B:'jendo' },
+               assassin:{ b:'cheong', A:'danbaek', B:'pyeon' }, cleric:{ b:'yeonru', A:'dolgi', B:'allang' } };
+function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
+  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png'; }))).then(list => {
+    list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144); c.height = H + list.length * 28;
+    const g = c.getContext('2d'); g.drawImage(IMD, 0, 0);
+    list.forEach(([id, im], k) => { const y = H + k * 28; g.drawImage(im, 0, y); for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28]; });
+    IMD = c; for (const [k, h] of Object.entries(HERO)) if (ATL.f['hero_' + h.b + '_idle_anim_f0']){ CLASSES[k].spr = { m:'hero_' + h.b, f:'hero_' + h.b }; delete CLASSES[k].hue; } });
+}
+const heroSpr = p => { const h = HERO[p.cls], C = CLASSES[p.cls]; if (h && p.job && ATL && ATL.f['hero_' + h[p.job] + '_idle_anim_f0']) return 'hero_' + h[p.job]; return C.spr[p.g || 'm'] || C.spr.m; };
 const has = n => ATL && ATL.f[n];
 // 프레임 이름 찾기: name_idle_anim_f0 / name_anim_f0 / name
 function frameOf(base, kind, t){
@@ -599,13 +611,13 @@ const CLASSES = {
              {id:'frost', em:'❄', n:'얼음 폭풍', lv:3,  mp:20, cd:7, d:'넓은 범위 공격력 190% + 3초 둔화'},
              {id:'bolt',  em:'⚡', n:'연쇄 번개', lv:7, mp:24, cd:9, d:'적 8마리에게 튕기는 번개 공격력 220%'} ] },
   ranger: { name:'레인저', spr:{m:'elf_m', f:'elf_f'}, main:'dex', dr:0.08, range:360, aspd:0.68,
-    desc:'엘프 명사수<br>치명타와 기동력', base:{str:3, dex:7, int:1, vit:4, luk:3},
+    desc:'바람을 읽는 명사수<br>치명타와 기동력', base:{str:3, dex:7, int:1, vit:4, luk:3},
     titles:['숲의 사냥꾼','그림자 사수','바람의 명궁','빛의 화살'],
     skills:[ {id:'multi',  em:'🎯', n:'부채꼴 사격', lv:1, mp:9, cd:3.5, d:'주변 적 7마리에게 화살 · 발당 공격력 120%'},
              {id:'pierce', em:'➶', n:'화살비', lv:4,  mp:18, cd:7, d:'대상 지역에 화살비 · 범위 공격력 260%'},
              {id:'dash',   em:'💨', n:'바람 걸음', lv:10, mp:15, cd:18, d:'6초간 이동 속도 +60%, 회피 +40%'} ] },
   assassin: { name:'암살자', spr:{m:'lizard_m', f:'lizard_f'}, hue:150, main:'dex', range:95, aspd:0.55, melee:true, critB:0.1, dr:0.15, dodgeB:0.08,
-    desc:'도마뱀족 그림자<br>치명타와 독', base:{str:3, dex:7, int:1, vit:4, luk:4}, titles:['그림자 견습생','밤의 칼날'] },
+    desc:'복면 쓴 그림자 도적<br>치명타와 독', base:{str:3, dex:7, int:1, vit:4, luk:4}, titles:['그림자 견습생','밤의 칼날'] },
   cleric: { name:'사제', spr:{m:'dwarf_m', f:'dwarf_f'}, hue:200, main:'int', range:110, aspd:0.82, melee:true, hpB:0.15, dr:0.15,
     desc:'드워프 성직자<br>치유와 신성한 망치', base:{str:4, dex:2, int:6, vit:7, luk:2}, titles:['견습 사제','빛의 사제'] },
   necro: { name:'네크로맨서', spr:{m:'necromancer', f:'necromancer'}, ps:4.6, main:'int', range:320, aspd:0.95, dr:0.1,
@@ -1180,8 +1192,8 @@ function calc(){
 }
 const MAX_LV = 100, PET_MAX = 100;
 const xpMul = lv => lv < 30 ? 1 : lv < 60 ? 1 + (lv - 30) * 0.03 : 1.9 + (lv - 60) * 0.1;   // 1130-25: Lv.30 이후 점점 느리게 (Lv.60 ×1.9 · Lv.99 ×5.8)
-// 1207 정식 출시 속도 (하루 켜두기 2시간 + 오프라인 8시간×2 기준): Lv.10 약 1.5시간 · Lv.30 2~3일 · Lv.60 3주 · Lv.100 3달 · 구간별 배율 (베타 측정 대비)
-const XP_K = [[1,10],[5,6],[10,19],[20,42],[30,47],[40,43],[50,39],[60,32],[70,15],[80,17],[90,20]], xpK = lv => { let k = 1; for (const [l, v] of XP_K) if (lv >= l) k = v; return k; };
+// 1207 정식 출시 속도 (하루 켜두기 2시간 + 오프라인 8시간×2 기준): Lv.5 약 7분 · Lv.10 약 1시간 · Lv.30 2~3일 · Lv.60 3주 · Lv.100 3달 · 구간별 배율 (베타 측정 대비)
+const XP_K = [[1,3],[5,6],[10,19],[20,42],[30,47],[40,43],[50,39],[60,32],[70,15],[80,17],[90,20]], xpK = lv => { let k = 1; for (const [l, v] of XP_K) if (lv >= l) k = v; return k; };
 const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv) * xpK(lv));
 
 // =================== 신수 ===================
@@ -1480,7 +1492,7 @@ function doFx(f, m, o, tg, tx, ty){
     setTimeout(() => { addFx({ k:'ring', x:cx0, y:cy0 - 20, r0:20, r1:260, life:0.5, c:'200,150,255' }); burst(cx0, cy0 - 20, 50, '#c8a0ff'); sfx('boom'); shake = 16; aoeAt(cx0, cy0, 260, m, o, 1.2); }, 900); }
   else if (a === 'summonX'){ for (const q of allies) if (q.kind === f.kind){ q.dead = true; } allies = allies.filter(q => !q.dead);
     for (let q = 0; q < f.n; q++){ const ang = q / f.n * Math.PI * 2, c = { ov:true, x:P.x + Math.cos(ang) * 50, y:P.y + Math.sin(ang) * 30 };
-      if (f.kind === 'shade'){ const C = CLASSES[P.cls]; c.k = C.spr[P.g || 'm']; c.hue = C.hue; c.s = C.ps || 4; }
+      if (f.kind === 'shade'){ const C = CLASSES[P.cls]; c.k = heroSpr(P); c.hue = C.hue; c.s = C.ps || 4; }
       if (!walk(c.x, c.y)){ c.x = P.x; c.y = P.y; } spawnAlly(f.kind, m, c); } }
   else if (a === 'hpcost'){ P.hp = Math.max(1, P.hp - ST.maxHp * f.p); num(P.x, P.y - 150, '-' + Math.round(ST.maxHp * f.p), '#ff5a5a'); }
 }
@@ -1885,7 +1897,7 @@ const hexA = (h, a) => 'rgba(' + hexRgb(h) + ',' + a + ')';
 const ICC = {};
 function itemIconCanvas(it){ const k = it.icon; return ICC[k] || (ICC[k] = ICV(k, 56, 56)); }
 function drawPlayer(){
-  const C = CLASSES[P.cls], base = C.spr[P.g || 'm'], fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
+  const C = CLASSES[P.cls], base = heroSpr(P), fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
   const face = P.face || 1, kx = (P.kick || 0) * face * 12;
   // 발밑 빛
   cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,190,100,.35)', 'rgba(255,190,100,0)'), P.x, P.y, 60, 22); cx.restore();
@@ -1996,7 +2008,7 @@ let newLoot = false, hudT = 0;
 function hud(dt){
   hudT -= dt; if (hudT > 0) return; hudT = 0.1;
   const C = CLASSES[P.cls];
-  const fc = $('faceC'), fg = fc.getContext('2d'), ff = ATL.f[C.spr[P.g || 'm'] + '_idle_anim_f0']; if (ff && fc.dataset.ok !== P.cls){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(C.spr[P.g || 'm'] + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = P.cls; }
+  const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = fsp; }
   $('lvB').textContent = P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv; $('nm').firstChild.textContent = P.nick; $('clsN').textContent = jobTitle();
   const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; $('xpB').querySelector('b').textContent = (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%';
   $('goldB').innerHTML = '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : '');
@@ -2286,16 +2298,13 @@ function openPet(){
 // =================== 메뉴 ===================
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
-const PATCH = { v:'1130-45', t:'「끝없는 도전」 업데이트', list:[
-  ['🗼', '무한의 탑', 'Lv.40 · 층마다 90초 · 5층마다 보석 · 주간 최고 층 순위'],
-  ['🌍', '월드 보스', 'Lv.50 · 모든 용사가 함께 깎는 주간 보스 · 기여 순위 보상'],
-  ['💎', '보석 · 소켓', '대장간 💎 탭 · 홈 뚫기 · 보석 박기 · 3개 합성'],
-  ['🏅', '시즌제', '8주 동안 균열 최고 단계로 등급 · 시즌 보상과 칭호'],
-  ['🐉', '신수 대개편', '보유 효과 · 도감 · 같은 종 흡수 돌파 · 자질 계승'],
-  ['📅', '출석부 · 보급 상자', '28일 출석 보상 · 보급 상자 · 강화권 제작(대장간 📜)'],
-  ['⬆', '강화 개편', '강화하면 모든 옵션도 단계마다 +4% · 반지·목걸이도 강화 효과'],
-  ['⚖', '밸런스', '시체 폭발 하향(연쇄 없음 · 100%) · 착용 개수만큼 전설 능력 변경권 지급 · 망자의 왕 상향 · 몬스터 강화'],
-  ['🖥', '화면 정리', '버튼은 ☰ 더보기로 · 왼쪽 아래 실시간 채팅 3줄'] ] };
+const PATCH = { v:'1207-01', t:'정식 시즌 1 시작', list:[
+  ['🌅', '새 출발', '베타 캐릭터는 보관하고 모두 Lv.1부터 · 랭킹도 새로 시작'],
+  ['🎖', '베타 테스터 보상', '☰ 더보기 → 🎟 쿠폰 · 칭호 「여명의 개척자」 · 전용 외형 · 새벽빛 이름표'],
+  ['🧙', '새 영웅 모습', '직업마다 새 도트 그림 · 전직하면 A/B 길마다 모습이 바뀌어요'],
+  ['⏳', '정식 성장 속도', '레벨이 천천히 오르는 대신 오래 즐길 수 있게 (만렙까지 약 3달)'],
+  ['🕯', '첫 사냥 다듬기', '지하묘지 1~3층 몬스터가 점점 많아지게 · 물약이 떨어지면 성채로 안전 귀환'],
+  ['🎟', '쿠폰', '베타 쿠폰은 모두 끝났어요 · 새 쿠폰은 이벤트로 나눠 드려요'] ] };
 function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">시험판 ' + PATCH.v + '</div></div>' +
   PATCH.list.map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div></div>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
   P.seenPatch = PATCH.v; save(); $('ptOk').onclick = closeModal; }
@@ -3093,7 +3102,7 @@ function cosIcon(id){ const c = COS[id];
 }
 // 장착한 외형 미리보기 그림
 const _drawNpcs = drawNpcs;
-drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.cosC').forEach(c => { const C = CLASSES[P.cls], k = C.spr[P.g || 'm'] + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, COS[c.dataset.cos].hue), 0, 0); }); };
+drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, COS[c.dataset.cos].hue), 0, 0); }); };
 const skinHue = () => P.cos && P.cos.skin ? COS[P.cos.skin].hue : CLASSES[P.cls].hue;
 // 날개 그림 (한쪽, 오른쪽 끝이 등에 붙음)
 const WGC = {};
@@ -3291,7 +3300,7 @@ function bossMinions(m, n){ const Z = ZONES[m.zi]; if (!Z) return; const pool = 
   burst(m.x, m.y - 60, 30, '#c8a0ff'); sfx('magic'); }
 function mirrorShades(n, lv){ const C = CLASSES[P.cls], gid = Math.random();
   for (let k = 0; k < n; k++){ const f = cellNear(P.x, P.y, 220, 420); if (!f) continue; const st = mobStats(lv, false); st.hp = st.max = st.hp * 7; st.atk = Math.round(st.atk * 1.5); st.xp *= 5; st.gold *= 4;
-    const mm = mkMob(st, { k:C.spr[P.g || 'm'], n:'그림자 ' + C.name, tall:true, hue:1270, ranged:!C.melee, res:{ fire:25, frost:25, shock:25, phys:25 } }, { elite:true, af:['fast'], gid, x:(f[0] + 0.5) * TS, y:(f[1] + 0.7) * TS, zi:MAP.zone ? ZONES.indexOf(MAP.zone) : 0 });
+    const mm = mkMob(st, { k:heroSpr(P), n:'그림자 ' + C.name, tall:true, hue:1270, ranged:!C.melee, res:{ fire:25, frost:25, shock:25, phys:25 } }, { elite:true, af:['fast'], gid, x:(f[0] + 0.5) * TS, y:(f[1] + 0.7) * TS, zi:MAP.zone ? ZONES.indexOf(MAP.zone) : 0 });
     mm.n = '그림자 ' + C.name; mm.shade = true; mm.st = 'chase'; mm.aggro = true; mobs.push(mm); burst(mm.x, mm.y - 40, 24, '#b0d8ff'); } }
 function beams(m, n){ for (let k = 0; k < n; k++){ const tx = P.x + rnd(-170, 170), ty = P.y + rnd(-130, 130); if (!walk(tx, ty)) continue;
   addFx({ k:'warn', x:tx, y:ty, r:100, life:1.0 + k * 0.12, cb:() => { if (!P.dead && Math.hypot(P.x - tx, P.y - ty) < 100) playerHurt(m.atk * 1.3, m.lv, 'shock'); addFx({ k:'beam', x:tx, y:ty, life:0.45 }); burst(tx, ty - 20, 16, '#e0c8ff'); } }); } sfx('magic'); }
