@@ -367,7 +367,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1207-04 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1207-05 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2875,7 +2875,7 @@ async function fbToken(){
 // =================== 구글 로그인 (1207) ===================
 // 웹: Google Identity Services 토큰 · 앱: capgo SocialLogin(네이티브) → Firebase signInWithIdp
 // 어떤 캐릭터(계정 코드)인지는 Firebase 사용자 displayName 'acc:코드'에 기록 → 저장 장소(컬렉션)는 그대로
-const G_WEB_CLIENT = '';   // Firebase 구글 로그인을 켜면 생기는 웹 클라이언트 ID
+const G_WEB_CLIENT = '903404904513-s0gmiocbba7sccemtrivo7ui8hj3nqpp.apps.googleusercontent.com';   // Firebase 구글 로그인 웹 클라이언트 ID (공개용 값)
 const isApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 function gisLoad(){ if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve(); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('gis')); document.head.appendChild(s); }); }
