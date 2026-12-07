@@ -2834,7 +2834,7 @@ setInterval(() => { try { featTick(); } catch(e){} }, 2500);
 
 // =================== 방치 보상 (자리 비운 동안) ===================
 // 실제 사냥 속도 기록: 사냥터(보통·악몽·지옥)에서 30초마다 분당 처치 수를 재서 평균 냄 → 오프라인 보상의 기준 (1202)
-const OFF_K = 1;   // 오프라인도 켜 두고 사냥할 때와 같은 속도 (1202 그니님 요청으로 50%→100%)
+const OFF_K = 2/3, OFF_AD = 0.5;   // 오프라인은 켜 둔 속도의 2/3 · 광고를 보면 골드·경험치 +50% 더 → 켜 둔 것과 같아짐 (1208 그니님 요청)
 let kRateK = null;
 setInterval(() => { if (typeof P === 'undefined' || !P) return; const k = P.kills || 0, hunting = MAP && MAP.zone && !MAP.rift && !MAP.wb && !MAP.town && !resting && !document.hidden && P.where === P.lastHunt;
   if (hunting && kRateK != null){ const r = (k - kRateK) * 2, key = P.lastHunt + ':' + (MAP.nm || 0); if (P.kRateKey !== key){ P.kRateKey = key; P.kRate = r; } else P.kRate = P.kRate == null ? r : P.kRate * 0.8 + r * 0.2; } kRateK = k; }, 30000);
@@ -2861,8 +2861,8 @@ function offline(base){
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
-      adBtn('offAd', '광고 보고 골드·경험치 한 번 더') + '<button class="btn gold big" id="offOk">좋아요!</button>');
-    $('offOk').onclick = () => { closeModal(); save(true); cloudSave(true); }; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { P.gold += gold; gainXp(xp); toast('📺 골드 ' + fmt(gold) + ' · 경험치 ' + fmt(xp) + ' 한 번 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
+      adBtn('offAd', '광고 보고 골드·경험치 +50% (켜 둔 만큼)') + '<button class="btn gold big" id="offOk">좋아요!</button>');
+    $('offOk').onclick = () => { closeModal(); save(true); cloudSave(true); }; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { const ag = Math.round(gold * OFF_AD), ax = Math.round(xp * OFF_AD); P.gold += ag; gainXp(ax); toast('📺 골드 +' + fmt(ag) + ' · 경험치 +' + fmt(ax) + ' 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
   }, 900);
   return true;
 }
@@ -3186,16 +3186,51 @@ function cosIcon(id){ const c = COS[id];
 const _drawNpcs = drawNpcs;
 drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, COS[c.dataset.cos].hue), 0, 0); }); };
 const skinHue = () => P.cos && P.cos.skin ? COS[P.cos.skin].hue : CLASSES[P.cls].hue;
-// 날개 그림 (한쪽, 오른쪽 끝이 등에 붙음)
+// 날개 그림 (한쪽 · 도트 · 오른쪽 끝이 등에 붙음 · 영웅 그림과 같은 픽셀 크기로)
+const WG_PX = {
+  wg_angel:{ c:{ '#':'#6a7fa8', w:'#ffffff', b:'#cfe0ff' }, m:[
+    '..........###.',
+    '.......###www#',
+    '.....##wwwwww#',
+    '...##wwwwwwww#',
+    '..#wwwwwwwwww#',
+    '.#wwwwwwwwwb#.',
+    '#wwwwwwwwwb#..',
+    '#bwwbwwwwb#...',
+    '.#bwbwbwb#....',
+    '..#b#b#b#.....',
+    '...#.#.#......' ] },
+  wg_demon:{ c:{ '#':'#2a0838', p:'#6a1a86', q:'#8e3aae' }, m:[
+    '#.............',
+    '##.........##.',
+    '#p#......##qq#',
+    '#qp#...##qqqq#',
+    '#qqp#.#pqqqqq#',
+    '#qqqp#pqqqqq#.',
+    '#qqqqpqqqqqq#.',
+    '.#qq#qqq#qq#..',
+    '..#..#q#..#...',
+    '......#.......' ] },
+  wg_fairy:{ c:{ '#':'rgba(255,255,255,.9)', c:'rgba(150,240,255,.55)', v:'rgba(210,170,255,.55)', s:'rgba(255,255,255,.75)' }, m:[
+    '...#####......',
+    '..#ccscc##....',
+    '.#cccscccc#...',
+    '.#ccccsccc##..',
+    '..#cccccccc#..',
+    '...##cccccc##.',
+    '.....####cc#..',
+    '....#vvvv##...',
+    '...#vvsvv#....',
+    '...#vvvv#.....',
+    '....####......' ] } };
 const WGC = {};
-function wingC(id){ if (WGC[id]) return WGC[id]; const c = document.createElement('canvas'); c.width = 40; c.height = 32; const g = c.getContext('2d');
-  if (id === 'wg_angel') for (let i = 0; i < 6; i++){ g.fillStyle = i % 2 ? '#ffffff' : '#dfe8ff'; g.beginPath(); g.ellipse(24 - i * 3.2, 12 + i * 2, 15 - i * 1.4, 3.6, -0.45 + i * 0.16, 0, Math.PI * 2); g.fill(); }
-  else if (id === 'wg_demon'){ g.fillStyle = 'rgba(70,10,80,.95)'; g.beginPath(); g.moveTo(39, 12); g.lineTo(4, 1); g.lineTo(8, 12); g.lineTo(2, 16); g.lineTo(10, 22); g.lineTo(6, 28); g.lineTo(39, 18); g.closePath(); g.fill(); g.strokeStyle = '#a04ac0'; g.lineWidth = 1.6; [[4, 1], [2, 16], [6, 28]].forEach(q => { g.beginPath(); g.moveTo(39, 14); g.lineTo(q[0], q[1]); g.stroke(); }); }
-  else { g.globalAlpha = 0.7; g.fillStyle = '#9af0ff'; g.beginPath(); g.ellipse(24, 10, 15, 7, -0.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#d0a8ff'; g.beginPath(); g.ellipse(25, 22, 11, 5, 0.45, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.stroke(); }
+function wingC(id){ if (WGC[id]) return WGC[id]; const W = WG_PX[id], c = document.createElement('canvas'); c.width = 14; c.height = W.m.length; const g = c.getContext('2d');
+  W.m.forEach((row, y) => [...row].forEach((ch, x) => { if (W.c[ch]){ g.fillStyle = W.c[ch]; g.fillRect(x, y, 1, 1); } }));
   return WGC[id] = c; }
 function drawCosBack(){ const cs = P.cos || {};
   if (cs.aura){ const A = COS[cs.aura]; cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y, 80 + Math.sin(T * 4) * 6, 28); glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y - 60, 60, 80); cx.restore(); }
-  if (cs.wing){ const w = wingC(cs.wing), sc = 2.6, fl = 1 + Math.sin(T * (P.run ? 12 : 5)) * 0.12, y0 = P.y - 78; cx.save(); cx.translate(P.x, y0); cx.scale(1, fl); cx.drawImage(w, -40 * sc + 6, -14 * sc, 40 * sc, 32 * sc); cx.scale(-1, 1); cx.drawImage(w, -40 * sc + 6, -14 * sc, 40 * sc, 32 * sc); cx.restore(); }
+  if (cs.wing){ const w = wingC(cs.wing), sc = 3.6, ww = 14 * sc, wh = w.height * sc, fl = Math.sin(T * (P.run ? 12 : 4.5)) * 0.14, y0 = P.y - 50; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(P.x, y0);
+    for (const sd of [-1, 1]){ cx.save(); cx.scale(sd, 1); cx.translate(-4, 0); cx.rotate(fl); cx.drawImage(w, -ww, -wh * 0.38, ww, wh); cx.restore(); } cx.restore(); }
 }
 function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){ P.reapT -= dt; if (P.reapT <= 0) P.reap = 0; }
   if (mythOn('wrath')){ P.wrT = (P.wrT ?? 3) - dt; if (P.wrT <= 0){ const ts = mobs.filter(m => !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 520).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 5);
