@@ -1,0 +1,14 @@
+{
+  "appId": "com.lumiereonline.game",
+  "appName": "루미에르",
+  "webDir": "www",
+  "server": {
+    "url": "https://hapsung-yongsadan.github.io/lumiere/",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0b0a10",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
