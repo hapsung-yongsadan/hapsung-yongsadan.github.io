@@ -389,8 +389,8 @@ function loadAssets(){
 }
 // 1207 새 영웅 도트 (assets/heroes · 16×28 가로 9칸: 가만히 4 · 달리기 4 · 맞음 1): 시트 아래에 붙여 hero_<id> 프레임으로 등록 → 색·번쩍임·초상화 그대로 동작
 // 직업마다 기본 모습 → 전직 A/B 모습 (강령술사는 지금 그림 유지)
-const HERO = { knight:{ b:'jeonsa', A:'yulmu', B:'sagwa' }, wizard:{ b:'gomeo', A:'ekong', B:'jenwi' }, ranger:{ b:'ttong', A:'gatmeo', B:'jendo' },
-               assassin:{ b:'cheong', A:'danbaek', B:'pyeon' }, cleric:{ b:'yeonru', A:'dolgi', B:'allang' } };
+const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:{ b:'pyromancer', A:'frostwitch', B:'archmage' }, ranger:{ b:'windarcher', A:'starshot', B:'hunter' },
+               assassin:{ b:'rogue', A:'nightcrow', B:'bladedancer' }, cleric:{ b:'shieldman', A:'paladin', B:'saint' } };
 function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
   return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png'; }))).then(list => {
     list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144); c.height = H + list.length * 28;
