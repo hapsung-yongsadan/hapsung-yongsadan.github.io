@@ -354,7 +354,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1130-73 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1207-01 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -377,7 +377,9 @@ const fmt = n => { n = Math.floor(n); return n >= 1e8 ? (n/1e8).toFixed(1).repla
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
-const SAVE_KEY = 'lumi_save_v2';
+const SAVE_KEY = 'lumi_save_s1';
+// 1207 정식 시즌 시작: 베타 저장(lumi_save_v2 · lumi_acc · 서버 옛 계정 코드)은 지우지 않고 보관만 · 새 시즌 저장에는 ssn:1 표시 · 옛 저장은 불러오지 않고 테스터 보상 확인에만 씀
+const SEASON = 1, SEASON_T = Date.UTC(2026, 11, 7, 9, 0), OLD_SAVE_KEY = 'lumi_save_v2', OLD_ACC_KEY = 'lumi_acc', ACC_KEY = 'lumi_acc_s1';
 
 // =================== 그림 (도트 아틀라스) ===================
 let ATL = null, IMD = null, IMI = null;
@@ -1178,7 +1180,9 @@ function calc(){
 }
 const MAX_LV = 100, PET_MAX = 100;
 const xpMul = lv => lv < 30 ? 1 : lv < 60 ? 1 + (lv - 30) * 0.03 : 1.9 + (lv - 60) * 0.1;   // 1130-25: Lv.30 이후 점점 느리게 (Lv.60 ×1.9 · Lv.99 ×5.8)
-const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv));   // 예전보다 4~9배 느리게 (Lv.30까지 자동사냥 약 4~5시간 + 방치)
+// 1207 정식 출시 속도 (하루 켜두기 2시간 + 오프라인 8시간×2 기준): Lv.10 약 1.5시간 · Lv.30 2~3일 · Lv.60 3주 · Lv.100 3달 · 구간별 배율 (베타 측정 대비)
+const XP_K = [[1,10],[5,6],[10,19],[20,42],[30,47],[40,43],[50,39],[60,32],[70,15],[80,17],[90,20]], xpK = lv => { let k = 1; for (const [l, v] of XP_K) if (lv >= l) k = v; return k; };
+const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv) * xpK(lv));
 
 // =================== 신수 ===================
 const petXpNeed = lv => Math.round((40 * Math.pow(lv, 1.6) + 30) * (lv < 30 ? 1 : 1 + (lv - 30) * 0.12));   // 1130-25: 진화 끝난 뒤(Lv.30~)는 점점 느리게 (Lv.60 ×4.6 · Lv.99 ×9.3)
@@ -1901,6 +1905,7 @@ function drawPlayer(){
   spr(fr, P.x + kx, P.y, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: P.dead ? 0.5 : 1, hue:skinHue() });
   if (face >= 0) drawW();
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
+  if (P.beta) label('「여명의 개척자」', P.x, P.y + 46, '#ffc890', 14);
 }
 function drawPet(){
   const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, Math.floor(T*3) % 2)), aw = pt.lv >= 60, s = st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0);
@@ -2819,10 +2824,11 @@ function endRest(){ if (!resting) return; resting = false; clearInterval(restIv)
 
 // =================== 저장 ===================
 // 저장: 본 저장 + 1분마다 예비 저장(bak) + 새 캐릭터를 만들기 직전의 캐릭터(prev). 본 저장이 깨져도 예비에서 되살려요
-const BAK_KEY = 'lumi_save_bak', PREV_KEY = 'lumi_save_prev'; let bakT = 0;
+const BAK_KEY = 'lumi_save_bak_s1', PREV_KEY = 'lumi_save_prev_s1'; let bakT = 0;
 function saveStr(){ P.ts = Date.now(); const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return JSON.stringify(o); }
 function save(bak){ if (!P) return; let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
-const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 ? o : null;
+const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 && o.ssn === SEASON ? o : null;
+const okOld = o => o && o.cls && o.nick && o.lv >= 1 && !o.ssn ? o : null;   // 베타 시즌 저장
 const parseSave = k => { try { const s = lsGet(k); return s ? okSave(JSON.parse(s)) : null; } catch(e){ return null; } };
 function load(){ return parseSave(SAVE_KEY) || parseSave(BAK_KEY); }
 addEventListener('visibilitychange', () => { if (document.hidden){ save(true); cloudSave(true); } else if (P && !$('title').classList.contains('hide')) {} });
@@ -2844,8 +2850,8 @@ async function fbToken(){
 }
 async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + '?key=' + FB_KEY, opt); }
 const ACC_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const accHas = () => !!lsGet('lumi_acc');
-function accId(){ let a = lsGet('lumi_acc'); if (!a){ a = ''; const r = crypto.getRandomValues(new Uint8Array(10)); for (const x of r) a += ACC_ABC[x % 32]; lsSet('lumi_acc', a); } return a; }
+const accHas = () => !!lsGet(ACC_KEY);
+function accId(){ let a = lsGet(ACC_KEY); if (!a){ a = ''; const r = crypto.getRandomValues(new Uint8Array(10)); for (const x of r) a += ACC_ABC[x % 32]; lsSet(ACC_KEY, a); } return a; }
 const accFmt = a => a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8);
 const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
@@ -2859,7 +2865,7 @@ async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await 
 // 계정 코드로 다른 기기의 캐릭터 가져오기
 async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
   toast('☁ 서버에서 찾는 중…'); const o = await cloudLoad(a); if (!o){ toast('그 계정 코드로 저장된 캐릭터가 없어요'); return; }
-  if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet('lumi_acc', a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
+  if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
 
 // =================== 랭킹 · 채팅 (루미에르 전용 Firebase: rank / chat) ===================
 const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠을 걷는 자','🕯 성채의 수호자'], v:r => 'Lv.' + r.lv + (r.par ? ' ✦' + r.par : '') },
@@ -2874,7 +2880,7 @@ function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b
 async function pushRank(force){
   if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
     if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
 }
@@ -2884,12 +2890,12 @@ async function runQ(q){ const t = await fbToken(); const r = await fetch(FB_DOC 
 // 1202 랭킹 중복 정리: 기기를 바꾸거나 계정 코드로 옮기면 서버 아이디(uid)가 새로 생겨 같은 닉네임이 두 줄로 남음 → 닉네임마다 가장 최근(ts) 기록만 남김
 // 1202 안 하는 사람 숨김(서버 기록은 그대로, 다시 하면 자동으로 다시 보임): Lv.10 미만으로 3일 이상 접속 없음 · 또는 30일 이상 접속 없음
 const rankAlive = r => { const age = Date.now() - (r.ts || 0); return !(((r.lv || 0) < 10 && age > 3 * 864e5) || age > 30 * 864e5); };
-function rankDedupe(list){ const best = {}; list = list.filter(rankAlive); for (const r of list){ const k = (r.nick || '').trim(); if (!k) continue; if (!best[k] || (r.ts || 0) > (best[k].ts || 0)) best[k] = r; } return list.filter(r => best[(r.nick || '').trim()] === r); }
+function rankDedupe(list){ const best = {}; list = list.filter(r => +r.ssn === SEASON && rankAlive(r)); for (const r of list){ const k = (r.nick || '').trim(); if (!k) continue; if (!best[k] || (r.ts || 0) > (best[k].ts || 0)) best[k] = r; } return list.filter(r => best[(r.nick || '').trim()] === r); }
 async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.at < 180000) return c.list;
-  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:80 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
+  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:250 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
 let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
-async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse(); }
+async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse().filter(r => (+r.ts || 0) >= SEASON_T); }
     else { const l = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN', value:{ integerValue:String(chatLast) } } }, orderBy:[{ field:{ fieldPath:'ts' }, direction:'ASCENDING' }], limit:30 }); chatRows = chatRows.concat(l).slice(-80); }
     if (chatRows.length) chatLast = chatRows[chatRows.length - 1].ts; chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; } }
 let chatTab = 'chat';
@@ -3002,6 +3008,8 @@ const COS = {
   au_holy:{ t:'aura', n:'성광 오라', d:'성스러운 빛이 감싸요', c:['rgba(255,230,140,.65)','#fff2b0'], p:600 }, au_abyss:{ t:'aura', n:'심연 오라', d:'보랏빛 어둠이 일렁여요', c:['rgba(150,50,255,.55)','#c070ff'], p:600 },
   wg_angel:{ t:'wing', n:'천사의 날개', d:'하얀 깃털 날개', p:800 }, wg_demon:{ t:'wing', n:'악마의 날개', d:'박쥐 같은 검은 날개', p:800 }, wg_fairy:{ t:'wing', n:'요정 날개', d:'반짝이는 투명 날개', p:600 },
   nm_gold:{ t:'name', n:'황금 이름표', d:'이름이 황금빛으로', col:'#ffd060', p:200 }, nm_fire:{ t:'name', n:'불꽃 이름표', d:'이름이 불꽃색으로', col:'#ff7a3a', p:300 }, nm_rainbow:{ t:'name', n:'무지개 이름표', d:'이름이 무지갯빛으로 흘러요', rainbow:true, p:400 },
+  // 베타 테스터 전용 (상점에서 팔지 않음 · 쿠폰 창 「베타 테스터 보상」으로만 받음)
+  sk_dawn:{ t:'skin', n:'여명의 개척자', d:'베타 테스터 전용 · 새벽빛으로 물든 몸', hue:1022, p:0, beta:true }, nm_dawn:{ t:'name', n:'여명의 이름표', d:'베타 테스터 전용 · 새벽빛으로 일렁이는 이름', col:'#ffc890', p:0, beta:true, dawn:true },
 };
 const COS_T = { skin:'외형', aura:'오라', wing:'날개', name:'이름표' };
 const COIN_PETS = { golden:{ p:2500, d:'황금빛 용 · 전설 자질로 태어나요' }, phoenix:{ p:3000, d:'성스러운 불사조 · 전설 자질 · 머리 위 빛의 고리' }, chimera:{ p:3500, d:'날개 달린 심연의 짐승 · 전설 자질' } };
@@ -3049,7 +3057,7 @@ function openCoinShop(){
   let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰으로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
   h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button></div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
-      for (const [id, c] of Object.entries(COS)) if (c.t === t){ const own = P.owned.includes(id), on = P.cos[t] === id;
+      for (const [id, c] of Object.entries(COS)) if (c.t === t && (!c.beta || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
   else if (coinTab === 'pet'){ h += '<div class="row"' + (P.magnet ? ' style="border-color:#8ad8ff"' : '') + '><div class="ic">🧲</div><div class="tx">자석 신수 (영구)<small>부화한 신수가 주변 골드·장비·물약을 내게 끌어와요 · 모든 신수에 적용 · 켜고 끌 수 있어요</small></div>' + (P.magnet ? '<button class="btn' + (P.magOn === false ? ' gold' : '') + '" data-mg="1">' + (P.magOn === false ? '켜기' : '끄기') + '</button>' : '<button class="btn gold" data-mgb="1"' + ((P.coin || 0) >= 1200 ? '' : ' disabled') + '>💠1,200</button>') + '</div>';
     for (const [sp, c] of Object.entries(COIN_PETS)){ const own = P.pets.some(q => q.sp === sp);
@@ -3104,12 +3112,12 @@ function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){
   if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8 * mm('storm'), { el:'phys' }); sfx('swing'); } } }
 }
 function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.c[1], r:rnd(2, 4) }); }
-function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360) + ',90%,70%)' : c.col; }
+function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360) + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round(22 + 14 * Math.sin(T * 1.6)) + ',100%,' + Math.round(74 + 6 * Math.sin(T * 2.3)) + '%)' : c.col; }
 
 // =================== 쿠폰 ===================
-const COUPON_L = { 'bb6809a79091cfedd73504f6d2340774bfa450f478704a8f9d84997bd0290889':10000, 'f12cdd477be24a3c6239145617ea4d403563d4dedb0f74c4d6aed89e190dc69e':3000, '810540769db33ab2fa48e3a8e713fd976b2c41b8fe8784039c21e139ff8dd492':3000, '363882f2dda46a010fc5d88cbb9e7281a800bc62e454e01932b5b4bb6fc0cdad':3000, '42d05c4e12be64988c0c06f49104d80b8c979f02ab6c496212ee04728f43edc5':3000, 'b0c5f1bbb8b26b54ceabb5bbacdde2d55fef744013ac1412713ccc226ce2e9c9':500, '7fd63637edf2f3d526974482ab6b9418170dd65bbd28e43ce15fd011527e1fbf':300, 'afd3badb96e02e0e7bf77f63f4ce85607115bbd62c7a6cfb0bff843dbdc870e5':300, '6e294594aa3a32211ddaf4e15eb11197f21d485801cdf7da844ca30867588152':300, 'f3462aa90b80acae366639d81c9f78dfbf20f19a67b00aab94f0d6ea8a7db613':500, '44ba1532348b56fa82cce9833781d0f39917b17683c259d64cb64cd3b670d06f':1000, '7fcd38d2c84e561682fc6b4fbc69e7eb66653477568f7771ad21082d3e2d7525':2000 , 'e3de7c45c629dd9ff0c4bac202213f1502ca36cd9c2e85c58aca0bfd7c0fc830':3000, '8eeff966e3447a0d36ecf05a829b4367540583cc2132c7a3225695f726ffe553':3000, '4689af5e141817f50039a7bc242e9d1f4ebcedfa84084192589c0be3c204622e':3000, '84ca7be6e56185c14d996b151ff08d6c540f3b03311e7abcda844ca4df31efcd':3000, 'af79545f78208141e71e37cbbde6f7ba301c30c214d9454867db074d91c4e035':3000, '77ac8cfe918c32b9534d2d9cb89da17bcffac45aa40bc40756b862f62a04dba5':3000, '76022e73297f23d12128eb43b74d16476c99ed8a0bb637d19be8a24186723919':3000, 'f8bedba54d5389d781c07c7b34f7ff5b98f264c5f03d3b77a3c32c79e1581f58':3000, 'f935b1981a3f9741d761b19159cb753c6c1e6b38d3405e7588ff748f2b35141d':3000, 'e1f07643eed9d4fe5a9793840d35bff08173c7d3f8d36be52389bdc418941ebc':3000 , 'e0e91f121708a180c6032cf95c4e873711814ab75e8c8609505cf8f14436873e':100000, '1f342fcb7d979d41694b74d937f1659af41e805a8db72e647b2a72d3c4260eb9':5000, 'fe45400b2868c7c33d5a4406f969d4fa0c70ee6535a4122f5689e909e3011d41':5000, '92d75f8c8a91e3fdacb254efdfcc6fc9ac8c61f0b293a34d80911356d92f4adb':5000 };
+const COUPON_L = {};   // 1207 정식 시즌: 베타 쿠폰 모두 삭제 · 새 쿠폰은 sha256 값만 넣기
 // 개인 선물 쿠폰: 정해진 이름의 캐릭터만 한 번 쓸 수 있어요 (코인 + 내 길 세트 4부위 + 나머지 부위 신화, 모두 감정된 상태 · 내 레벨에 맞춰)
-const COUPON_G = { 'ce534e46735f1212121b71731610ba01f55d71bf36e23d4b27da2b8086ca3bf1':{ nick:'젠삭허접', coin:0, gear:'blood3' }, '496e033956747d6d0236a291220d2c2fb14e10366ea0824cf59bff036d213e36':{ nick:'젠삭허접', coin:10000 }, '45f1bdb194f04a54af501d882e45e03e4884ed83212231f7931545fa602cd547':{ nick:'젠삭허접', coin:0, gear:'lvup' }, 'f442f39176422c03b5f0a57bd1fadd3ca202b2555bd2773a745596cc814440f7':{ nick:'젠삭허접', coin:0, gear:'pet' }, '82bad1db9e24c097534583c338af35902e9f3c8139a543cbbce99d279b0068ea':{ nick:'젠삭허접', coin:0, gear:'beast' } };
+const COUPON_G = {};
 function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('이 쿠폰은 「' + g.nick + '」 님 전용이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
   if (g.gear === 'blood3') return giftBlood3(h, g);
   if (g.gear === 'lvup') return giftLvUp(h);
@@ -3150,11 +3158,28 @@ function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3�
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function openCoupon(){
-  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button>');
+  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button>' + betaRow());
+  betaBind();
   $('cpGo').onclick = async () => { const v = $('cpIn').value.trim().replace(/\s/g, ''); if (!v) return; let h = ''; try { h = await sha256(v); } catch(e){ toast('이 기기에서는 쿠폰을 쓸 수 없어요'); return; }
     P.usedC = P.usedC || []; if (COUPON_G[h]){ giftCoupon(h); return; } const c = COUPON_L[h]; if (!c){ toast('없는 쿠폰이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
     P.usedC.push(h); P.coin = (P.coin || 0) + c; save(); closeModal(); banner('🎟 쿠폰 사용', '💠 희망코인 +' + fmt(c)); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); };
 }
+
+// =================== 베타 테스터 보상 (칭호 「여명의 개척자」 · 여명의 개척자 외형 · 여명의 이름표) ===================
+function betaRow(){ if (P.beta) return '<div class="sec" style="margin-top:3cqw">🌅 베타 테스터</div><div class="note">「' + esc(P.beta.nick) + '」 Lv.' + P.beta.lv + ' 기록으로 받았어요 · 고마워요!</div>';
+  return '<div class="sec" style="margin-top:3cqw">🌅 베타 테스터 보상</div><div class="note">베타 때 플레이했다면 칭호 「여명의 개척자」와 전용 코스튬(외형·이름표)을 받을 수 있어요. 같은 기기면 바로, 다른 기기면 베타 때 계정 코드를 넣어 주세요.</div><input id="btIn" maxlength="14" placeholder="베타 계정 코드 (같은 기기면 비워 두기)" style="width:100%;font:inherit;font-size:4cqw;padding:2.2cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="btGo">🌅 테스터 보상 받기</button>'; }
+function betaBind(){ if (!$('btGo')) return; $('btGo').onclick = async () => { const code = accClean($('btIn').value || ''); let old = null;
+    if (!code){ try { old = okOld(JSON.parse(lsGet(OLD_SAVE_KEY) || 'null')); } catch(e){} if (!old){ toast('이 기기에는 베타 기록이 없어요 · 베타 계정 코드를 넣어 주세요'); sfx('fail'); return; } }
+    else { if (code.length !== 10){ toast('계정 코드는 10글자예요'); return; } toast('☁ 베타 기록을 찾는 중…');
+      try { const r = await fbReq('/saves/' + code); if (!r.ok) throw 0; const d = await r.json(), f = d.fields || {};
+        old = f.data ? okOld(JSON.parse(f.data.stringValue)) : null; const by = f.betaBy && f.betaBy.stringValue;
+        if (old && by && by !== accId()){ toast('이 베타 기록은 이미 다른 캐릭터가 받았어요'); sfx('fail'); return; }
+        if (old && !by){ const t = await fbToken(); fetch(FB_DOC + '/saves/' + code + '?key=' + FB_KEY + '&updateMask.fieldPaths=betaBy', { method:'PATCH', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ fields:{ betaBy:{ stringValue:accId() } } }) }).catch(() => {}); }
+      } catch(e){ old = null; }
+      if (!old){ toast('그 코드로 된 베타 기록이 없어요'); sfx('fail'); return; } }
+    betaGive(old); }; }
+function betaGive(old){ P.beta = { nick:old.nick, lv:old.lv, cls:old.cls }; for (const id of ['sk_dawn','nm_dawn']) if (!P.owned.includes(id)) P.owned.push(id); P.cos.skin = 'sk_dawn'; P.cos.name = 'nm_dawn';
+  save(); closeModal(); banner('🌅 여명의 개척자', '칭호와 전용 코스튬을 받았어요'); sfx('drop4'); flashScreen('rgba(255,190,130,.45)'); }
 
 // =================== AI 동료 (용병) ===================
 const MERCS = {
@@ -3321,7 +3346,7 @@ function weekRoll(){ const w = weekNo(), s = seasonNo();
   const b = P.wb || (P.wb = { w, dmg:0, best:0 }); if (b.w !== w){ b.prev = { w:b.w, dmg:b.dmg }; b.w = w; b.dmg = 0; }
   const z = P.season || (P.season = { s, rift:0 }); if (z.s !== s){ z.prev = { s:z.s, rift:z.rift }; z.s = s; z.rift = 0; } }
 async function rankBy(f, ttl){ rankCache['_' + f] = rankCache['_' + f] || {}; const c = rankCache['_' + f]; if (c.list && Date.now() - c.at < (ttl || 60000)) return c.list;
-  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:f }, direction:'DESCENDING' }], limit:80 })); c.list = list; c.at = Date.now(); return list; }
+  const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:f }, direction:'DESCENDING' }], limit:250 })); c.list = list; c.at = Date.now(); return list; }
 const rankRow = (i, r, v, me) => '<div class="row"' + (me ? ' style="border-color:#c8963a"' : '') + '><div class="ic" style="font-size:4cqw">' + (i < 3 ? ['🥇','🥈','🥉'][i] : i + 1) + '</div><div class="tx">' + esc(r.nick || '?') + '<small>' + (r.title || '') + ' · Lv.' + (r.lv || 0) + '</small></div><b style="font-weight:400;color:#ffd88a">' + v + '</b></div>';
 
 // =================== 무한의 탑 ===================
@@ -3523,7 +3548,7 @@ ach('set4', '세트 완성', '세트 장비 4부위를 모두 착용', () => ST 
 
 function newPlayer(cls, g, nick){
   const C = CLASSES[cls], w = mkItem('weapon', cls, 1, 0, { known:true }), a = mkItem('armor', cls, 1, 0, { known:true });
-  return { v:2, nick, cls, g, lv:1, xp:0, gold:120, pts:0, st:{ ...C.base }, hp:9999, mp:9999, eq:{ weapon:w, armor:a }, bag:[], pots:{ hp:5, mp:3 }, scrolls:1, food:0, mat:{ dust:0, crys:0, ess:0 },
+  return { v:2, ssn:SEASON, nick, cls, g, lv:1, xp:0, gold:120, pts:0, st:{ ...C.base }, hp:9999, mp:9999, eq:{ weapon:w, armor:a }, bag:[], pots:{ hp:5, mp:3 }, scrolls:1, food:0, mat:{ dust:0, crys:0, ess:0 },
     q:{ i:0, c:0, done:false, acc:false }, qv:2, sp:0, skl:{}, deck:[], job:null, cd:[0,0,0,0], buff:{}, where:'town', lastHunt:null, ts:Date.now() };
 }
 
