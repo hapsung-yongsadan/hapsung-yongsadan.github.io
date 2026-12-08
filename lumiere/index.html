@@ -239,6 +239,13 @@
   #bless .bc.new i{color:#7aff9a}
   #bless .cnt{margin-top:4cqw;font-size:3cqw;color:#9a88b8}
   @keyframes bcIn{from{transform:translateY(30px) scale(.8);opacity:0}}
+  .cmp2{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;align-items:start}
+  .cmp2 .tip{margin-top:0;padding:1.8cqw 1.4cqw}
+  .cmp2 .tip .tn{font-size:3.3cqw} .cmp2 .tip .tt{font-size:2.3cqw;margin:.4cqw 0 1cqw} .cmp2 .tip .tb{font-size:2.8cqw}
+  .cmp2 .tip .ta,.cmp2 .tip .tl{font-size:2.5cqw;line-height:1.45} .cmp2 .tip .tu{font-size:2.6cqw} .cmp2 .tip .note{font-size:2.3cqw}
+  .cmpH{font-size:2.8cqw;text-align:center;color:#a8916a;margin-bottom:.8cqw}
+  .cmpV{text-align:center;font-size:3.4cqw;margin-bottom:1.4cqw}
+  .card.gone{opacity:.3;filter:grayscale(1)}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;perspective:800px;margin:2cqw 0}
   .card{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
   .card.open{transform:rotateY(180deg)}
@@ -2151,6 +2158,17 @@ $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack()
 $('mSoc').onclick = () => openSocial();
 
 // 아이템 설명 (디아블로식)
+// 1208 장비 비교: 왼쪽 착용 중 · 오른쪽 새 장비 (오른쪽에 ▲▼ 차이)
+function cmpHTML(it){ const cur = P.eq[it.slot]; if (it.unid || !cur || cur === it) return tipHTML(it, it.unid ? undefined : cur || null);
+  const other = it.slot === 'weapon' && it.cls !== P.cls, d = itemScore(it) - itemScore(cur);
+  const v = other ? '<span class="dn">⚠ ' + CLASSES[it.cls].name + ' 전용이라 착용할 수 없어요</span>' : d > 0 ? '<span class="up">▲ 새 장비가 더 좋아요 (점수 +' + d + ')</span>' : d < 0 ? '<span class="dn">▼ 지금 착용한 게 더 좋아요 (점수 ' + d + ')</span>' : '비슷해요';
+  return '<div class="cmpV">' + v + '</div><div class="cmp2"><div><div class="cmpH">⬅ 착용 중</div>' + tipHTML(cur) + '</div><div><div class="cmpH" style="color:#ffd060">새 장비 ➡</div>' + tipHTML(it, cur) + '</div></div>'; }
+// 나쁜 장비: 감정됨 · 안 잠금 · 일반~희귀 · 전설/세트 아님 · (다른 직업 무기거나 착용 중인 것보다 점수 낮음)
+const isJunk = x => !x.unid && !x.lock && !x.leg && !x.set && x.rar <= 2 && ((x.slot === 'weapon' && x.cls !== P.cls) || (P.eq[x.slot] && itemScore(x) < itemScore(P.eq[x.slot])));
+function salvList(list){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {}, ids = new Set(list.map(x => x.id)); let n = 0;
+  P.bag = P.bag.filter(x => { if (!ids.has(x.id) || x.lock) return true; const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; });
+  if (n) daily('salv', n); return { n, mt }; }
+const matSum = list => { const mt = {}; list.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; }); return matTxt(mt) || '-'; };
 function tipHTML(it, cmp){
   if (it.unid) return '<div class="tip b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + ' · 아이템 레벨 ' + it.ilvl + '</div><div class="tu">？ 미확인 ？</div><div class="note">감정해야 능력을 알 수 있어요<br>성채의 감정사 오르도에게 가져가거나 감정 주문서를 쓰세요</div></div>';
   let h = '<div class="tip b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + (it.slot === 'weapon' ? ' · ' + it.bn : it.rar >= 1 ? ' · ' + it.bn : '') + ' · 아이템 레벨 ' + it.ilvl + '</div>';
@@ -2198,6 +2216,7 @@ function openBag(){
   // 자주 쓰는 버튼은 가방 칸 위로 (1208 그니님 요청)
   h += '<div class="acts2"><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn' + (bagPick ? ' gold' : '') + '" data-a="pickM">' + (bagPick ? '☑ 고르는 중' : '☑ 여러 개 고르기') + '</button></div>';
   h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
+  { const bl = P.bag.filter(isJunk); if (bl.length) h += '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'bad' ? ' red' : ' gold') + '" data-a="badSalv">' + (salvAllAsk === 'bad' ? '정말요? 🔨 ' + bl.length + '개 분해 (' + matSum(bl) + ')' : '🔨 나쁜 장비 정리 (' + bl.length + '개)') + '</button></div>'; }
   if (unid) h += '<div class="acts2" style="margin-top:1cqw;margin-bottom:1.6cqw"><button class="btn gold" data-a="idAll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 미확인 전체 감정 (' + Math.min(P.scrolls || 0, unid) + '/' + unid + ')</button><button class="btn" data-a="goid">✦ 감정사에게</button></div>';
   else h += '<div style="height:1.6cqw"></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>가방 ' + P.bag.length + ' / ' + bagMax() + ' · 💰' + fmt(P.gold) + ' · 📜' + (P.scrolls || 0) + '</span><span>' + (unid ? '<b class="r2" style="font-weight:400">미확인 ' + unid + '개</b>' : '') + '</span></div><div class="grid">';
@@ -2209,12 +2228,13 @@ function openBag(){
   if (typeof bagSel === 'string' && P.eq[bagSel.slice(2)]){ const it = P.eq[bagSel.slice(2)];   // 착용 중인 장비 누름
     pop = tipHTML(it) + '<div class="acts2"><button class="btn gold" data-a="uneq">벗기</button>' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>'; }
   else if (bagSel >= 0 && P.bag[bagSel]){ const it = P.bag[bagSel], can = it.slot !== 'weapon' || it.cls === P.cls;
-    pop = tipHTML(it, it.unid ? undefined : P.eq[it.slot] || null);
+    pop = cmpHTML(it);
     pop += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell"' + (it.lock ? ' disabled' : '') + '>팔기 💰' + sellPrice(it) + '</button></div>' +
       (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' + (() => { const n = P.bag.filter(x => x.unid && !x.lock).length, nr = P.bag.filter(x => x.unid && !x.lock && x.rar === it.rar).length; return n > 1 ? '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'r' ? ' red' : '') + '" data-a="salvR">' + (salvAllAsk === 'r' ? '정말? ' : '🔨 ') + '미확인 ' + RAR[it.rar].n + ' 모두 (' + nr + ')</button><button class="btn' + (salvAllAsk === 'a' ? ' red' : '') + '" data-a="salvA">' + (salvAllAsk === 'a' ? '정말? ' : '🔨 ') + '미확인 전부 (' + n + ')</button></div>' : ''; })() : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ ' + (it.rar === 4 ? '신화 각인' : '각인') + (it.rar !== 4 ? ((P.codex || {})[it.leg] ? ' (이미 배움 · 정수 2)' : ' (성공 ' + ENGR_P + '%)') : Object.keys(MYTH).some(k => !(P.mcodex || {})[k]) ? ' (성공 ' + ENGR_MP + '%)' : '') + '</button>' : '') +
         (it.set ? '<button class="btn gold" data-a="sswap"' + ((P.mat && P.mat.ess >= 3) && !it.lock ? '' : ' disabled') + '>◈ 다른 부위로 (정수 3)</button>' : '') + '<button class="btn" data-a="lock">' + (it.lock ? '🔓 잠금 풀기' : '🔒 잠그기') + '</button></div>') +
       '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>';
-    if (P.eq[it.slot] && !it.unid) pop += '<div class="note" style="margin-top:2cqw;text-align:center">▼ 지금 착용 중</div>' + tipHTML(P.eq[it.slot]); }
+    if (!it.unid && !it.leg && !it.set && it.rar <= 2){ const same = P.bag.filter(x => !x.unid && !x.lock && !x.leg && !x.set && x.rar === it.rar);
+      if (same.length > 1){ const ri = '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'ri' ? ' red' : '') + '" data-a="salvRI">' + (salvAllAsk === 'ri' ? '정말요? ' : '🔨 ') + RAR[it.rar].n + ' 모두 분해 (' + same.length + '개 · ' + matSum(same) + ')</button></div>', at = pop.lastIndexOf('<div class="acts2"'); pop = pop.slice(0, at) + ri + pop.slice(at); } } }
   if (bagPick){ const L = P.bag.filter(x => bagPick.has(x.id)), g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
     pop = '<div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + L.length + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요</div>' +
       '<div class="acts2"><button class="btn" data-a="pkBad">나쁜 장비 모두</button><button class="btn" data-a="pkLow">일반~희귀 모두</button><button class="btn" data-a="pkUnid">미확인 모두</button><button class="btn" data-a="pkNone">모두 빼기</button></div>' +
@@ -2247,6 +2267,9 @@ function openBag(){
       const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {}, rr = it.rar; let n = 0;
       P.bag = P.bag.filter(x => { if (x.unid && !x.lock && (key === 'a' || x.rar === rr)){ const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; } return true; });
       bagSel = -1; daily('salv', n); toast('🔨 미확인 ' + n + '개 분해 · ' + matTxt(mt)); sfx('boom'); save(); keepScroll(openBag); return; }
+    if (a === 'badSalv' || a === 'salvRI'){ const key = a === 'badSalv' ? 'bad' : 'ri'; if (salvAllAsk !== key){ salvAllAsk = key; keepScroll(openBag); return; } salvAllAsk = null;
+      const list = a === 'badSalv' ? P.bag.filter(isJunk) : P.bag.filter(x => !x.unid && !x.lock && !x.leg && !x.set && x.rar === it.rar);
+      const r = salvList(list); bagSel = -1; toast('🔨 ' + r.n + '개 분해 · ' + (matTxt(r.mt) || '')); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; P.bag.splice(bagSel, 1); bagSel = -1; daily('salv', 1); toast('🔨 분해 · ' + matTxt(sv)); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'engr'){ P.codex = P.codex || {}; const known = P.codex[it.leg];
       if (it.rar === 4 && Object.keys(MYTH).some(k => !(P.mcodex || {})[k])){ const R = aidRoll(ENGR_MP, 0); if (!R.ok){ P.bag.splice(bagSel, 1); bagSel = -1; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; save();
@@ -2286,7 +2309,7 @@ function openBag(){
 function revealSeq(items, done){
   if (!items.length){ done && done(); return; }
   const M = $('idM'), B = $('idB'); $('idT').textContent = '✦ 감정 ✦';
-  B.innerHTML = '<div class="note" style="text-align:center">카드를 눌러 하나씩 열거나 「모두 열기」를 누르세요</div><div class="cards">' + items.map((it, i) => '<div class="card r' + it.rar + '" data-i="' + i + '"><div class="fr b' + it.rar + '" style="box-shadow:inset 0 0 18px ' + hexA(RAR[it.rar].col, 0.35) + '">?</div><div class="bk g' + it.rar + ' b' + it.rar + '"><canvas width="56" height="56"></canvas><small class="r' + it.rar + '">' + esc(it.name) + '</small></div></div>').join('') + '</div><div id="idTip"></div><div class="acts2"><button class="btn gold" id="idAll">✦ 모두 열기</button><button class="btn" id="idOk">확인</button></div>';
+  B.innerHTML = '<div class="note" style="text-align:center">카드를 눌러 하나씩 열거나 「모두 열기」를 누르세요</div><div class="cards">' + items.map((it, i) => '<div class="card r' + it.rar + '" data-i="' + i + '"><div class="fr b' + it.rar + '" style="box-shadow:inset 0 0 18px ' + hexA(RAR[it.rar].col, 0.35) + '">?</div><div class="bk g' + it.rar + ' b' + it.rar + '"><canvas width="56" height="56"></canvas><small class="r' + it.rar + '">' + esc(it.name) + '</small></div></div>').join('') + '</div><div id="idTip"></div><div id="idBad"></div><div class="acts2"><button class="btn gold" id="idAll">✦ 모두 열기</button><button class="btn" id="idOk">확인</button></div>';
   M.classList.add('on');
   B.querySelectorAll('.card').forEach(c => { const it = items[+c.dataset.i]; iconTo(c.querySelector('canvas'), it.icon); });
   let opened = 0;
@@ -2294,8 +2317,21 @@ function revealSeq(items, done){
     sfx(it.rar >= 4 ? 'drop4' : it.rar === 3 ? 'drop3' : it.rar === 2 ? 'drop2' : 'flip');
     if (it.rar >= 3){ flashScreen(it.rar === 4 ? 'rgba(255,40,80,.45)' : 'rgba(255,140,30,.4)'); M.querySelector('.box').animate([{ transform:'translateX(-6px)' }, { transform:'translateX(6px)' }, { transform:'translateX(0)' }], { duration:220, iterations:2 }); }
     if (P.q.acc && Q().type === 'ident'){ P.q.c++; if (P.q.c === Q().n) toast('📜 퀘스트 완료! 수호천사 세라에게'); }
-    showTip(it); save(); };
-  const showTip = it => { $('idTip').innerHTML = tipHTML(it, P.eq[it.slot] || null); };
+    showTip(it); badRow(); save(); };
+  let badAsk = false;
+  const cardOf = it => B.querySelector('.card[data-i="' + items.indexOf(it) + '"]');
+  const showTip = it => { const inBag = P.bag.includes(it), worn = P.eq[it.slot] === it, can = it.slot !== 'weapon' || it.cls === P.cls;
+    $('idTip').innerHTML = (worn ? '<div class="cmpV up">✔ 착용했어요</div>' + tipHTML(it) : inBag ? cmpHTML(it) : '<div class="cmpV dn">🔨 분해했어요</div>' + tipHTML(it)) +
+      (inBag ? '<div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="idEq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button><button class="btn" id="idSv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button><button class="btn" id="idLk">' + (it.lock ? '🔓 풀기' : '🔒 잠금') + '</button></div>' : '');
+    if (!inBag) return;
+    $('idEq').onclick = () => { const i = P.bag.indexOf(it), old = P.eq[it.slot]; if (i < 0) return; P.eq[it.slot] = it; P.bag.splice(i, 1); if (old) P.bag.push(old); ST = calc(); sfx('pick'); save(); showTip(it); badRow(); };
+    $('idSv').onclick = () => { if (it.lock) return; const r = salvList([it]); if (!r.n) return; const c = cardOf(it); if (c) c.classList.add('gone'); toast('🔨 분해 · ' + matTxt(r.mt)); sfx('boom'); save(); showTip(it); badRow(); };
+    $('idLk').onclick = () => { it.lock = !it.lock; save(); showTip(it); badRow(); }; };
+  // 다 연 뒤: 이번에 나온 것 중 나쁜 장비 한 번에 분해
+  const badRow = () => { const el = $('idBad'); if (!el) return; const left = items.filter(x => x.unid).length, bl = items.filter(x => P.bag.includes(x) && isJunk(x));
+    if (left || !bl.length){ el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="acts2" style="margin-top:1.4cqw"><button class="btn ' + (badAsk ? 'red' : 'gold') + '" id="idBadB">' + (badAsk ? '정말요? 🔨 ' + bl.length + '개 분해 (' + matSum(bl) + ')' : '🔨 이번에 나온 나쁜 장비 분해 (' + bl.length + '개)') + '</button></div><div class="note" style="text-align:center;font-size:2.6cqw">착용 중인 것보다 낮은 일반~희귀만 · 전설·세트·신화·잠근 장비는 빠져요</div>';
+    $('idBadB').onclick = () => { if (!badAsk){ badAsk = true; badRow(); return; } badAsk = false; const r = salvList(bl); bl.forEach(x => { const c = cardOf(x); if (c) c.classList.add('gone'); }); toast('🔨 ' + r.n + '개 분해 · ' + (matTxt(r.mt) || '')); sfx('boom'); save(); $('idTip').innerHTML = ''; badRow(); }; };
   B.querySelectorAll('.card').forEach(c => c.onclick = () => open(c));
   $('idAll').onclick = () => { const cs = [...B.querySelectorAll('.card:not(.open)')]; cs.sort((a, b) => items[+a.dataset.i].rar - items[+b.dataset.i].rar); cs.forEach((c, k) => setTimeout(() => open(c), k * 260)); };
   const close = () => { items.forEach(it => { if (it.unid && P.q.acc && Q().type === 'ident') P.q.c++; it.unid = false; }); M.classList.remove('on'); save(); done && done(); };
