@@ -50,8 +50,9 @@
   <div class="kpi"><b id="kToday">-</b><span>오늘 접속</span></div>
   <div class="kpi"><b id="kWeek">-</b><span>최근 7일</span></div>
 </div>
+<div id="clsD" class="sub" style="margin:10px 0"></div>
 <div class="bar" id="tabs">
-  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button>
+  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button><button data-v="rep">🚨 신고</button>
   <span class="r" id="upd"></span>
 </div>
 <div class="bar" id="sorts">
@@ -90,10 +91,16 @@ async function listAll(col){ const t = await tok(), out = []; let page = '';
 async function chatRecent(){ const t = await tok();
   const r = await fetch(D + ':runQuery?key=' + K, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:{ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:150 } }) });
   if (!r.ok) throw new Error('채팅 ' + r.status); return (await r.json()).filter(x => x.document).map(x => { const o = {}; for (const k in x.document.fields) o[k] = fv(x.document.fields[k]); return o; }).filter(o => (+o.ts || 0) >= Date.UTC(2026, 11, 7, 9, 0)); }
-let rows = [], chats = [], view = 'pl', sortBy = 'last', q = '';
+let rows = [], chats = [], reps = null, repErr = '', view = 'pl', sortBy = 'last', q = '';
+// 1208 신고 목록 (게임의 채팅 🚨 신고) · 서버 규칙에서 report 읽기가 막혀 있으면 안내만 보여요
+async function repList(){ try { const t = await tok(); const r = await fetch(D + ':runQuery?key=' + K, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:{ from:[{ collectionId:'report' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:200 } }) });
+  if (!r.ok){ repErr = '신고 목록을 읽지 못했어요 (' + r.status + ') · Firebase 규칙에 report 읽기·쓰기를 허용해야 해요'; return []; } repErr = '';
+  return (await r.json()).filter(x => x.document).map(x => { const o = {}; for (const k in x.document.fields) o[k] = fv(x.document.fields[k]); return o; }); } catch(e){ repErr = e.message; return []; } }
+const WHY = { abuse:'욕설·비하', sex:'음란', spam:'도배·광고', etc:'기타' };
+const uidTag = u => u ? ' <code style="font-size:11px;color:var(--off);cursor:pointer" title="누르면 복사" onclick="navigator.clipboard.writeText(\'' + esc(u) + '\');this.textContent=\'복사됨\'">' + esc(u.slice(0, 8)) + '…</code>' : '';
 async function load(){
   try {
-    const [rk, ch] = await Promise.all([listAll('rank'), chatRecent().catch(() => [])]);
+    const [rk, ch, rp] = await Promise.all([listAll('rank'), chatRecent().catch(() => []), repList()]); reps = rp;
     // 1207 정식 시즌: 새 시즌(ssn 1) 기록만 보여 줌 · 베타 기록은 서버에 보관만
     const betaN = rk.filter(r => +r.ssn !== 1).length; rk.splice(0, rk.length, ...rk.filter(r => +r.ssn === 1)); window.betaN = betaN;
     for (const r of rk){ r.lv = r.lv || 0; r.ts = r.ts || 0; }
@@ -111,15 +118,20 @@ function render(){
   document.getElementById('kToday').textContent = real.filter(o => kday(o.ts) === today).length;
   document.getElementById('kWeek').textContent = real.filter(o => now - o.ts < 7*864e5).length;
   document.getElementById('sorts').style.display = view === 'pl' ? '' : 'none';
+  // 직업 분포: 최근 14일 접속 · Lv.10 이상 (게임의 「희망의 직업」 계산 기준과 같아요)
+  const act = real.filter(o => o.lv >= 10 && now - o.ts < 14*864e5), cn = {}; for (const k in CLS) cn[k] = 0; for (const o of act) if (cn[o.cls] != null) cn[o.cls]++;
+  const allN = {}; for (const k in CLS) allN[k] = 0; for (const o of real) if (allN[o.cls] != null) allN[o.cls]++;
+  document.getElementById('clsD').innerHTML = '<b style="color:var(--gold)">직업 분포</b> (최근 14일 · Lv.10+ ' + act.length + '명 / 전체 ' + real.length + '명)<br>' + Object.keys(CLS).sort((a, b) => cn[b] - cn[a] || allN[b] - allN[a]).map(k => CLS[k] + ' <b style="color:var(--txt)">' + cn[k] + '</b>' + (act.length ? ' (' + Math.round(cn[k] / act.length * 100) + '%)' : '') + ' <small>· 전체 ' + allN[k] + '</small>').join(' &nbsp;|&nbsp; ');
   const L = document.getElementById('list');
+  if (view === 'rep'){ L.innerHTML = repErr ? '<div class="msg">' + esc(repErr) + '</div>' : (reps && reps.length ? reps.map(r => '<div class="c"><b>' + esc(r.tnick || '?') + '</b>' + uidTag(r.tuid) + ' 「' + esc(r.text || '') + '」<small>' + (WHY[r.why] || r.why || '') + ' · 신고: ' + esc(r.byNick || '?') + ' · ' + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">신고가 없어요</div>'); return; }
   if (view !== 'pl'){ const c = chats.filter(r => view === 'sys' ? r.sys : !r.sys);
-    L.innerHTML = c.length ? c.map(r => '<div class="c' + (r.sys ? ' sys' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick || '?') + '</b> ' + esc(r.text)) + '<small>' + (r.sys ? '' : (CLS[r.cls] || '') + ' Lv.' + (r.lv || 0) + ' · ') + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">아직 없어요</div>'; return; }
+    L.innerHTML = c.length ? c.map(r => '<div class="c' + (r.sys ? ' sys' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick || '?') + '</b>' + uidTag(r.uid) + ' ' + esc(r.text)) + '<small>' + (r.sys ? '' : (CLS[r.cls] || '') + ' Lv.' + (r.lv || 0) + ' · ') + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">아직 없어요</div>'; return; }
   const w = weekNo();
   const list = rows.filter(r => !q || (r.nick || '').includes(q)).sort((a, b) => (a.dup - b.dup) || (sortBy === 'lv' ? (b.lv - a.lv) || ((b.par || 0) - (a.par || 0)) : sortBy === 'pow' ? (b.pow || 0) - (a.pow || 0) : sortBy === 'rift' ? (b.rift || 0) - (a.rift || 0) : b.ts - a.ts));
   L.innerHTML = list.length ? list.map(o => {
     const d = now - o.ts, st = o.dup ? ['gone', '예전 기기 기록'] : d < 10*60e3 ? ['on-now','접속 중'] : kday(o.ts) === today ? ['today','오늘'] : d < 3*864e5 ? ['away','최근'] : ['gone', Math.floor(d/864e5) + '일째 안 옴'];
     const tw = o.tw ? (Math.floor(o.tw / 10000) === w ? o.tw % 10000 : 0) : 0, wb = o.wb ? (Math.floor(o.wb / 1e12) === w ? o.wb % 1e12 : 0) : 0;
-    return '<div class="p' + (o.dup ? ' dup' : '') + '"><div class="n">' + esc(o.nick || '(이름 없음)') + '<i class="' + st[0] + '">' + st[1] + '</i>' + (!o.dup && hidden(o) ? '<i class="hid">랭킹 숨김</i>' : '') + '</div><div class="t">' + ago(o.ts) + '</div>' +
+    return '<div class="p' + (o.dup ? ' dup' : '') + '"><div class="n">' + esc(o.nick || '(이름 없음)') + uidTag(o.id) + '<i class="' + st[0] + '">' + st[1] + '</i>' + (!o.dup && hidden(o) ? '<i class="hid">랭킹 숨김</i>' : '') + '</div><div class="t">' + ago(o.ts) + '</div>' +
       '<div class="d"><span><b>Lv.' + o.lv + '</b>' + (o.par ? ' ✦' + o.par : '') + '</span><span>' + (CLS[o.cls] || '?') + ' · ' + esc(o.title || '') + '</span><span>전투력 ' + fmt(o.pow || 0) + '</span><span>균열 ' + (o.rift || 0) + '단계</span>' +
       '<span>탑 ' + (tw ? tw + '층' : '이번 주 안 함') + '</span><span>월드 보스 ' + (wb ? fmt(wb) : '이번 주 안 함') + '</span></div></div>'; }).join('')
     : '<div class="msg">아직 기록이 없어요</div>';
