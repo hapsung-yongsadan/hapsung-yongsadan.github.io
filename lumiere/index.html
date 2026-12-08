@@ -3443,7 +3443,7 @@ function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('�
   if (g.gear === 'beast') return giftBeast(h);
   const sid = P.cls + (P.job === 'B' ? 'B' : 'A'), S = SETS[sid], rest = SLOTS.filter(k => !S.sl.includes(k)), need = S.sl.length + rest.length; if (P.bag.length + need > bagMax()){ toast('가방을 ' + need + '칸 비우고 다시 써 주세요'); return; }
   const lv = Math.max(P.lv, 30), got = []; for (const sl of S.sl){ const it = mkItem(sl, P.cls, lv, 5, { set:sid, known:true }); it.unid = false; got.push(it); } for (const sl of rest){ const it = mkItem(sl, P.cls, lv, 4); it.unid = false; got.push(it); }
-  P.bag.push(...got); P.usedC.push(h); P.coin = (P.coin || 0) + g.coin; save(); closeModal(); banner('🎁 운영자의 선물', '💠 희망코인 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
+  P.bag.push(...got); P.usedC.push(h); P.coin = (P.coin || 0) + g.coin; save(); cpKeep('🎁 운영자의 선물 · 💠 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); banner('🎁 운영자의 선물', '💠 희망코인 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 레인저 · 짐승의 왕으로 바꾸고 장착 장비를 야생의 덫 세트(나머지 칸은 신화) 아이템 레벨 100으로 교체 · 강화 단계·보석은 그대로 옮김
 function giftBeast(h){ if (P.cls === 'ranger' && P.job === 'B'){ toast('이미 짐승의 왕 길이에요'); return; }
   const oc = CLASSES[P.cls], nc = CLASSES.ranger, st = { ...nc.base }; 
@@ -3475,12 +3475,14 @@ function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3�
   for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// 1208: 쿠폰을 쓴 뒤에도 쿠폰 창을 닫지 않고 입력칸만 비워요 (여러 개 연달아 넣기 편하게)
+function cpKeep(msg){ const el = $('cpIn'); if (!el){ closeModal(); return; } el.value = ''; const m = $('cpMsg'); if (m){ m.innerHTML = '✅ ' + msg + '<br><span style="color:#a8916a;font-size:2.8cqw">다음 쿠폰도 바로 넣을 수 있어요</span>'; m.style.display = 'block'; } }
 function openCoupon(){
-  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호 (띄어쓰기 상관없어요)" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button>' + betaRow());
+  modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호 (띄어쓰기 상관없어요)" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button><div id="cpMsg" class="note" style="display:none;text-align:center;margin-top:1.6cqw;color:#9aff7a;font-size:3.4cqw;line-height:1.5"></div>' + betaRow());
   betaBind();
   $('cpGo').onclick = async () => { const v = $('cpIn').value.trim().replace(/\s/g, '').normalize('NFC').toUpperCase(); if (!v) return; let h = ''; try { h = await sha256(v); } catch(e){ toast('이 기기에서는 쿠폰을 쓸 수 없어요'); return; }
     P.usedC = P.usedC || []; if (COUPON_G[h]){ giftCoupon(h); return; } const cp = COUPON_L[h], c = cp && typeof cp === 'object' ? cp.c : cp; if (!c){ toast('없는 쿠폰이에요'); sfx('fail'); return; } if (cp.until && Date.now() > cp.until){ toast('기간이 끝난 쿠폰이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
-    P.usedC.push(h); P.coin = (P.coin || 0) + c; save(); closeModal(); banner('🎟 쿠폰 사용', '💠 희망코인 +' + fmt(c)); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); };
+    P.usedC.push(h); P.coin = (P.coin || 0) + c; save(); cpKeep('💠 희망코인 +' + fmt(c) + ' 받았어요'); banner('🎟 쿠폰 사용', '💠 희망코인 +' + fmt(c)); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); };
 }
 
 // =================== 베타 테스터 보상 (칭호 「여명의 개척자」 · 여명의 개척자 외형 · 여명의 이름표) ===================
