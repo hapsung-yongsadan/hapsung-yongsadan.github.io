@@ -1271,11 +1271,11 @@ function calc(){
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
   const B = P.buff || {};
-  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.song > 0 ? 0.25 : 0)));
+  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.song > 0 ? 0.25 : 0) + (B.msong > 0 ? (P.msongJ ? 0.2 : 0.12) * (1 + 0.1 * mercLv('bard')) : 0)));
   D.def = Math.round((arm + s.vit * 0.9 + P.lv * 0.5 + (A.def || 0)) * (1 + (B.bulwark > 0 ? 0.6 : 0) + (B.avatar > 0 ? 0.5 : 0)));
   D.maxHp = Math.round((90 + s.vit * 14 + P.lv * 12 + (A.hp || 0)) * (1 + (A.hpP || 0)/100 + (C.hpB || 0) + own.hp));
   D.maxMp = Math.round(30 + s.int * 6 + P.lv * 3 + (A.mana || 0));
-  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0));
+  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0) + (B.msong > 0 ? (P.msongJ ? 0.15 : 0.1) * (1 + 0.1 * mercLv('bard')) : 0));
   D.crit = (0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = D.crit + blv('crit') * 0.1; D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
@@ -1415,7 +1415,7 @@ function killMob(m){
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   if (P.target === m) P.target = null;
 }
@@ -1433,6 +1433,7 @@ function pickDrop(d){
   if (d.kind === 'hp' || d.kind === 'mp'){ P.pots[d.kind]++; lootLog(d.kind === 'hp' ? '❤ 치유 물약' : '💧 마나 물약'); sfx('pick'); return true; }
   if (d.kind === 'scroll'){ P.scrolls = (P.scrolls || 0) + 1; lootLog('📜 감정 주문서'); sfx('pick'); return true; }
   if (d.kind === 'food'){ P.food = (P.food || 0) + 1; lootLog('🍖 신수 먹이'); sfx('pick'); return true; }
+  if (d.kind === 'medal'){ P.medal = (P.medal || 0) + 1; banner('🎖 영웅의 훈장!', '용병 2차 전직 재료 · 지금 ' + P.medal + '개'); sfx('drop3'); flashScreen('rgba(255,210,90,.35)'); return true; }
   if (d.kind === 'luck' || d.kind === 'prot'){ P[d.kind] = (P[d.kind] || 0) + 1; banner(d.kind === 'luck' ? '🍀 행운의 주문서!' : '🛡 하락 방지 부적!', '강화·별 각성·돌파에 쓸 수 있어요'); sfx('drop3'); flashScreen('rgba(150,255,150,.3)'); return true; }
   const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
@@ -2004,7 +2005,7 @@ function drawDrop(d, beamPass){
   shadow(d.x, d.y, 14);
   if (d.kind === 'gold') spr('coin_anim_f' + (Math.floor(T*8 + d.x) % 4), d.x, y, { s:3 });
   else if (d.kind === 'hp') spr('flask_red', d.x, y, { s:3.5 }); else if (d.kind === 'mp') spr('flask_blue', d.x, y, { s:3.5 });
-  else if (d.kind === 'luck' || d.kind === 'prot'){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(d.kind === 'luck' ? 'rgba(120,255,140,.55)' : 'rgba(140,200,255,.55)', 'rgba(0,0,0,0)'), d.x, y - 18, 34 + Math.sin(T * 6) * 4, 34); cx.restore(); cx.save(); cx.globalAlpha = 1; cx.font = '42px serif'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.fillText(d.kind === 'luck' ? '🍀' : '🛡️', d.x, y - 4); cx.restore(); }
+  else if (d.kind === 'luck' || d.kind === 'prot' || d.kind === 'medal'){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(d.kind === 'luck' ? 'rgba(120,255,140,.55)' : d.kind === 'medal' ? 'rgba(255,210,90,.6)' : 'rgba(140,200,255,.55)', 'rgba(0,0,0,0)'), d.x, y - 18, 34 + Math.sin(T * 6) * 4, 34); cx.restore(); cx.save(); cx.globalAlpha = 1; cx.font = '42px serif'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.fillText(d.kind === 'luck' ? '🍀' : d.kind === 'medal' ? '🎖' : '🛡️', d.x, y - 4); cx.restore(); }
   else if (d.kind === 'scroll' || d.kind === 'food'){ const c = itemIconCanvas({ icon: d.kind === 'scroll' ? 'i:22' : 'i:61' }); cx.drawImage(c, d.x - 20, y - 36, 40, 40); }
   else { const it = d.it, c = itemIconCanvas(it); cx.save(); cx.translate(d.x, y - 22); cx.rotate(Math.sin(d.t*3)*0.1); cx.drawImage(c, -22, -22, 44, 44); cx.restore(); }
 }
@@ -3391,7 +3392,7 @@ const COIN_PETS = { golden:{ p:2500, d:'황금빛 용 · 전설 자질로 태어
 const CONV = [
   { k:'bag', n:'가방 확장 +6칸', d:'최대 5번 (지금 ' + '{b}' + '칸)', p:200, ok:() => (P.bagX || 0) < 5 }, { k:'scroll', n:'감정 주문서 ×10', d:'미확인 장비 감정', p:80 },
   { k:'luck', n:'행운의 주문서 ×3', d:'장비 강화·신수 별 각성 성공 확률 +10%p (도전 1번에 1개)', p:120 }, { k:'prot', n:'하락 방지 부적 ×3', d:'강화·별 각성에 실패해도 단계가 내려가지 않아요 (실제로 막았을 때만 1개 사용)', p:150 },
-  { k:'food', n:'신수 먹이 ×10', d:'신수 경험치', p:100 }, { k:'xp', n:'경험치 2배 30분', d:'사냥 경험치가 두 배 (시간 누적)', p:120 },
+  { k:'food', n:'신수 먹이 ×10', d:'신수 경험치', p:100 }, { k:'medal', n:'영웅의 훈장 ×1', d:'용병 2차 전직 재료 (도전 1번에 5개 · 보스·탑에서 아주 드물게 나와요)', p:300 }, { k:'xp', n:'경험치 2배 30분', d:'사냥 경험치가 두 배 (시간 누적)', p:120 },
   { k:'clsChg', n:'직업 변경권', d:'다른 직업으로 바꿔요 · 레벨·장비·신수는 그대로, 능력치·기술 점수는 돌려받고 전직은 다시 골라요', p:800 },
   { k:'pathChg', n:'전직 길 변경권', d:'같은 직업 안에서 다른 길로 바꿔요 (예: 수호기사 ↔ 광전사) · 기술 점수는 돌려받아요', p:400, ok:() => !!P.job },
   { k:'sreset', n:'기술 초기화', d:'기술 점수를 모두 돌려받아요', p:300 }, { k:'preset', n:'능력치 초기화', d:'능력치 점수를 모두 돌려받아요', p:300 },
@@ -3439,7 +3440,7 @@ function openCoinShop(){
       h += '<div class="row"><div class="ic">' + iconPH('p:' + petKey({ hatched:true, el:SPECIES[sp].el, sp }, 4, 0), 48, 48) + '</div><div class="tx">' + SPECIES[sp].n + '<small>' + c.d + '<br>성장하면 모습이 4단계로 바뀌어요</small></div>' + (own ? '<button class="btn gold" data-p2="' + sp + '"' + ((P.coin || 0) >= Math.round(c.p * 0.6) ? '' : ' disabled') + '>돌파 재료<br>💠' + fmt(Math.round(c.p * 0.6)) + '</button>' : '<button class="btn gold" data-p="' + sp + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + fmt(c.p) + '</button>') + '</div>'; }
       h += '<div class="note" style="margin-top:1.4cqw">이미 가진 신수는 <b style="font-weight:400;color:#ffd060">돌파 재료</b>로 60% 가격에 하나 더 살 수 있어요 (신수 창 → 🔥 신수 돌파에서 흡수)</div>'; }
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
-  if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + { bag:'🎒', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀' }[c.k] + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
+  if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + { bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀' }[c.k] + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">무작위 뽑기 상품은 팔지 않아요 · 모든 상품은 표시된 그대로 받아요</div>';
   modal('💠 희망 상점', h); drawNpcs();
   const B = $('modB'), pay = p => { if ((P.coin || 0) < p) return false; P.coin -= p; sfx('coin'); return true; }, re = () => { save(); keepScroll(openCoinShop); };
@@ -3454,7 +3455,7 @@ function openCoinShop(){
   B.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CONV.find(x => x.k === b.dataset.c); if (c.ok && !c.ok()) return;
     if (c.k === 'clsChg'){ if ((P.coin || 0) < c.p) return; openClsChg(); return; } if (c.k === 'pathChg'){ if ((P.coin || 0) < c.p) return; openPathChg(); return; }
     if (!pay(c.p)) return;
-    if (c.k === 'bag') P.bagX = (P.bagX || 0) + 1; else if (c.k === 'scroll') P.scrolls = (P.scrolls || 0) + 10; else if (c.k === 'food') P.food = (P.food || 0) + 10; else if (c.k === 'luck'){ P.luck = (P.luck || 0) + 3; P.useLuck = true; } else if (c.k === 'prot'){ P.prot = (P.prot || 0) + 3; P.useProt = true; }
+    if (c.k === 'bag') P.bagX = (P.bagX || 0) + 1; else if (c.k === 'medal') P.medal = (P.medal || 0) + 1; else if (c.k === 'scroll') P.scrolls = (P.scrolls || 0) + 10; else if (c.k === 'food') P.food = (P.food || 0) + 10; else if (c.k === 'luck'){ P.luck = (P.luck || 0) + 3; P.useLuck = true; } else if (c.k === 'prot'){ P.prot = (P.prot || 0) + 3; P.useProt = true; }
     else if (c.k === 'xp') P.xpBoost = Math.max(Date.now(), P.xpBoost || 0) + 30 * 60000;
     else if (c.k === 'sreset'){ let n = 0; for (const id in P.skl){ n += P.skl[id] - 1; P.skl[id] = 1; } P.sp = (P.sp || 0) + n; }
     else if (c.k === 'preset'){ const base = CLASSES[P.cls].base; let n = 0; for (const k in P.st){ n += P.st[k] - base[k]; P.st[k] = base[k]; } P.pts += n; ST = calc(); }
@@ -3604,6 +3605,9 @@ const MERCS = {
   tank:{ n:'방패 용병 브란', k:'knight_f', hue:20, role:'탱커', d:'5초마다 주변 적을 도발해 대신 맞아요 · 체력이 아주 많아요', hpM:1.6, atkM:0.45, cd:1.1, range:90 },
   heal:{ n:'치유 용병 엘다', k:'dwarf_f', hue:100, role:'힐러', d:'내 체력이 80% 아래면 4초마다 회복해 줘요', hpM:0.9, atkM:0.25, cd:1.4, range:300 },
   archer:{ n:'궁수 용병 실바', k:'elf_f', hue:300, role:'딜러', d:'뒤에서 화살로 함께 싸워요', hpM:0.8, atkM:0.6, cd:0.9, range:420 },
+  mage:{ n:'마법사 용병 리아', k:'wizzard_f', hue:0, role:'광역 딜러', d:'불덩이로 맞은 적 주변까지 한꺼번에 태워요 · 체력이 낮아요', hpM:0.65, atkM:0.4, cd:1.5, range:380, aoe:130 },
+  rogue:{ n:'암살자 용병 카인', k:'elf_m', hue:260, role:'근접 딜러', d:'적에게 붙어 빠르게 베어요 · 정예·보스에게 피해 +50%', hpM:0.95, atkM:0.3, cd:0.5, range:80, melee:true },
+  bard:{ n:'음유시인 용병 로엔', k:'hero_bard', k2:'elf_m', hue:40, role:'버프', d:'10초마다 노래로 8초간 내 공격력 +12% · 공격 속도 +10% (강화하면 더 세져요)', hpM:0.8, atkM:0.15, cd:1.4, range:340 },
 };
 // =================== 네크로맨서: 시체와 소환수 ===================
 let corpses = [], allies = [], allyIdx = 0;
@@ -3655,22 +3659,32 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
 const mercCost = () => 300 + P.lv * 120;
 // 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +10% · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
 const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤
-const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => 1 + 0.1 * mercLv(k);
+// 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.5배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +15%)
+const MJOB_P = 25, MJOB_MEDAL = 5;
+const MJOB = { tank:{ n:'수호기사 브란', k:'hero_guardian', sk:'10초마다 3초간 내가 받는 피해 -50%' }, heal:{ n:'성녀 엘다', k:'hero_saint', sk:'회복이 3초마다 · 회복량 2배' },
+  archer:{ n:'별의 사수 실바', k:'hero_starshot', sk:'화살이 3갈래로 날아가요' }, mage:{ n:'대마법사 리아', k:'hero_archmage', sk:'15초마다 운석 · 넓은 범위에 큰 피해' },
+  rogue:{ n:'밤까마귀 카인', k:'hero_nightcrow', sk:'체력 30% 이하 적을 한 번에 처치 (보스 제외)' }, bard:{ n:'성가의 기사 로엔', k:'hero_holyblade', sk:'노래가 공격력 +20% · 공격 속도 +15%로' } };
+const mercJob = k => !!(P.mercJob || {})[k || P.merc];
+const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => mercJob(k) ? 1.5 * (1 + 0.15 * mercLv(k)) : 1 + 0.1 * mercLv(k);
+const mercName = k => mercJob(k) ? MJOB[k].n : MERCS[k].n;
 const mercUpCost = k => Math.round(gpm() * (3 + mercLv(k) * 3) / 10) * 10;
 let merc = null;
 function mercSpawn(){ if (!P.merc){ merc = null; return; } const M = MERCS[P.merc]; merc = { t:P.merc, x:P.x + 60, y:P.y + 20, hp:1, max:1, cd:1, sk:3, face:1, down:0, run:false }; merc.max = Math.round(ST.maxHp * M.hpM * mercK()); merc.hp = merc.max; }
 function openMerc(){
   let h = '<div class="talk">' + npcPH('knight_f') + '<p><b>용병단장 카엘</b><br>혼자 어둠 속을 걷기엔 너무 위험하지. 내 용병을 붙여 주겠네. 한 번에 한 명, 고용비만 내면 끝까지 따라다녀.<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div>';
   for (const [k, M] of Object.entries(MERCS)){ const on = P.merc === k;
-    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + M.k + '" data-h="' + M.hue + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + M.n + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercK(k) * 100) + '%' + (mercLv(k) ? ' · <b style="font-weight:400;color:#ffd060">+' + mercLv(k) + '강</b>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ +' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
+    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + mercSprK(M, k) + '" data-h="' + (mercSprK(M, k).startsWith('hero_') ? 0 : M.hue) + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + mercName(k) + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercK(k) * 100) + '%' + (mercLv(k) || mercJob(k) ? ' · <b style="font-weight:400;color:#ffd060">' + (mercJob(k) ? '⭐2차 ' : '') + '+' + mercLv(k) + '강</b>' : '') + (mercJob(k) ? '<br><span style="color:#ffd060">✦ ' + MJOB[k].sk + '</span>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX && !mercJob(k) ? '<button class="btn gold" data-mjob="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB_MEDAL ? '' : ' disabled') + '>⭐ 2차 전직 「' + MJOB[k].n + '」 · 성공 ' + MJOB_P + '% · 🎖' + MJOB_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격 1.5배 + ' + MJOB[k].sk + ' · 강화는 +0부터 다시 (단계마다 +15%)</div>' : mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 2차 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ ' + (mercJob(k) ? '2차 ' : '') + '+' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">용병은 내 레벨과 능력치를 따라 강해져요 · 쓰러지면 20초 뒤 다시 일어나요<br>적은 보통 나를 노리지만 도발당하면 방패 용병을 노려요</div>';
   modal('🛡 용병', h); drawNpcs();
   document.querySelectorAll('canvas.mercC').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
   $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; P.gold -= c; P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
   $('modB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.merc = null; merc = null; save(); openMerc(); });
+  $('modB').querySelectorAll('[data-mjob]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mjob; if (mercLv(k) < MERC_MAX || mercJob(k) || (P.medal || 0) < MJOB_MEDAL) return;
+    P.medal -= MJOB_MEDAL; const R = aidRoll(MJOB_P, 0); if (R.ok){ P.mercJob = P.mercJob || {}; P.mercJob[k] = 1; P.mercUp[k] = 0; } mercSpawn(); save();
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'⭐', symOk:'⭐', symNo:'💨', title:MERCS[k].n + ' 2차 전직 중…', okT:'⭐ 2차 전직 성공!<small>「' + MJOB[k].n + '」 · ' + MJOB[k].sk + '</small>', noT:'전직 실패<small>영웅의 훈장 ' + MJOB_MEDAL + '개가 사라졌어요 · 강화 단계는 그대로</small>', after:() => keepScroll(openMerc) }); });
   $('modB').querySelectorAll('[data-mup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mup, lv = mercLv(k), c = mercUpCost(k); if (lv >= MERC_MAX || P.gold < c) return;
     P.gold -= c; const R = aidRoll(MERC_P[lv], 0); P.mercUp = P.mercUp || {}; if (R.ok) P.mercUp[k] = lv + 1; mercSpawn(); save();
-    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:MERCS[k].n + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * 10) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:mercName(k) + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * (mercJob(k) ? 15 : 10)) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
 }
 function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def, lv || P.lv)))); merc.hp -= d; merc.hit = 1; num(merc.x + rnd(-12, 12), merc.y - 130, d, '#ffb0b0', false, true);
   if (merc.hp <= 0){ merc.hp = 0; merc.down = 20; toast('💤 ' + MERCS[merc.t].n + '이(가) 쓰러졌어요 · 20초 뒤 일어나요'); for (const m of mobs) m.taunt = 0; } }
@@ -3682,19 +3696,26 @@ function mercUpdate(dt){
   merc.hp = Math.min(merc.max, merc.hp + merc.max * 0.01 * dt); merc.cd -= dt; merc.sk -= dt;
   const town = MAP.town, t = town ? null : (P.target && !P.target.dead ? P.target : nearestMob(merc.x, merc.y, 520));
   let gx = fx2, gy = fy2;
-  if (t && merc.t === 'tank' && Math.hypot(t.x - P.x, t.y - P.y) < 700){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d > M.range){ gx = t.x - Math.sign(t.x - merc.x) * 50; gy = t.y; } else { gx = merc.x; gy = merc.y; } }
+  if (t && (merc.t === 'tank' || M.melee) && Math.hypot(t.x - P.x, t.y - P.y) < 700){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d > M.range){ gx = t.x - Math.sign(t.x - merc.x) * 50; gy = t.y; } else { gx = merc.x; gy = merc.y; } }
   const dx = gx - merc.x, dy = gy - merc.y, dd = Math.hypot(dx, dy);
   if (dd > 10){ const sp = Math.min(dd, Math.max(ST.spd * 1.05, dd * 2) * dt); moveEnt(merc, dx / dd * sp, dy / dd * sp, 16); merc.face = dx >= 0 ? 1 : -1; merc.run = true; } else merc.run = false;
   if (town) return;
   if (t){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d < M.range + 30 && merc.cd <= 0){ merc.cd = M.cd; merc.face = t.x >= merc.x ? 1 : -1; merc.kick = 1;
-      if (merc.t === 'tank'){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t), { noElem:true }); }
-      else shoot({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:t, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercK(merc.t), o:{ noElem:true } }); } }
+      if (merc.t === 'tank' || M.melee){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t) * (merc.t === 'rogue' && (t.elite || t.boss) ? 1.5 : 1), { noElem:true }); }
+      else { const tgs = merc.t === 'archer' && mercJob('archer') ? [t, ...mobs.filter(q => q !== t && !q.dead && Math.hypot(q.x - merc.x, q.y - merc.y) < M.range + 60).slice(0, 2)] : [t];
+        for (const q of tgs) shoot(Object.assign({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:q, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercK(merc.t), o:{ noElem:true } }, M.aoe ? { aoe:M.aoe } : {})); }
+      if (merc.t === 'rogue' && mercJob('rogue') && !t.dead && !t.boss && t.hp < t.max * 0.3){ num(t.x, t.y - 120, '처형!', '#ff4a6a'); hitMob(t, 999, { noElem:true }); } } }
+  merc.sk2 = (merc.sk2 || 0) - dt;
+  if (merc.t === 'tank' && mercJob('tank') && merc.sk2 <= 0 && t){ merc.sk2 = 10; P.buff.guard = Math.max(P.buff.guard || 0, 3); num(P.x, P.y - 170, '🛡 수호!', '#ffd060'); }
+  if (merc.t === 'mage' && mercJob('mage') && merc.sk2 <= 0 && t){ merc.sk2 = 15; addFx({ k:'ring', x:t.x, y:t.y - 20, r0:20, r1:260, life:0.6, c:'255,120,60' }); flashScreen('rgba(255,120,40,.15)'); for (const q of mobs) if (!q.dead && Math.hypot(q.x - t.x, q.y - t.y) < 260) hitMob(q, M.atkM * mercK('mage') * 4, { noElem:true }); }
+  if (merc.t === 'bard' && merc.sk <= 0 && t && !P.dead){ merc.sk = 10; P.buff.msong = 8; P.msongJ = mercJob('bard'); num(P.x, P.y - 170, '🎶 노래!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 30, r0:10, r1:120, life:0.5, c:'255,210,120' }); }
   if (merc.t === 'tank' && merc.sk <= 0 && t){ merc.sk = 5; let n = 0; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - merc.x, m.y - merc.y) < 320){ m.taunt = 5; m.tauntBy = null; m.st = 'chase'; m.aggro = true; n++; } if (n){ addFx({ k:'ring', x:merc.x, y:merc.y - 20, r0:20, r1:320, life:0.45, c:'255,160,80' }); num(merc.x, merc.y - 150, '도발!', '#ffb060'); } }
-  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ merc.sk = 4; const v = Math.round(ST.maxHp * 0.1 * (1 + 0.06 * mercLv('heal'))); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
+  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ const jb = mercJob('heal'); merc.sk = jb ? 3 : 4; const v = Math.round(ST.maxHp * 0.1 * (jb ? 2 : 1) * (1 + 0.06 * mercLv('heal'))); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
 }
-function drawMerc(){ if (!merc) return; const M = MERCS[merc.t], fr = frameOf(M.k, merc.run ? 'run' : 'idle', T + 0.3);
-  shadow(merc.x, merc.y, 24); spr(fr, merc.x + (merc.kick || 0) * merc.face * 10, merc.y, { flip: merc.face < 0, hue:M.hue, a: merc.down > 0 ? 0.35 : 1, flash: (merc.hit || 0) * 0.6, fc:'#ff3a3a' }); merc.kick = Math.max(0, (merc.kick || 0) - 0.1);
-  label(M.n.split(' ').pop() + (merc.down > 0 ? ' 💤' : ''), merc.x, merc.y + 24, '#b8ffb0', 17);
+const mercSprK = (M, k) => { if (k && mercJob(k) && ATL && ATL.f[MJOB[k].k + '_idle_anim_f0']) return MJOB[k].k; return M.k2 && !(ATL && ATL.f[M.k + '_idle_anim_f0']) ? M.k2 : M.k; };
+function drawMerc(){ if (!merc) return; const M = MERCS[merc.t], fr = frameOf(mercSprK(M, merc.t), merc.run ? 'run' : 'idle', T + 0.3);
+  shadow(merc.x, merc.y, 24); spr(fr, merc.x + (merc.kick || 0) * merc.face * 10, merc.y, { flip: merc.face < 0, hue: mercSprK(M, merc.t).startsWith('hero_') ? 0 : M.hue, a: merc.down > 0 ? 0.35 : 1, flash: (merc.hit || 0) * 0.6, fc:'#ff3a3a' }); merc.kick = Math.max(0, (merc.kick || 0) - 0.1);
+  label(mercName(merc.t).split(' ').pop() + (merc.down > 0 ? ' 💤' : ''), merc.x, merc.y + 24, '#b8ffb0', 17);
   if (merc.down <= 0){ cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(merc.x - 32, merc.y + 30, 64, 7); cx.fillStyle = '#5ad05a'; cx.fillRect(merc.x - 31, merc.y + 31, 62 * merc.hp / merc.max, 5); } }
 
 
@@ -3911,7 +3932,7 @@ function riftWin(m){ const R = MAP.rift; if (R.tower) return towerWin(m, R); R.d
   for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), P.cls, lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
   if (Math.random() < Math.min(1, 0.35 + R.t * 0.02)) dropItem(m.x, m.y + 30, setItem(lv + 2));
   if (R.t >= 20 && Math.random() < 0.3) dropItem(m.x + 40, m.y + 30, setItem(lv + 2));
-  dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll'); if (Math.random() < 0.02 + R.t * 0.001) dropMisc(m.x - 40, m.y + 20, 'luck'); if (Math.random() < 0.01) dropMisc(m.x + 60, m.y + 20, 'prot');
+  dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll'); if (Math.random() < 0.01 + R.t * 0.0005) dropMisc(m.x, m.y - 40, 'medal'); if (Math.random() < 0.02 + R.t * 0.001) dropMisc(m.x - 40, m.y + 20, 'luck'); if (Math.random() < 0.01) dropMisc(m.x + 60, m.y + 20, 'prot');
   const tt = Math.ceil(R.time); banner('🌀 균열 ' + R.t + '단계 돌파!', '남은 시간 ' + Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0') + (step === 2 ? ' · 빨라서 두 단계 위가 열렸어요' : '') + (R.t > prev ? ' · 최고 기록!' : '')); flashScreen('rgba(200,150,255,.5)'); sfx('lvl'); save(); }
 // =================== 균열의 축복 (뱀파이어 서바이벌식 3장 중 1장) ===================
 // 진행 25·50·75%에서 3장 중 하나 · 같은 축복을 또 고르면 강해짐 (최대 3) · 균열이 끝나면 사라짐
