@@ -3562,8 +3562,9 @@ function openCoupon(){
 }
 
 // =================== 베타 테스터 보상 (칭호 「여명의 개척자」 · 여명의 개척자 외형 · 여명의 이름표) ===================
-function betaRow(){ if (P.beta) return '<div class="sec" style="margin-top:3cqw">🌅 베타 테스터</div><div class="note">「' + esc(P.beta.nick) + '」 ' + (P.beta.cp ? '쿠폰으로' : 'Lv.' + P.beta.lv + ' 기록으로') + ' 받았어요 · 고마워요!</div>';
-  return '<div class="sec" style="margin-top:3cqw">🌅 베타 테스터 보상</div><div class="note">베타 때 플레이했다면 칭호 「여명의 개척자」와 전용 코스튬(외형·이름표)을 받을 수 있어요. 운영자에게 받은 <b style="font-weight:400;color:#ffd060">베타 쿠폰</b>을 위 쿠폰 칸에 넣거나, 같은 기기면 바로, 다른 기기면 베타 때 계정 코드를 넣어 주세요.</div><input id="btIn" maxlength="14" placeholder="베타 계정 코드 (같은 기기면 비워 두기)" style="width:100%;font:inherit;font-size:4cqw;padding:2.2cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="btGo">🌅 테스터 보상 받기</button>'; }
+function betaRow(){ // 1208 테스터 보상 받기 칸은 없앰 → 쿠폰 「여명의개척자」로만 받기 · 받은 사람에게만 한 줄 표시
+  if (P.beta) return '<div class="sec" style="margin-top:3cqw">🌅 베타 테스터</div><div class="note">「' + esc(P.beta.nick) + '」 ' + (P.beta.cp ? '쿠폰으로' : 'Lv.' + P.beta.lv + ' 기록으로') + ' 받았어요 · 고마워요!</div>';
+  return ''; }
 function betaBind(){ if (!$('btGo')) return; $('btGo').onclick = async () => { const code = accClean($('btIn').value || ''); let old = null;
     if (!code){ try { old = okOld(JSON.parse(lsGet(OLD_SAVE_KEY) || 'null')); } catch(e){} if (!old){ toast('이 기기에는 베타 기록이 없어요 · 베타 계정 코드를 넣어 주세요'); sfx('fail'); return; } }
     else { if (code.length !== 10){ toast('계정 코드는 10글자예요'); return; } toast('☁ 베타 기록을 찾는 중…');
