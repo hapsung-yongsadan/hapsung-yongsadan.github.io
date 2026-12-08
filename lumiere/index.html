@@ -118,7 +118,9 @@
   .sk .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.78) var(--p,0%), transparent 0);border-radius:50%;pointer-events:none}
   .sk .cdt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.4cqw;text-shadow:0 2px 0 #000;pointer-events:none;font-style:normal}
   .sk.lock{filter:grayscale(1) brightness(.5)}
-  #sk0{right:29cqw;bottom:2cqw} #sk1{right:25.5cqw;bottom:16.5cqw} #sk2{right:15.5cqw;bottom:27cqw} #sk3{right:1.5cqw;bottom:31cqw} #sk4{right:1.5cqw;bottom:45.5cqw;border-color:#ffd060;box-shadow:0 0 0 2px #000,0 0 14px rgba(255,200,80,.55);background:radial-gradient(circle at 40% 35%,#5a3a10,#1a0c04)}
+  /* 1208 일반 공격 버튼 없앰(안 써서) → 기술 버튼을 오른쪽 아래 모서리로 모음 · 공격은 몬스터 누르기·자동 사냥·반격으로 */
+  #bAtk{display:none!important}
+  #sk0{right:1cqw;bottom:1cqw;width:17cqw;height:17cqw} #sk1{right:21cqw;bottom:1.5cqw} #sk2{right:16cqw;bottom:16cqw} #sk3{right:1.5cqw;bottom:21cqw} #sk4{right:1.5cqw;bottom:37cqw;border-color:#ffd060;box-shadow:0 0 0 2px #000,0 0 14px rgba(255,200,80,.55);background:radial-gradient(circle at 40% 35%,#5a3a10,#1a0c04)}
   #talkB{position:absolute;left:50%;bottom:26cqw;transform:translateX(-50%);z-index:7;font-size:3.6cqw;padding:2cqw 4.4cqw;border-radius:6px;background:linear-gradient(180deg,#5a3a14,#2a1604);color:#ffe0a0;border:2px solid #c8963a;box-shadow:0 0 0 2px #000,0 0 14px rgba(255,170,60,.4);display:none;white-space:nowrap}
   #talkB.on{display:block}
   #petHud{position:absolute;left:43cqw;bottom:2.4cqw;width:14cqw;z-index:6;pointer-events:none;text-align:center;display:none}
