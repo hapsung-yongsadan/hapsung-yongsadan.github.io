@@ -1214,7 +1214,9 @@ const INTRO = [ { packs:5, pack:[2,4], el:0, horde:5, hAggro:0.4, wake:10, cap:2
                 { packs:8, pack:[3,6], el:0.1, horde:3, hAggro:0.6, wake:6, cap:45, skel:0.3, am:0.88, hm:0.9 },
                 { packs:11, pack:[5,8], el:0.25, horde:1.8, hAggro:0.8, wake:4, cap:75, am:1, hm:1 } ];
 const introOf = () => (MAP && MAP.zone === ZONES[0] && !MAP.rift && !MAP.wb && !MAP.town && !nmOn()) ? INTRO[Math.min(2, (MAP.floor || 1) - 1)] : null;
-function introMob(Z, IN){ if (!IN) return pick(Z.mobs); if (IN.skel && Math.random() < IN.skel) return Z.mobs[0]; const pool = IN.noSum ? Z.mobs.filter(m => m.role !== 'summon') : Z.mobs; return pick(pool); }
+// 1208: 지하묘지 1층은 소환형(강령술사)이 안 나오는데, 강령술사 처치 퀘스트를 받았으면 1층에도 나오게 (퀘스트 눌러도 1층에서 영영 못 잡던 문제)
+const qWantMob = () => { try { const q = Q(); return P && P.q.acc && !qDone() && q.type === 'kill' ? q.mob : null; } catch(e){ return null; } };
+function introMob(Z, IN){ if (!IN) return pick(Z.mobs); if (IN.skel && Math.random() < IN.skel) return Z.mobs[0]; const want = qWantMob(); const pool = IN.noSum ? Z.mobs.filter(m => m.role !== 'summon' || m.n === want) : Z.mobs.slice(); const wm = want && Z.mobs.find(m => m.n === want); if (wm) pool.push(wm); return pick(pool); }   // 퀘스트 대상은 조금 더 자주
 // 보스는 넓은 곳에서만 (벽에 끼지 않게)
 function openCell(c, r, rad){ for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (MAP.g[(r+dy)*MAP.w + c+dx] !== 1) return false; return true; }
 
