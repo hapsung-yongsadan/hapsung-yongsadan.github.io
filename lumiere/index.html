@@ -1239,6 +1239,7 @@ function hopeMine(){ try { return !!P && hopeOn(P.cls); } catch(e){ return false
 function calc(){
   const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); A.atkP = (A.atkP || 0) + trRank() * 5; const j3 = J3(), j4 = J4(); if (j3) for (const k in j3.pas) if (k !== 'dr' && k !== 'minion') A[k] = (A[k] || 0) + j3.pas[k]; if (j4) for (const k in j4.pas) if (k !== 'dr') A[k] = (A[k] || 0) + j4.pas[k]; for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
   const wp = P.eq.weapon && !P.eq.weapon.unid ? P.eq.weapon : null; let arm = 0; for (const k of ['helm','armor','gloves','boots']){ const it = P.eq[k]; if (it && !it.unid) arm += (it.arm || 0) * enhMul(it); }
+  const LKB = linkBonus(); for (const k in LKB) if (k !== 'dr') A[k] = (A[k] || 0) + LKB[k];
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
   const B = P.buff || {};
@@ -1255,7 +1256,7 @@ function calc(){
   if (hopeMine()){ D.xp += HOPE_B; D.mf += HOPE_B; }
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
-  D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100); D.setCnt = SB.cnt;
+  D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100 + (LKB.dr || 0) / 100); D.setCnt = SB.cnt;
   D.res = A.res || 0; D.pen = Math.min(50, A.pen || 0);
   if (mythOn('star')){ D.crit = D.crit + 0.12 * mm('star'); D.critD += 0.6 * mm('star'); }
   if (mythOn('titan')){ D.maxHp = Math.round(D.maxHp * (1 + 0.3 * mm('titan'))); D.dr = Math.min(0.65, D.dr + 0.08 * mm('titan')); }
@@ -2437,7 +2438,7 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
   { g:'상점', id:'coin', em:'💠', n:'희망상점', go:() => openCoinShop() },
   { g:'상점', id:'pack', em:'🧳', n:'원격 상점', go:() => openPack(), show:() => packOn() },
   { g:'상점', id:'cp', em:'🎟', n:'쿠폰', go:() => openCoupon() },
-  { g:'기타', id:'chars', em:'👥', n:'캐릭터 바꾸기', go:() => openChars() },
+  { g:'기타', id:'chars', em:'👥', n:'캐릭터 바꾸기', go:() => openChars(), dot:() => collReady() ? '!' : '' },
   { g:'기타', id:'patch', em:'📢', n:'업데이트 소식', go:() => openPatch() },
   { g:'기타', id:'menu', em:'⚙', n:'설정', go:() => openMenu() },
 ];
@@ -2501,8 +2502,8 @@ function openMenu(){
 // P.chars = [{ a:코드, n:이름, c:직업, lv }] 모든 캐릭터 목록 · 아래 SHARED 항목은 캐릭터를 바꿀 때 그대로 따라가요(계정 공유)
 // 대표 캐릭터 = 레벨이 가장 높은 캐릭터 → 랭킹 등록 · 희망코인 보상(일일 퀘스트 · 업적 · 탑 · 월드 보스 · 시즌)은 대표만
 // 부캐릭터 성장 보너스는 없음(1208 그니님 결정) · 바꿔 들어간 캐릭터는 오프라인 보상이 없어요(켜 둔 캐릭터만 방치)
-const CHAR_MAX = 3, SLOT = 'lumi_slot_';
-const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars'];
+const CHAR_MAX = 7, SLOT = 'lumi_slot_';   // 1208 직업 7개를 모두 키울 수 있게 7칸
+const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll'];
 function charList(){ if (!P) return []; const me = accId(); if (!Array.isArray(P.chars) || !P.chars.length) P.chars = [{ a:me, n:P.nick, c:P.cls, lv:P.lv }];
   let e = P.chars.find(c => c.a === me); if (!e){ e = { a:me }; P.chars.push(e); } e.n = P.nick; e.c = P.cls; e.lv = P.lv; return P.chars; }
 const mainChar = () => { const l = charList(); return l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); };
@@ -2517,11 +2518,29 @@ async function charSwitch(code){ if (code === accId()) return; save(true); lsSet
   P = null; location.reload(); }
 async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터는 ' + CHAR_MAX + '명까지 만들 수 있어요'); return; }
   save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); try { await cloudSave(true); } catch(e){} lsSet('lumi_newAlt', accId()); P = null; location.reload(); }
+// ---- 연결 보너스 (1208): 내 다른 캐릭터가 Lv.30 / 60 / 100에 오르면, 그 직업의 보너스가 지금 캐릭터에 붙어요 (직업마다 가장 높은 단계 하나) ----
+const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'crit', v:[1,2,3], n:'치명타 확률', u:'%' },
+  assassin:{ k:'critD', v:[5,10,15], n:'치명타 피해', u:'%' }, cleric:{ k:'dr', v:[2,4,6], n:'받는 피해 감소', u:'%' }, necro:{ k:'mf', v:[5,10,15], n:'아이템 발견', u:'' }, bard:{ k:'xp', v:[3,6,10], n:'경험치', u:'%' } };
+const LINK_LV = [30, 60, 100], linkTier = lv => LINK_LV.filter(x => (lv || 0) >= x).length;
+function linkTiers(){ const t = {}; if (!P || !Array.isArray(P.chars)) return t; let me = ''; try { me = accId(); } catch(e){} for (const c of P.chars) if (c.a !== me && LINK[c.c]) t[c.c] = Math.max(t[c.c] || 0, linkTier(c.lv)); return t; }
+function linkBonus(){ const out = {}; try { const t = linkTiers(); for (const k in t) if (t[k]) { const L = LINK[k]; out[L.k] = (out[L.k] || 0) + L.v[t[k] - 1]; } } catch(e){} return out; }
+// ---- 직업 수집 (1208): 서로 다른 직업 캐릭터를 Lv.30까지 → 3개 칭호 · 7개 칭호 + 전용 오라 (희망코인은 없어요) ----
+const COLL = [ { n:3, t:'세 갈래의 빛', d:'칭호 「세 갈래의 빛」' }, { n:7, t:'일곱 갈래의 빛', d:'칭호 「일곱 갈래의 빛」 + 전용 오라 「일곱 빛의 오라」', cos:'au_seven' } ];
+const collCnt = () => new Set(charList().filter(c => (c.lv || 0) >= 30).map(c => c.c)).size;
+const collReady = () => !!P && COLL.some(x => collCnt() >= x.n && !(P.coll || {})[x.n]);
 function openChars(){ const l = charList(), me = accId(), mc = mainChar();
-  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
+  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
   h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
   h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
+  const lt = linkTiers();
+  h += '<div class="sec">🔗 연결 보너스 <span class="note">다른 캐릭터가 Lv.30 · 60 · 100이 되면 지금 캐릭터에 붙어요</span></div>';
+  h += Object.entries(LINK).map(([k, L]) => { const t = lt[k] || 0; return '<div class="row" style="padding:1.4cqw 2cqw' + (t ? ';border-color:#9aff7a' : ';opacity:.6') + '"><div class="tx" style="font-size:3.2cqw">' + CLASSES[k].name + ' · ' + L.n + '<small>' + L.v.map((v, i) => '<span style="color:' + (i < t ? '#9aff7a' : '#8a7a5a') + '">Lv.' + LINK_LV[i] + ' +' + v + L.u + '</span>').join(' · ') + '</small></div><b style="font-weight:400;color:' + (t ? '#9aff7a' : '#8a7a5a') + ';font-size:3.4cqw">' + (t ? '+' + L.v[t - 1] + L.u : '-') + '</b></div>'; }).join('');
+  const cc = collCnt(); P.coll = P.coll || {};
+  h += '<div class="sec">🏅 직업 수집 <span class="note">Lv.30 이상 직업 ' + cc + ' / 7</span></div>';
+  h += COLL.map(x => { const got = P.coll[x.n], ok = cc >= x.n; return '<div class="row"' + (got ? ' style="opacity:.5"' : ok ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + (got ? '✅' : ok ? '🏅' : '🔒') + '</div><div class="tx">서로 다른 직업 ' + x.n + '개 Lv.30<small>' + x.d + '</small></div>' + (got ? '' : '<button class="btn gold" data-cl="' + x.n + '"' + (ok ? '' : ' disabled') + '>받기</button>') + '</div>'; }).join('');
   modal('👥 캐릭터', h);
+  $('modB').querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { const x = COLL.find(c => c.n === +b.dataset.cl); if (!x || P.coll[x.n] || collCnt() < x.n) return; P.coll[x.n] = 1; P.titles = P.titles || []; if (!P.titles.includes(x.t)) P.titles.push(x.t);
+    if (x.cos && !P.owned.includes(x.cos)) P.owned.push(x.cos); banner('🏅 ' + x.t, x.d); sfx('lvl'); flashScreen('rgba(255,240,200,.5)'); save(); keepScroll(openChars); });
   $('modB').querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { b.disabled = true; charSwitch(b.dataset.cs); });
   if ($('chNew')) $('chNew').onclick = () => { $('chNew').disabled = true; charNew(); }; }
 
@@ -3262,6 +3281,7 @@ const COS = {
   sk_abyss:{ t:'skin', n:'심연의 그림자', d:'몸이 심연의 보랏빛으로', hue:1275, p:300 }, sk_gold:{ t:'skin', n:'황금 갑주', d:'번쩍이는 황금빛 몸', hue:1045, p:500 },
   sk_frost:{ t:'skin', n:'서리 기사', d:'얼음처럼 푸른 몸', hue:1195, p:300 }, sk_blood:{ t:'skin', n:'핏빛 광전사', d:'피처럼 붉은 몸', hue:1352, p:300 }, sk_forest:{ t:'skin', n:'숲의 수호자', d:'새싹 같은 초록 몸', hue:1110, p:300 },
   au_fire:{ t:'aura', n:'불꽃 오라', d:'발밑에서 불씨가 피어올라요', c:['rgba(255,120,30,.55)','#ff8a3a'], p:400 }, au_frost:{ t:'aura', n:'서리 오라', d:'차가운 눈송이가 날려요', c:['rgba(120,200,255,.55)','#cdeeff'], p:400 },
+  au_seven:{ t:'aura', n:'일곱 빛의 오라', d:'직업 수집 보상 · 일곱 빛깔이 피어올라요', c:['rgba(255,240,220,.6)','#ffffff'], p:0, hid:true, rainbow:true },
   au_holy:{ t:'aura', n:'성광 오라', d:'성스러운 빛이 감싸요', c:['rgba(255,230,140,.65)','#fff2b0'], p:600 }, au_abyss:{ t:'aura', n:'심연 오라', d:'보랏빛 어둠이 일렁여요', c:['rgba(150,50,255,.55)','#c070ff'], p:600 },
   wg_angel:{ t:'wing', n:'천사의 날개', d:'하얀 깃털 날개', p:800 }, wg_demon:{ t:'wing', n:'악마의 날개', d:'박쥐 같은 검은 날개', p:800 }, wg_fairy:{ t:'wing', n:'요정 날개', d:'반짝이는 투명 날개', p:600 },
   nm_gold:{ t:'name', n:'황금 이름표', d:'이름이 황금빛으로', col:'#ffd060', p:200 }, nm_fire:{ t:'name', n:'불꽃 이름표', d:'이름이 불꽃색으로', col:'#ff7a3a', p:300 }, nm_rainbow:{ t:'name', n:'무지개 이름표', d:'이름이 무지갯빛으로 흘러요', rainbow:true, p:400 },
@@ -3314,7 +3334,7 @@ function openCoinShop(){
   let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰으로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
   h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button></div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
-      for (const [id, c] of Object.entries(COS)) if (c.t === t && (!c.beta || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
+      for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
   else if (coinTab === 'pet'){ h += '<div class="row"' + (P.magnet ? ' style="border-color:#8ad8ff"' : '') + '><div class="ic">🧲</div><div class="tx">자석 신수 (영구)<small>부화한 신수가 주변 골드·장비·물약을 내게 끌어와요 · 모든 신수에 적용 · 켜고 끌 수 있어요</small></div>' + (P.magnet ? '<button class="btn' + (P.magOn === false ? ' gold' : '') + '" data-mg="1">' + (P.magOn === false ? '켜기' : '끄기') + '</button>' : '<button class="btn gold" data-mgb="1"' + ((P.coin || 0) >= 1200 ? '' : ' disabled') + '>💠1,200</button>') + '</div>';
     for (const [sp, c] of Object.entries(COIN_PETS)){ const own = P.pets.some(q => q.sp === sp);
@@ -3403,7 +3423,7 @@ function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){
     if (ts.length){ P.wrT = 6; for (const t of ts){ addFx({ k:'bolt', x:t.x + rnd(-30, 30), y:t.y - 420, x2:t.x, y2:t.y - 40, life:0.35 }); burst(t.x, t.y - 40, 10, '#fff4a0'); hitMob(t, 4 * mm('wrath'), { el:'shock' }); } shake = Math.max(shake, 6); sfx('crit'); } else P.wrT = 0.5; } }
   if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8 * mm('storm'), { el:'phys' }); sfx('swing'); } } }
 }
-function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.c[1], r:rnd(2, 4) }); }
+function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.rainbow ? 'hsl(' + Math.floor(rnd(0, 360)) + ',95%,72%)' : A.c[1], r:rnd(2, 4) }); }
 function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360) + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round(22 + 14 * Math.sin(T * 1.6)) + ',100%,' + Math.round(74 + 6 * Math.sin(T * 2.3)) + '%)' : c.col; }
 
 // =================== 쿠폰 ===================
