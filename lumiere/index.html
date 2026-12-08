@@ -2238,8 +2238,9 @@ function openBag(){
   if (bagPick){ const L = P.bag.filter(x => bagPick.has(x.id)), g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
     pop = '<div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + L.length + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요</div>' +
       '<div class="acts2"><button class="btn" data-a="pkBad">나쁜 장비 모두</button><button class="btn" data-a="pkLow">일반~희귀 모두</button><button class="btn" data-a="pkUnid">미확인 모두</button><button class="btn" data-a="pkNone">모두 빼기</button></div>' +
+      '<div class="acts2" style="margin-top:1cqw">' + RAR.map((R, r) => { const n = P.bag.filter(x => !x.lock && !x.unid && x.rar === r).length, on = n && P.bag.every(x => !(!x.lock && !x.unid && x.rar === r) || bagPick.has(x.id)); return '<button class="btn' + (on ? ' gold' : '') + '" data-a="pkR" data-r="' + r + '"' + (n ? '' : ' disabled') + ' style="font-size:2.6cqw;padding:1cqw .6cqw"><span style="color:' + R.col + '">' + R.n + '</span> ' + n + '</button>'; }).join('') + '</div>' +
       (L.some(x => x.unid) ? '<div class="acts2" style="margin-top:1cqw"><button class="btn gold" data-a="pkId"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 고른 미확인 감정 (' + Math.min(P.scrolls || 0, L.filter(x => x.unid).length) + '/' + L.filter(x => x.unid).length + ' · 주문서 ' + (P.scrolls || 0) + ')</button></div>' : '') +
-      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn gold" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>🔨 분해 (' + (matTxt(mt) || '-') + ')</button><button class="btn" data-a="pickM">끝내기</button></div>' +
+      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pickM">끝내기</button></div>' +
       '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비는 고를 수 없어요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
   // 고른 아이템 정보는 화면 아래에 붙어서 떠요 (42칸 아래로 밀려 안 보이던 문제)
   if (pop) h += '<div class="bagPop">' + pop + '</div>';
@@ -2256,10 +2257,12 @@ function openBag(){
     if (a === 'cube'){ openCube(); return; }
     const canPick = x => !x.lock;
     if (a === 'pkNone'){ bagPick.clear(); keepScroll(openBag); return; }
+    if (a === 'pkR'){ const r = +b.dataset.r, xs = P.bag.filter(x => canPick(x) && !x.unid && x.rar === r), all = xs.every(x => bagPick.has(x.id)); xs.forEach(x => all ? bagPick.delete(x.id) : bagPick.add(x.id)); salvAllAsk = null; keepScroll(openBag); return; }
     if (a === 'pkLow'){ P.bag.forEach(x => { if (canPick(x) && !x.unid && x.rar <= 2) bagPick.add(x.id); }); keepScroll(openBag); return; }
     if (a === 'pkUnid'){ P.bag.forEach(x => { if (canPick(x) && x.unid) bagPick.add(x.id); }); keepScroll(openBag); return; }
     if (a === 'pkBad'){ P.bag.forEach(x => { if (canPick(x) && !x.unid && x.rar <= 2 && (x.slot === 'weapon' && x.cls !== P.cls || itemScore(x) < itemScore(P.eq[x.slot]))) bagPick.add(x.id); }); keepScroll(openBag); return; }
-    if (a === 'pkSell' || a === 'pkSalv'){ let n = 0, g = 0; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {};
+    if (a === 'pkSalv' && salvAllAsk !== 'pk' && P.bag.some(x => bagPick.has(x.id) && canPick(x) && x.rar >= 3)){ salvAllAsk = 'pk'; keepScroll(openBag); return; }
+    if (a === 'pkSell' || a === 'pkSalv'){ salvAllAsk = null; let n = 0, g = 0; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {};
       P.bag = P.bag.filter(x => { if (!bagPick.has(x.id) || !canPick(x)) return true; n++; if (a === 'pkSell') g += sellPrice(x); else { const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } } return false; });
       P.gold += g; if (a === 'pkSalv') daily('salv', n); bagPick.clear(); toast(a === 'pkSell' ? '💰 ' + n + '개 판매 · +' + fmt(g) : '🔨 ' + n + '개 분해 · ' + matTxt(mt)); sfx(a === 'pkSell' ? 'coin' : 'boom'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'lock'){ it.lock = !it.lock; toast(it.lock ? '🔒 잠갔어요 · 판매·분해에서 빠져요' : '🔓 잠금을 풀었어요'); save(); keepScroll(openBag); return; }
