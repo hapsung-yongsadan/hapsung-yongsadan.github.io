@@ -404,7 +404,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1208-04 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1208-05 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -1271,11 +1271,11 @@ function calc(){
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
   const main = s[C.main], sub = C.main === 'int' ? s.dex * 0.3 : s.str * 0.3 + s.dex * 0.4;
   const B = P.buff || {};
-  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.song > 0 ? 0.25 : 0) + (B.msong > 0 ? [0.12, 0.2, 0.3][+P.msongJ || 0] * (1 + 0.1 * mercLv('bard')) : 0)));
+  D.atk = Math.round(((wp ? wp.dmg * enhMul(wp) : 4) + main * 2.4 + sub + P.lv * 1.6 + (A.atk || 0)) * (1 + (A.atkP || 0)/100 + pet.atk + own.atk + (B.rage > 0 ? 0.4 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.song > 0 ? 0.25 : 0) + (B.msong > 0 ? [0.12, 0.2, 0.3][+P.msongJ || 0] * (1 + 0.06 * mercLv('bard')) : 0)));
   D.def = Math.round((arm + s.vit * 0.9 + P.lv * 0.5 + (A.def || 0)) * (1 + (B.bulwark > 0 ? 0.6 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.mdef > 0 ? 0.3 : 0)));
   D.maxHp = Math.round((90 + s.vit * 14 + P.lv * 12 + (A.hp || 0)) * (1 + (A.hpP || 0)/100 + (C.hpB || 0) + own.hp));
   D.maxMp = Math.round(30 + s.int * 6 + P.lv * 3 + (A.mana || 0));
-  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0) + (B.msong > 0 ? [0.1, 0.15, 0.2][+P.msongJ || 0] * (1 + 0.1 * mercLv('bard')) : 0));
+  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0) + (B.msong > 0 ? [0.1, 0.15, 0.2][+P.msongJ || 0] * (1 + 0.06 * mercLv('bard')) : 0));
   D.crit = (0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = D.crit + blv('crit') * 0.1; D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
@@ -1364,13 +1364,13 @@ function afterEnter(){ zones = []; novas = []; corpses = []; for (const a of all
   $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? (MAP.rift.tower ? '무한의 탑 ' + MAP.rift.tower + '층' : '심연의 균열 ' + MAP.rift.t + '단계') : MAP.wb ? '월드 보스' : (MAP.nm ? DIF[MAP.nm].em + ' ' : '') + MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
 
 // =================== 전투 ===================
-function dmgRoll(mult, def, fc){ const crit = fc || Math.random() < ST.crit; let v = ST.atk * mult * rnd(0.9, 1.1); v = Math.max(1, v - def * 0.6); if (crit) v *= ST.critD; return { v: Math.round(v), crit }; }
+function dmgRoll(mult, def, fc, nc){ const crit = !nc && (fc || Math.random() < ST.crit); let v = ST.atk * mult * rnd(0.9, 1.1); v = Math.max(1, v - def * 0.6); if (crit) v *= ST.critD; return { v: Math.round(v), crit }; }
 // 피해 = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타  ·  저항은 -50% ~ 75%
 const effRes = (m, el) => el === 'arcane' ? 0 : clamp((m.res[el] || 0) - (el === 'phys' ? 0 : ST.pen), -50, 75) / 100;
 const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? 'arcane' : 'phys';
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
-  const el = o.el || baseEl(), r = dmgRoll(mult, m.def, o.crit), rs = effRes(m, el); let v = Math.round(r.v * (1 - rs)), col = r.crit ? '#ffd040' : rs < 0 ? '#9dff6a' : rs >= 0.35 ? '#a8a0a0' : '#ffffff';
+  const el = o.el || baseEl(), r = dmgRoll(mult, m.def, o.crit, o.merc), rs = effRes(m, el); let v = Math.round(r.v * (1 - rs)), col = r.crit ? '#ffd040' : rs < 0 ? '#9dff6a' : rs >= 0.35 ? '#a8a0a0' : '#ffffff';
   if (!o.noElem) for (const e of ST.elem){ const er = effRes(m, e.k); v += Math.round(r.v * e.v * (1 - er)); if (!r.crit) col = er < 0 ? '#9dff6a' : e.k === 'fire' ? '#ffa060' : e.k === 'frost' ? '#a0e0ff' : '#fff8a0'; }
   if (r.crit && m.boss && MAP && (MAP.rift || MAP.wb) && ST.critD > 1) v = Math.round(v * (1 + (ST.critD - 1) * (1 - BOSS_CRIT_RES)) / ST.critD);
   if (m.af.includes('iron')) v = Math.round(v * 0.6);
@@ -1383,9 +1383,9 @@ function hitMob(m, mult, o){
   m.hp -= v; m.hit = 1; m.aggro = true; if (o.slow) m.slow = o.slow;
   num(m.x + rnd(-24, 24), m.y - mobH(m) - 10, v, o.quiet && !r.crit ? '#b8ff5a' : col, r.crit, o.quiet); if (!o.quiet) sfx(r.crit ? 'crit' : 'hit');
   if (r.crit) shake = Math.max(shake, 4);
-  if (ST.L.vamp) P.hp = Math.min(ST.maxHp, P.hp + v * 0.04 * legX('vamp'));
+  if (!o.merc && ST.L.vamp) P.hp = Math.min(ST.maxHp, P.hp + v * 0.04 * legX('vamp'));
   if (P.buff.rage > 0 && !o.quiet) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03);
-  if (blv('leech')) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03 * blv('leech'));
+  if (!o.merc && blv('leech')) P.hp = Math.min(ST.maxHp, P.hp + v * 0.03 * blv('leech'));
   if (r.crit && ST.L.chain && !o.chained){ let from = m, hitS = new Set([m]); for (let k = 0; k < Math.round(3 * legX('chain')); k++){ const t = nearestMob(from.x, from.y, 300 * legX('chain'), q => !hitS.has(q)); if (!t) break; hitS.add(t); addFx({ k:'bolt', x:from.x, y:from.y - 40, x2:t.x, y2:t.y - 40, life:0.25 }); hitMob(t, 1.5, { chained:true, noElem:true, el:'shock' }); from = t; } }
   if (m.hp <= 0) killMob(m);
 }
@@ -2458,7 +2458,11 @@ function openPet(){
 // =================== 메뉴 ===================
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
-const PATCH = { v:'1208-04', t:'용병 강화 · 전직 · 골드 상점', list:[
+const PATCH = { v:'1208-05', t:'용병 균형 조정', list:[
+  ['⚖', '용병 화력 조정', '용병 공격엔 내 치명타·흡혈·전설 효과가 붙지 않아요 · 강화당 공격 상승폭 하향'],
+  ['⚡', '강화하면 더 빨라져요', '강화 1단계마다 공격 속도 +3% · 스킬 주기 -2% · 전직마다 공격 속도 +10%'],
+  ['🏹', '궁수 추가 화살', '첫 발 외 추가 화살은 50% 위력'],
+  ['💰', '용병 강화 비용', '기본 ×3 · 2차 ×6 · 3차 ×12 (오래 키우는 목표로)'],
   ['🛡', '용병 3명 추가', '마법사 리아 · 암살자 카인 · 음유시인 로엔(노래 버프)'],
   ['⚒', '용병 강화', '골드로 +10까지 · 낮은 확률 · 실패해도 단계 유지'],
   ['⭐', '용병 2차·3차 전직', '+10 강화 후 영웅의 훈장으로 도전 · 모습과 전용 기술이 바뀌어요'],
@@ -3663,27 +3667,27 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
   spr(fr, a.x + (a.kick || 0) * a.face * 10, a.y, { s:a.s, flip: a.face < 0, hue:a.hue, flash: rev ? 0.35 + a.hit * 0.4 : a.hit * 0.6, fc: rev ? '#50ff90' : '#ff3a3a' });
   if (a.hp < a.max){ const w = a.kind === 'golem' ? 70 : 44, hy = a.y + 10; cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(a.x - w / 2 - 1, hy, w + 2, 6); cx.fillStyle = '#5ad08a'; cx.fillRect(a.x - w / 2, hy + 1, w * Math.max(0, a.hp / a.max), 4); } }
 const mercCost = () => 300 + P.lv * 120;
-// 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +10% · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
+// 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +6% · 공격 속도 +3% · 스킬 주기 -2% (1208-05 하향: 용병은 치명타·흡혈 미적용) · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
 const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤
-// 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.5배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +15%)
+// 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.3배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +15%)
 const MJOB_P = 25, MJOB_MEDAL = 5;
 const MJOB = { tank:{ n:'수호기사 브란', k:'hero_guardian', sk:'10초마다 3초간 내가 받는 피해 -50%' }, heal:{ n:'성녀 엘다', k:'hero_saint', sk:'회복이 3초마다 · 회복량 2배' },
   archer:{ n:'별의 사수 실바', k:'hero_starshot', sk:'화살이 3갈래로 날아가요' }, mage:{ n:'대마법사 리아', k:'hero_archmage', sk:'15초마다 운석 · 넓은 범위에 큰 피해' },
   rogue:{ n:'밤까마귀 카인', k:'hero_nightcrow', sk:'체력 30% 이하 적을 한 번에 처치 (보스 제외)' }, bard:{ n:'성가의 기사 로엔', k:'hero_holyblade', sk:'노래가 공격력 +20% · 공격 속도 +15%로' } };
-// 1208 용병 3차 전직: 2차 +10 강화 + 훈장 10개 · 성공 10% · 체력·공격 2차의 1.5배 · 기술 강화 · 강화 +0부터 (단계마다 +20%)
+// 1208 용병 3차 전직: 2차 +10 강화 + 훈장 10개 · 성공 10% · 체력·공격 2차의 1.4배 · 기술 강화 · 강화 +0부터 (단계마다 +10%)
 const MJOB3_P = 10, MJOB3_MEDAL = 10;
 const MJOB3 = { tank:{ n:'불멸의 수호자 브란', sk:'피해 감소가 5초로' }, heal:{ n:'빛의 대성녀 엘다', sk:'회복할 때 5초간 내 방어력 +30%' }, archer:{ n:'천궁 실바', sk:'화살이 5갈래로' },
   mage:{ n:'원소의 군주 리아', sk:'운석이 10초마다 · 범위 1.5배' }, rogue:{ n:'그림자 군주 카인', sk:'체력 40% 이하 적 처형' }, bard:{ n:'천상의 지휘자 로엔', sk:'노래가 공격력 +30% · 공격 속도 +20%로' } };
 const mercTier = k => +((P.mercJob || {})[k || P.merc] || 0), mercJob = k => mercTier(k) >= 1;
-const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => { const t = mercTier(k), lv = mercLv(k); return t >= 2 ? 2.25 * (1 + 0.2 * lv) : t >= 1 ? 1.5 * (1 + 0.15 * lv) : 1 + 0.1 * lv; };
+const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => { const t = mercTier(k), lv = mercLv(k); return t >= 2 ? 1.8 * (1 + 0.1 * lv) : t >= 1 ? 1.3 * (1 + 0.08 * lv) : 1 + 0.06 * lv; }, mercSpd = k => 1 + 0.03 * mercLv(k) + 0.1 * mercTier(k);
 const mercName = k => mercTier(k) >= 2 ? '✦ ' + MJOB3[k].n : mercJob(k) ? MJOB[k].n : MERCS[k].n;
-const mercUpCost = k => Math.round(gpm() * (3 + mercLv(k) * 3) / 10) * 10;
+const mercUpCost = k => Math.round(gpm() * (3 + mercLv(k) * 3) * [3, 6, 12][mercTier(k)] / 10) * 10;   // 1208-05 비용 상향: 기본 ×3 · 2차 ×6 · 3차 ×12
 let merc = null;
 function mercSpawn(){ if (!P.merc){ merc = null; return; } const M = MERCS[P.merc]; merc = { t:P.merc, x:P.x + 60, y:P.y + 20, hp:1, max:1, cd:1, sk:3, face:1, down:0, run:false }; merc.max = Math.round(ST.maxHp * M.hpM * mercK()); merc.hp = merc.max; }
 function openMerc(){
   let h = '<div class="talk">' + npcPH('knight_f') + '<p><b>용병단장 카엘</b><br>혼자 어둠 속을 걷기엔 너무 위험하지. 내 용병을 붙여 주겠네. 한 번에 한 명, 고용비만 내면 끝까지 따라다녀.<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div>';
   for (const [k, M] of Object.entries(MERCS)){ const on = P.merc === k;
-    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + mercSprK(M, k) + '" data-h="' + (mercSprK(M, k).startsWith('hero_') ? 0 : M.hue) + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + mercName(k) + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercK(k) * 100) + '%' + (mercLv(k) || mercJob(k) ? ' · <b style="font-weight:400;color:#ffd060">' + (['', '⭐2차 ', '✦3차 '][mercTier(k)]) + '+' + mercLv(k) + '강</b>' : '') + (mercJob(k) ? '<br><span style="color:#ffd060">✦ ' + MJOB[k].sk + (mercTier(k) >= 2 ? ' · ' + MJOB3[k].sk : '') + '</span>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX && !mercJob(k) ? '<button class="btn gold" data-mjob="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB_MEDAL ? '' : ' disabled') + '>⭐ 2차 전직 「' + MJOB[k].n + '」 · 성공 ' + MJOB_P + '% · 🎖' + MJOB_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격 1.5배 + ' + MJOB[k].sk + ' · 강화는 +0부터 다시 (단계마다 +15%)</div>' : mercLv(k) >= MERC_MAX && mercTier(k) === 1 ? '<button class="btn gold" data-mjob3="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB3_MEDAL ? '' : ' disabled') + '>✦ 3차 전직 「' + MJOB3[k].n + '」 · 성공 ' + MJOB3_P + '% · 🎖' + MJOB3_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격이 지금의 1.5배 + ' + MJOB3[k].sk + ' · 강화는 +0부터 다시 (단계마다 +20%)</div>' : mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 3차 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ ' + (['', '2차 ', '3차 '][mercTier(k)]) + '+' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
+    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + mercSprK(M, k) + '" data-h="' + (mercSprK(M, k).startsWith('hero_') ? 0 : M.hue) + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + mercName(k) + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercK(k) * 100) + '%' + (mercLv(k) || mercJob(k) ? ' · <b style="font-weight:400;color:#ffd060">' + (['', '⭐2차 ', '✦3차 '][mercTier(k)]) + '+' + mercLv(k) + '강</b>' : '') + (mercJob(k) ? '<br><span style="color:#ffd060">✦ ' + MJOB[k].sk + (mercTier(k) >= 2 ? ' · ' + MJOB3[k].sk : '') + '</span>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX && !mercJob(k) ? '<button class="btn gold" data-mjob="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB_MEDAL ? '' : ' disabled') + '>⭐ 2차 전직 「' + MJOB[k].n + '」 · 성공 ' + MJOB_P + '% · 🎖' + MJOB_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격 1.3배 · 공격 속도 +10% + ' + MJOB[k].sk + ' · 강화는 +0부터 다시 (단계마다 +8%)</div>' : mercLv(k) >= MERC_MAX && mercTier(k) === 1 ? '<button class="btn gold" data-mjob3="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB3_MEDAL ? '' : ' disabled') + '>✦ 3차 전직 「' + MJOB3[k].n + '」 · 성공 ' + MJOB3_P + '% · 🎖' + MJOB3_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격이 2차의 1.4배 · 공격 속도 +10% + ' + MJOB3[k].sk + ' · 강화는 +0부터 다시 (단계마다 +10%)</div>' : mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 3차 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ ' + (['', '2차 ', '3차 '][mercTier(k)]) + '+' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">용병은 내 레벨과 능력치를 따라 강해져요 · 쓰러지면 20초 뒤 다시 일어나요<br>적은 보통 나를 노리지만 도발당하면 방패 용병을 노려요</div>';
   modal('🛡 용병', h); drawNpcs();
   document.querySelectorAll('canvas.mercC').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
@@ -3713,17 +3717,17 @@ function mercUpdate(dt){
   const dx = gx - merc.x, dy = gy - merc.y, dd = Math.hypot(dx, dy);
   if (dd > 10){ const sp = Math.min(dd, Math.max(ST.spd * 1.05, dd * 2) * dt); moveEnt(merc, dx / dd * sp, dy / dd * sp, 16); merc.face = dx >= 0 ? 1 : -1; merc.run = true; } else merc.run = false;
   if (town) return;
-  if (t){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d < M.range + 30 && merc.cd <= 0){ merc.cd = M.cd; merc.face = t.x >= merc.x ? 1 : -1; merc.kick = 1;
-      if (merc.t === 'tank' || M.melee){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t) * (merc.t === 'rogue' && (t.elite || t.boss) ? 1.5 : 1), { noElem:true }); }
+  if (t){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d < M.range + 30 && merc.cd <= 0){ merc.cd = M.cd / mercSpd(merc.t); merc.face = t.x >= merc.x ? 1 : -1; merc.kick = 1;
+      if (merc.t === 'tank' || M.melee){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t) * (merc.t === 'rogue' && (t.elite || t.boss) ? 1.5 : 1), { noElem:true, merc:true }); }
       else { const tgs = merc.t === 'archer' && mercJob('archer') ? [t, ...mobs.filter(q => q !== t && !q.dead && Math.hypot(q.x - merc.x, q.y - merc.y) < M.range + 60).slice(0, mercTier('archer') >= 2 ? 4 : 2)] : [t];
-        for (const q of tgs) shoot(Object.assign({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:q, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercK(merc.t), o:{ noElem:true } }, M.aoe ? { aoe:M.aoe } : {})); }
-      if (merc.t === 'rogue' && mercJob('rogue') && !t.dead && !t.boss && t.hp < t.max * (mercTier('rogue') >= 2 ? 0.4 : 0.3)){ num(t.x, t.y - 120, '처형!', '#ff4a6a'); hitMob(t, 999, { noElem:true }); } } }
+        tgs.forEach((q, i) => shoot(Object.assign({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:q, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercK(merc.t) * (i ? 0.5 : 1), o:{ noElem:true, merc:true } }, M.aoe ? { aoe:M.aoe } : {}))); }
+      if (merc.t === 'rogue' && mercJob('rogue') && !t.dead && !t.boss && t.hp < t.max * (mercTier('rogue') >= 2 ? 0.4 : 0.3)){ num(t.x, t.y - 120, '처형!', '#ff4a6a'); hitMob(t, 999, { noElem:true, merc:true }); } } }
   merc.sk2 = (merc.sk2 || 0) - dt;
-  if (merc.t === 'tank' && mercJob('tank') && merc.sk2 <= 0 && t){ merc.sk2 = 10; P.buff.guard = Math.max(P.buff.guard || 0, mercTier('tank') >= 2 ? 5 : 3); num(P.x, P.y - 170, '🛡 수호!', '#ffd060'); }
-  if (merc.t === 'mage' && mercJob('mage') && merc.sk2 <= 0 && t){ const t3 = mercTier('mage') >= 2, rr = t3 ? 390 : 260; merc.sk2 = t3 ? 10 : 15; addFx({ k:'ring', x:t.x, y:t.y - 20, r0:20, r1:rr, life:0.6, c:'255,120,60' }); flashScreen('rgba(255,120,40,.15)'); for (const q of mobs) if (!q.dead && Math.hypot(q.x - t.x, q.y - t.y) < rr) hitMob(q, M.atkM * mercK('mage') * 4, { noElem:true }); }
-  if (merc.t === 'bard' && merc.sk <= 0 && t && !P.dead){ merc.sk = 10; P.buff.msong = 8; P.msongJ = mercTier('bard'); num(P.x, P.y - 170, '🎶 노래!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 30, r0:10, r1:120, life:0.5, c:'255,210,120' }); }
-  if (merc.t === 'tank' && merc.sk <= 0 && t){ merc.sk = 5; let n = 0; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - merc.x, m.y - merc.y) < 320){ m.taunt = 5; m.tauntBy = null; m.st = 'chase'; m.aggro = true; n++; } if (n){ addFx({ k:'ring', x:merc.x, y:merc.y - 20, r0:20, r1:320, life:0.45, c:'255,160,80' }); num(merc.x, merc.y - 150, '도발!', '#ffb060'); } }
-  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ const jb = mercJob('heal'); merc.sk = jb ? 3 : 4; const v = Math.round(ST.maxHp * 0.1 * (jb ? 2 : 1) * (1 + 0.06 * mercLv('heal'))); P.hp = Math.min(ST.maxHp, P.hp + v); if (mercTier('heal') >= 2) P.buff.mdef = 5; num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
+  if (merc.t === 'tank' && mercJob('tank') && merc.sk2 <= 0 && t){ merc.sk2 = 10 / (1 + 0.02 * mercLv('tank')); P.buff.guard = Math.max(P.buff.guard || 0, mercTier('tank') >= 2 ? 5 : 3); num(P.x, P.y - 170, '🛡 수호!', '#ffd060'); }
+  if (merc.t === 'mage' && mercJob('mage') && merc.sk2 <= 0 && t){ const t3 = mercTier('mage') >= 2, rr = t3 ? 390 : 260; merc.sk2 = (t3 ? 10 : 15) / (1 + 0.02 * mercLv('mage')); addFx({ k:'ring', x:t.x, y:t.y - 20, r0:20, r1:rr, life:0.6, c:'255,120,60' }); flashScreen('rgba(255,120,40,.15)'); for (const q of mobs) if (!q.dead && Math.hypot(q.x - t.x, q.y - t.y) < rr) hitMob(q, M.atkM * mercK('mage') * 4, { noElem:true, merc:true }); }
+  if (merc.t === 'bard' && merc.sk <= 0 && t && !P.dead){ merc.sk = 10 / (1 + 0.02 * mercLv('bard')); P.buff.msong = 8; P.msongJ = mercTier('bard'); num(P.x, P.y - 170, '🎶 노래!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 30, r0:10, r1:120, life:0.5, c:'255,210,120' }); }
+  if (merc.t === 'tank' && merc.sk <= 0 && t){ merc.sk = 5 / (1 + 0.02 * mercLv('tank')); let n = 0; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - merc.x, m.y - merc.y) < 320){ m.taunt = 5; m.tauntBy = null; m.st = 'chase'; m.aggro = true; n++; } if (n){ addFx({ k:'ring', x:merc.x, y:merc.y - 20, r0:20, r1:320, life:0.45, c:'255,160,80' }); num(merc.x, merc.y - 150, '도발!', '#ffb060'); } }
+  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ const jb = mercJob('heal'); merc.sk = (jb ? 3 : 4) / (1 + 0.02 * mercLv('heal')); const v = Math.round(ST.maxHp * 0.1 * (jb ? 2 : 1) * (1 + 0.06 * mercLv('heal'))); P.hp = Math.min(ST.maxHp, P.hp + v); if (mercTier('heal') >= 2) P.buff.mdef = 5; num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
 }
 const mercSprK = (M, k) => { if (k && mercJob(k) && ATL && ATL.f[MJOB[k].k + '_idle_anim_f0']) return MJOB[k].k; return M.k2 && !(ATL && ATL.f[M.k + '_idle_anim_f0']) ? M.k2 : M.k; };
 function drawMerc(){ if (!merc) return; const M = MERCS[merc.t], fr = frameOf(mercSprK(M, merc.t), merc.run ? 'run' : 'idle', T + 0.3);
