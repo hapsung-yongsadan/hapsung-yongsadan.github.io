@@ -19,6 +19,11 @@
   button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   input{font-family:inherit;-webkit-user-select:text;user-select:text;font-size:16px}
   .hide{display:none!important}
+  /* 1208 키보드가 입력칸을 가려도 치는 글자가 보이게: 화면 맨 위에 입력 미리보기 줄 */
+  #kbPrev{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;z-index:99999;background:rgba(12,8,6,.96);border-bottom:2px solid #6a5232;color:#fff;font-size:17px;line-height:1.4;word-break:break-all;pointer-events:none;display:none}
+  #kbPrev small{display:block;font-size:12px;color:#a8916a;margin-bottom:2px}
+  #kbPrev i{display:inline-block;width:2px;height:1.1em;background:#ffd060;vertical-align:-2px;margin-left:1px;animation:kbBlink 1s steps(1) infinite;font-style:normal}
+  @keyframes kbBlink{50%{opacity:0}}
   .serif{font-family:'Nanum Myeongjo',serif;font-weight:800}
 
   /* 색: 희귀도 */
@@ -413,6 +418,15 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = n => { n = Math.floor(n); return n >= 1e8 ? (n/1e8).toFixed(1).replace(/\.0$/,'') + '억' : n >= 1e4 ? (n/1e4).toFixed(1).replace(/\.0$/,'') + '만' : n.toLocaleString(); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// =================== 입력 미리보기 (1208) ===================
+// 휴대폰 키보드가 아래 입력칸을 가려서 무엇을 치는지 안 보이던 문제 → 입력 중에는 화면 맨 위에 친 글자를 크게 보여줘요
+(function kbPreview(){ let bar = null; const ok = el => el && ((el.tagName === 'INPUT' && !/^(password|checkbox|radio|button|submit|range|hidden)$/i.test(el.type || '')) || el.tagName === 'TEXTAREA');
+  const draw = el => { if (!bar){ bar = document.createElement('div'); bar.id = 'kbPrev'; document.body.appendChild(bar); }
+    const v = el.value || '', ph = el.placeholder || '입력 중';
+    bar.innerHTML = '<small>✏️ ' + esc(ph) + '</small>' + (v ? esc(v) : '<span style="color:#6a5a44">여기에 친 글자가 보여요</span>') + '<i></i>'; bar.style.display = 'block'; };
+  document.addEventListener('focusin', e => { if (!ok(e.target)) return; draw(e.target); setTimeout(() => { try { e.target.scrollIntoView({ block:'center' }); } catch(x){} }, 300); });
+  document.addEventListener('input', e => { if (ok(e.target) && e.target === document.activeElement) draw(e.target); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (bar && !ok(document.activeElement)) bar.style.display = 'none'; }, 50)); })();
 // =================== 욕설 거르기 (채팅 · 이름) 1208 ===================
 // 글자 사이에 띄어쓰기·숫자·기호를 끼워 넣어도 걸러요 (예: 시 1 발). 채팅은 ***로 가리고, 이름은 만들 수 없게 막아요.
 const BAD_W = ['시발','씨발','씨빨','씨바','시바','씨팔','시팔','쓰발','쒸발','ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅆㅃ','병신','븅신','빙신','병싄','ㅂㅅ','ㅄ','좆','좇','존나','좃나','존내','졸라','ㅈㄴ','ㅈㄹ','지랄','개새','개색','개세끼','개쌔','씹','썅','쌍년','쌍놈','니미','느금','니애미','니엄마','늬애미','애미','애비','엠창','미친년','미친놈','미친새','섹스','쎅스','창녀','걸레년','보짓','자짓','한남충','김치녀','일베','틀딱','장애새',
