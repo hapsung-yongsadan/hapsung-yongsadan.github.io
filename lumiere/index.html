@@ -1363,7 +1363,7 @@ function hitMob(m, mult, o){
 const mobH = m => { const f = ATL.f[frameOf(m.k, 'idle', 0)]; return f ? f[3] * m.s : 64; };
 function killMob(m){
   m.dead = true; burst(m.x, m.y - 30, m.boss ? 50 : 14, m.boss ? '#ffb060' : '#c8b8a0'); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:10, r1:m.boss ? 260 : 80, life:0.35, c:'255,220,160' });
-  const gap = P.lv - (MAP.rift ? Math.max(m.lv, Math.min(MAX_LV, 34 + MAP.rift.t)) : m.lv), xm = (gap > 6 ? 0.2 : gap > 3 ? 0.6 : gap < -3 ? 1.3 : 1) * (1 + ST.xp/100) * ((P.xpBoost || 0) > Date.now() ? 2 : 1);
+  const gap = P.lv - (MAP.rift ? Math.max(m.lv, Math.min(MAX_LV, 34 + MAP.rift.t)) : m.lv), xm = (gap > 6 ? 0.2 : gap > 3 ? 0.6 : gap < -3 ? 1.3 : 1) * (1 + ST.xp/100) * ((P.xpBoost || 0) > Date.now() ? 2 : 1) * altXp();
   gainXp(Math.round(m.xp * xm)); petGain(Math.round(m.xp * 0.35)); if (mythOn('reap')){ P.reap = Math.min(30 * mm('reap'), (P.reap || 0) + 1); P.reapT = 8; }
   if (ST.lok) P.hp = Math.min(ST.maxHp, P.hp + ST.lok);
   P.mp = Math.min(ST.maxMp, P.mp + ST.maxMp * 0.03);
@@ -2424,6 +2424,7 @@ function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').
 const MORE = [
   { id:'char', em:'⚔', n:'캐릭터', go:() => openChar(), dot:() => P && (jobReady() ? '!' : P.pts ? P.pts : P.sp ? 'S' : '') },
   { id:'pet', em:'🥚', n:'신수', go:() => openPet() },
+  { id:'chars', em:'👥', n:'캐릭터 바꾸기', go:() => openChars() },
   { id:'quest', em:'📜', n:'퀘스트', go:() => openQuest(false), dot:() => P && (questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')) },
   { id:'rest', em:'🌙', n:'오프라인 방치', go:() => startRest() },
   { id:'soc', em:'🏆', n:'랭킹', go:() => { socTab = 'rank'; openSocial(); } },
@@ -2469,7 +2470,7 @@ function openMenu(){
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">🚫</div><div class="tx">채팅 차단 목록<small>' + blockList().length + '명 차단 중 · 채팅에서 이름을 누르면 차단 · 신고</small></div><button class="btn" id="blkB">보기</button></div>' +
-    '<div class="row"><div class="ic">🗑</div><div class="tx">캐릭터 지우기 · 계정 삭제<small>이 기기에서만 지우거나, 서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요</small></div><button class="btn red" id="delB">지우기</button></div>' +
+    '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
@@ -2495,24 +2496,54 @@ function openMenu(){
   $('delB').onclick = openDelete;
 }
 
+// =================== 부캐릭터 (1208) ===================
+// 캐릭터마다 계정 코드가 따로 있어요 (서버 saves/코드 · 저장 구조는 그대로). 이 기기에는 lumi_slot_코드 에도 보관.
+// P.chars = [{ a:코드, n:이름, c:직업, lv }] 모든 캐릭터 목록 · 아래 SHARED 항목은 캐릭터를 바꿀 때 그대로 따라가요(계정 공유)
+// 대표 캐릭터 = 레벨이 가장 높은 캐릭터 → 랭킹 등록 · 희망코인 보상(일일 퀘스트 · 업적 · 탑 · 월드 보스 · 시즌)은 대표만
+// 부캐릭터는 대표 레벨의 70%까지 경험치 3배 · 바꿔 들어간 캐릭터는 오프라인 보상이 없어요(켜 둔 캐릭터만 방치)
+const CHAR_MAX = 3, SLOT = 'lumi_slot_', ALT_XP = 3, ALT_K = 0.7;
+const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars'];
+function charList(){ if (!P) return []; const me = accId(); if (!Array.isArray(P.chars) || !P.chars.length) P.chars = [{ a:me, n:P.nick, c:P.cls, lv:P.lv }];
+  let e = P.chars.find(c => c.a === me); if (!e){ e = { a:me }; P.chars.push(e); } e.n = P.nick; e.c = P.cls; e.lv = P.lv; return P.chars; }
+const mainChar = () => { const l = charList(); return l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); };
+const isAlt = () => !!P && charList().length > 1 && mainChar().a !== accId();
+const altXp = () => isAlt() && P.lv < Math.floor((mainChar().lv || 1) * ALT_K) ? ALT_XP : 1;
+const coinR = v => isAlt() ? 0 : v;
+function shareTo(o){ for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
+async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
+  let o = parseSave(SLOT + code); if (!o) o = await cloudLoad(code); if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
+  charList(); shareTo(o); o.ts = Date.now(); o.restAt = null;
+  lsSet(ACC_KEY, code); lsSet(SAVE_KEY, JSON.stringify(o)); lsSet(BAK_KEY, JSON.stringify(o)); lsSet(SLOT + code, JSON.stringify(o));
+  if (gLinked()) try { await gAccSet(code); } catch(e){}
+  P = null; location.reload(); }
+async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터는 ' + CHAR_MAX + '명까지 만들 수 있어요'); return; }
+  save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); try { await cloudSave(true); } catch(e){} lsSet('lumi_newAlt', accId()); P = null; location.reload(); }
+function openChars(){ const l = charList(), me = accId(), mc = mainChar();
+  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요<br>✨ 부캐릭터는 대표 레벨의 70%(Lv.' + Math.floor((mc.lv || 1) * ALT_K) + ')까지 <b style="font-weight:400;color:#9aff7a">경험치 3배</b></div>';
+  h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
+  h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
+  modal('👥 캐릭터', h);
+  $('modB').querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { b.disabled = true; charSwitch(b.dataset.cs); });
+  if ($('chNew')) $('chNew').onclick = () => { $('chNew').disabled = true; charNew(); }; }
+
 // =================== 캐릭터 지우기 · 계정 삭제 (1208 · 구글 플레이 계정 삭제 정책) ===================
 function openDelete(){ const acc = accFmt(accId());
-  modal('🗑 캐릭터 지우기 · 계정 삭제', '<div class="row" style="display:block"><div class="tx">📱 이 기기에서만 지우기<small>처음부터 다시 시작해요 · 지운 캐릭터는 보관함에 남아 메뉴에서 되돌릴 수 있어요 · 서버 기록은 그대로</small></div><button class="btn" style="width:100%;margin-top:1.6cqw" id="dlLoc">이 기기에서만 지우기</button></div>' +
-    '<div class="row" style="display:block;border-color:#ff5a5a"><div class="tx">⚠ 계정 완전 삭제<small>이 기기와 서버의 캐릭터 저장 · 랭킹 기록 · 내가 쓴 채팅 · 로그인 정보(구글 연결 포함)를 모두 지워요. <b style="font-weight:400;color:#ff8a8a">되돌릴 수 없어요.</b><br>계정 코드 <b style="font-weight:400;color:#bcd8ff">' + acc + '</b></small></div>' +
+  const n = charList().length;
+  modal('🗑 계정 삭제', '<div class="row" style="display:block;border-color:#ff5a5a"><div class="tx">⚠ 계정 완전 삭제<small>이 기기와 서버의 캐릭터 저장' + (n > 1 ? '(부캐릭터 포함 ' + n + '명)' : '') + ' · 랭킹 기록 · 내가 쓴 채팅 · 로그인 정보(구글 연결 포함)를 모두 지워요. <b style="font-weight:400;color:#ff8a8a">되돌릴 수 없어요.</b><br>계정 코드 <b style="font-weight:400;color:#bcd8ff">' + acc + '</b></small></div>' +
     '<input id="dlIn" maxlength="4" placeholder="삭제 라고 적어 주세요" style="width:100%;margin-top:1.6cqw;font:inherit;font-size:3.8cqw;padding:2.2cqw;border-radius:4px;border:2px solid #8a3a3a;background:#0c0806;color:#fff"><button class="btn red" style="width:100%;margin-top:1.4cqw" id="dlAll">계정 완전 삭제</button></div>');
-  let arm = false; $('dlLoc').onclick = () => { if (!arm){ arm = true; $('dlLoc').textContent = '정말요? 한 번 더 누르기'; return; } save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, ''); lsSet(BAK_KEY, ''); P = null; location.reload(); };
   $('dlAll').onclick = () => { if (($('dlIn').value || '').trim() !== '삭제'){ toast('칸에 「삭제」라고 적어 주세요'); return; } accDelete(acc); }; }
 async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textContent = '지우는 중…'; let fail = 0;
   if (FB_ON()) try { await fbToken(); const uid = fbAuth.uid, I = v => ({ integerValue:String(v) }), S = v => ({ stringValue:v });
     // 지우기가 서버 규칙에 막히면 내용을 비운 문서로 덮어써요 (저장·랭킹에서 사라짐)
     const del = async (path, blank) => { let r = await fbReq(path, { method:'DELETE' }); if (!r.ok && blank) r = await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); if (!r.ok) fail++; };
-    await del('/saves/' + accClean(acc), { del:{ booleanValue:true }, ts:I(Date.now()) });
+    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) await del('/saves/' + a, { del:{ booleanValue:true }, ts:I(Date.now()) });
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
     try { await idt('delete', { idToken:await fbToken() }); } catch(e){ fail++; }
   } catch(e){ fail++; }
-  for (const k of [SAVE_KEY, BAK_KEY, PREV_KEY, ACC_KEY, OLD_SAVE_KEY, OLD_ACC_KEY, 'lumi_auth2', 'lumi_glink', 'lumi_block', 'lumi_hidmsg']) lsSet(k, '');
+  for (const c of charList()) lsSet(SLOT + c.a, '');
+  for (const k of [SAVE_KEY, BAK_KEY, PREV_KEY, ACC_KEY, 'lumi_newAlt', OLD_SAVE_KEY, OLD_ACC_KEY, 'lumi_auth2', 'lumi_glink', 'lumi_block', 'lumi_hidmsg']) lsSet(k, '');
   fbAuth = null; P = null;
   modal('🗑 계정 삭제', '<div class="note" style="text-align:center;line-height:1.7;font-size:3.4cqw">' + (fail ? '이 기기의 기록은 지웠지만, 서버 기록 일부를 바로 지우지 못했어요.<br>아래 이메일로 계정 코드와 함께 알려 주시면 7일 안에 지워 드려요.<br><b style="font-weight:400;color:#bcd8ff">' + acc + '</b><br><span style="color:#ffd060">lumiere.online.help@gmail.com</span>' : '계정과 모든 기록을 지웠어요.<br>그동안 함께해 주셔서 고마워요.') + '</div><button class="btn gold big" id="dlOk">확인</button>');
   $('dlOk').onclick = () => location.reload(); }
@@ -2981,7 +3012,7 @@ function endRest(){ if (!resting) return; resting = false; clearInterval(restIv)
 // 저장: 본 저장 + 1분마다 예비 저장(bak) + 새 캐릭터를 만들기 직전의 캐릭터(prev). 본 저장이 깨져도 예비에서 되살려요
 const BAK_KEY = 'lumi_save_bak_s1', PREV_KEY = 'lumi_save_prev_s1'; let bakT = 0;
 function saveStr(){ P.ts = Date.now(); const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return JSON.stringify(o); }
-function save(bak){ if (!P) return; let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
+function save(bak){ if (!P) return; try { charList(); } catch(e){} let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
 const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 && o.ssn === SEASON ? o : null;
 const okOld = o => o && o.cls && o.nick && o.lv >= 1 && !o.ssn ? o : null;   // 베타 시즌 저장
 const parseSave = k => { try { const s = lsGet(k); return s ? okSave(JSON.parse(s)) : null; } catch(e){ return null; } };
@@ -3079,7 +3110,7 @@ let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
 function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b.prev.w === w - 1 ? b.prev : { w:w - 1, dmg:0 };
   return { tw:{ integerValue:String(w * 10000 + (P.tower.best || 0)) }, wb:{ doubleValue:w * 1e12 + Math.round(b.dmg || 0) }, wbp:{ doubleValue:pv.w * 1e12 + Math.round(pv.dmg || 0) }, sn:{ integerValue:String(seasonNo() * 1000 + (P.season.rift || 0)) } }; }
 async function pushRank(force){
-  if (!FB_ON() || !P || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
+  if (!FB_ON() || !P || isAlt() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
     await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
@@ -3194,9 +3225,10 @@ function openDaily(){
   D.list.forEach((q, i) => { const done = q.c >= q.n; h += '<div class="row"' + (q.got ? ' style="opacity:.5"' : done ? ' style="border-color:#7aff7a"' : '') + '><div class="ic">' + (q.got ? '✅' : '📅') + '</div><div class="tx">' + q.t + '<small>' + Math.min(q.c, q.n) + ' / ' + q.n + '</small></div><button class="btn gold" data-d="' + i + '"' + (done && !q.got ? '' : ' disabled') + '>' + (q.got ? '받음' : '받기') + '</button></div>'; });
   const all = D.list.every(q => q.got); h += '<button class="btn gold big" id="dBon"' + (all && !D.bonus ? '' : ' disabled') + '>' + (D.bonus ? '✅ 오늘 보너스 받음' : '🎁 모두 완료 보너스 💠' + DAILY_BONUS + ' + 🍀1') + '</button>';
   h += '<div class="note" style="text-align:center;margin-top:2cqw">연속 완료 ' + ((P.stat && P.stat.days) || 0) + '일</div>';
+  if (isAlt()) h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">👥 부캐릭터는 희망코인 없이 골드 · 주문서 · 먹이를 받아요 (희망코인은 대표 캐릭터가)</div>' + h;
   modal('📅 일일 퀘스트', h);
-  $('modB').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const q = D.list[+b.dataset.d]; if (q.got || q.c < q.n) return; q.got = true; P.coin = (P.coin || 0) + DAILY_COIN; P.gold += dailyGold(); P.scrolls = (P.scrolls || 0) + 1; sfx('coin'); toast('💠 +' + DAILY_COIN); save(); openDaily(); });
-  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + DAILY_BONUS; P.food = (P.food || 0) + 2; P.luck = (P.luck || 0) + 1; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', '💠 희망코인 +' + DAILY_BONUS + ' · 🍀 행운의 주문서 1'); save(); openDaily(); };
+  $('modB').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const q = D.list[+b.dataset.d]; if (q.got || q.c < q.n) return; q.got = true; P.coin = (P.coin || 0) + coinR(DAILY_COIN); P.gold += dailyGold(); P.scrolls = (P.scrolls || 0) + 1; sfx('coin'); toast('💠 +' + DAILY_COIN); save(); openDaily(); });
+  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + coinR(DAILY_BONUS); P.food = (P.food || 0) + 2; P.luck = (P.luck || 0) + 1; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', '💠 희망코인 +' + DAILY_BONUS + ' · 🍀 행운의 주문서 1'); save(); openDaily(); };
 }
 
 // =================== 업적 ===================
@@ -3221,8 +3253,9 @@ function openAch(){
   let h = '<div class="note" style="margin-bottom:2cqw;text-align:center">' + got + ' / ' + ACH.length + ' 달성 · 업적 보상은 💠 희망코인 (모두 ' + tot + ')</div>';
   const list = ACH.slice().sort((a, b) => (+!!P.ach[a.id] - +!!P.ach[b.id]) || (+!a.c() - +!b.c()));
   h += list.map(a => { const done = a.c(), took = P.ach[a.id]; return '<div class="row"' + (took ? ' style="opacity:.45"' : done ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + (took ? '✅' : done ? '🏆' : '🔒') + '</div><div class="tx">' + a.n + '<small>' + a.d + ' · 💠' + a.coin + '</small></div>' + (took ? '' : '<button class="btn gold" data-a="' + a.id + '"' + (done ? '' : ' disabled') + '>받기</button>') + '</div>'; }).join('');
+  if (isAlt()) h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">👥 부캐릭터는 업적 희망코인을 받지 않아요 (대표 캐릭터만)</div>' + h;
   modal('🏆 업적', h);
-  $('modB').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = ACH.find(x => x.id === b.dataset.a); if (!a || P.ach[a.id] || !a.c()) return; P.ach[a.id] = 1; P.coin = (P.coin || 0) + a.coin; sfx('lvl'); toast('🏆 ' + a.n + ' · 💠 +' + a.coin); achSeen = achReady(); save(); keepScroll(openAch); });
+  $('modB').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = ACH.find(x => x.id === b.dataset.a); if (!a || P.ach[a.id] || !a.c()) return; P.ach[a.id] = 1; P.coin = (P.coin || 0) + coinR(a.coin); sfx('lvl'); toast('🏆 ' + a.n + ' · 💠 +' + a.coin); achSeen = achReady(); save(); keepScroll(openAch); });
 }
 
 // =================== 희망코인 상점 · 코스튼 ===================
@@ -3657,7 +3690,7 @@ async function openTower(){ weekRoll(); const t = P.tower, ok = P.lv >= TOWER_LV
   h += '<div class="sec">🏆 이번 주 순위</div><div id="twRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
   modal('🗼 무한의 탑', h);
   $('modB').querySelectorAll('[data-tw]').forEach(b => b.onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } closeModal(); enterTower(+b.dataset.tw); setAuto(true); });
-  if ($('twCl')) $('twCl').onclick = () => { const c = towerRw(t.prev.best); t.prev.cl = 1; P.coin = (P.coin || 0) + c; banner('🗼 지난주 탑 보상', '💠 희망코인 +' + c); sfx('drop3'); save(); openTower(); };
+  if ($('twCl')) $('twCl').onclick = () => { const c = towerRw(t.prev.best); t.prev.cl = 1; P.coin = (P.coin || 0) + coinR(c); banner('🗼 지난주 탑 보상', '💠 희망코인 +' + c); sfx('drop3'); save(); openTower(); };
   if (!FB_ON()) { $('twRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
   try { const w = weekNo(), l = (await rankBy('tw')).filter(r => Math.floor((r.tw || 0) / 10000) === w && r.tw % 10000 > 0).slice(0, 20); const el = $('twRk'); if (!el) return;
     el.innerHTML = l.length ? l.map((r, i) => rankRow(i, r, (r.tw % 10000) + '층', r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 이번 주 기록이 없어요 · 첫 번째가 되어 보세요!</div>'; } catch(e){ const el = $('twRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
@@ -3675,7 +3708,7 @@ async function openSeason(){ weekRoll(); const z = P.season, tr = seasonTier(z.r
   if ((P.titles || []).length) h += '<div class="sec">🎖 내 칭호</div><div class="note">' + P.titles.map(esc).join(' · ') + '</div>';
   h += '<div class="sec">🏆 시즌 순위</div><div id="snRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
   modal('🏅 시즌', h);
-  if ($('snCl')) $('snCl').onclick = () => { const pt = seasonTier(z.prev.rift); z.prev.cl = 1; P.coin = (P.coin || 0) + pt.c; P.titles = P.titles || []; P.titles.push('시즌' + z.prev.s + ' ' + pt.n); banner('🏅 시즌 ' + z.prev.s + ' 보상', pt.n + ' · 💠 +' + pt.c); sfx('drop4'); save(); openSeason(); };
+  if ($('snCl')) $('snCl').onclick = () => { const pt = seasonTier(z.prev.rift); z.prev.cl = 1; P.coin = (P.coin || 0) + coinR(pt.c); P.titles = P.titles || []; P.titles.push('시즌' + z.prev.s + ' ' + pt.n); banner('🏅 시즌 ' + z.prev.s + ' 보상', pt.n + ' · 💠 +' + pt.c); sfx('drop4'); save(); openSeason(); };
   if (!FB_ON()) { $('snRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
   try { const S = seasonNo(), l = (await rankBy('sn')).filter(r => Math.floor((r.sn || 0) / 1000) === S && r.sn % 1000 > 0).slice(0, 20); const el = $('snRk'); if (!el) return;
     el.innerHTML = l.length ? l.map((r, i) => rankRow(i, r, '균열 ' + (r.sn % 1000), r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 이번 시즌 기록이 없어요</div>'; } catch(e){ const el = $('snRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
@@ -3713,7 +3746,7 @@ async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), HP = wbH
   if ($('wbGo')) $('wbGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (wbTries() <= 0) return; P.wb.tr.n++; save(); closeModal(); enterWB(); setAuto(true); };
   if ($('wbAd')) $('wbAd').onclick = () => watchAd('wb', () => { P.wb.tr.ad = (P.wb.tr.ad || 0) + 1; openWB(); });
   if ($('wbCl')) $('wbCl').onclick = async () => { let rank = 9999, kill = false; try { const pw = w - 1, l = (await rankBy('wbp', 1000)).filter(r => Math.floor((r.wbp || 0) / 1e12) === pw); const me = l.findIndex(r => r.id === (fbAuth || {}).uid); if (me >= 0) rank = me + 1; kill = l.reduce((t, r) => t + (r.wbp - pw * 1e12), 0) >= wbHP(pw); } catch(e){}
-    if (!P.wb.prev || P.wb.prev.cl) return; const c = (WB_RW.find(([n]) => rank <= n) || [0, 50])[1] + (kill ? 100 : 0); P.wb.prev.cl = 1; P.coin = (P.coin || 0) + c; banner('🌍 지난주 월드 보스 보상', (rank < 9999 ? rank + '위 · ' : '') + '💠 +' + c + (kill ? ' (토벌 성공 보너스 포함)' : '')); sfx('drop3'); save(); openWB(); };
+    if (!P.wb.prev || P.wb.prev.cl) return; const c = (WB_RW.find(([n]) => rank <= n) || [0, 50])[1] + (kill ? 100 : 0); P.wb.prev.cl = 1; P.coin = (P.coin || 0) + coinR(c); banner('🌍 지난주 월드 보스 보상', (rank < 9999 ? rank + '위 · ' : '') + '💠 +' + c + (kill ? ' (토벌 성공 보너스 포함)' : '')); sfx('drop3'); save(); openWB(); };
   if (!FB_ON()) { $('wbBar').innerHTML = ''; $('wbRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
   try { const l = (await rankBy('wb')).filter(r => Math.floor((r.wb || 0) / 1e12) === w).map(r => ({ ...r, d:r.wb - w * 1e12 })).filter(r => r.d > 0), tot = l.reduce((t, r) => t + r.d, 0), left = Math.max(0, HP - tot), pc = left / HP * 100;
     const bar = $('wbBar'); if (bar) bar.innerHTML = '<div style="margin:2cqw 0"><div style="height:4cqw;background:#000;border:2px solid #6a2a2a;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pc + '%;background:linear-gradient(90deg,#8a0a0a,#ff4a3a)"></div></div><div class="note" style="text-align:center;margin-top:.8cqw">' + (left <= 0 ? '<span style="color:#9aff7a">✦ 토벌 성공! 모두에게 보너스 💠100</span>' : '남은 체력 ' + fmt(left) + ' / ' + fmt(HP) + ' (' + pc.toFixed(1) + '%)') + ' · 참여 ' + l.length + '명</div></div>';
@@ -3844,18 +3877,25 @@ function title(){
   sel.querySelectorAll('.cl').forEach(el => { el.onclick = () => { selCls = el.dataset.k; audioInit(); sfx('flip'); title(); }; const c = el.querySelector('canvas'), f = ATL.f[CLASSES[el.dataset.k].spr[selG] + '_idle_anim_f0']; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const C2 = CLASSES[el.dataset.k]; if (C2.hue) g.drawImage(hueC(C2.spr[selG] + '_idle_anim_f0', C2.hue), 0, 0); else g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 28 - f[3], 16, f[3]); });
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
   titleCloud();
-  const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = '이어하기 · ' + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')'; }
+  const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = (lsGet('lumi_newAlt') ? '↩ 취소하고 ' : '이어하기 · ') + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')' + (lsGet('lumi_newAlt') ? '(으)로 돌아가기' : '');
+    if (lsGet('lumi_newAlt')) $('startB').textContent = '👥 새 부캐릭터로 시작'; }
   else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, JSON.stringify(pv)); startGame(false); }; } }
 }
 $('startB').onclick = () => {
   audioInit(); const nick = $('nick').value.trim();
   if (nick.length < 2){ toast('이름을 2글자 이상 적어주세요'); $('nick').focus(); return; }
   if (nickBad(nick)){ toast('쓸 수 없는 이름이에요 · 다른 이름을 적어 주세요'); sfx('fail'); $('nick').focus(); return; }
+  const alt = lsGet('lumi_newAlt'), base = alt ? load() : null;
+  if (alt && base){ const prevAcc = lsGet(ACC_KEY) || alt; lsSet(SLOT + prevAcc, lsGet(SAVE_KEY) || ''); P = base; const chars = charList().slice(0, CHAR_MAX - 1);
+    lsSet(ACC_KEY, ''); const code = accId(); P = newPlayer(selCls, selG, nick); P.chars = chars.concat([{ a:code, n:nick, c:selCls, lv:1 }]);
+    for (const k of SHARED) if (base[k] !== undefined && k !== 'chars') P[k] = JSON.parse(JSON.stringify(base[k]));
+    lsSet('lumi_newAlt', ''); startGame(true); setTimeout(() => { cloudSave(true); if (gLinked()) gAccSet(code).catch(() => {}); }, 3000); return; }
+  if (alt) lsSet('lumi_newAlt', '');
   const old = load(); if (old && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ ' + old.nick + ' Lv.' + old.lv + '이(가) 보관함으로 가요 · 다시 누르기'; return; }
   if (old) lsSet(PREV_KEY, JSON.stringify(old));   // 덮어쓰기 전에 보관 (메뉴에서 되돌릴 수 있음)
   P = newPlayer(selCls, selG, nick); startGame(true); setTimeout(() => { cloudSave(true); if (gLinked()) gAccSet(accId()).catch(() => {}); }, 3000);
 };
-$('contB').onclick = () => { audioInit(); P = load(); if (!P) return; startGame(false); };
+$('contB').onclick = () => { audioInit(); lsSet('lumi_newAlt', ''); P = load(); if (!P) return; startGame(false); };
 $('accB').onclick = () => { $('accBox').classList.toggle('hide'); $('accIn').focus(); };
 $('accGo').onclick = () => accImport($('accIn').value, o => { $('accB').textContent = '☁ ' + o.nick + ' Lv.' + o.lv + ' 불러오는 중…'; });
 // 1130-44 시체 폭발 하향 보상: 착용 중인 시체 폭발 장비 1개당 「전설 능력 변경권」 1장 (한 번만)
