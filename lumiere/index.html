@@ -3653,22 +3653,29 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
   spr(fr, a.x + (a.kick || 0) * a.face * 10, a.y, { s:a.s, flip: a.face < 0, hue:a.hue, flash: rev ? 0.35 + a.hit * 0.4 : a.hit * 0.6, fc: rev ? '#50ff90' : '#ff3a3a' });
   if (a.hp < a.max){ const w = a.kind === 'golem' ? 70 : 44, hy = a.y + 10; cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(a.x - w / 2 - 1, hy, w + 2, 6); cx.fillStyle = '#5ad08a'; cx.fillRect(a.x - w / 2, hy + 1, w * Math.max(0, a.hp / a.max), 4); } }
 const mercCost = () => 300 + P.lv * 120;
+// 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +10% · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
+const MERC_P = [50, 40, 30, 22, 16, 11, 8, 5, 3, 2], MERC_MAX = 10;
+const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => 1 + 0.1 * mercLv(k);
+const mercUpCost = k => Math.round(gpm() * (3 + mercLv(k) * 3) / 10) * 10;
 let merc = null;
-function mercSpawn(){ if (!P.merc){ merc = null; return; } const M = MERCS[P.merc]; merc = { t:P.merc, x:P.x + 60, y:P.y + 20, hp:1, max:1, cd:1, sk:3, face:1, down:0, run:false }; merc.max = Math.round(ST.maxHp * M.hpM); merc.hp = merc.max; }
+function mercSpawn(){ if (!P.merc){ merc = null; return; } const M = MERCS[P.merc]; merc = { t:P.merc, x:P.x + 60, y:P.y + 20, hp:1, max:1, cd:1, sk:3, face:1, down:0, run:false }; merc.max = Math.round(ST.maxHp * M.hpM * mercK()); merc.hp = merc.max; }
 function openMerc(){
   let h = '<div class="talk">' + npcPH('knight_f') + '<p><b>용병단장 카엘</b><br>혼자 어둠 속을 걷기엔 너무 위험하지. 내 용병을 붙여 주겠네. 한 번에 한 명, 고용비만 내면 끝까지 따라다녀.<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div>';
   for (const [k, M] of Object.entries(MERCS)){ const on = P.merc === k;
-    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + M.k + '" data-h="' + M.hue + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + M.n + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + M.hpM + ' · 공격 ' + Math.round(M.atkM * 100) + '%</small></div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
+    h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + M.k + '" data-h="' + M.hue + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + M.n + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercK(k) * 100) + '%' + (mercLv(k) ? ' · <b style="font-weight:400;color:#ffd060">+' + mercLv(k) + '강</b>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ +' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">용병은 내 레벨과 능력치를 따라 강해져요 · 쓰러지면 20초 뒤 다시 일어나요<br>적은 보통 나를 노리지만 도발당하면 방패 용병을 노려요</div>';
   modal('🛡 용병', h); drawNpcs();
   document.querySelectorAll('canvas.mercC').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
   $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; P.gold -= c; P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
   $('modB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.merc = null; merc = null; save(); openMerc(); });
+  $('modB').querySelectorAll('[data-mup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mup, lv = mercLv(k), c = mercUpCost(k); if (lv >= MERC_MAX || P.gold < c) return;
+    P.gold -= c; const R = aidRoll(MERC_P[lv], 0); P.mercUp = P.mercUp || {}; if (R.ok) P.mercUp[k] = lv + 1; mercSpawn(); save();
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:MERCS[k].n + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * 10) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
 }
 function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def, lv || P.lv)))); merc.hp -= d; merc.hit = 1; num(merc.x + rnd(-12, 12), merc.y - 130, d, '#ffb0b0', false, true);
   if (merc.hp <= 0){ merc.hp = 0; merc.down = 20; toast('💤 ' + MERCS[merc.t].n + '이(가) 쓰러졌어요 · 20초 뒤 일어나요'); for (const m of mobs) m.taunt = 0; } }
 function mercUpdate(dt){
-  if (!merc) return; const M = MERCS[merc.t]; merc.max = Math.round(ST.maxHp * M.hpM); merc.hit = Math.max(0, (merc.hit || 0) - dt * 4);
+  if (!merc) return; const M = MERCS[merc.t]; merc.max = Math.round(ST.maxHp * M.hpM * mercK(merc.t)); merc.hit = Math.max(0, (merc.hit || 0) - dt * 4);
   const face = P.face || 1, fx2 = P.x - face * (merc.t === 'tank' ? -70 : 90), fy2 = P.y + (merc.t === 'tank' ? 10 : 40);
   if (Math.hypot(P.x - merc.x, P.y - merc.y) > 900){ merc.x = P.x - face * 60; merc.y = P.y + 30; }
   if (merc.down > 0){ merc.down -= dt; if (merc.down <= 0){ merc.hp = merc.max * 0.5; toast('🛡 ' + M.n + ' 복귀!'); } return; }
@@ -3680,10 +3687,10 @@ function mercUpdate(dt){
   if (dd > 10){ const sp = Math.min(dd, Math.max(ST.spd * 1.05, dd * 2) * dt); moveEnt(merc, dx / dd * sp, dy / dd * sp, 16); merc.face = dx >= 0 ? 1 : -1; merc.run = true; } else merc.run = false;
   if (town) return;
   if (t){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d < M.range + 30 && merc.cd <= 0){ merc.cd = M.cd; merc.face = t.x >= merc.x ? 1 : -1; merc.kick = 1;
-      if (merc.t === 'tank'){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM, { noElem:true }); }
-      else shoot({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:t, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM, o:{ noElem:true } }); } }
+      if (merc.t === 'tank'){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t), { noElem:true }); }
+      else shoot({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:t, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercK(merc.t), o:{ noElem:true } }); } }
   if (merc.t === 'tank' && merc.sk <= 0 && t){ merc.sk = 5; let n = 0; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - merc.x, m.y - merc.y) < 320){ m.taunt = 5; m.tauntBy = null; m.st = 'chase'; m.aggro = true; n++; } if (n){ addFx({ k:'ring', x:merc.x, y:merc.y - 20, r0:20, r1:320, life:0.45, c:'255,160,80' }); num(merc.x, merc.y - 150, '도발!', '#ffb060'); } }
-  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ merc.sk = 4; const v = Math.round(ST.maxHp * 0.1); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
+  if (merc.t === 'heal' && merc.sk <= 0 && P.hp < ST.maxHp * 0.8 && !P.dead){ merc.sk = 4; const v = Math.round(ST.maxHp * 0.1 * (1 + 0.06 * mercLv('heal'))); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 160, '+' + v, '#7aff7a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.4 }); addFx({ k:'bolt2', x:merc.x, y:merc.y - 60, x2:P.x, y2:P.y - 60, life:0.3 }); }
 }
 function drawMerc(){ if (!merc) return; const M = MERCS[merc.t], fr = frameOf(M.k, merc.run ? 'run' : 'idle', T + 0.3);
   shadow(merc.x, merc.y, 24); spr(fr, merc.x + (merc.kick || 0) * merc.face * 10, merc.y, { flip: merc.face < 0, hue:M.hue, a: merc.down > 0 ? 0.35 : 1, flash: (merc.hit || 0) * 0.6, fc:'#ff3a3a' }); merc.kick = Math.max(0, (merc.kick || 0) - 0.1);
