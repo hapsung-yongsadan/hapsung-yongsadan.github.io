@@ -2456,8 +2456,13 @@ function tickerDraw(){ const el = $('chatT'); if (!el) return; const ci = $('cha
   const rows = chatVis().filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
   el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
-function tickerTick(){ if (!FB_ON() || document.hidden || resting || chatT || typeof P === 'undefined' || !P) return; chatPull(); }
-setInterval(tickerTick, 6000); setTimeout(tickerTick, 2000);
+// 1208 서버 사용량 줄이기: 예전엔 게임을 켜 둔 모든 사람이 6초마다 채팅을 읽어서(사람당 하루 최대 14,400번) 무료 한도(하루 5만 번)를 넘겼어요
+// → 화면을 만지고 있으면 20초마다, 3분 넘게 손대지 않으면(방치) 2분마다만 새 글 확인 · 채팅 창을 열면 지금처럼 바로바로
+let tickAt = 0, touchAt = Date.now();
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { touchAt = Date.now(); }, { passive:true, capture:true }));
+function tickerTick(){ if (!FB_ON() || document.hidden || resting || chatT || typeof P === 'undefined' || !P) return;
+  const gap = Date.now() - touchAt > 180000 ? 120000 : 20000; if (Date.now() - tickAt < gap) return; tickAt = Date.now(); chatPull(); }
+setInterval(tickerTick, 5000); setTimeout(tickerTick, 2000);
 function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
     '<div class="row"><div class="ic">📖</div><div class="tx">조작<small>화면을 누르면 걸어가요 (누른 채 끌면 따라가요)<br>몬스터를 누르면 공격 · 자동 사냥은 전리품도 알아서 주워요<br>전설(주황) 이상은 미확인으로 떨어져요 → 감정!<br>가방에서 등급별 자동판매를 켤 수 있어요</small></div></div>' +
@@ -3158,7 +3163,7 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   const tabs = '<div class="tabs"><button data-ct="chat"' + (chatTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button><button data-ct="sys"' + (chatTab === 'sys' ? ' class="on"' : '') + '>📣 시스템</button></div>';
   modal(chatTab === 'sys' ? '📣 시스템 소식' : '💬 채팅', tabs + (chatTab === 'chat' ? '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div class="note" style="margin-top:1cqw;font-size:2.6cqw">다른 사람 글을 누르면 🚫 차단 · 🚨 신고할 수 있어요</div>' : '<div class="note" style="margin-top:1.6cqw">아이템 획득 · 강화 성공 · 신수 각성 같은 자랑 소식이 여기에 모여요</div>') + '<div id="chatL" class="chatL"></div>');
   $('modB').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => openChat(b.dataset.ct));
-  chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
+  chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
   if (chatTab === 'chat'){ const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); }; } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
@@ -3208,7 +3213,7 @@ function openSocial(){
       .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
   } else {
     modal('💬 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
-    chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 3000);
+    chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
     const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); };
   }
