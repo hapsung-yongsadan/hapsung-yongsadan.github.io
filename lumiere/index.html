@@ -3654,7 +3654,7 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
   if (a.hp < a.max){ const w = a.kind === 'golem' ? 70 : 44, hy = a.y + 10; cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(a.x - w / 2 - 1, hy, w + 2, 6); cx.fillStyle = '#5ad08a'; cx.fillRect(a.x - w / 2, hy + 1, w * Math.max(0, a.hp / a.max), 4); } }
 const mercCost = () => 300 + P.lv * 120;
 // 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +10% · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
-const MERC_P = [50, 40, 30, 22, 16, 11, 8, 5, 3, 2], MERC_MAX = 10;
+const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤
 const mercLv = k => ((P.mercUp || {})[k || P.merc] || 0), mercK = k => 1 + 0.1 * mercLv(k);
 const mercUpCost = k => Math.round(gpm() * (3 + mercLv(k) * 3) / 10) * 10;
 let merc = null;
