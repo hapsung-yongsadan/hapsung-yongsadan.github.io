@@ -2951,7 +2951,25 @@ function adLeft(){ const a = P.ad || (P.ad = { d:'', n:0 }); if (a.d !== today()
 async function watchAd(kind, give){ if (adLeft() <= 0){ toast('오늘 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
   let ok = true; if (window.LumiAds && LumiAds.show){ try { ok = await LumiAds.show(kind); } catch(e){ ok = false; } }
   else { toast('📺 시험판이라 광고 없이 바로 드려요'); await new Promise(r => setTimeout(r, 500)); }
-  if (!ok){ toast('광고를 끝까지 보지 못했어요'); return; } P.ad.n++; give(); save(); }
+  if (!ok){ toast(window.LumiAds && LumiAds.err === 'load' ? '지금 볼 수 있는 광고가 없어요 · 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 보지 못했어요'); return; } P.ad.n++; give(); save(); }
+// =================== AdMob 연결 (1208 · 앱에서만) ===================
+// 앱(1.0.11부터)에 Capacitor AdMob 플러그인이 들어 있으면 진짜 광고, 없으면(웹·예전 앱) 위처럼 시험판으로 바로 보상
+// 광고 단위는 「보상형 전면」 하나 · 보상은 게임이 상황마다 정해요(출석 2배 · 보급 상자 · 오프라인 · 월드 보스)
+const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-pub-2292002706504116~9417659044 는 앱(AndroidManifest)에 넣어요
+(function admobInit(){ let tries = 0; const go = async () => { const M = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AdMob;
+    if (!M){ if (isApp() && ++tries < 10) setTimeout(go, 1000); return; }
+    try { await M.initialize({ initializeForTesting:false }); } catch(e){}
+    let loaded = false; const prep = async () => { try { await M.prepareRewardInterstitialAd({ adId:ADMOB_UNIT }); loaded = true; } catch(e){ loaded = false; } };
+    const once = (names, fn) => { const hs = []; names.forEach(n => { try { const h = M.addListener(n, fn); hs.push(h); } catch(e){} }); return () => hs.forEach(h => Promise.resolve(h).then(x => x && x.remove && x.remove()).catch(() => {})); };
+    window.LumiAds = { err:'', async show(kind){ this.err = ''; if (!loaded){ toast('📺 광고 불러오는 중…'); await prep(); } if (!loaded){ this.err = 'load'; prep(); return false; }
+      return new Promise(res => { let got = false, done = false; const fin = v => { if (done) return; done = true; off(); loaded = false; setTimeout(prep, 1500); res(v); };
+        const off = (() => { const a = once(['onRewardedInterstitialAdReward','onRewardedInterstitialAdRewarded'], () => { got = true; }),
+          b = once(['onRewardedInterstitialAdDismissed'], () => setTimeout(() => fin(got), 300)),
+          c = once(['onRewardedInterstitialAdFailedToShow'], () => { LumiAds.err = 'load'; fin(false); }); return () => { a(); b(); c(); }; })();
+        M.showRewardInterstitialAd().then(r => { if (r && (r.amount != null || r.type)) got = true; }).catch(() => { LumiAds.err = 'load'; fin(false); });
+        setTimeout(() => fin(got), 120000); }); } };
+    prep(); };
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 const adBtn = (id, label) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft() > 0 ? '' : ' disabled') + '>📺 ' + label + ' <small style="opacity:.7">(오늘 ' + adLeft() + '번 남음)</small></button>';
 function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_DAY + '번 (출석·방치 2배와 합쳐서)</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기'));
   if ($('adBox')) $('adBox').onclick = () => watchAd('box', () => { P.food = (P.food || 0) + 15; P.gold += adGold(); P.scrolls = (P.scrolls || 0) + 3; const lk = Math.random() < 0.2; if (lk) P.luck = (P.luck || 0) + 1; banner('🎁 보급 상자', '먹이 15 · 골드 ' + fmt(adGold()) + ' · 주문서 3' + (lk ? ' · 🍀 행운 1' : '')); sfx('drop3'); openAdBox(); }); }
