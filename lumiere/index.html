@@ -406,7 +406,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1208-06 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1209-01 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2147,7 +2147,7 @@ function hud(dt){
   trackQuest(); drawMini(); tgInfo();
 }
 // 1209 사냥터 보스: 3층에서 몹을 BOSS_KILLS마리 잡으면 나와요 (시간 → 처치 수)
-const BOSS_KILLS = 300;
+const BOSS_KILLS = 400;
 // 1209 사냥터 보스 게이지: 3층에서 다음 보스까지 남은 시간 · 1·2층은 「3층에서 나와요」 안내
 function bossGauge(){ const el = $('bossG'); if (!el) return; const field = !MAP.town && !MAP.rift && !MAP.wb && MAP.zone;
   if (!field){ el.className = ''; return; }
@@ -2481,7 +2481,11 @@ function openPet(){
 // =================== 메뉴 ===================
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
-const PATCH = { v:'1208-06', t:'유물 제작 · 태초 등급', list:[
+const PATCH = { v:'1209-01', t:'보스 게이지 · 상점 편의', list:[
+  ['💀', '사냥터 보스 게이지', '3층에서 몹 400마리를 잡으면 보스 등장 · 왼쪽 위에 남은 수 표시'],
+  ['🛒', '구매 표시', '상점·희망 상점에서 살 때 빨간 「구매 중」 표시 · 꾹 누르면 수량이 올라가요'],
+  ['🐉', '코인 신수 구매 확인', '가격 버튼을 누르면 확인칸이 먼저 나와요'],
+  ['📚', '신수 보유 효과 자세히', '계산 방식과 신수별 기여도를 볼 수 있어요'],
   ['✧', '초월 제작', '대장간 › 제작 · 같은 부위 신화 5개 + 정수·결정·골드 · 성공 10%'],
   ['☀', '새 등급 「태초」', '오직 제작으로만 · 초월 2개 + 같은 부위 신화 3개 + 훈장 10개 · 성공 10% · 부위마다 고유 능력'],
   ['🕊', '태초의 가호', '희망 상점 · 태초 제작에 실패해도 초월 장비가 사라지지 않아요'],
