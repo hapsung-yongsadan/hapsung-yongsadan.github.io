@@ -56,6 +56,7 @@
   #qTrack.done{border-color:#7aff7a;animation:qpulse 1s ease-in-out infinite alternate}
   @keyframes qpulse{to{box-shadow:0 0 0 1px #000,0 0 12px rgba(120,255,120,.6)}}
   #mini{position:absolute;right:2.4cqw;top:2.4cqw;width:25cqw;height:25cqw;border:2px solid #6a5232;border-radius:6px;background:#000c;z-index:5;pointer-events:none;box-shadow:0 0 0 2px #000}
+  #bossG{position:absolute;left:4.4cqw;top:27.6cqw;width:40cqw;z-index:5;pointer-events:none;display:none;text-align:left;background:rgba(10,4,4,.6);border-radius:1.4cqw;padding:.8cqw 1.6cqw} #bossG.on{display:block} #bossG b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:3cqw;color:#ffb0a0;text-shadow:0 1px 0 #000} #bossG i{display:block;height:1.3cqw;margin-top:.5cqw;background:#1a0808;border:1px solid #6a2a2a;border-radius:1cqw;overflow:hidden} #bossG u{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a1a1a,#ff4a3a)} #bossG.up b{color:#ff4a3a;animation:bgBlink .8s infinite} #bossG.up u{background:#ff2a2a} @keyframes bgBlink{50%{opacity:.45}}
   #mapN{position:absolute;right:2.4cqw;top:28cqw;width:25cqw;text-align:center;font-size:2.7cqw;color:#e8d2a8;z-index:5;pointer-events:none;text-shadow:0 1px 0 #000}
   #side{position:absolute;right:2.4cqw;top:33cqw;display:flex;flex-direction:column;gap:1.3cqw;z-index:6}
   .sb{width:12cqw;height:10.6cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000,inset 0 0 8px rgba(0,0,0,.8);font-size:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -350,6 +351,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
   <div id="tgInfo"></div>
   <canvas id="mini" width="240" height="240"></canvas>
   <div id="mapN"></div>
+  <div id="bossG"><b></b><i><u></u></i></div>
   <div id="side">
     <button class="sb" id="mBag">🎒<small>가방</small><i id="dBag"></i></button>
     <button class="sb gone" id="mChar">⚔<small>캐릭터</small><i id="dChar"></i></button>
@@ -1357,7 +1359,7 @@ const ilCap = () => nmOn() === 2 ? 120 : 110;
 function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
 function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
-function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossUp = false; MAP.evT = rnd(35, 60);
+function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossMax = 150; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14; k < np; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
@@ -1415,7 +1417,7 @@ function killMob(m){
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; MAP.bossMax = 180; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   if (P.target === m) P.target = null;
 }
@@ -2138,11 +2140,20 @@ function hud(dt){
   $('nHp').textContent = P.pots.hp; $('nMp').textContent = P.pots.mp;
   const dot = (id, v) => { const e = $(id); e.classList.toggle('on', !!v); e.textContent = v === true ? 'N' : v || ''; };
   dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); dot('dPet', 0); dot('dMore', moreDot() ? '!' : 0);
+  bossGauge();
   $('talkB').classList.toggle('on', !!nearNpc); if (nearNpc) $('talkB').textContent = '💬 ' + nearNpc.n;
   const ph = $('petHud'); ph.classList.toggle('on', !!P.pet); if (P.pet){ const pt = P.pet; $('petN').textContent = pt.hatched ? '🐉 Lv.' + pt.lv : '🥚 ' + Math.floor((pt.heat || 0) / 60 * 100) + '%'; ph.querySelector('i').style.width = (pt.hatched ? pt.xp / petXpNeed(pt.lv) : (pt.heat || 0) / 60) * 100 + '%'; }
   $('mPet').firstChild.textContent = P.pet && P.pet.hatched ? '🐉' : '🥚';
   trackQuest(); drawMini(); tgInfo();
 }
+// 1209 사냥터 보스 게이지: 3층에서 다음 보스까지 남은 시간 · 1·2층은 「3층에서 나와요」 안내
+function bossGauge(){ const el = $('bossG'); if (!el) return; const field = !MAP.town && !MAP.rift && !MAP.wb && MAP.zone;
+  if (!field){ el.className = ''; return; }
+  const b = el.querySelector('b'), u = el.querySelector('u');
+  if (MAP.bossUp){ el.className = 'on up'; b.textContent = '💀 보스 출현! · ' + MAP.zone.boss.n; u.style.width = '100%'; return; }
+  if (MAP.bossT > 1e8){ el.className = 'on'; b.textContent = '💀 보스는 3층에서 나와요'; u.style.width = '0%'; return; }
+  const t = Math.max(0, Math.ceil(MAP.bossT)), mx = MAP.bossMax || 180; el.className = 'on';
+  b.textContent = '💀 보스까지 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); u.style.width = clamp((1 - MAP.bossT / mx) * 100, 0, 100) + '%'; }
 function tgInfo(){ const el = $('tgInfo'), m0 = P.target && !P.target.dead ? P.target : null, m = m0 && (m0.boss || m0.elite) ? m0 : null; if (!m){ el.classList.remove('on'); el.dataset.h = ''; return; }
   const rs = []; for (const k of ['phys','fire','frost','shock']){ const v = Math.round(effRes(m, k) * 100); if (v >= 15) rs.push('<span class="r">' + EL_N[k] + ' ' + v + '%</span>'); else if (v <= -10) rs.push('<span class="w">' + EL_N[k] + ' 약점 ' + (-v) + '%</span>'); }
   const wk = rs.filter(x => x.includes('약점'));
