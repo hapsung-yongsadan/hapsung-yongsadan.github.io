@@ -1359,7 +1359,7 @@ const ilCap = () => nmOn() === 2 ? 120 : 110;
 function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
 function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
-function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = fl === 3 ? 150 : 1e9; MAP.bossMax = 150; MAP.bossUp = false; MAP.evT = rnd(35, 60);
+function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14; k < np; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
@@ -1402,7 +1402,7 @@ function killMob(m){
   if (ST.L.nova && !novaBusy){ const nr = 170 * (1 + (legX('nova') - 1) * 0.35); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); novaBusy = true; try { for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 1.0 * legX('nova'), { noElem:true, el:'fire' }); } finally { novaBusy = false; } }
   if (ST.L.frenzy) { P.frenzy = Math.min(Math.round(5 * legX('frenzy')), (P.frenzy || 0) + 1); P.frenzyT = 4; }
   if (P.cls === 'necro' && !m.treasure) addCorpse(m);
-  P.kills = (P.kills || 0) + 1; questKill(m); daily('kill', 1); if (m.elite){ daily('elite', 1); stat('elite', 1); } if (m.boss) daily('boss', 1);
+  P.kills = (P.kills || 0) + 1; if (!m.boss && MAP.bossNeed && !MAP.bossUp && !MAP.town && !MAP.rift && !MAP.wb){ MAP.bossK = (MAP.bossK || 0) + 1; if (MAP.bossK >= MAP.bossNeed){ MAP.bossK = 0; setTimeout(() => { if (!MAP.bossUp && MAP.bossNeed) spawnMob(true); }, 600); } } questKill(m); daily('kill', 1); if (m.elite){ daily('elite', 1); stat('elite', 1); } if (m.boss) daily('boss', 1);
   // 전리품
   const g = Math.round(m.gold * rnd(0.7, 1.3) * (1 + ST.gold/100) * (1 + blv('gold'))); dropGold(m.x, m.y, g);
   if (blv('boom') && !m.boss) blessBoom(m);
@@ -1417,7 +1417,7 @@ function killMob(m){
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 180; MAP.bossMax = 180; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 1e9; MAP.bossK = 0; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   if (P.target === m) P.target = null;
 }
@@ -2146,14 +2146,16 @@ function hud(dt){
   $('mPet').firstChild.textContent = P.pet && P.pet.hatched ? '🐉' : '🥚';
   trackQuest(); drawMini(); tgInfo();
 }
+// 1209 사냥터 보스: 3층에서 몹을 BOSS_KILLS마리 잡으면 나와요 (시간 → 처치 수)
+const BOSS_KILLS = 300;
 // 1209 사냥터 보스 게이지: 3층에서 다음 보스까지 남은 시간 · 1·2층은 「3층에서 나와요」 안내
 function bossGauge(){ const el = $('bossG'); if (!el) return; const field = !MAP.town && !MAP.rift && !MAP.wb && MAP.zone;
   if (!field){ el.className = ''; return; }
   const b = el.querySelector('b'), u = el.querySelector('u');
   if (MAP.bossUp){ el.className = 'on up'; b.textContent = '💀 보스 출현! · ' + MAP.zone.boss.n; u.style.width = '100%'; return; }
-  if (MAP.bossT > 1e8){ el.className = 'on'; b.textContent = '💀 보스는 3층에서 나와요'; u.style.width = '0%'; return; }
-  const t = Math.max(0, Math.ceil(MAP.bossT)), mx = MAP.bossMax || 180; el.className = 'on';
-  b.textContent = '💀 보스까지 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); u.style.width = clamp((1 - MAP.bossT / mx) * 100, 0, 100) + '%'; }
+  if (!MAP.bossNeed){ el.className = 'on'; b.textContent = '💀 보스는 3층에서 나와요'; u.style.width = '0%'; return; }
+  const k = MAP.bossK || 0; el.className = 'on';
+  b.textContent = '💀 보스까지 ' + k + ' / ' + MAP.bossNeed + '마리'; u.style.width = clamp(k / MAP.bossNeed * 100, 0, 100) + '%'; }
 function tgInfo(){ const el = $('tgInfo'), m0 = P.target && !P.target.dead ? P.target : null, m = m0 && (m0.boss || m0.elite) ? m0 : null; if (!m){ el.classList.remove('on'); el.dataset.h = ''; return; }
   const rs = []; for (const k of ['phys','fire','frost','shock']){ const v = Math.round(effRes(m, k) * 100); if (v >= 15) rs.push('<span class="r">' + EL_N[k] + ' ' + v + '%</span>'); else if (v <= -10) rs.push('<span class="w">' + EL_N[k] + ' 약점 ' + (-v) + '%</span>'); }
   const wk = rs.filter(x => x.includes('약점'));
