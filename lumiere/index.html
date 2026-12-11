@@ -1038,8 +1038,10 @@ const affVal = (a, it) => { const v = a.v * affMul(it); return AFF[a.k].d ? Math
 const sellPrice = it => Math.round((6 + it.ilvl * 3) * (1 + it.rar * 1.5));
 const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
 // 1211 base=true: 강화 전 수치로 점수 (최고 장비 착용이 강화한 장비만 고르지 않게)
+// 1211 「스킬레벨 +」 점수: 옵션 하나(약 30점)와 비슷하게 · 모든 기술 +1 = 50 · 특정 기술 레벨당 20, 덱에 넣은 기술이면 1.5배 · 다른 직업 기술은 0
+const sklScore = it => { const k = it.skl; if (!k || !P) return 0; if (k.id === '*') return 50; if (!sklPool(P.cls).includes(k.id)) return 0; return Math.round(k.v * 20 * ((P.deck || []).includes(k.id) ? 1.5 : 1)); };
 function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } if (it.leg) s += 60; if (it.set) s += 90; return Math.round(s); }
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += 90; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
