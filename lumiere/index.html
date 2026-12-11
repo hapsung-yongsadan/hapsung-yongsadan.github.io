@@ -701,25 +701,25 @@ const CLASSES = {
   bard: { name:'음유시인', spr:{m:'elf_m', f:'elf_f'}, hue:40, main:'int', range:290, aspd:0.88, dr:0.12,
     desc:'류트를 켜는 악사<br>노래로 싸우고 지켜요', base:{str:2, dex:4, int:6, vit:5, luk:3}, titles:['떠돌이 악사','음유시인'] },
 };
-CLASSES.knight.sk = ['whirl','quake','guard','charge']; CLASSES.wizard.sk = ['fire','frost','bolt','meteorS','tele','nova']; CLASSES.ranger.sk = ['multi','pierce','dash','snipe'];
-CLASSES.assassin.sk = ['flurry','smoke','shadowStep','fan']; CLASSES.cleric.sk = ['smite','healS','consecrate','hammerThrow'];
-CLASSES.necro.sk = ['boneSpear','raiseSkel','corpseExp','ampDmg','boneArmor']; CLASSES.bard.sk = ['discord','warSong','lullaby','echo'];
-// 전직: Lv.20에 두 길 중 하나 → Lv.45에 2차 전직. 길마다 기술 4개 (1차 2개 + 2차 2개)
+CLASSES.knight.sk = ['whirl','quake','guard','charge','warCry']; CLASSES.wizard.sk = ['fire','frost','bolt','meteorS','tele','nova']; CLASSES.ranger.sk = ['multi','pierce','dash','snipe','frostArrow'];
+CLASSES.assassin.sk = ['flurry','smoke','shadowStep','fan','shuriken']; CLASSES.cleric.sk = ['smite','healS','consecrate','hammerThrow','bless'];
+CLASSES.necro.sk = ['boneSpear','raiseSkel','corpseExp','ampDmg','boneArmor']; CLASSES.bard.sk = ['discord','warSong','lullaby','echo','restSong'];
+// 전직: Lv.20에 두 길 중 하나 → Lv.45에 2차 전직. 길마다 기술 5개 (1차 2개 + 2차 2개 + 1211 Lv.60 1개)
 const JOBS = {
-  knight:   { A:{ n1:'수호기사', n2:'성전의 수호자', role:'탱커', d:'단단한 방어와 보호막으로 버티며 적을 붙잡아요', sk:['taunt','holyShield','judgment','fortress'] },
-              B:{ n1:'광전사', n2:'전쟁군주', role:'근접 딜러', d:'체력을 바쳐 폭발적인 공격력을 얻어요', sk:['frenzyS','cleave','bladestorm','execute'] } },
-  wizard:   { A:{ n1:'원소술사', n2:'대마법사', role:'광역 딜러', d:'화염과 냉기로 전장을 뒤덮어요', sk:['flameWall','frostNova','blizzard','armageddon'] },
-              B:{ n1:'흑마법사', n2:'공허술사', role:'저주 · 흡혈', d:'저주로 적을 약하게 만들고 생명을 빨아들여요', sk:['curse','drain','voidOrb','soulBurst'] } },
-  ranger:   { A:{ n1:'명사수', n2:'바람의 명궁', role:'원거리 딜러', d:'치명타와 관통으로 한 발 한 발이 무거워요', sk:['piercing','eagle','arrowStorm','deathMark'] },
-              B:{ n1:'덫사냥꾼', n2:'야생의 지배자', role:'제어 · 지속 피해', d:'독과 덫으로 무리를 묶고 녹여요', sk:['poisonArrow','trap','thornRain','netShot'] } },
-  assassin: { A:{ n1:'그림자 칼날', n2:'어둠의 처형자', role:'단일 암살', d:'치명타 한 방으로 강한 적을 끝내요', sk:['backstab','clone','lotus','assassinate'] },
-              B:{ n1:'독술사', n2:'역병의 군주', role:'지속 피해', d:'독을 퍼뜨려 무리 전체를 녹여요', sk:['venom','toxicCloud','plague','viper'] } },
-  cleric:   { A:{ n1:'성기사', n2:'빛의 수호자', role:'탱커', d:'빛의 갑옷으로 버티며 적을 응징해요', sk:['holyArmor','retribution','avatar','divineHammer'] },
-              B:{ n1:'치유사제', n2:'대주교', role:'힐러', d:'회복과 신성 마법 · 파티의 생명줄이 될 길', sk:['renew','lightBolt','sanctuary','judgmentRay'] } },
-  necro:    { A:{ n1:'소환술사', n2:'죽음의 군주', role:'소환 · 군단', d:'해골 법사와 골렘, 되살린 괴물로 군단을 이끌어요', sk:['skelMage','golem','revive','armyBuff'] },
-              B:{ n1:'뼈술사', n2:'시체의 군주', role:'시체 폭발 · 광역', d:'독 노바와 연쇄 시체 폭발로 무리를 쓸어버려요', sk:['poisonNova','boneSpirit','corpseChain','boneStorm'] } },
-  bard:     { A:{ n1:'찬가의 기사', n2:'성가의 수호기사', role:'탱커', d:'노래로 보호막을 두르고 음파로 적을 붙잡아요', sk:['hymnShield','sonicBoom','anthem','resonance'] },
-              B:{ n1:'성가 수녀', n2:'레퀴엠의 지휘자', role:'저주 · 지원', d:'저주와 성가로 적을 약하게 만들고 나를 회복해요', sk:['requiem','choir','hymnHeal','finale'] } },
+  knight:   { A:{ n1:'수호기사', n2:'성전의 수호자', role:'탱커', d:'단단한 방어와 보호막으로 버티며 적을 붙잡아요', sk:['taunt','holyShield','judgment','fortress','chainJudge'] },
+              B:{ n1:'광전사', n2:'전쟁군주', role:'근접 딜러', d:'체력을 바쳐 폭발적인 공격력을 얻어요', sk:['frenzyS','cleave','bladestorm','execute','bloodLeap'] } },
+  wizard:   { A:{ n1:'원소술사', n2:'대마법사', role:'광역 딜러', d:'화염과 냉기로 전장을 뒤덮어요', sk:['flameWall','frostNova','blizzard','armageddon','frostArmor'] },
+              B:{ n1:'흑마법사', n2:'공허술사', role:'저주 · 흡혈', d:'저주로 적을 약하게 만들고 생명을 빨아들여요', sk:['curse','drain','voidOrb','soulBurst','voidRift'] } },
+  ranger:   { A:{ n1:'명사수', n2:'바람의 명궁', role:'원거리 딜러', d:'치명타와 관통으로 한 발 한 발이 무거워요', sk:['piercing','eagle','arrowStorm','deathMark','rapidFire'] },
+              B:{ n1:'덫사냥꾼', n2:'야생의 지배자', role:'제어 · 지속 피해', d:'독과 덫으로 무리를 묶고 녹여요', sk:['poisonArrow','trap','thornRain','netShot','trapField'] } },
+  assassin: { A:{ n1:'그림자 칼날', n2:'어둠의 처형자', role:'단일 암살', d:'치명타 한 방으로 강한 적을 끝내요', sk:['backstab','clone','lotus','assassinate','shadowDance'] },
+              B:{ n1:'독술사', n2:'역병의 군주', role:'지속 피해', d:'독을 퍼뜨려 무리 전체를 녹여요', sk:['venom','toxicCloud','plague','viper','toxicStep'] } },
+  cleric:   { A:{ n1:'성기사', n2:'빛의 수호자', role:'탱커', d:'빛의 갑옷으로 버티며 적을 응징해요', sk:['holyArmor','retribution','avatar','divineHammer','lightCharge'] },
+              B:{ n1:'치유사제', n2:'대주교', role:'힐러', d:'회복과 신성 마법 · 파티의 생명줄이 될 길', sk:['renew','lightBolt','sanctuary','judgmentRay','holyNova'] } },
+  necro:    { A:{ n1:'소환술사', n2:'죽음의 군주', role:'소환 · 군단', d:'해골 법사와 골렘, 되살린 괴물로 군단을 이끌어요', sk:['skelMage','golem','revive','armyBuff','bloodOffer'] },
+              B:{ n1:'뼈술사', n2:'시체의 군주', role:'시체 폭발 · 광역', d:'독 노바와 연쇄 시체 폭발로 무리를 쓸어버려요', sk:['poisonNova','boneSpirit','corpseChain','boneStorm','boneCage'] } },
+  bard:     { A:{ n1:'찬가의 기사', n2:'성가의 수호기사', role:'탱커', d:'노래로 보호막을 두르고 음파로 적을 붙잡아요', sk:['hymnShield','sonicBoom','anthem','resonance','marchCharge'] },
+              B:{ n1:'성가 수녀', n2:'레퀴엠의 지휘자', role:'저주 · 지원', d:'저주와 성가로 적을 약하게 만들고 나를 회복해요', sk:['requiem','choir','hymnHeal','finale','oblivion'] } },
 };
 // 3차 전직 (Lv.75 + 균열 30단계): 궁극기 1개 + 상시 효과 1개
 const JOB3 = {
@@ -860,6 +860,26 @@ const SK = {
   holyChorus:{ em:'😇', n:'천상의 합창', ult:true, lv:75, mp:50, cd:60, auto:'ultD', d:'3초간 무적 · 주변 공격력 {m} + 2초 기절 · 15초간 전투의 노래', fx:[{a:'buff', k:'invul', t:3}, {a:'self', m:3.6, r:380, el:'arcane', stun:2, v:'ring'}, {a:'buff', k:'song', t:15}] },
   requiemMass:{ em:'⛪', n:'진혼 미사', ult:true, lv:75, mp:60, cd:45, auto:'ult', d:'화면을 울리는 진혼곡 · 공격력 {m} (마법) · 10초간 받는 피해 +50%', fx:[{a:'self', m:5.5, r:500, el:'arcane', curse:{ v:0.5, t:10 }, v:'ring'}] },
   judgmentRay:{ em:'🌟', n:'천벌', lv:52, mp:34, cd:12, auto:'atk', d:'4번 내리꽂히는 빛 회당 공격력 {m} (신성)', fx:[{a:'tgt', m:3.4, r:220, el:'arcane', rep:4, gap:0.35, v:'beam'}] },
+  // 1211 추가 기술: 기본 Lv.16 (기사·레인저·암살자·사제·음유시인) + 전직 길마다 Lv.60 · 더 센 기술이 아니라 다른 역할(제어·생존·기동·약화)
+  warCry:{ em:'📯', n:'전쟁의 함성', lv:16, mp:16, cd:12, auto:'atk', d:'주변 공격력 {m} · 6초간 받는 피해 +20%', fx:[{a:'self', m:1.5, r:280, curse:{ v:0.2, t:6 }, v:'ring'}] },
+  chainJudge:{ em:'⛓', n:'심판의 사슬', lv:60, mp:30, cd:12, auto:'atk', d:'주변 적을 대상 쪽으로 끌어모아 공격력 {m} + 2초 기절 (보스는 안 끌려와요)', fx:[{a:'vortex', m:2.5, r:360, stun:2}] },
+  bloodLeap:{ em:'🩸', n:'피의 도약', lv:60, mp:26, cd:9, auto:'atk', d:'대상에게 뛰어들어 주변 공격력 {m} · 준 피해의 10% 흡수', fx:[{a:'dash', m:5.0, r:220, leech:0.1}] },
+  frostArmor:{ em:'🧊', n:'서리 갑옷', lv:60, mp:28, cd:16, auto:'guard', d:'최대 체력 30% 보호막 · 주변 공격력 {m} (냉기) + 3초 둔화', fx:[{a:'shield', p:0.3}, {a:'self', m:1.5, r:260, el:'frost', slow:3, v:'ring'}] },
+  voidRift:{ em:'🌀', n:'공허의 균열', lv:60, mp:30, cd:12, auto:'atk', d:'대상 지점에 5초간 총 공격력 {d} (비전) · 맞은 적은 6초간 받는 피해 +25%', fx:[{a:'tgt', m:0.3, r:250, el:'arcane', dot:4.0, dt:5, zone:true, curse:{ v:0.25, t:6 }, v:'boom'}] },
+  frostArrow:{ em:'❄', n:'빙결 화살', lv:16, mp:14, cd:6, auto:'atk', d:'터지는 얼음 화살 · 범위 공격력 {m} (냉기) + 3초 둔화', fx:[{a:'proj', m:2.0, aoe:120, kind:'arrow', el:'frost', slow:3}] },
+  rapidFire:{ em:'🏹', n:'연사', lv:60, mp:26, cd:10, auto:'atk', d:'대상에게 화살 8발 · 발당 공격력 {m} (보스전용 단일 화력)', fx:[{a:'proj', m:1.2, kind:'arrow', rep:8, gap:0.12}] },
+  trapField:{ em:'💣', n:'덫 지대', lv:60, mp:30, cd:12, auto:'atk', d:'덫 5개를 흩뿌려 잠시 뒤 각각 공격력 {m} (화염) + 1초 기절', fx:[{a:'meteors', m:2.2, n:5, r:150, el:'fire', stun:1, trap:true}] },
+  shuriken:{ em:'✴', n:'표창 투척', lv:16, mp:14, cd:5, auto:'atk', d:'주변 적 5마리에게 표창 · 발당 공격력 {m} + 4초간 출혈 {d}', fx:[{a:'multi', m:1.3, n:5, dot:0.8, dt:4}] },
+  shadowDance:{ em:'⚔', n:'그림자 난무', lv:60, mp:32, cd:12, auto:'atk', d:'주변 적 6마리를 차례로 순간이동해 베어 각각 공격력 {m} · 반드시 치명타', fx:[{a:'blades', m:2.6, n:6, gap:0.14, crit:true}] },
+  toxicStep:{ em:'☁', n:'독안개 걸음', lv:60, mp:24, cd:14, auto:'buff', bk:'smoke', d:'5초간 회피 +40% · 내 주변에 5초간 독 총 공격력 {d}', fx:[{a:'buff', k:'smoke', t:5}, {a:'self', m:0.3, r:260, dot:3.0, dt:5, zone:true, v:'ring'}] },
+  bless:{ em:'🙏', n:'축복', lv:16, mp:16, cd:20, auto:'buff', bk:'song', d:'12초간 공격력 +25% · 공격 속도 +20%', fx:[{a:'buff', k:'song', t:12}] },
+  lightCharge:{ em:'☀', n:'빛의 돌진', lv:60, mp:26, cd:9, auto:'atk', d:'대상에게 돌진해 공격력 {m} (신성) + 1.5초 기절 · 최대 체력 15% 보호막', fx:[{a:'dash', m:4.0, r:160, el:'arcane', stun:1.5}, {a:'shield', p:0.15}] },
+  holyNova:{ em:'💫', n:'신성한 노바', lv:60, mp:24, cd:6, auto:'atk', d:'사방으로 퍼지는 빛 고리 공격력 {m} (신성) · 체력 12% 회복', fx:[{a:'nova', m:2.2, r:340, el:'arcane', c:'255,230,140'}, {a:'heal', p:0.12}] },
+  bloodOffer:{ em:'🩸', n:'피의 제물', lv:60, mp:10, cd:12, auto:'sac', d:'일으킨 해골 하나를 바쳐 체력 25% 회복 · 10초간 소환수 공격력 +30%', fx:[{a:'sac', p:0.25}, {a:'buff', k:'sac', t:10}] },
+  boneCage:{ em:'🦴', n:'뼈 감옥', lv:60, mp:26, cd:12, auto:'atk', d:'범위 공격력 {m} (마법) + 3초 속박', fx:[{a:'tgt', m:2.5, r:260, el:'arcane', stun:3, v:'bone'}] },
+  restSong:{ em:'🎐', n:'휴식의 선율', lv:16, mp:16, cd:16, auto:'heal', d:'체력 20% 회복 · 8초간 매초 체력 4% 회복', fx:[{a:'heal', p:0.2}, {a:'buff', k:'renew', t:8}] },
+  marchCharge:{ em:'🥁', n:'돌격 행진곡', lv:60, mp:24, cd:10, auto:'atk', d:'대상에게 돌진해 주변 공격력 {m} (마법) · 6초간 이동 속도 +60%, 회피 +40%', fx:[{a:'dash', m:3.5, r:160, el:'arcane'}, {a:'buff', k:'dash', t:6}] },
+  oblivion:{ em:'🌫', n:'망각의 자장가', lv:60, mp:30, cd:14, auto:'atk', d:'넓은 범위 공격력 {m} (마법) + 2.5초 잠재우기', fx:[{a:'tgt', m:2.0, r:340, el:'arcane', stun:2.5, v:'ring'}] },
 };
 const skK = sl => 1 + 0.12 * ((sl || 1) - 1);
 // 1208 피해가 없는 효과도 기술 레벨에 따라 강해지게 (그니님: 레벨 올려도 수치가 안 오름) · 지속 +5%/레벨 · 회복·보호막·저주 +6%/레벨 (Lv.10 → 지속 ×1.45 · 효과 ×1.54)
@@ -871,7 +891,7 @@ const jobTitle = () => P.job4 && P.job3 && P.job ? JOB4[P.cls][P.job].n4 : P.job
 const jobReady = () => (P.lv >= 20 && !P.job) || (P.lv >= 45 && P.job && !P.job2) || (P.lv >= J3_LV && P.job2 && !P.job3 && (P.riftMax || 0) >= J3_RIFT) || (P.job3 && !P.job4 && J4ok());
 const ultId = () => { const j = J3(); return j ? j.ult : null; };
 const deckId = i => i === 4 ? ultId() : P.deck[i];
-function skAvail(){ const ids = CLASSES[P.cls].sk.slice(); if (P.job){ const J = JOBS[P.cls][P.job]; ids.push(J.sk[0], J.sk[1]); if (P.job2) ids.push(J.sk[2], J.sk[3]); if (P.job3) ids.push(JOB3[P.cls][P.job].ult); } return ids; }
+function skAvail(){ const ids = CLASSES[P.cls].sk.slice(); if (P.job){ const J = JOBS[P.cls][P.job]; ids.push(J.sk[0], J.sk[1]); if (P.job2) ids.push(J.sk[2], J.sk[3], ...(J.sk[4] ? [J.sk[4]] : [])); if (P.job3) ids.push(JOB3[P.cls][P.job].ult); } return ids; }
 // 배운 기술 정리: 레벨이 되면 자동으로 배우고 빈 칸에 장착
 function skSync(say){
   P.skl = P.skl || {}; P.deck = P.deck || []; if (P.sp == null) P.sp = Math.max(0, P.lv - 1); while (P.cd.length < 5) P.cd.push(0);
@@ -980,6 +1000,15 @@ const RARE_B = ['갈망','손길','송곳니','비명','맹세','심판','그림
 const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔혹한', aspd:'신속한', crit:'정밀한', critD:'치명적인', hp:'건장한', hpP:'거인의', def:'견고한', regen:'재생하는', mana:'현명한', mspd:'날랜', lok:'흡혈의', gold:'탐욕스러운', xp:'학자의', mf:'행운의', fire:'불타는', frost:'얼어붙은', shock:'전격의', cdr:'집중의', str:'강인한', dex:'민첩한', int:'영리한', vit:'굳건한', luk:'운 좋은' };
 let UID = Date.now() % 1e6;
 function rollRar(mf){ const bonus = 1 + mf/100, ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
+// 1211 장비 「스킬레벨 +」 옵션 (그니님 승인): 전설 이상 등급만 · 한 장비에 하나 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 합쳐서 +5까지
+// 옵션은 it.skl = { id:기술 id 또는 '*', v } 로 따로 저장 (기존 옵션 it.aff · 다시 굴리기와 섞이지 않음, 옛 장비는 그대로)
+const SKL_GEAR_MAX = 5, SKL_P = rar => rar === 3 ? 0.25 : rar === 4 ? 0.4 : 0.6;
+const sklPool = cls => { const C = CLASSES[cls]; if (!C || !C.sk) return []; const ids = C.sk.slice(); for (const k of ['A','B']) for (const id of JOBS[cls][k].sk) ids.push(id); return ids.filter(id => SK[id] && !SK[id].ult); };
+function rollSkl(it, cls){ if (it.rar < 3 || Math.random() >= SKL_P(it.rar)) return; const pool = sklPool(cls);
+  if (!pool.length || Math.random() < 0.25){ it.skl = { id:'*', v:1 }; return; } it.skl = { id:pick(pool), v: Math.random() < (it.rar >= 4 ? 0.4 : 0.25) ? 2 : 1 }; }
+const sklTxt = k => k.id === '*' ? '모든 기술 레벨 +' + k.v : (SK[k.id] ? SK[k.id].em + ' ' + SK[k.id].n : '알 수 없는 기술') + ' 레벨 +' + k.v;
+const gearSk = id => { if (!P || !P.eq) return 0; let n = 0; for (const s of SLOTS){ const it = P.eq[s]; if (it && !it.unid && it.skl && (it.skl.id === id || it.skl.id === '*')) n += it.skl.v; } return Math.min(SKL_GEAR_MAX, n); };
+const skLv = id => P.skl && P.skl[id] ? P.skl[id] + gearSk(id) : 0;   // 실제로 쓰는 기술 레벨 = 배운 레벨(최대 10) + 장비(최대 +5)
 function mkItem(slot, cls, ilvl, rar, opt){
   opt = opt || {};
   const list = slot === 'weapon' ? BASES[cls] : BASES[slot], tier = clamp(Math.floor(ilvl / 60 * list.length + rnd(-0.6, 0.6)), 0, list.length - 1), base = list[tier];
@@ -995,6 +1024,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
   else if (rar === 2) it.name = pick(RARE_A) + ' ' + pick(RARE_B);
   else if (rar === 1) it.name = (it.aff[0] ? MAG_P[it.aff[0].k] + ' ' : '') + it.bn;
   else it.name = it.bn;
+  if (rar >= 3 && !opt.noSkl) rollSkl(it, cls);
   it.unid = rar >= 3 && !opt.known;   // 전설·신화만 미확인
   return it;
 }
@@ -1527,9 +1557,10 @@ function flashScreen(c){ const f = $('flash'); f.style.transition = 'none'; f.st
 
 // =================== 기술 ===================
 function nearestMob(x, y, maxD, filter){ let b = null, bd = maxD; for (const m of mobs){ if (m.dead || (filter && !filter(m))) continue; const d = Math.hypot(m.x - x, m.y - y); if (d < bd){ bd = d; b = m; } } return b; }
-const TGT_FX = ['front','tgt','proj','chain','multi','pierce','dash','hits','single','meteors'];
+const TGT_FX = ['front','tgt','proj','chain','multi','pierce','dash','hits','single','meteors','blades'];
+const sacOk = () => allies.some(q => !q.dead && (q.kind === 'skel' || q.kind === 'mage' || q.kind === 'rev'));
 function useSkill(i){
-  if (P.dead) return; const id = deckId(i); if (!id){ if (i < 4) openSkills(); return; } const S = ultX(id), sl = P.skl[id] || 1;
+  if (P.dead) return; const id = deckId(i); if (!id){ if (i < 4) openSkills(); return; } const S = ultX(id), sl = skLv(id) || 1;
   if (P.cd[i] > 0) return; if (P.mp < S.mp){ toast('마나가 부족해요'); return; }
   const need = S.fx.some(f => TGT_FX.includes(f.a)), far = S.fx.some(f => f.a === 'dash') ? 420 : 160;
   let tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + far);
@@ -1537,6 +1568,7 @@ function useSkill(i){
   if (need && Math.hypot(tg.x - P.x, tg.y - P.y) > ST.range + far){ P.target = tg; toast('조금 더 다가가야 해요'); return; }
   const f0 = S.fx[0];
   if (f0.a === 'raise'){ const cap = allyCap(f0.kind, sl); if (allyN(f0.kind) >= cap){ toast('더 부를 수 없어요 (최대 ' + cap + ')'); return; } }
+  if (f0.a === 'sac' && !sacOk()){ toast('바칠 해골이 없어요'); return; }
   if (f0.a === 'cexp' && !(f0.all ? corpseNear(P.x, P.y, 900) : corpseNear(tg ? tg.x : P.x, tg ? tg.y : P.y, 420))){ toast('터뜨릴 시체가 없어요'); return; }
   P.mp -= S.mp; P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
   castFx(S, sl, tg, id); ST = calc();
@@ -1592,9 +1624,17 @@ function doFx(f, m, o, tg, tx, ty, sl){
     if (f.r) aoeAt(tg.x, tg.y, f.r, m, o); else hitMob(tg, m, o); shake = Math.max(shake, 10); sfx('crit'); }
   else if (a === 'hits'){ for (let q = 0; q < f.n; q++) setTimeout(() => { if (tg && !tg.dead){ addFx({ k:'slash', x:tg.x - (P.face || 1) * 8, y:tg.y - 40, life:0.14, dir: q % 2 ? -(P.face || 1) : (P.face || 1) }); hitMob(tg, m, o); sfx('swing'); } }, q * (f.gap || 0.1) * 1000); }
   else if (a === 'single'){ if (!alive) return; const mm = o.exec && tg.hp < tg.max * 0.3 ? 2 : 1; addFx({ k:'slash', x:tg.x, y:tg.y - 40, life:0.22, dir:P.face || 1, big:true }); if (m >= 0.5) burst(tg.x, tg.y - 30, 20, '#ffe0a0'); hitMob(tg, m * mm, o); if (m >= 0.5) shake = Math.max(shake, 8); sfx('crit'); }
+  else if (a === 'blades'){ if (!alive) return; const list = [tg].concat(mobs.filter(mm => !mm.dead && mm !== tg && Math.hypot(mm.x - tg.x, mm.y - tg.y) < 420).sort((p1, p2) => Math.hypot(p1.x - tg.x, p1.y - tg.y) - Math.hypot(p2.x - tg.x, p2.y - tg.y))).slice(0, f.n);   // 1211 그림자 난무: 적마다 한 번씩 순간이동해 베기
+    list.forEach((t2, q) => setTimeout(() => { if (P.dead || t2.dead) return; const sd = (q % 2 ? -1 : 1), ox = P.x, oy = P.y, nx = t2.x + sd * 50;
+      if (boxOk(nx, t2.y, 18)){ P.x = nx; P.y = t2.y; pathC = null; } P.face = t2.x >= P.x ? 1 : -1; addFx({ k:'line2', x:ox, y:oy - 40, x2:P.x, y2:P.y - 40, life:0.22 }); addFx({ k:'slash', x:t2.x, y:t2.y - 40, life:0.18, dir:P.face, big:true }); burst(t2.x, t2.y - 30, 12, '#c8b0ff'); hitMob(t2, m, o); shake = Math.max(shake, 6); sfx('crit'); }, q * (f.gap || 0.14) * 1000)); }
+  else if (a === 'sac'){ const cand = allies.filter(q => !q.dead && (q.kind === 'skel' || q.kind === 'mage' || q.kind === 'rev')).sort((q1, q2) => q1.life - q2.life)[0]; if (!cand) return;   // 1211 피의 제물: 남은 시간이 가장 짧은 해골을 바쳐요
+    cand.dead = true; addFx({ k:'line2', x:cand.x, y:cand.y - 30, x2:P.x, y2:P.y - 50, life:0.35 }); burst(cand.x, cand.y - 30, 20, '#d03040');
+    const v = Math.round(ST.maxHp * f.p * skE(sl)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 20, '#ff6a7a'); sfx('magic'); }
+  else if (a === 'meteors' && f.trap){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-220, 220), y = ty + rnd(-150, 150); addFx({ k:'warn', x, y, r:f.r, life:0.6 }); burst(x, y - 6, 6, '#c8a070');   // 1211 덫 지대: 덫을 깔고 잠시 뒤 터져요
+      setTimeout(() => { if (P.dead) return; addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 22, '#ff8a3a'); sfx('boom'); shake = Math.max(shake, 8); aoeAt(x, y, f.r, m, o, 1.2); }, 600); }, q * 90); }
   else if (a === 'meteors' && f.arrow){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-260, 260), y = ty + rnd(-170, 170); addFx({ k:'rain', x, y, life:0.25 }); setTimeout(() => { burst(x, y - 10, 8, '#e8d8b0'); aoeAt(x, y, f.r, m, o, 1.2); }, 120); if (q % 4 === 0) sfx('swing'); }, q * 70); }
   else if (a === 'meteors'){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-220, 220), y = ty + rnd(-150, 150); addFx({ k:'meteor', x, y, life:0.55, cb:() => { addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 24, '#ff9a3a'); sfx('boom'); shake = 10; aoeAt(x, y, f.r, m, o, 1.2); } }); }, q * 160); }
-  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl); if (f.dot) P.venomK = f.dot * skK(P.skl[Object.keys(SK).find(id => SK[id].fx.includes(f))] || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
+  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl); if (f.dot) P.venomK = f.dot * skK(skLv(Object.keys(SK).find(id => SK[id].fx.includes(f))) || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
   else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
   else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p * skE(sl)); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
   else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520) || { x:P.x + rnd(-90, 90), y:P.y + rnd(-40, 70) }; spawnAlly(f.kind, m, c); }   // 1130-36: 시체가 없으면 땅에서 뼈를 일으켜요
@@ -1708,7 +1748,7 @@ function update(dt){
     // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
     if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
       for (let i = 0; i < 5; i++){ const id = deckId(i); if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120, selfR = (S.fx.find(f => (f.a === 'self' || f.a === 'nova') && f.m >= 0.5) || {}).r;
-        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, P.skl[id], tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
+        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, skLv(id), tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'sac' ? sacOk() && !(P.buff.sac > 0) && (P.hp < ST.maxHp * 0.7 || !!(tg && (tg.boss || tg.elite))) && d < ST.range + 200 : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ stuck.n = (stuck.n || 0) + 1; if (P.target){ P.target.noReach = T + (P.target.boss ? 3 : 8); P.target = null; } else if (autoDrop){ autoDrop.skip = T + 8; autoDrop = null; } pathC = null; if (stuck.n >= 2){ unstick(P); if (stuck.n >= 3){ const f = cellNear(P.x, P.y, 0, 200); if (f){ P.x = (f[0] + 0.5) * TS; P.y = (f[1] + 0.5) * TS; } stuck.n = 0; } } } else stuck.n = 0; stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
@@ -2194,6 +2234,7 @@ function tipHTML(it, cmp){
   if (it.dmg) h += '<div class="tb">공격력 ' + Math.round(it.dmg * enhMul(it)) + (cmp !== undefined ? delta(it.dmg * enhMul(it), cmp && cmp.dmg ? cmp.dmg * enhMul(cmp) : 0) : '') + '</div>';
   if (it.arm) h += '<div class="tb">방어력 ' + Math.round(it.arm * enhMul(it)) + (cmp !== undefined ? delta(it.arm * enhMul(it), cmp && cmp.arm ? cmp.arm * enhMul(cmp) : 0) : '') + '</div>';
   for (const a of it.aff){ const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; h += '<div class="ta' + (a.q > 0.95 ? ' pf' : '') + '">' + AFF[a.k].n.replace('{v}', ev) + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + (a.q > 0.95 ? ' ✦' : '') + '</div>'; }
+  if (it.skl){ const mine = it.skl.id === '*' || sklPool(P.cls).includes(it.skl.id); h += '<div class="ta" style="color:' + (mine ? '#9ad8ff' : '#7a6a5a') + '">✦ ' + sklTxt(it.skl) + (mine ? '' : ' (다른 직업 기술)') + '</div>'; }
   if (it.leg){ h += '<div class="tl">◆ ' + LEG[it.leg].n + '</div>' + (it.rar === 6 ? '<div class="tl" style="color:#7af4ff">✧ 초월 · 이 전설 능력이 2개 낀 것처럼 강해져요</div>' : it.rar === 7 ? '<div class="tl" style="color:#ffd98a">☀ 태초 · 전설 능력 2배 · ' + EPIC[it.slot].d + '</div>' : ''); const dup = SLOTS.some(k => P.eq[k] && P.eq[k] !== it && !P.eq[k].unid && P.eq[k].leg === it.leg) || (P.cube || []).includes(it.leg); if (dup) h += '<div class="note" style="color:#9aff7a;margin-top:.6cqw">✦ 같은 전설 능력을 겹쳐 쓰고 있어요 · 2개 ×1.4 · 3개 ×1.7 · 4개 이상 ×1.9 (범위·위력·확률)</div>'; }
   if (it.sock && it.sock.length) h += '<div style="margin-top:.8cqw">' + it.sock.map(k => k ? '<div class="ta" style="color:' + GEMS[gemOf(k).t].c + '">' + GEMS[gemOf(k).t].em + ' ' + gemTxt(k) + '</div>' : '<div class="ta" style="color:#8a7a62">◯ 빈 홈</div>').join('') + '</div>';
   if (it.set) h += setTip(it.set);
@@ -2413,15 +2454,15 @@ function doneJob(n){ closeModal(); ST = calc(); banner('✦ ' + n + ' ✦', '전
 // =================== 기술 · 스킬덱 ===================
 function openSkills(){
   skSync(false); const av = skAvail();
-  let h = '<div class="note" style="margin-bottom:1.6cqw">레벨마다 <b style="font-weight:400;color:#ffd060">기술 점수 1</b> · 기술 레벨마다 위력 +12% · 지속 +5% · 회복·보호막·저주 +6% (최대 10) · 장착은 4개까지</div>';
+  let h = '<div class="note" style="margin-bottom:1.6cqw">레벨마다 <b style="font-weight:400;color:#ffd060">기술 점수 1</b> · 기술 레벨마다 위력 +12% · 지속 +5% · 회복·보호막·저주 +6% (최대 10 · 전설 이상 장비로 기술마다 +5까지 더) · 장착은 4개까지</div>';
   h += '<div style="display:flex;gap:2cqw;justify-content:center;margin-bottom:2cqw">' + [0,1,2,3].map(i => { const id = P.deck[i]; return '<div' + (id ? ' data-slot="' + i + '"' : '') + ' style="position:relative;' + (id ? 'cursor:pointer;' : '') + 'width:16cqw;height:16cqw;border-radius:50%;border:2.5px solid ' + (id ? '#c8963a' : '#4a3a5a') + ';background:radial-gradient(circle at 40% 35%,#2e2240,#0c0814);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6cqw">' + (id ? SK[id].em + '<small style="font-size:2cqw;color:#d8ccf0">' + SK[id].n + '</small>' : '<small style="font-size:2.4cqw;color:#6a5a7a">빈 칸</small>') + (id ? '<span style="position:absolute;top:-.6cqw;right:-.6cqw;width:4.4cqw;height:4.4cqw;border-radius:50%;background:#3a0c0c;border:1px solid #ff8a6a;color:#ffb0a0;font-size:2.6cqw;line-height:4.2cqw;text-align:center">✕</span>' : '') + '</div>'; }).join('') + '</div><div class="note" style="text-align:center;margin:-.6cqw 0 1.6cqw">장착한 칸을 누르면 해제돼요</div>';
   h += '<div style="text-align:center;font-size:3.4cqw;margin-bottom:1.6cqw">남은 기술 점수 <b style="font-weight:400;font-size:5cqw;color:#ffd060">' + (P.sp || 0) + '</b></div>';
-  const row = id => { const S = SK[id], sl = P.skl[id] || 0, lock = !sl, on = P.deck.includes(id);
-    return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : lock ? ' style="opacity:.5"' : '') + '><div class="ic" style="font-size:6cqw">' + S.em + '</div><div class="tx">' + S.n + (lock ? ' <span class="dn">Lv.' + S.lv + '</span>' : ' <span style="color:#ffd060">Lv.' + sl + '</span>') + '<small>' + skDesc(id, Math.max(1, sl)) + ' · 마나 ' + S.mp + ' · ' + S.cd + '초' + (sl && sl < 10 ? '<br><span style="color:#9aff7a">다음 레벨: ' + skDesc(id, sl + 1) + '</span>' : '') + '</small></div>' +
+  const row = id => { const S = SK[id], sl = P.skl[id] || 0, lock = !sl, on = P.deck.includes(id), gb = sl ? gearSk(id) : 0;
+    return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : lock ? ' style="opacity:.5"' : '') + '><div class="ic" style="font-size:6cqw">' + S.em + '</div><div class="tx">' + S.n + (lock ? ' <span class="dn">Lv.' + S.lv + '</span>' : ' <span style="color:#ffd060">Lv.' + sl + '</span>' + (gb ? ' <span style="color:#9ad8ff">+' + gb + ' 장비</span>' : '')) + '<small>' + skDesc(id, Math.max(1, sl + gb)) + ' · 마나 ' + S.mp + ' · ' + S.cd + '초' + (sl && sl < 10 ? '<br><span style="color:#9aff7a">다음 레벨: ' + skDesc(id, sl + gb + 1) + '</span>' : '') + '</small></div>' +
       (lock ? '' : '<div style="display:flex;flex-direction:column;gap:1cqw"><button class="btn gold" data-up="' + id + '"' + ((P.sp || 0) > 0 && sl < 10 ? '' : ' disabled') + '>▲</button>' + (S.ult ? '<span class="note" style="text-align:center">전용 칸</span>' : '<button class="btn' + (on ? '' : ' gold') + '" data-eq="' + id + '">' + (on ? '해제' : '장착') + '</button>') + '</div>') + '</div>'; };
   h += '<div class="sec">' + CLASSES[P.cls].name + ' 기본 기술</div>' + CLASSES[P.cls].sk.map(row).join('');
   if (P.job){ const J = JOBS[P.cls][P.job]; h += '<div class="sec">' + J.n1 + ' · ' + J.n2 + '</div>' + J.sk.map(id => av.includes(id) ? row(id) : '<div class="row" style="opacity:.4"><div class="ic" style="font-size:6cqw">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="dn">2차 전직 · Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join(''); }
-  else h += '<div class="note" style="text-align:center;margin-top:2cqw">Lv.20에 전직하면 직업 기술 4개가 더 열려요</div>';
+  else h += '<div class="note" style="text-align:center;margin-top:2cqw">Lv.20에 전직하면 직업 기술 5개가 더 열려요</div>';
   if (P.job3){ const j3 = J3(), j4 = J4(); h += '<div class="sec">' + (j4 ? j4.n4 : j3.n3) + ' · 궁극기' + (j4 ? ' <span style="color:#ffe08a">✦ 각성</span>' : '') + '</div>' + row(j3.ult) + (j4 ? '<div class="note" style="color:#ffe08a">✦ 각성: 위력 ×1.5 · 재사용 -20% · ' + j4.ud + '</div>' : '') + '<div class="note" style="margin-bottom:1cqw">✦ 상시 효과: ' + j3.pd + (j4 ? '<br>✦ 각성 효과: ' + j4.pd : '') + '</div>'; }
   else if (P.job2) h += '<div class="note" style="text-align:center;margin-top:2cqw">Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 → 3차 전직 · 궁극기와 상시 효과</div>';
   modal('✦ 기술 · 스킬덱', h);
@@ -3670,7 +3711,7 @@ function giftLvUp(h){ const up = SLOTS.map(k => P.eq[k]).filter(it => itemLvUp(i
 const BLOOD3 = { helm:{ leg:'aegis', aff:['crit','hpP','str','cdr','def'] }, boots:{ leg:'frenzy', aff:['str','mspd','vit','dex','def'] }, amulet:{ leg:'vamp', aff:['atkP','critD','crit','str','hpP'] } };
 function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3칸 비우고 다시 써 주세요'); return; }
   const lv = Math.max(P.lv, 100);
-  for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
+  for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4, { noSkl:true }); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // 1208: 쿠폰을 쓴 뒤에도 쿠폰 창을 닫지 않고 입력칸만 비워요 (여러 개 연달아 넣기 편하게)
@@ -3742,7 +3783,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1), o = { noElem:true, quiet:true, el:a.el };
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1), o = { noElem:true, quiet:true, el:a.el };
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
