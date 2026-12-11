@@ -2111,7 +2111,7 @@ function ctrDraw(){ const on = P ? (P.counter ?? true) : true; $('ctrB').classLi
 $('skAB').onclick = () => { P.autoSk = !(P.autoSk ?? true); ctrDraw(); toast(P.autoSk ? '✨ 조이스틱으로 움직여도 스킬을 알아서 써요' : '✨ 스킬은 직접 누를 때만 나가요 (자동 사냥 중엔 자동)'); save(); };
 $('ctrB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); toast(P.counter ? '🛡 맞으면 자동으로 반격해요' : '🛡 반격을 껐어요 · 맞아도 가만히 있어요'); save(); };
 $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
-addEventListener('keydown', e => { if (!P) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
+addEventListener('keydown', e => { if (!P) return; if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
 
 // =================== 알림 ===================
 // 줍기 기록: 화면 왼쪽에 작게 쌓임 (가운데 알림 대신) · 같은 게 연달아 오면 ×N 으로 합침 · 3초 뒤 사라짐
@@ -2414,7 +2414,7 @@ function doneJob(n){ closeModal(); ST = calc(); banner('✦ ' + n + ' ✦', '전
 function openSkills(){
   skSync(false); const av = skAvail();
   let h = '<div class="note" style="margin-bottom:1.6cqw">레벨마다 <b style="font-weight:400;color:#ffd060">기술 점수 1</b> · 기술 레벨마다 위력 +12% · 지속 +5% · 회복·보호막·저주 +6% (최대 10) · 장착은 4개까지</div>';
-  h += '<div style="display:flex;gap:2cqw;justify-content:center;margin-bottom:2cqw">' + [0,1,2,3].map(i => { const id = P.deck[i]; return '<div style="width:16cqw;height:16cqw;border-radius:50%;border:2.5px solid ' + (id ? '#c8963a' : '#4a3a5a') + ';background:radial-gradient(circle at 40% 35%,#2e2240,#0c0814);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6cqw">' + (id ? SK[id].em + '<small style="font-size:2cqw;color:#d8ccf0">' + SK[id].n + '</small>' : '<small style="font-size:2.4cqw;color:#6a5a7a">빈 칸</small>') + '</div>'; }).join('') + '</div>';
+  h += '<div style="display:flex;gap:2cqw;justify-content:center;margin-bottom:2cqw">' + [0,1,2,3].map(i => { const id = P.deck[i]; return '<div' + (id ? ' data-slot="' + i + '"' : '') + ' style="position:relative;' + (id ? 'cursor:pointer;' : '') + 'width:16cqw;height:16cqw;border-radius:50%;border:2.5px solid ' + (id ? '#c8963a' : '#4a3a5a') + ';background:radial-gradient(circle at 40% 35%,#2e2240,#0c0814);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6cqw">' + (id ? SK[id].em + '<small style="font-size:2cqw;color:#d8ccf0">' + SK[id].n + '</small>' : '<small style="font-size:2.4cqw;color:#6a5a7a">빈 칸</small>') + (id ? '<span style="position:absolute;top:-.6cqw;right:-.6cqw;width:4.4cqw;height:4.4cqw;border-radius:50%;background:#3a0c0c;border:1px solid #ff8a6a;color:#ffb0a0;font-size:2.6cqw;line-height:4.2cqw;text-align:center">✕</span>' : '') + '</div>'; }).join('') + '</div><div class="note" style="text-align:center;margin:-.6cqw 0 1.6cqw">장착한 칸을 누르면 해제돼요</div>';
   h += '<div style="text-align:center;font-size:3.4cqw;margin-bottom:1.6cqw">남은 기술 점수 <b style="font-weight:400;font-size:5cqw;color:#ffd060">' + (P.sp || 0) + '</b></div>';
   const row = id => { const S = SK[id], sl = P.skl[id] || 0, lock = !sl, on = P.deck.includes(id);
     return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : lock ? ' style="opacity:.5"' : '') + '><div class="ic" style="font-size:6cqw">' + S.em + '</div><div class="tx">' + S.n + (lock ? ' <span class="dn">Lv.' + S.lv + '</span>' : ' <span style="color:#ffd060">Lv.' + sl + '</span>') + '<small>' + skDesc(id, Math.max(1, sl)) + ' · 마나 ' + S.mp + ' · ' + S.cd + '초' + (sl && sl < 10 ? '<br><span style="color:#9aff7a">다음 레벨: ' + skDesc(id, sl + 1) + '</span>' : '') + '</small></div>' +
@@ -2427,6 +2427,7 @@ function openSkills(){
   modal('✦ 기술 · 스킬덱', h);
   const B = $('modB');
   B.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const id = b.dataset.up; if ((P.sp || 0) <= 0 || P.skl[id] >= 10) return; P.skl[id]++; P.sp--; sfx('lvl'); save(); keepScroll(openSkills); });
+  B.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { const id = P.deck[+b.dataset.slot]; if (!id) return; P.deck.splice(+b.dataset.slot, 1); sfx('pick'); toast(SK[id].em + ' ' + SK[id].n + ' 해제'); save(); keepScroll(openSkills); });
   B.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const id = b.dataset.eq, i = P.deck.indexOf(id); if (i >= 0) P.deck.splice(i, 1); else { if (P.deck.length >= 4){ toast('스킬덱이 가득 찼어요 · 먼저 하나를 해제하세요'); return; } P.deck.push(id); } sfx('pick'); save(); keepScroll(openSkills); });
 }
 
@@ -2861,11 +2862,14 @@ function buyMark(name, cost, unit){ const now = Date.now(); if (!buyInd || buyIn
   el.innerHTML = '🛒 구매 중 · ' + name + (buyInd.n > 1 ? ' ×' + buyInd.n : '') + ' <span style="color:#ffb0a0">−' + unit + fmt(buyInd.sum) + '</span>'; el.style.opacity = 1;
   clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = 0; }, 1500); }
 function openShop(){
-  const lv = P.lv, items = [ { k:'hp', n:'치유 물약', d:'체력 40% 회복', p:25, ic:'d:flask_big_red' }, { k:'mp', n:'마나 물약', d:'마나 50% 회복', p:25, ic:'d:flask_big_blue' },
-    { k:'hp10', n:'치유 물약 ×10', d:'조금 더 싸요', p:220, ic:'d:flask_big_red' }, { k:'mp10', n:'마나 물약 ×10', d:'조금 더 싸요', p:220, ic:'d:flask_big_blue' },
+  const lv = P.lv, items = [
     { k:'scroll', n:'감정 주문서', d:'미확인 아이템 하나를 감정', p: 60 + lv * 8, ic:'i:22' }, { k:'food', n:'신수 먹이', d:'신수에게 주면 경험치', p: 80 + lv * 10, ic:'i:61' },
     { k:'gamble', n:'🎲 수수께끼 상자 · 무작위 부위', d:'Lv.' + lv + ' 장비 (항상 미확인 · 마법 이상)', p: boxPrice(false), ic:'d:chest_full_open_anim_f0' } ];
-  let h = '<div class="talk">' + npcPH('lizard_m') + '<p><b>떠돌이 상인 카즈</b><br>크크, 어둠 속에서 살아남으려면 물약은 넉넉히. 그리고… 운을 시험해 볼 텐가? <b>수수께끼 상자</b>!<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div><div class="note" style="text-align:center;margin-bottom:1.4cqw">💡 구매 버튼을 꾹 누르고 있으면 계속 사져요</div>';
+  let h = '<div class="talk">' + npcPH('lizard_m') + '<p><b>떠돌이 상인 카즈</b><br>크크, 어둠 속에서 살아남으려면 물약은 넉넉히. 그리고… 운을 시험해 볼 텐가? <b>수수께끼 상자</b>!<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div><div class="note" style="text-align:center;margin-bottom:1.4cqw">💡 물약은 개수를 적고 사요 · 다른 구매 버튼은 꾹 누르고 있으면 계속 사져요</div>';
+  // 1211 물약: 개수를 적어서 한 번에 (가격은 예전 그대로 1개 💰25 · 10개마다 💰220)
+  h += POTS.map(o => { const n = potN[o.k], c = potPrice(n); return '<div class="row"><div class="ic">' + iconPH(o.ic, 48, 48) + '</div><div class="tx">' + o.n + ' <span class="note">· 지금 ' + fmt(P.pots[o.k]) + '개</span><small>' + o.d + ' · 1개 💰25 · 10개마다 💰220</small>' +
+    '<div style="display:flex;gap:1.4cqw;align-items:center;margin-top:1cqw"><input class="potIn" data-pot="' + o.k + '" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="' + POT_MAX + '" value="' + n + '" style="width:16cqw;min-width:0;font:inherit;font-size:3.6cqw;padding:1.2cqw 1.4cqw;border-radius:4px;border:1.5px solid #a07a44;background:#0c0806;color:#fff;text-align:center"><span style="font-size:3cqw">개</span><button class="btn" data-potmax="' + o.k + '" style="font-size:2.7cqw;padding:1.2cqw 2cqw">최대</button></div></div>' +
+    '<button class="btn gold" data-potbuy="' + o.k + '"' + (n >= 1 && P.gold >= c ? '' : ' disabled') + '>💰' + fmt(c) + '</button></div>'; }).join('');
   h += items.map((s, i) => '<div class="row"><div class="ic">' + iconPH(s.ic, 48, 48) + '</div><div class="tx">' + s.n + '<small>' + s.d + '</small></div><button class="btn gold" data-hold data-i="' + i + '"' + (P.gold >= s.p ? '' : ' disabled') + '>💰' + fmt(s.p) + '</button></div>').join('');
   // 1208 골드 사용처: 부위를 골라 사는 수수께끼 상자 + 하루 한도 재료 상점
   const bp = boxPrice(true);
@@ -2873,6 +2877,12 @@ function openShop(){
   const ms = mshop();
   h += '<div class="sec">⛏ 강화 재료 <span style="color:#bba888;font-size:2.6cqw">· 오늘 남은 수량 · 매일 밤 12시에 다시 채워져요</span></div>' + MSHOP.map(m => { const left = m.lim - (ms[m.k] || 0), pr = matPrice(m.k); return '<div class="row"><div class="ic" style="font-size:6cqw">' + m.em + '</div><div class="tx">' + MAT[m.k] + ' <b style="font-weight:400;color:' + (left ? '#7aff7a' : '#ff6a5a') + '">' + left + '/' + m.lim + '</b><small>1개 💰' + fmt(pr) + ' · 지금 ' + fmt((P.mat || {})[m.k] || 0) + '개 있어요</small></div><button class="btn gold" data-hold data-mat="' + m.k + '" data-n="1"' + (left && P.gold >= pr ? '' : ' disabled') + '>1개</button><button class="btn gold" data-mat="' + m.k + '" data-n="10"' + (left >= 10 && P.gold >= pr * 10 ? '' : ' disabled') + '>10개</button></div>'; }).join('');
   modal('🛒 상점', h); drawNpcs();
+  const potSync = k => { const inp = $('modB').querySelector('input[data-pot="' + k + '"]'), b = $('modB').querySelector('button[data-potbuy="' + k + '"]'); if (!inp || !b) return; const n = Math.max(0, Math.min(POT_MAX, Math.floor(+inp.value) || 0)), c = potPrice(n); if (n) potN[k] = n; b.innerHTML = '💰' + fmt(c); b.disabled = !n || P.gold < c; };
+  $('modB').querySelectorAll('input[data-pot]').forEach(inp => { inp.oninput = () => potSync(inp.dataset.pot); inp.onfocus = () => inp.select(); inp.onkeydown = e => { if (e.key === 'Enter'){ inp.blur(); const b = $('modB').querySelector('button[data-potbuy="' + inp.dataset.pot + '"]'); if (b && !b.disabled) b.onclick(); } }; });
+  $('modB').querySelectorAll('button[data-potmax]').forEach(b => b.onclick = () => { const k = b.dataset.potmax, inp = $('modB').querySelector('input[data-pot="' + k + '"]'); let n = 0; while (n < POT_MAX && potPrice(n + 1) <= P.gold) n++; if (!n){ toast('골드가 모자라요'); return; } inp.value = n; potSync(k); });
+  $('modB').querySelectorAll('button[data-potbuy]').forEach(b => b.onclick = () => { const k = b.dataset.potbuy, inp = $('modB').querySelector('input[data-pot="' + k + '"]'), n = Math.max(0, Math.min(POT_MAX, Math.floor(+(inp && inp.value)) || 0)), c = potPrice(n), o = POTS.find(x => x.k === k);
+    if (!n){ toast('살 개수를 적어 주세요'); return; } if (P.gold < c){ toast('골드가 모자라요'); return; }
+    P.gold -= c; P.pots[k] += n; potN[k] = n; sfx('coin'); buyMark(o.n + ' ' + n + '개', c, '💰'); toast((k === 'hp' ? '❤ ' : '💧 ') + o.n + ' +' + n + ' · 지금 ' + fmt(P.pots[k]) + '개'); save(); keepScroll(openShop); });
   $('modB').querySelectorAll('button[data-box]').forEach(b => b.onclick = () => { const c = boxPrice(true); if (P.gold < c) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
     P.gold -= c; sfx('coin'); buyMark('부위 상자(' + SLOTN[b.dataset.box] + ')', c, '💰'); const it = mysteryItem(lv, b.dataset.box); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3){ sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } save(); keepScroll(openShop); });
   $('modB').querySelectorAll('button[data-mat]').forEach(b => b.onclick = () => { const k = b.dataset.mat, m = MSHOP.find(x => x.k === k), ms2 = mshop(), n = Math.min(+b.dataset.n, m.lim - (ms2[k] || 0)), c = matPrice(k) * n; if (n <= 0 || P.gold < c) return;
@@ -2880,11 +2890,13 @@ function openShop(){
   $('modB').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const s = items[+b.dataset.i]; if (P.gold < s.p) return;
     if (s.k === 'gamble' && P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
     P.gold -= s.p; sfx('coin'); buyMark(s.n.replace('🎲 ', ''), s.p, '💰');
-    if (s.k === 'hp') P.pots.hp++; else if (s.k === 'mp') P.pots.mp++; else if (s.k === 'hp10') P.pots.hp += 10; else if (s.k === 'mp10') P.pots.mp += 10;
-    else if (s.k === 'scroll') P.scrolls = (P.scrolls || 0) + 1; else if (s.k === 'food') P.food = (P.food || 0) + 1;
+    if (s.k === 'scroll') P.scrolls = (P.scrolls || 0) + 1; else if (s.k === 'food') P.food = (P.food || 0) + 1;
     else { const it = mysteryItem(lv); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3) { sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } }
     save(); keepScroll(openShop); });
 }
+const POTS = [ { k:'hp', n:'치유 물약', d:'체력 40% 회복', ic:'d:flask_big_red' }, { k:'mp', n:'마나 물약', d:'마나 50% 회복', ic:'d:flask_big_blue' } ], POT_MAX = 999;
+const potPrice = n => Math.floor(n / 10) * 220 + (n % 10) * 25;
+const potN = { hp:10, mp:10 };   // 마지막으로 적은 개수 (상점을 다시 열어도 그대로)
 // 수수께끼 상자: 상자라서 등급과 상관없이 항상 미확인 · 부위를 고르면 그 부위만 (등급 확률은 같음)
 function mysteryItem(lv, slot){ const it = mkItem(slot || pick(SLOTS), P.cls, lv, Math.max(1, rollRar(ST.mf + 60))); it.unid = true; it.box = true; return it; }
 // 1208 골드 사용처 · 가격은 그 레벨에서 1분 동안 버는 골드(gpm) 기준 · 재료는 하루 한도
@@ -3787,14 +3799,18 @@ function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max
 function mercUpdate(dt){
   if (!merc) return; const M = MERCS[merc.t]; merc.max = Math.round(ST.maxHp * M.hpM * mercK(merc.t)); merc.hit = Math.max(0, (merc.hit || 0) - dt * 4);
   const face = P.face || 1, fx2 = P.x - face * (merc.t === 'tank' ? -70 : 90), fy2 = P.y + (merc.t === 'tank' ? 10 : 40);
-  if (Math.hypot(P.x - merc.x, P.y - merc.y) > 900){ merc.x = P.x - face * 60; merc.y = P.y + 30; }
+  // 1211 멀어지면 돌아오기: 화면 반쯤(360) 넘게 떨어지면 싸움을 멈추고 내 옆으로 달려와요 · 화면 밖(560)이거나 벽에 1초 넘게 막히면 바로 옆으로 순간이동
+  const d2p = Math.hypot(P.x - merc.x, P.y - merc.y);
+  if (d2p > 560 || (merc.stuck || 0) > 1){ merc.x = P.x - face * 60; merc.y = P.y + 30; unstick(merc, 16); merc.back = false; merc.stuck = 0; if (merc.down <= 0 && !MAP.town) burst(merc.x, merc.y - 40, 10, '#c8b0ff'); }
+  else if (d2p > 360) merc.back = true; else if (d2p < 150) merc.back = false;
   if (merc.down > 0){ merc.down -= dt; if (merc.down <= 0){ merc.hp = merc.max * 0.5; toast('🛡 ' + M.n + ' 복귀!'); } return; }
   merc.hp = Math.min(merc.max, merc.hp + merc.max * 0.01 * dt); merc.cd -= dt; merc.sk -= dt;
-  const town = MAP.town, t = town ? null : (P.target && !P.target.dead ? P.target : nearestMob(merc.x, merc.y, 520));
+  const town = MAP.town, t = town || merc.back ? null : (P.target && !P.target.dead && Math.hypot(P.target.x - P.x, P.target.y - P.y) < 520 ? P.target : nearestMob(merc.x, merc.y, 520, q => Math.hypot(q.x - P.x, q.y - P.y) < 420));
   let gx = fx2, gy = fy2;
-  if (t && (merc.t === 'tank' || M.melee) && Math.hypot(t.x - P.x, t.y - P.y) < 700){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d > M.range){ gx = t.x - Math.sign(t.x - merc.x) * 50; gy = t.y; } else { gx = merc.x; gy = merc.y; } }
+  if (t && (merc.t === 'tank' || M.melee) && Math.hypot(t.x - P.x, t.y - P.y) < 420){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d > M.range){ gx = t.x - Math.sign(t.x - merc.x) * 50; gy = t.y; } else { gx = merc.x; gy = merc.y; } }
   const dx = gx - merc.x, dy = gy - merc.y, dd = Math.hypot(dx, dy);
-  if (dd > 10){ const sp = Math.min(dd, Math.max(ST.spd * 1.05, dd * 2) * dt); moveEnt(merc, dx / dd * sp, dy / dd * sp, 16); merc.face = dx >= 0 ? 1 : -1; merc.run = true; } else merc.run = false;
+  if (dd > 10){ const sp = Math.min(dd, Math.max(ST.spd * (merc.back ? 1.6 : 1.05), dd * 2) * dt), ox = merc.x, oy = merc.y; moveEnt(merc, dx / dd * sp, dy / dd * sp, 16); merc.face = dx >= 0 ? 1 : -1; merc.run = true;
+    merc.stuck = merc.back && dd > 120 && Math.hypot(merc.x - ox, merc.y - oy) < sp * 0.25 ? (merc.stuck || 0) + dt : 0; } else { merc.run = false; merc.stuck = 0; }
   if (town) return;
   if (t){ const d = Math.hypot(t.x - merc.x, t.y - merc.y); if (d < M.range + 30 && merc.cd <= 0){ merc.cd = M.cd / mercSpd(merc.t); merc.face = t.x >= merc.x ? 1 : -1; merc.kick = 1;
       if (merc.t === 'tank' || M.melee){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercK(merc.t) * (merc.t === 'rogue' && (t.elite || t.boss) ? 1.5 : 1), { noElem:true, merc:true }); }
