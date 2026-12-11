@@ -406,7 +406,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1209-01 · 그림: 0x72, Pixel-boy (CC0)</div>
+    <div id="ver">시험판 · 1211-01 · 12월 11일 패치 · 그림: 0x72, Pixel-boy (CC0)</div>
   </div>
 </div></div>
 
@@ -2528,7 +2528,15 @@ function openPet(){
 // =================== 메뉴 ===================
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
-const PATCH = { v:'1209-01', t:'보스 게이지 · 상점 편의', list:[
+// 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
+const PATCH = { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+  ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
+  ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
+  ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
+  ['🧭', '용병이 내 옆으로', '자동사냥 중 멀리 떨어진 용병이 내 옆으로 돌아와요'],
+  ['🧪', '물약 개수 적어서 구매', '상점에서 살 개수를 숫자로 적고 한 번에 사요 · 가격은 그대로'],
+  ['🎯', '스킬 해제 쉽게', '기술 창에서 장착한 스킬 칸을 누르면 바로 해제돼요'] ] };
+const PATCH_OLD = [ { v:'1209-01', d:'2026-12-09', t:'보스 게이지 · 상점 편의', list:[
   ['💀', '사냥터 보스 게이지', '3층에서 몹 400마리를 잡으면 보스 등장 · 왼쪽 위에 남은 수 표시'],
   ['🛒', '구매 표시', '상점·희망 상점에서 살 때 빨간 「구매 중」 표시 · 꾹 누르면 수량이 올라가요'],
   ['🐉', '코인 신수 구매 확인', '가격 버튼을 누르면 확인칸이 먼저 나와요'],
@@ -2564,9 +2572,11 @@ const PATCH = { v:'1209-01', t:'보스 게이지 · 상점 편의', list:[
   ['🧙', '새 영웅 모습', '직업마다 새 도트 그림 · 전직하면 A/B 길마다 모습이 바뀌어요'],
   ['⏳', '정식 성장 속도', '레벨이 천천히 오르는 대신 오래 즐길 수 있게 (만렙까지 약 3달)'],
   ['🕯', '첫 사냥 다듬기', '지하묘지 1~3층 몬스터가 점점 많아지게 · 물약이 떨어지면 성채로 안전 귀환'],
-  ['🎟', '쿠폰', '베타 쿠폰은 모두 끝났어요 · 새 쿠폰은 이벤트로 나눠 드려요'] ] };
-function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">시험판 ' + PATCH.v + '</div></div>' +
-  PATCH.list.map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div></div>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
+  ['🎟', '쿠폰', '베타 쿠폰은 모두 끝났어요 · 새 쿠폰은 이벤트로 나눠 드려요'] ] } ];
+const patchDate = d => { const [y, m, dd] = (d || '').split('-'); return y ? y + '년 ' + (+m) + '월 ' + (+dd) + '일' : ''; };
+const patchRows = L => L.map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div></div>').join('');
+function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">' + patchDate(PATCH.d) + ' 패치 · 시험판 ' + PATCH.v + '</div></div>' +
+  patchRows(PATCH.list) + PATCH_OLD.map(o => '<details style="margin-top:2cqw"><summary class="note" style="cursor:pointer">지난 업데이트 · ' + patchDate(o.d) + ' (' + o.v + ') · ' + o.t + '</summary>' + patchRows(o.list) + '</details>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
   P.seenPatch = PATCH.v; save(); $('ptOk').onclick = closeModal; }
 function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').classList.contains('on')){ if ((n || 0) < 20) setTimeout(() => patchCheck((n || 0) + 1), 3000); return; } openPatch(); }
 // =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
