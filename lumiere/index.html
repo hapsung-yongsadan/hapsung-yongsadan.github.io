@@ -450,8 +450,17 @@ const BAD_RE = badRx(BAD_W, 'gi'), BAD_RE1 = badRx(BAD_W, 'i'), NAME_RE1 = badRx
 const clean = t => String(t == null ? '' : t).replace(BAD_RE, m => '*'.repeat(Math.max(2, Math.min(6, [...m].length))));
 const isBad = t => BAD_RE1.test(String(t || ''));
 const nickBad = n => isBad(n) || NAME_RE1.test(String(n || ''));
-const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+// 1211 시험 주소(/lumiere-test/): 본 게임과 같은 사이트라 기기 저장을 같이 쓰므로 저장 이름 앞에 lumi_test_를 붙이고, 서버(로그인·서버 저장·랭킹·채팅)는 끔
+const TEST_SRV = /\/lumiere-test\//.test(location.pathname), LS_P = TEST_SRV ? 'lumi_test_' : '';
+const lsGet = k => { try { return localStorage.getItem(LS_P + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS_P + k, v); } catch(e){} };
+if (TEST_SRV){ document.title = '[테스트] ' + document.title;
+  const tb = document.createElement('div'); tb.innerHTML = '🧪 테스트 서버<small>진짜 캐릭터와 따로 저장돼요 · 서버 저장·랭킹·채팅·구글 로그인은 꺼져 있어요</small>';
+  tb.style.cssText = 'position:relative;z-index:5;margin:0 auto 2cqw;padding:2cqw 3cqw;width:86%;background:#b3261e;color:#fff;border:2px solid #ffd88a;border-radius:2cqw;text-align:center;font-size:6cqw;line-height:1.3;font-weight:700';
+  tb.querySelector('small').style.cssText = 'display:block;font-size:2.9cqw;font-weight:400;opacity:.92;margin-top:.8cqw';
+  const tl = document.getElementById('title'); if (tl) tl.insertBefore(tb, document.getElementById('logo'));
+  const tg = document.createElement('div'); tg.textContent = 'TEST'; tg.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:9999;padding:2px 6px;background:#b3261e;color:#fff;font:700 11px sans-serif;border-radius:4px;opacity:.75;pointer-events:none';
+  document.body.appendChild(tg); }
 const SAVE_KEY = 'lumi_save_s1';
 // 1207 정식 시즌 시작: 베타 저장(lumi_save_v2 · lumi_acc · 서버 옛 계정 코드)은 지우지 않고 보관만 · 새 시즌 저장에는 ssn:1 표시 · 옛 저장은 불러오지 않고 테스터 보상 확인에만 씀
 const SEASON = 1, SEASON_T = Date.UTC(2026, 11, 7, 9, 0), OLD_SAVE_KEY = 'lumi_save_v2', OLD_ACC_KEY = 'lumi_acc', ACC_KEY = 'lumi_acc_s1';
@@ -3413,7 +3422,7 @@ addEventListener('visibilitychange', () => { if (document.hidden){ save(true); c
 addEventListener('pagehide', () => { save(true); cloudSave(true); });
 // =================== 서버 저장 (Firebase 'lumi_saves' · 계정 코드 = 문서 이름) ===================
 // 합성용사단과 같은 Firebase 프로젝트, 별도 컬렉션. 익명 로그인 후 계정 코드 문서에 저장 데이터를 통째로 보관
-const LUMI_FB = { key:'AIzaSyAT7VjVU2eVa_Hi6IzVueVNf8ViCEjN8ic', project:'lumiere-online-e0a53' };   // 루미에르 전용 Firebase (apiKey · projectId)
+const LUMI_FB = { key:TEST_SRV ? '' : 'AIzaSyAT7VjVU2eVa_Hi6IzVueVNf8ViCEjN8ic', project:'lumiere-online-e0a53' };   // 시험 주소에서는 키를 비워 서버 기능 전체를 끔   // 루미에르 전용 Firebase (apiKey · projectId)
 const FB_KEY = LUMI_FB.key, FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + LUMI_FB.project + '/databases/(default)/documents', FB_ON = () => !!(LUMI_FB.key && LUMI_FB.project);
 let fbAuth = null; try { fbAuth = JSON.parse(lsGet('lumi_auth2') || 'null'); } catch(e){}
 async function fbToken(){
@@ -3449,7 +3458,7 @@ async function gAccGet(){ const d = await idt('lookup', { idToken:await fbToken(
 async function gAccSet(code){ await idt('update', { idToken:await fbToken(), displayName:'acc:' + code, returnSecureToken:false }); }
 const gLinked = () => !!(fbAuth && fbAuth.g);
 // 첫 화면: 구글로 시작 → 연결된 캐릭터가 있으면 서버에서 불러오고, 없으면 (이 기기 캐릭터 연결 또는) 새 캐릭터
-async function gStart(){ const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
+async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요 · 게스트로 시작해 주세요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
     if (code){ const o = await cloudLoad(code); if (o){ const cur = lsGet(SAVE_KEY); if (cur && accHas() && lsGet(ACC_KEY) !== code) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, code); lsSet(SAVE_KEY, JSON.stringify(o)); audioInit(); P = o; startGame(false); return; } }
     const loc = load();
     if (loc){ modal('🔗 구글 계정 연결', '<div class="note" style="font-size:3.4cqw;line-height:1.6;text-align:center">이 기기의 <b style="font-weight:400;color:#ffd88a">' + esc(loc.nick) + ' Lv.' + loc.lv + '</b>을(를)<br>이 구글 계정에 연결할까요?</div><button class="btn gold big" id="glY">연결하고 시작</button><button class="btn big" id="glN">새 캐릭터 만들기</button>');
@@ -3459,7 +3468,7 @@ async function gStart(){ const prev = fbAuth; try { toast('구글 계정 확인 
   } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요 · 지금은 게스트로 시작해 주세요' : /업데이트/.test(e.message) ? '앱을 최신 버전으로 업데이트해 주세요' : '구글 로그인을 하지 못했어요'); }
 }
 // 설정에서: 지금 캐릭터를 구글 계정에 연결
-async function gLinkNow(){ const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
+async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
     if (code && code !== accId()){ fbAuth = prev; lsSet('lumi_auth2', JSON.stringify(prev)); lsSet('lumi_glink', ''); toast('이 구글 계정은 이미 다른 캐릭터와 연결돼 있어요'); return; }
     await gAccSet(accId()); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
   } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요' : '구글 로그인을 하지 못했어요'); } }
