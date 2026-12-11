@@ -1037,8 +1037,9 @@ const ENH_AFF = 0.04, affMul = it => 1 + (it.enh || 0) * ENH_AFF;
 const affVal = (a, it) => { const v = a.v * affMul(it); return AFF[a.k].d ? Math.round(v * 10) / 10 : Math.round(v); };
 const sellPrice = it => Math.round((6 + it.ilvl * 3) * (1 + it.rar * 1.5));
 const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
-function itemScore(it){ if (!it) return 0; if (it.unid) return -1; let s = (it.dmg || 0) * enhMul(it) * 3 + (it.arm || 0) * enhMul(it) * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * affMul(it) / A.v(it.ilvl) * 30; } if (it.leg) s += 60; if (it.set) s += 90; return Math.round(s); }
+// 1211 base=true: 강화 전 수치로 점수 (최고 장비 착용이 강화한 장비만 고르지 않게)
+function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } if (it.leg) s += 60; if (it.set) s += 90; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
@@ -2360,7 +2361,9 @@ function openBag(){
     if (a === 'sort'){ bagSort = bagSort === 'rar' ? 'new' : 'rar'; }
     if (a === 'amode'){ P.autoMode = P.autoMode === 'salv' ? 'sell' : 'salv'; toast(P.autoMode === 'salv' ? '🔨 이제 줍는 순간 분해해서 재료로 받아요' : '💰 이제 줍는 순간 팔아서 골드로 받아요'); save(); keepScroll(openBag); return; }
     if (a === 'asell'){ P.autoSell = ((P.autoSell ?? -1) + 2) % 6 - 1; const n2 = ['자동판매 끔','일반 장비 자동판매','마법 이하 자동판매','희귀 이하 자동판매','전설 이하 자동판매 (미확인 전설 포함 · 신화·세트는 남겨요)', '전설 이하 + 세트 장비까지 (신화만 남겨요)'][P.autoSell + 1]; toast('🔁 ' + n2); bagSel = -1; }
-    if (a === 'best'){ let n = 0; for (const s of SLOTS){ let bi = -1, bs = itemScore(P.eq[s]); P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && itemScore(x) > bs){ bs = itemScore(x); bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요' : '지금이 가장 좋아요'); bagSel = -1; }
+    // 1211 강화 전 수치로 비교 · 강화 전 점수가 같으면 강화가 더 된 쪽
+    if (a === 'best'){ let n = 0; const better = (x, y) => { const bx = itemScore(x, true), by = itemScore(y, true); return bx > by || (bx === by && itemScore(x) > itemScore(y)); };
+      for (const s of SLOTS){ let bi = -1, bx = P.eq[s]; P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && better(x, bx)){ bx = x; bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요 · 강화 전 수치로 비교' : '지금이 가장 좋아요 · 강화 전 수치로 비교'); bagSel = -1; }
     if (a === 'sell0'){ let g = 0, n = 0; P.bag = P.bag.filter(x => { if (x.rar <= 1 && !x.unid && !x.lock){ g += sellPrice(x); n++; return false; } return true; }); P.gold += g; toast(n ? n + '개 판매 · 💰' + fmt(g) : '팔 장비가 없어요'); if (n) sfx('coin'); bagSel = -1; }
     if (a === 'goid'){ closeModal(); if (MAP.town){ const n = NPCS.find(x => x.id === 'appr'); tapMove = { x:n.c*TS, y:n.r*TS + 60 }; pendingNpc = n; } else toast('성채로 돌아가면 감정사가 있어요 (위쪽 ▲ 사다리)'); return; }
     ST = calc(); save(); keepScroll(openBag);
