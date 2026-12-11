@@ -65,6 +65,7 @@
   #side{position:absolute;right:2.4cqw;top:33cqw;display:flex;flex-direction:column;gap:1.3cqw;z-index:6}
   .sb{width:12cqw;height:10.6cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000,inset 0 0 8px rgba(0,0,0,.8);font-size:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
   .sb.gone{display:none !important}
+.sb.arm{border-color:#ffd060;box-shadow:0 0 0 1.5px #000,0 0 10px #ffd060}.sb.arm small{color:#ffd060}
   #chatT{position:absolute;left:2.4cqw;bottom:53.5cqw;width:54cqw;z-index:5;font-size:2.4cqw;line-height:1.4;padding:0.8cqw 1.5cqw 1cqw;border-radius:8px;background:rgba(12,8,6,.8);border:1px solid rgba(200,150,58,.4);color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
   #chatT:empty{display:none}
   #rest{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;padding:8cqw;text-align:center;background:radial-gradient(ellipse at 50% 35%,#1a1430,#05040a 70%);color:#e8dcc4}
@@ -362,6 +363,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button class="sb gone" id="mPet">🥚<small>신수</small><i id="dPet"></i></button>
     <button class="sb gone" id="mQuest">📜<small>퀘스트</small><i id="dQuest"></i></button>
     <button class="sb" id="mMore">☰<small>메뉴</small><i id="dMore"></i></button>
+    <button class="sb hide" id="mHome">🏰<small>귀환</small></button>
     <button class="sb gone" id="mSoc">👥<small>랭킹·채팅</small></button>
     <button class="sb gone" id="mCoin">💠<small>희망상점</small><i id="dCoin"></i></button>
     <button class="sb hide gone" id="mPack">🧳<small>원격</small></button>
@@ -2307,7 +2309,7 @@ function hud(dt){
   const wk = P.eq.weapon ? P.eq.weapon.icon : ''; if ($('bAtk').dataset.k !== wk){ $('bAtk').dataset.k = wk; iconTo($('bAtk').querySelector('canvas'), wk || BASES[P.cls][0][1]); }
   $('nHp').textContent = P.pots.hp; $('nMp').textContent = P.pots.mp;
   const dot = (id, v) => { const e = $(id); e.classList.toggle('on', !!v); e.textContent = v === true ? 'N' : v || ''; };
-  dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); dot('dPet', 0); dot('dMore', moreDot() ? '!' : 0);
+  dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); $('mHome').classList.toggle('hide', !!MAP.town); dot('dPet', 0); dot('dMore', moreDot() ? '!' : 0);
   bossGauge();
   $('talkB').classList.toggle('on', !!nearNpc); if (nearNpc) $('talkB').textContent = '💬 ' + nearNpc.n;
   const ph = $('petHud'); ph.classList.toggle('on', !!P.pet); if (P.pet){ const pt = P.pet; $('petN').textContent = pt.hatched ? '🐉 Lv.' + pt.lv : '🥚 ' + Math.floor((pt.heat || 0) / 60 * 100) + '%'; ph.querySelector('i').style.width = (pt.hatched ? pt.xp / petXpNeed(pt.lv) : (pt.heat || 0) / 60) * 100 + '%'; }
@@ -2339,7 +2341,12 @@ $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBa
 $('mChar').onclick = () => openChar();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
-$('mMenu').onclick = () => openMenu(); $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore(); $('chatT').onclick = () => openChat('chat'); $('chatI').onclick = () => openChat('chat');
+$('mMenu').onclick = () => openMenu(); $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore();
+  // 1211 성채로 귀환을 메뉴 밖(오른쪽 ☰ 아래)으로 · 사냥터에서만 보이고, 실수 방지로 2.5초 안에 한 번 더 눌러야 귀환
+  { let arm = 0; const hb = $('mHome'), lab = t => { hb.querySelector('small').textContent = t; };
+    hb.onclick = () => { if (!P || MAP.town) return;
+      if (Date.now() - arm > 2500){ arm = Date.now(); hb.classList.add('arm'); lab('한 번 더'); toast('한 번 더 누르면 성채로 돌아가요'); setTimeout(() => { if (Date.now() - arm >= 2500){ hb.classList.remove('arm'); lab('귀환'); } }, 2600); return; }
+      arm = 0; hb.classList.remove('arm'); lab('귀환'); setAuto(false); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:80, r1:6, life:0.4, c:'140,200,255' }); sfx('magic'); setTimeout(() => { if (!MAP.town) enterTown(); }, 350); }; } $('chatT').onclick = () => openChat('chat'); $('chatI').onclick = () => openChat('chat');
 $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack();
 $('mSoc').onclick = () => openSocial();
 
@@ -2661,7 +2668,8 @@ const PATCH = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격감 · 층
   ['💥', '타격감', '치명타·보스를 때리면 잠깐 멈칫 · 치명타 숫자가 크게 튀어요 · 몬스터가 번쩍이며 쓰러지고 아이템은 빙글 돌며 떨어져요'],
   ['🌫', '층마다 분위기', '구역마다 어둠·횃불 색이 다르고 먼지·불씨·반딧불·눈·모래·공허 입자가 떠다녀요 · 절전 모드에선 적게'],
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
-  ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'] ] };
+  ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
+  ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
 const PATCH_OLD = [ { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
@@ -2762,7 +2770,6 @@ function openMenu(){
     '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
-    '<div class="row"><div class="ic">🏰</div><div class="tx">성채로 귀환<small>어디서든 루미에르 성채로 돌아가요</small></div><button class="btn" id="homeB">귀환</button></div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
@@ -2790,7 +2797,7 @@ function openMenu(){
       save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; location.reload(); }; };
   if ($('prvB')) $('prvB').onclick = () => { const pv = parseSave(PREV_KEY); if (!pv) return; save(); const cur = lsGet(SAVE_KEY); lsSet(SAVE_KEY, JSON.stringify(pv)); if (cur) lsSet(PREV_KEY, cur); P = null; location.reload(); };
   $('saveB').onclick = () => { saver = !saver; lsSet('lumi_saver', saver ? '1' : '0'); resize(); openMenu(); };
-  $('homeB').onclick = () => { closeModal(); if (MAP.town){ toast('이미 성채예요'); return; } setAuto(false); enterTown(); };
+  
   $('blkB').onclick = openBlocks;
   $('delB').onclick = openDelete;
 }
