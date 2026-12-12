@@ -2599,7 +2599,7 @@ function openJob(){
     modal('⚔ 2차 전직', '<div class="talk">' + npcPH('angel') + '<p><b>수호천사 세라</b><br>당신은 <b>' + J.n1 + '</b>의 길을 끝까지 걸었어요. 이제 <b>' + J.n2 + '</b>(으)로 거듭날 때예요.</p></div>' +
       '<div class="sec">새로 배우는 기술</div>' + J.sk.slice(2).map(id => '<div class="row"><div class="ic">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="note">Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join('') +
       '<button class="btn gold big" id="j2">✦ ' + J.n2 + '(으)로 전직</button>'); drawNpcs();
-    $('j2').onclick = () => { P.job2 = true; skSync(true); doneJob(J.n2); }; return; }
+    $('j2').onclick = () => { if (P.lv < 45) return; P.job2 = true; skSync(true); doneJob(J.n2); }; return; }
   let pick = null;
   const draw = () => { let h = '<div class="note" style="margin-bottom:2cqw">한 번 고른 길은 바꿀 수 없어요. 기술을 보고 신중하게 골라 주세요.</div>';
     for (const k of ['A','B']){ const J = JB[k]; h += '<div class="row" data-k="' + k + '" style="display:block;cursor:pointer' + (pick === k ? ';border-color:#ffd060;box-shadow:0 0 0 1px #ffd060' : '') + '"><div class="tx"><b style="font-weight:400;font-size:4.4cqw;color:#ffd88a">' + J.n1 + '</b> → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '</small></div>' +
