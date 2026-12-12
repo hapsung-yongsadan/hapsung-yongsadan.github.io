@@ -411,7 +411,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1211-03 · 12월 11일 패치 · 그림: 0x72, Pixel-boy (CC0) · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1211-05 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -740,7 +740,7 @@ const CLASSES = {
     skills:[ {id:'whirl', em:'🌀', n:'회오리 베기', lv:1, mp:10, cd:3.5, d:'주변 모든 적에게 공격력 190%'},
              {id:'quake', em:'💥', n:'대지 강타', lv:4, mp:18, cd:7, d:'앞쪽 넓은 범위에 공격력 300% + 2초 기절'},
              {id:'guard', em:'🛡', n:'수호의 맹세', lv:10, mp:20, cd:22, d:'8초간 받는 피해 -50%, 체력 15% 회복'} ] },
-  wizard: { name:'마법사', spr:{m:'wizzard_m', f:'wizzard_f'}, main:'int', range:330, aspd:1.1,
+  wizard: { name:'마법사', spr:{m:'wizzard_m', f:'wizzard_f'}, main:'int', range:330, aspd:1.1, hpB:0.12, dr:0.1,   /* 1211-05 혼자 사냥 생존 보정: 체력 +12% · 받는 피해 -10% */
     desc:'멀리서 원소 마법을<br>쏟아붓는 학자', base:{str:1, dex:3, int:7, vit:4, luk:3},
     titles:['마법 견습생','원소술사','대마법사','빛의 현자'],
     skills:[ {id:'fire',  em:'🔥', n:'화염구',   lv:1,  mp:10, cd:3.5, d:'폭발하는 화염구 · 범위 공격력 230%'},
@@ -1014,15 +1014,15 @@ const AFF = {
 // 전설 고유 능력
 const ENGR_P = 20, ENGR_MP = 10;   // 각인 성공 확률 % · 전설 20 (실패 → 전설 정수 2) · 신화 10 (새 신화 능력 배울 때 · 실패 → 전설 정수 3) · 행운 주문서 +10%p (1208 그니님 요청)
 const LEG = {
-  meteor: { n:'공격 시 12% 확률로 하늘에서 운석이 떨어짐 (공격력 320% 범위)' },
+  meteor: { n:'공격 시 10% 확률로 하늘에서 운석이 떨어짐 (공격력 250% 범위)' },   // 1211-05 하향: 12%·320% → 10%·250%
   chain:  { n:'치명타 시 번개가 주변 적 3명에게 튕김 (공격력 150%)' },
-  nova:   { n:'적 처치 시 시체가 폭발해 주변에 공격력 100% 피해 (폭발로 쓰러진 적은 다시 터지지 않아요)' },
+  nova:   { n:'적 처치 시 시체가 폭발해 주변에 공격력 75% 피해 (폭발로 쓰러진 적은 다시 터지지 않아요)' },   // 1211-05 하향: 100% → 75%
   vamp:   { n:'가한 피해의 4%만큼 체력 흡수' },
   frenzy: { n:'적 처치 시 4초간 공격 속도 +12% (최대 5중첩)' },
   aegis:  { n:'체력이 35% 아래로 떨어지면 최대 체력 40% 보호막 (12초마다)' },
-  twin:   { n:'기본 공격이 25% 확률로 한 번 더 발동' },
-  greed:  { n:'골드 획득 +100% · 처치 시 5% 확률로 금화 폭죽' },
-  phoenix:{ n:'죽음에 이르는 피해를 받으면 체력 50%로 부활 (90초마다)' },
+  twin:   { n:'기본 공격이 20% 확률로 한 번 더 발동' },   // 1211-05 하향: 25% → 20%
+  greed:  { n:'골드 획득 +100% · 아이템 발견 +40% · 처치 시 5% 확률로 금화 폭죽' },   // 1211-05 상향: 아이템 발견 +40% 추가
+  phoenix:{ n:'죽음에 이르는 피해를 받으면 체력 70%로 부활하고 2초 무적 (60초마다)' },   // 1211-05 상향: 50%·90초 → 70%·60초 + 2초 무적
 };
 // 신화 각인: 신화 장비를 각인하면 하나씩 무작위로 배움 (끼우는 칸 1개 · 초월자 Ⅱ부터 2개)
 const MYTH = {
@@ -1059,7 +1059,9 @@ const RARE_A = ['피의','망자의','심연의','저주받은','핏빛','잿빛
 const RARE_B = ['갈망','손길','송곳니','비명','맹세','심판','그림자','파멸','속삭임','분노','몰락','장막'];
 const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔혹한', aspd:'신속한', crit:'정밀한', critD:'치명적인', hp:'건장한', hpP:'거인의', def:'견고한', regen:'재생하는', mana:'현명한', mspd:'날랜', lok:'흡혈의', gold:'탐욕스러운', xp:'학자의', mf:'행운의', fire:'불타는', frost:'얼어붙은', shock:'전격의', cdr:'집중의', str:'강인한', dex:'민첩한', int:'영리한', vit:'굳건한', luk:'운 좋은' };
 let UID = Date.now() % 1e6;
-function rollRar(mf){ const bonus = 1 + mf/100, ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
+// 1211-05 전설이 첫날에 다 차는 문제: 캐릭터 Lv.10 전에는 전설·신화가 나올 확률 ×0.15, Lv.10~20 사이에 천천히 원래대로 (Lv.20부터 그대로)
+const legLvK = () => { const l = P ? P.lv : 99; return l < 10 ? 0.15 : l < 20 ? 0.15 + 0.85 * (l - 10) / 10 : 1; };
+function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus * (i >= 3 ? lk : 1)); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
 // 1211 장비 「스킬레벨 +」 옵션 (그니님 승인): 전설 이상 등급만 · 한 장비에 하나 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 합쳐서 +5까지
 // 옵션은 it.skl = { id:기술 id 또는 '*', v } 로 따로 저장 (기존 옵션 it.aff · 다시 굴리기와 섞이지 않음, 옛 장비는 그대로)
 const SKL_GEAR_MAX = 5, SKL_P = rar => rar === 3 ? 0.25 : rar === 4 ? 0.4 : 0.6;
@@ -1421,7 +1423,7 @@ function calc(){
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = D.crit + blv('crit') * 0.1; D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
   D.spd = 240 * (1 + (A.mspd || 0)/100) * (P.buff.dash > 0 ? 1.6 : 1) * (P.buff.chill > 0 ? 0.6 : 1) * (P.buff.sand > 0 ? 0.75 : 1);
-  D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf; D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
+  D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf + (D.L.greed ? 40 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
   if (hopeMine()){ D.xp += HOPE_B; D.mf += HOPE_B; }
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
@@ -1537,8 +1539,8 @@ function killMob(m){
   gainXp(Math.round(m.xp * xm)); petGain(Math.round(m.xp * 0.35)); if (mythOn('reap')){ P.reap = Math.min(30 * mm('reap'), (P.reap || 0) + 1); P.reapT = 8; }
   if (ST.lok) P.hp = Math.min(ST.maxHp, P.hp + ST.lok);
   P.mp = Math.min(ST.maxMp, P.mp + ST.maxMp * 0.03);
-  // 1130-44 시체 폭발 하향: 연쇄 폭발 없음 · 피해 130%→100% · 겹쳐도 범위는 조금만 늘어요
-  if (ST.L.nova && !novaBusy){ const nr = 170 * (1 + (legX('nova') - 1) * 0.35); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); novaBusy = true; try { for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 1.0 * legX('nova'), { noElem:true, el:'fire' }); } finally { novaBusy = false; } }
+  // 1130-44 시체 폭발 하향: 연쇄 폭발 없음 · 피해 130%→100% · 겹쳐도 범위는 조금만 늘어요 · 1211-05 100%→75%
+  if (ST.L.nova && !novaBusy){ const nr = 170 * (1 + (legX('nova') - 1) * 0.35); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:20, r1:nr, life:0.3, c:'255,120,60' }); novaBusy = true; try { for (const o of mobs) if (!o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < nr) hitMob(o, 0.75 * legX('nova'), { noElem:true, el:'fire' }); } finally { novaBusy = false; } }
   if (ST.L.frenzy) { P.frenzy = Math.min(Math.round(5 * legX('frenzy')), (P.frenzy || 0) + 1); P.frenzyT = 4; }
   if (P.cls === 'necro' && !m.treasure) addCorpse(m);
   P.kills = (P.kills || 0) + 1; if (!m.boss && MAP.bossNeed && !MAP.bossUp && !MAP.town && !MAP.rift && !MAP.wb){ MAP.bossK = (MAP.bossK || 0) + 1; if (MAP.bossK >= MAP.bossNeed){ MAP.bossK = 0; setTimeout(() => { if (!MAP.bossUp && MAP.bossNeed) spawnMob(true); }, 600); } } questKill(m); daily('kill', 1); if (m.elite){ daily('elite', 1); stat('elite', 1); } if (m.boss) daily('boss', 1);
@@ -1632,7 +1634,7 @@ function gainXp(v){
     P.xp -= xpNeed(P.lv); const t0 = P.lv >= 10 ? 1 : 0; P.lv++; P.pts += 2; P.sp = (P.sp || 0) + 1; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp;
     addFx({ k:'ring', x:P.x, y:P.y - 40, r0:10, r1:200, life:0.6, c:'255,210,120' }); burst(P.x, P.y - 70, 34, '#ffd88a'); sfx('lvl');
     const t1 = P.lv >= 10 ? 1 : 0;
-    if (P.lv === 20 || P.lv === 45){ banner('⚔ ' + (P.lv === 20 ? '1차' : '2차') + ' 전직 가능!', '☰ 메뉴 → 캐릭터에서 나아갈 길을 고르세요'); flashScreen('rgba(255,220,150,.4)'); }
+    if (jobReady() && !P.job2 && (P.lv === 20 || P.lv === 45 || P.lv % 5 === 0)){ banner('⚔ ' + (P.job ? '2차' : '1차') + ' 전직 가능!', '☰ 메뉴 → 캐릭터에서 나아갈 길을 고르세요'); flashScreen('rgba(255,220,150,.4)'); }   // 1211-05: 20·45를 건너뛰어도(한 번에 여러 레벨) 5레벨마다 다시 알려 줘요
     else if (t1 > t0 && !P.job){ banner('✦ ' + jobTitle() + ' ✦', '새로운 칭호를 얻었어요 · Lv.' + P.lv); flashScreen('rgba(255,220,150,.4)'); }
     else banner('LEVEL UP', 'Lv.' + P.lv + ' · 능력치 2점 획득');
     skSync(true); if (P.lv % 5 === 0) pushRank(true);
@@ -1650,17 +1652,29 @@ function playerHurt(v, lv, el){
   if (P.shield > 0){ const a = Math.min(P.shield, d); P.shield -= a; d -= a; if (d <= 0){ num(P.x, P.y - 130, '보호막', '#ffe8a0'); return; } }
   P.hp -= d; P.hurt = 1; num(P.x + rnd(-15, 15), P.y - 140, d, el === 'fire' ? '#ff8a3a' : el === 'frost' ? '#8ad0ff' : el === 'shock' ? '#fff07a' : '#ff5a5a'); sfx('hurt');
   if (ST.L.aegis && P.hp < ST.maxHp * 0.35 && (P.aegisT || 0) <= 0){ P.shield = ST.maxHp * 0.4 * legX('aegis'); P.aegisT = 12; toast('🛡 [전설] 보호막 발동!'); }
-  if (P.hp <= 0){ if (ST.L.phoenix && (P.phoenixT || 0) <= 0){ P.hp = ST.maxHp * 0.5; P.phoenixT = Math.round(90 / legX('phoenix')); banner('🔥 불사조의 가호', '죽음에서 되살아났어요'); burst(P.x, P.y - 60, 50, '#ff8a3a'); return; } die(); }
+  if (P.hp <= 0){ if (ST.L.phoenix && (P.phoenixT || 0) <= 0){ P.hp = ST.maxHp * 0.7; P.buff.invul = Math.max(P.buff.invul || 0, 2); P.phoenixT = Math.round(60 / legX('phoenix')); banner('🔥 불사조의 가호', '죽음에서 되살아났어요'); burst(P.x, P.y - 60, 50, '#ff8a3a'); return; } die(); }
 }
 function die(){
   if (P.buff.saint > 0){ P.buff.saint = 0; P.hp = Math.round(ST.maxHp * 0.5); P.buff.invul = 2; banner('✨ 성자의 기적', '쓰러지지 않고 버텼어요'); flashScreen('rgba(255,250,200,.6)'); sfx('hatch'); return; }
   if (MAP.wb) wbEnd(true); if (MAP.rift && MAP.rift.tower) towerEnd(MAP.rift, '쓰러졌어요');
   const RD = MAP.rift && !MAP.rift.tower && !MAP.rift.done && P.riftAuto && autoOn ? MAP.rift : null; if (RD) RD.fail = true;
+  const BK = autoOn && MAP.zone && !MAP.town && !MAP.rift && !MAP.wb ? { t:Date.now(), zi:ZONES.indexOf(MAP.zone), fl:MAP.floor || 1, nm:MAP.nm || 0 } : null;   // 1211-05 자동 사냥 중에 쓰러졌는지
   P.dead = true; P.hp = 0; P.target = null; setAuto(false); allies = [];
   const lose = Math.round(P.xp * 0.05); P.xp -= lose; sfx('fail');
-  banner('당신은 쓰러졌습니다', '성채에서 다시 깨어나요' + (lose ? ' · 경험치 -' + fmt(lose) : ''));
-  setTimeout(() => { P.dead = false; ST = calc(); P.hp = ST.maxHp * 0.6; P.mp = ST.maxMp * 0.6; enterTown(); if (RD){ setAuto(true); riftAgainAt(riftRetryT(RD.t)); } }, 2400);
+  banner('당신은 쓰러졌습니다', '성채에서 다시 깨어나요' + (lose ? ' · 경험치 -' + fmt(lose) : '') + (BK ? ' · 잠시 뒤 사냥터로 돌아가요' : ''));
+  setTimeout(() => { P.dead = false; ST = calc(); P.hp = ST.maxHp * 0.6; P.mp = ST.maxMp * 0.6; enterTown(); if (RD){ setAuto(true); riftAgainAt(riftRetryT(RD.t)); } if (BK) deathBack(BK); }, 2400);
 }
+// 1211-05 쓰러짐 보호 (방치 중 같은 곳에서 계속 쓰러지는 문제): 자동 사냥 중에 쓰러지면 성채에서 잠깐 쉬었다가 같은 사냥터로 돌아가요
+// 같은 사냥터·층에서 10분 안에 3번 쓰러지면 한 층 아래로 (1층이면 앞 사냥터 3층) 옮겨요 · 기록은 세이브에 넣지 않음 (껐다 켜면 새로 셈)
+const DB_WIN = 10 * 60 * 1000, DB_N = 3, DB_WAIT = 4000; let deathLog = [];
+function deathDown(b){ let { zi, fl, nm } = b; if (fl > 1) fl--; else if (zi > 0){ zi--; fl = 3; } else return null;
+  if (nm && !nmOk(zi, nm)) return null; if (!nm) while (fl > 1 && !floorOk(zi, fl)) fl--; return { zi, fl, nm }; }
+function deathBack(b){ const now = Date.now(); deathLog = deathLog.filter(d => now - d.t < DB_WIN); deathLog.push(b);
+  const same = deathLog.filter(d => d.zi === b.zi && d.fl === b.fl && d.nm === b.nm), dn = same.length >= DB_N ? deathDown(b) : null, to = dn || b;
+  if (dn) deathLog = deathLog.filter(d => !(d.zi === b.zi && d.fl === b.fl && d.nm === b.nm));
+  setTimeout(() => { if (!P || P.dead || autoOn || resting || !MAP.town || P.where !== 'town' || $('mod').classList.contains('on') || !ZONES[to.zi]) return;   // 그 사이에 직접 움직였으면 그대로 둠
+    if (to.nm && !nmOk(to.zi, to.nm)) return; enterZone(to.zi, to.fl, to.nm || 0); setAuto(true);
+    if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요'); else toast('⚔ 다시 사냥터로 돌아왔어요'); }, DB_WAIT); }
 
 // =================== 효과 ===================
 const shoot = o => shots.push(Object.assign({ t:0 }, o));
@@ -1696,7 +1710,10 @@ function useSkill(i){
   if (f0.a === 'cexp' && !(f0.all ? corpseNear(P.x, P.y, 900) : corpseNear(tg ? tg.x : P.x, tg ? tg.y : P.y, 420))){ toast('터뜨릴 시체가 없어요'); return; }
   P.mp -= S.mp; P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
   castFx(S, sl, tg, id); ST = calc();
+  // 1211-05 기술 시전 동작: 발밑에 직업 색 마법진이 퍼지고 빛 알갱이가 솟아요 (기본 공격은 그대로)
+  if (fx.length < 400){ const rc = RUNE_C[P.cls] || '255,220,150'; addFx({ k:'ring', x:P.x, y:P.y + 4, r0:18, r1:S.ult ? 150 : 95, life:S.ult ? 0.55 : 0.4, c:rc }); burst(P.x, P.y - 30, S.ult ? 22 : 10, 'rgb(' + rc + ')'); }
 }
+const RUNE_C = { knight:'255,210,120', wizard:'200,168,255', ranger:'160,255,150', assassin:'255,120,160', cleric:'255,240,170', necro:'154,255,200', bard:'255,224,138' };
 function castFx(S, sl, tg, id, echo){
   const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1);
   if (rn === 'echo' && !echo && Math.random() < 0.3) setTimeout(() => { if (P.dead) return; num(P.x, P.y - 160, '메아리!', '#c8a0ff', false, true); castFx(S, sl, tg && !tg.dead ? tg : nearestMob(P.x, P.y, ST.range + 300), id, true); }, 380);
@@ -1779,12 +1796,12 @@ function doFx(f, m, o, tg, tx, ty, sl){
 }
 // 1211-02 공격 동작: 지팡이 끝에 빛이 모였다가 날아감
 const CAST_C = { wizard:'#c8a8ff', necro:'#9affc8', bard:'#ffe08a' };
-function castFx(){ sfx('cast'); const c = CAST_C[P.cls] || '#c8a8ff', tx = P.x + (P.face || 1) * 22, ty = P.y - 100; if (fx.length > 420) return;
+function castGlow(){ sfx('cast'); const c = CAST_C[P.cls] || '#c8a8ff', tx = P.x + (P.face || 1) * 22, ty = P.y - 100; if (fx.length > 420) return;   // 1211-05: 기술 효과 함수 castFx와 이름이 겹쳐 모든 기술이 안 나가던 문제 (1211-02부터)
   for (let i = 0; i < 6; i++){ const a = Math.random() * Math.PI * 2, r = rnd(34, 56); fx.push({ k:'p', x:tx + Math.cos(a) * r, y:ty + Math.sin(a) * r, vx:-Math.cos(a) * r * 5, vy:-Math.sin(a) * r * 5, ng:true, t:0, life:0.18, c, r:rnd(3, 5) }); } }
 function basicAttack(m){
-  P.kick = 1; P.swing = 1; P.face = m.x >= P.x ? 1 : -1; const twice = (ST.L.twin && Math.random() < 0.25 * legX('twin')) || P.buff.twinB > 0;
+  P.kick = 1; P.swing = 1; P.face = m.x >= P.x ? 1 : -1; const twice = (ST.L.twin && Math.random() < 0.2 * legX('twin')) || P.buff.twinB > 0;
   const once = () => {
-    if (CAST_C[P.cls]) castFx(); else if (P.cls === 'ranger') sfx('bow');
+    if (CAST_C[P.cls]) castGlow(); else if (P.cls === 'ranger') sfx('bow');
     if (P.cls === 'knight'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.18, dir:P.face }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.6); sfx('swing'); }
     else if (P.cls === 'assassin'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.14, dir:P.face }); hitMob(m, 1, P.buff.venom > 0 ? { dot:{ m:P.venomK || 1, t:4, el:'phys' } } : {}); if (P.buff.venom > 0) for (const o2 of mobs) if (o2 !== m && !o2.dead && Math.hypot(o2.x - m.x, o2.y - m.y) < 130) hitMob(o2, 0.3, { dot:{ m:(P.venomK || 1) * 0.6, t:4, el:'phys' }, quiet:true }); sfx('swing'); }
     else if (P.cls === 'cleric'){ addFx({ k:'slash', x:m.x - P.face*8, y:m.y - 40, life:0.2, dir:P.face, big:true }); hitMob(m, 1); for (const o of mobs) if (o !== m && !o.dead && Math.hypot(o.x - m.x, o.y - m.y) < 110) hitMob(o, 0.65); sfx('swing'); }
@@ -1795,7 +1812,7 @@ function basicAttack(m){
   };
   once(); if (twice) setTimeout(() => { if (!m.dead) once(); }, 120);
   if (epicOn('weapon') && Math.random() < 0.1){ const tx = m.x, ty = m.y; addFx({ k:'ring', x:tx, y:ty - 20, r0:20, r1:220, life:0.45, c:'255,220,140' }); burst(tx, ty - 30, 30, '#ffe6a0'); shake = Math.max(shake, 8); for (const o of mobs) if (!o.dead && Math.hypot(o.x - tx, o.y - ty) < 200) hitMob(o, 3, { noElem:true, el:'holy', chained:true }); }
-  if (ST.L.meteor && Math.random() < 0.12 * legX('meteor')){ const tx = m.x, ty = m.y; addFx({ k:'meteor', x:tx, y:ty, life:0.55, cb:() => { addFx({ k:'ring', x:tx, y:ty - 10, r0:20, r1:200, life:0.4, c:'255,140,40' }); burst(tx, ty - 20, 40, '#ff9a3a'); shake = 12; sfx('boom'); for (const o of mobs) if (!o.dead && Math.hypot(o.x - tx, o.y - ty) < 170) hitMob(o, 3.2, { noElem:true, el:'fire' }); } }); }
+  if (ST.L.meteor && Math.random() < 0.1 * legX('meteor')){ const tx = m.x, ty = m.y; addFx({ k:'meteor', x:tx, y:ty, life:0.55, cb:() => { addFx({ k:'ring', x:tx, y:ty - 10, r0:20, r1:200, life:0.4, c:'255,140,40' }); burst(tx, ty - 20, 40, '#ff9a3a'); shake = 12; sfx('boom'); for (const o of mobs) if (!o.dead && Math.hypot(o.x - tx, o.y - ty) < 170) hitMob(o, 2.5, { noElem:true, el:'fire' }); } }); }
 }
 
 // =================== 업데이트 ===================
@@ -2545,7 +2562,7 @@ function revealSeq(items, done){
 // =================== 캐릭터 (능력치·기술) ===================
 function openChar(){
   ST = calc(); const C = CLASSES[P.cls];
-  let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:4.6cqw;color:#ffd88a">' + esc(P.nick) + '</div><div class="note">' + C.name + ' · ' + jobTitle() + ' · Lv.' + P.lv + '</div>' + (P.job2 && !P.job3 && !jobReady() ? '<div class="note" style="margin-top:1cqw">3차 전직: Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 (지금 Lv.' + P.lv + ' · 균열 ' + (P.riftMax || 0) + '단계)</div>' : '') + (jobReady() ? '<button class="btn gold big" id="jobB" style="margin-top:2cqw">⚔ ' + (P.job2 ? '3차' : P.job ? '2차' : '1차') + ' 전직하기</button>' : '') + '<button class="btn big" id="skB" style="margin-top:1.6cqw">✦ 기술 · 스킬덱' + (P.sp ? ' <span style="color:#ffd060">(기술 점수 ' + P.sp + ')</span>' : '') + '</button>' +
+  let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:4.6cqw;color:#ffd88a">' + esc(P.nick) + '</div><div class="note">' + C.name + ' · ' + jobTitle() + ' · Lv.' + P.lv + '</div>' + (P.job2 && !P.job3 && !jobReady() ? '<div class="note" style="margin-top:1cqw">3차 전직: Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 (지금 Lv.' + P.lv + ' · 균열 ' + (P.riftMax || 0) + '단계)</div>' : '') + (jobReady() ? '<button class="btn gold big" id="jobB" style="margin-top:2cqw">⚔ ' + (P.job3 ? '4차' : P.job2 ? '3차' : P.job ? '2차' : '1차') + ' 전직하기</button>' : '') + '<button class="btn big" id="skB" style="margin-top:1.6cqw">✦ 기술 · 스킬덱' + (P.sp ? ' <span style="color:#ffd060">(기술 점수 ' + P.sp + ')</span>' : '') + '</button>' +
     '<div style="font-size:3.4cqw;margin-top:1.6cqw">남은 능력치 <b style="font-weight:400;font-size:5.6cqw;color:#ffd060">' + P.pts + '</b> <span class="note">(레벨마다 2점 · 주력 ' + STATS[C.main].n + ')</span></div></div>';
   for (const k in STATS) h += '<div class="stat"><div class="sn">' + STATS[k].n + (k === C.main ? ' ★' : '') + '</div><div class="sv">' + P.st[k] + (ST.s[k] > P.st[k] ? ' <span class="r1">+' + (ST.s[k] - P.st[k]) + '</span>' : '') + '<small>' + STATS[k].d + '</small></div><button data-k="' + k + '"' + (P.pts > 0 ? '' : ' disabled') + '>+</button></div>';
   h += '<div class="kv"><div>공격력<b>' + ST.atk + '</b></div><div>방어력<b>' + ST.def + ' <small style="display:inline;color:#9ad8ff">(-' + Math.round(defRed(ST.def, P.lv) * 100) + '%)</small></b></div><div>최대 체력<b>' + ST.maxHp + '</b></div><div>최대 마나<b>' + ST.maxMp + '</b></div><div>공격 간격<b>' + ST.aspd.toFixed(2) + '초' + capS(ST.aspd <= CAP.aspd, '최소 0.2초') + (ST.aspdOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.aspdOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>치명타<b>' + (ST.crit*100).toFixed(1) + '%' + capS(ST.crit >= CRIT_MAX, '100%') + '</b></div><div>치명타 피해<b>×' + ST.critD.toFixed(2) + (ST.critOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘친 치명타 +' + Math.round(ST.critOver * CAP_K * 100) + '%p)</small>' : '') + '</b></div><div>회피<b>' + (ST.dodge*100).toFixed(1) + '%' + capS(ST.dodge >= CAP.dodge, '60%') + (ST.dodgeOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 이동 +' + Math.round(ST.dodgeOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>재사용 대기 감소<b>' + Math.round(ST.cdr*100) + '%' + capS(ST.cdr >= (mythOn('time') ? 0.75 : 0.6) - 1e-9, mythOn('time') ? '75%' : '60%') + (ST.cdrOver > 0.001 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.cdrOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>받는 피해 감소<b>' + Math.round(ST.dr*100) + '%' + capS(ST.dr >= (mythOn('titan') ? 0.65 : 0.6) - 1e-9, mythOn('titan') ? '65%' : '60%') + '</b></div><div>이동 속도<b>' + Math.round(ST.spd) + '</b></div><div>아이템 발견<b>+' + Math.round(ST.mf) + '%</b></div><div>골드 획득<b>+' + Math.round(ST.gold) + '%</b></div><div>경험치<b>+' + Math.round(ST.xp) + '%</b></div><div>원소 저항<b>' + Math.round(ST.res) + '%' + capS(ST.res >= CAP.res, '60%') + (ST.resOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 피해 감소 +' + Math.round(ST.resOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>저항 관통<b>' + Math.round(ST.pen) + '%' + capS(ST.pen >= (mythOn('voidE') ? 80 : 50), mythOn('voidE') ? '80%' : '50%') + '</b></div></div>' +
@@ -2581,7 +2598,7 @@ function openJob(){
     modal('⚔ 2차 전직', '<div class="talk">' + npcPH('angel') + '<p><b>수호천사 세라</b><br>당신은 <b>' + J.n1 + '</b>의 길을 끝까지 걸었어요. 이제 <b>' + J.n2 + '</b>(으)로 거듭날 때예요.</p></div>' +
       '<div class="sec">새로 배우는 기술</div>' + J.sk.slice(2).map(id => '<div class="row"><div class="ic">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="note">Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join('') +
       '<button class="btn gold big" id="j2">✦ ' + J.n2 + '(으)로 전직</button>'); drawNpcs();
-    $('j2').onclick = () => { P.job2 = true; skSync(true); doneJob(J.n2); }; return; }
+    $('j2').onclick = () => { if (P.lv < 45) return; P.job2 = true; skSync(true); doneJob(J.n2); }; return; }
   let pick = null;
   const draw = () => { let h = '<div class="note" style="margin-bottom:2cqw">한 번 고른 길은 바꿀 수 없어요. 기술을 보고 신중하게 골라 주세요.</div>';
     for (const k of ['A','B']){ const J = JB[k]; h += '<div class="row" data-k="' + k + '" style="display:block;cursor:pointer' + (pick === k ? ';border-color:#ffd060;box-shadow:0 0 0 1px #ffd060' : '') + '"><div class="tx"><b style="font-weight:400;font-size:4.4cqw;color:#ffd88a">' + J.n1 + '</b> → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '</small></div>' +
@@ -2666,7 +2683,18 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1211-03', d:'2026-12-11', t:'데미지 숫자 설정', list:[
+const PATCH = { v:'1211-05', d:'2026-12-12', t:'기술 오류 수정 · 출시 전 밸런스', list:[
+  ['🛠', '기술이 안 나가던 문제 수정', '12월 11일 패치부터 기술을 써도 마나만 줄고 효과(소환·광역·버프)가 안 나가던 문제를 고쳤어요'],
+  ['🛡', '쓰러짐 보호', '자동 사냥 중 쓰러지면 잠시 뒤 사냥터로 돌아가요 · 10분 안에 같은 곳에서 3번 쓰러지면 한 층 아래(1층이면 앞 사냥터)로 옮겨요'],
+  ['💎', '전설 장비는 천천히', 'Lv.10 전에는 전설·신화가 훨씬 드물고 Lv.20까지 조금씩 늘어나요 · 1~3장 퀘스트 감정 주문서 28장 → 19장'],
+  ['☄', '전설 능력 조정', '유성 320% → 250% (확률 12% → 10%) · 처치 시 시체 폭발 100% → 75% · 쌍격 25% → 20% · 탐욕에 아이템 발견 +40% · 불사조 체력 70%로 부활 + 2초 무적 · 60초마다'],
+  ['🌍', '월드 보스 체력', '이번 주 참여 인원에 맞춰요 (한 사람당 1,500만 · 최소 3명분) · 사람이 적어도 잡을 수 있어요'],
+  ['🧙', '마법사 생존', '최대 체력 +12% · 받는 피해 -10%'],
+  ['✨', '시전 동작', '기술을 쓰면 발밑에 직업 색 마법진이 퍼져요 · 궁극기는 더 크게'],
+  ['⚔', '전직 알림', '전직 레벨을 넘겨도 5레벨마다 다시 알려줘요 · 4차 전직 버튼 이름 바로잡음'] ] };
+const PATCH_1211_04 = { v:'1211-04', d:'2026-12-11', t:'오프라인 보상 자동', list:[
+  ['🌙', '오프라인 보상 자동', '오프라인 버튼 없이, 게임을 닫거나 다른 앱에 다녀오면 비운 시간만큼(최대 8시간) 자동으로 받아요 · 10분 안쪽은 한 줄로만 알려요'] ] };
+const PATCH_1211_03 = { v:'1211-03', d:'2026-12-11', t:'데미지 숫자 설정', list:[
   ['🔢', '데미지 숫자 설정', '☰ 메뉴에서 모두 보기 · 치명타만 · 끄기 중에 골라요 · 모두 보기에서도 가까이 뜨는 숫자를 더 넓게 합쳐 덜 쌓여요'] ] };
 const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격감 · 층마다 분위기', list:[
   ['🎵', '배경음악·환경음', '성채·던전·보스 싸움마다 곡이 바뀌고, 던전에선 바람·물방울 소리가 깔려요 · 설정에서 효과음과 따로 끌 수 있어요'],
@@ -2677,7 +2705,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -2734,7 +2762,6 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
   { g:'성장', id:'quest', em:'📜', n:'퀘스트', go:() => openQuest(false), dot:() => P && (questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')) },
   { g:'매일', id:'att', em:'📅', n:'출석부', go:() => openAttend(), dot:() => attendReady() ? '!' : '' },
   { g:'매일', id:'adbox', em:'🎁', n:'보급 상자', go:() => openAdBox(), dot:() => P && P.lv >= 5 && adLeft() > 0 ? '' : '' },
-  { g:'매일', id:'rest', em:'🌙', n:'오프라인 방치', go:() => startRest() },
   { g:'도전', id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
   { g:'도전', id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
   { g:'도전', id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
@@ -3183,36 +3210,36 @@ const rw = (lv, f, x) => Object.assign({ xp: Math.round(xpNeed(lv) * f), gold: M
 const QUESTS = [
   // ── 1장 · 버려진 지하묘지 (Lv.1~10)
   { t:'마지막 빛', d:'어서 와요, 모험가님. 세계는 어둠에 삼켜졌고 이 성채만이 남았어요. 아래 <b>버려진 지하묘지</b>에서 해골 병사 6마리를 쓰러뜨려 주세요.', type:'kill', mob:'해골 병사', n:6, r:{ xp:80, gold:120, hp:5, box:1 } },
-  { t:'감정의 기술', d:'주황빛(전설) 이상의 물건과 <b>수수께끼 상자</b>는 정체를 숨기고 있어요. 방금 받은 상자 속 장비를 <b>감정</b>해 보세요. 감정사 오르도가 도와줄 거예요.', type:'ident', n:1, r:{ xp:150, gold:200, scroll:3 } },
+  { t:'감정의 기술', d:'주황빛(전설) 이상의 물건과 <b>수수께끼 상자</b>는 정체를 숨기고 있어요. 방금 받은 상자 속 장비를 <b>감정</b>해 보세요. 감정사 오르도가 도와줄 거예요.', type:'ident', n:1, r:{ xp:150, gold:200, scroll:2 } },
   { t:'굶주린 것들', d:'무덤 사이를 기어다니는 <b>꼬마 구울</b>들이 성채의 식량을 노려요. 10마리를 처치해 주세요.', type:'kill', mob:'꼬마 구울', n:10, r:rw(3, 0.6, { hp:3 }) },
   { t:'신수의 알', d:'용 사육사 미라가 당신을 찾고 있어요. 그녀에게서 <b>신비한 알</b>을 받아오세요. (레벨 3 이상)', type:'egg', n:1, r:{ xp:200, gold:200, food:3 } },
   { t:'불씨를 품은 것', d:'<b>자폭 임프</b>는 가까이 오면 <b>붉게 번쩍이다 터져요</b>. 번쩍이면 바로 물러나세요! 8마리를 처치해 주세요.', type:'kill', mob:'자폭 임프', n:8, r:rw(4, 0.6, { hp:5 }) },
-  { t:'무덤을 여는 자', d:'<b>강령술사</b>는 계속 해골을 불러내는 <b>소환형</b>이에요. 졸개보다 강령술사부터 노리세요. 6마리를 처치해 주세요.', type:'kill', mob:'강령술사', n:6, r:rw(5, 0.6, { scroll:2 }) },
+  { t:'무덤을 여는 자', d:'<b>강령술사</b>는 계속 해골을 불러내는 <b>소환형</b>이에요. 졸개보다 강령술사부터 노리세요. 6마리를 처치해 주세요.', type:'kill', mob:'강령술사', n:6, r:rw(5, 0.6, { scroll:1 }) },
   { t:'도굴꾼 소탕', d:'성자들의 무덤을 파헤치는 <b>고블린 도굴꾼</b> 12마리를 쫓아내 주세요.', type:'kill', mob:'고블린 도굴꾼', n:12, r:rw(6, 0.5) },
-  { t:'정예의 기척', d:'푸른 기운을 두른 <b>정예 몬스터</b>는 신속·흡혈 같은 특성을 가졌어요. 대상 정보 창을 보고 대비한 뒤 3마리를 쓰러뜨리세요.', type:'elite', n:3, r:rw(7, 0.6, { scroll:2 }) },
+  { t:'정예의 기척', d:'푸른 기운을 두른 <b>정예 몬스터</b>는 신속·흡혈 같은 특성을 가졌어요. 대상 정보 창을 보고 대비한 뒤 3마리를 쓰러뜨리세요.', type:'elite', n:3, r:rw(7, 0.6, { scroll:1 }) },
   { t:'구울 왕', d:'지하묘지 깊은 곳에서 <b>구울 왕 모르크</b>가 깨어났어요. 지도에 💀가 보이면 찾아가 쓰러뜨리세요.', type:'boss', zone:1, r:rw(9, 0.8, { item:2 }) },
   { t:'부화', d:'알이 깨어날 때가 됐어요. 함께 싸워서 <b>신수를 부화</b>시켜 주세요.', type:'hatch', n:1, r:rw(9, 0.4, { food:5 }) },
   // ── 2장 · 핏빛 오크 소굴 (Lv.10~20)
-  { t:'핏빛 소굴', d:'동쪽의 <b>핏빛 오크 소굴</b>로. <b>오크 전사</b>는 멀리서 <b>붉은 선</b>을 긋고 돌진해요. 선 밖으로 피하세요! 12마리를 처치해 주세요.', type:'kill', mob:'오크 전사', n:12, r:rw(11, 0.5, { scroll:3 }) },
+  { t:'핏빛 소굴', d:'동쪽의 <b>핏빛 오크 소굴</b>로. <b>오크 전사</b>는 멀리서 <b>붉은 선</b>을 긋고 돌진해요. 선 밖으로 피하세요! 12마리를 처치해 주세요.', type:'kill', mob:'오크 전사', n:12, r:rw(11, 0.5, { scroll:2 }) },
   { t:'피 묻은 주술', d:'<b>오크 주술사</b>는 다친 동료를 치유하는 <b>치유형</b>이에요. 무리에서 가장 먼저 쓰러뜨려야 해요. 10마리를 처치해 주세요.', type:'kill', mob:'오크 주술사', n:10, r:rw(12, 0.5) },
   { t:'가면 아래', d:'<b>가면 오크</b>는 두꺼운 갑옷으로 <b>물리 피해를 40% 막아요</b>. 원소 피해나 관통이 답이에요. 12마리를 처치해 주세요.', type:'kill', mob:'가면 오크', n:12, r:rw(13, 0.5) },
   { t:'대장장이의 부탁', d:'대장장이 브론이 말했어요. "좋은 무기는 두드려야 빛나지." 장비 하나를 <b>+3 이상 강화</b>해 보세요.', type:'enh', n:3, r:rw(14, 0.4, { gold: 2000 }) },
   { t:'약탈자들', d:'빠르게 뛰어다니는 <b>고블린 약탈자</b> 15마리를 처치해 주세요.', type:'kill', mob:'고블린 약탈자', n:15, r:rw(15, 0.5) },
-  { t:'소굴의 정예', d:'소굴의 정예들은 특성이 두 개까지 붙어요. 정예 5마리를 쓰러뜨리세요.', type:'elite', n:5, r:rw(16, 0.6, { scroll:3 }) },
+  { t:'소굴의 정예', d:'소굴의 정예들은 특성이 두 개까지 붙어요. 정예 5마리를 쓰러뜨리세요.', type:'elite', n:5, r:rw(16, 0.6, { scroll:2 }) },
   { t:'오우거 족장', d:'오크들을 이끄는 <b>오우거 족장 그라쉬</b>를 쓰러뜨려 주세요.', type:'boss', zone:2, r:rw(18, 0.8, { item:3 }) },
   { t:'자라나는 날개', d:'신수를 <b>Lv.10</b>(어린 용)까지 키워 보세요. 먹이를 주면 더 빨리 자라요.', type:'petlv', n:10, r:rw(18, 0.4, { food:5 }) },
   { t:'짐승 사냥', d:'소굴의 짐승 <b>워골</b>은 냉기에 강해요. 15마리를 처치해 주세요.', type:'kill', mob:'워골', n:15, r:rw(19, 0.5) },
-  { t:'성장의 증표', d:'심연으로 내려가려면 더 강해져야 해요. <b>Lv.20</b>을 달성하세요.', type:'lv', n:20, r:rw(20, 0.3, { scroll:3 }) },
+  { t:'성장의 증표', d:'심연으로 내려가려면 더 강해져야 해요. <b>Lv.20</b>을 달성하세요.', type:'lv', n:20, r:rw(20, 0.3, { scroll:2 }) },
   // ── 3장 · 심연의 제단 (Lv.20~30)
-  { t:'심연의 제단', d:'모든 어둠의 근원, <b>심연의 제단</b>으로. 해골을 부르는 <b>심연의 사제</b> 15마리를 쓰러뜨리세요.', type:'kill', mob:'심연의 사제', n:15, r:rw(21, 0.5, { scroll:4 }) },
+  { t:'심연의 제단', d:'모든 어둠의 근원, <b>심연의 제단</b>으로. 해골을 부르는 <b>심연의 사제</b> 15마리를 쓰러뜨리세요.', type:'kill', mob:'심연의 사제', n:15, r:rw(21, 0.5, { scroll:3 }) },
   { t:'불타는 뿔', d:'<b>촐트 악마</b>는 화염에 강하고 냉기에 약해요. 돌진도 조심! 15마리를 처치해 주세요.', type:'kill', mob:'촐트 악마', n:15, r:rw(22, 0.5) },
   { t:'얼어붙은 망자', d:'<b>서리 망자</b>의 손길은 차가워요. 대신 <b>화염에 약해요</b>. 15마리를 처치해 주세요.', type:'kill', mob:'서리 망자', n:15, r:rw(23, 0.5) },
   { t:'진흙의 벽', d:'<b>진흙 골렘</b>은 갑옷형이라 물리에 강하지만 냉기에 약해요. 15마리를 처치해 주세요.', type:'kill', mob:'진흙 골렘', n:15, r:rw(24, 0.5) },
   { t:'분해의 지혜', d:'쓸모없는 장비는 대장간에서 <b>분해</b>하면 강화 재료가 돼요. 장비 10개를 분해해 보세요.', type:'salv', n:10, r:rw(25, 0.4, { gold:5000 }) },
-  { t:'심연의 정예', d:'제단의 정예 8마리를 쓰러뜨리세요. 특성이 겹치면 훨씬 위험해요.', type:'elite', n:8, r:rw(26, 0.6, { scroll:4 }) },
+  { t:'심연의 정예', d:'제단의 정예 8마리를 쓰러뜨리세요. 특성이 겹치면 훨씬 위험해요.', type:'elite', n:8, r:rw(26, 0.6, { scroll:3 }) },
   { t:'신수의 비상', d:'신수를 <b>Lv.20</b>까지 키워 하늘을 날게 해 주세요.', type:'petlv', n:20, r:rw(27, 0.4, { food:8 }) },
   { t:'심연의 군주', d:'<b>심연의 군주 바알록</b>… 그를 쓰러뜨리면 세계에 빛이 돌아올지도 몰라요.', type:'boss', zone:3, r:rw(29, 0.8, { item:4 }) },
-  { t:'늪의 소문', d:'바알록이 쓰러졌지만… 남쪽 늪에서 썩은 냄새가 올라와요. 늪으로 가려면 <b>Lv.30</b>이 필요해요.', type:'lv', n:30, r:rw(30, 0.3, { scroll:4 }) },
+  { t:'늪의 소문', d:'바알록이 쓰러졌지만… 남쪽 늪에서 썩은 냄새가 올라와요. 늪으로 가려면 <b>Lv.30</b>이 필요해요.', type:'lv', n:30, r:rw(30, 0.3, { scroll:3 }) },
   { t:'끝나지 않은 어둠', d:'떠나기 전, 제단에 남은 <b>늪 괴물</b> 20마리를 정리해 주세요. 늪에서 흘러든 것들이에요.', type:'kill', mob:'늪 괴물', n:20, r:rw(30, 0.4) },
   // ── 4장 · 썩은 늪지 (Lv.30~40)
   { t:'썩은 늪지', d:'모든 것이 썩어가는 <b>썩은 늪지</b>. <b>부패한 늪 괴물</b> 20마리를 처치해 주세요. 화염에 약해요.', type:'kill', mob:'부패한 늪 괴물', n:20, r:rw(31, 0.5, { scroll:4 }) },
@@ -3390,10 +3417,10 @@ const OFF_K = 2/3, OFF_AD = 0.5;   // 오프라인은 켜 둔 속도의 2/3 · �
 let kRateK = null;
 setInterval(() => { if (typeof P === 'undefined' || !P) return; const k = P.kills || 0, hunting = MAP && MAP.zone && !MAP.rift && !MAP.wb && !MAP.town && !resting && !document.hidden && P.where === P.lastHunt;
   if (hunting && kRateK != null){ const r = (k - kRateK) * 2, key = P.lastHunt + ':' + (MAP.nm || 0); if (P.kRateKey !== key){ P.kRateKey = key; P.kRate = r; } else P.kRate = P.kRate == null ? r : P.kRate * 0.8 + r * 0.2; } kRateK = k; }, 30000);
-function offline(base){
-  if (!base){ base = P.restAt || P.ts; } P.restAt = null;
-  const away = Math.min(8 * 3600, (Date.now() - (base || Date.now())) / 1000);
-  if (away < 120 || P.lastHunt == null) return false;
+function offline(base, now){
+  if (!base){ base = P.restAt || P.ts; } P.restAt = null; now = now || Date.now();
+  const away = Math.min(8 * 3600, (now - (base || now)) / 1000);   // 시각이 거꾸로 가면 음수 → 보상 없음
+  if (!(away >= 120) || P.lastHunt == null) return false;
   const Z = ZONES[P.lastHunt]; ST = calc();
   const d = P.hNm && nmOk(P.lastHunt, P.hNm) ? P.hNm : 0, lv = d ? NM_LV(P.lastHunt, d) : Math.round((Z.lv[0] + Z.lv[1]) / 2), m = mobStats(d ? lv : Math.min(lv, P.lv + 2), false), dps = ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd;
   // 켜 두고 사냥한 실제 속도(분당 처치)가 있으면 그 50%, 없으면 공격력으로 어림
@@ -3409,6 +3436,8 @@ function offline(base){
   P.kills = (P.kills || 0) + kills;
   const h = Math.floor(away / 3600), mm = Math.floor(away % 3600 / 60), cnt = [0,0,0,0,0,0,0]; got.forEach(i => cnt[i.rar]++);
   setTimeout(() => {
+    // 1211 10분 안쪽으로 잠깐 비운 건 창 없이 한 줄로만 알려 줌
+    if (away < 600){ toast('🌙 ' + mm + '분 비운 동안 처치 ' + fmt(kills) + ' · 💰' + fmt(gold + autoGold) + ' · 경험치 ' + fmt(xp) + (got.length ? ' · 전리품 ' + got.length + '개' : '')); sfx('coin'); save(true); return; }
     modal('🌙 자리를 비운 동안', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (h ? h + '시간 ' : '') + mm + '분 동안 사냥했어요</div><div class="note" style="margin-top:1cqw">' + (d ? DIF[d].em + ' ' + DIF[d].n + ' · ' : '') + Z.name + (live != null ? (OFF_K >= 1 ? ' · 켜 둘 때와 같은 속도' : ' · 켜 둘 때 속도의 ' + Math.round(OFF_K * 100) + '%') : '') + '</div></div>' +
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
@@ -3418,7 +3447,17 @@ function offline(base){
   }, 900);
   return true;
 }
-// 오프라인 버튼: 게임을 멈추고 방치 보상을 쌓는 화면
+// 1211 자동 방치 보상: 오프라인 버튼 없이, 게임을 닫았다 켜거나 다른 앱에 다녀오면 비운 시간만큼(최대 8시간) 자동으로 받음
+// 기기 시계를 앞으로 돌리는 걸 막으려고 사이트 응답의 시각(Date)과 비교해 2분 넘게 차이 나면 사이트 시각을 씀 · 연결이 안 되면 기기 시각
+let clkOff = 0;
+async function clockSync(){ try { const t0 = Date.now(), r = await fetch(location.pathname + '?tc=' + t0, { method:'HEAD', cache:'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
+  if (d) clkOff = d - (t0 + t1) / 2; } catch(e){} }
+const nowT = () => Date.now() + (Math.abs(clkOff) > 120000 ? clkOff : 0);
+async function offAuto(base){ if (!P || !base) return; await Promise.race([clockSync(), new Promise(r => setTimeout(r, 2500))]); if (!P) return; offline(base, nowT()); }
+let hidAt = 0;
+addEventListener('visibilitychange', () => { if (document.hidden){ if (P && $('title').classList.contains('hide')) hidAt = Date.now(); return; }
+  const b = hidAt; hidAt = 0; if (!b || !P || !$('title').classList.contains('hide') || resting || (MAP && (MAP.rift || MAP.wb))) return; offAuto(b); });
+// (예전) 오프라인 버튼: 게임을 멈추고 방치 보상을 쌓는 화면 · 1211부터 메뉴에서 뺌
 let resting = false, restIv = null;
 function startRest(){ if (!P) return; if (P.lastHunt == null){ toast('먼저 사냥터에서 사냥을 해 주세요'); return; } if (MAP && (MAP.rift || MAP.wb)){ toast('균열·탑·월드 보스 중에는 쓸 수 없어요'); return; }
   closeModal(); resting = true; P.restAt = Date.now(); save(true); cloudSave(true);
@@ -4189,7 +4228,10 @@ async function openSeason(){ weekRoll(); const z = P.season, tr = seasonTier(z.r
 const WB_LV = 50, WB_T = 60, WB_TRY = 3;
 const WB_BOSS = [ { n:'세계의 재앙 아포칼립스', k:'big_demon', hue:1280 }, { n:'심연의 군주 바알', k:'ogre', hue:300 }, { n:'혼돈의 용 니드호그', k:'big_zombie', hue:1120 } ];
 const wbBoss = w => WB_BOSS[(w - 1) % WB_BOSS.length], wbHP = w => Math.round(WB_HP0 * (1 + (w - 1) * 0.08));
-let WB_HP0 = 1.3e9;   // 풀템 Lv.100 한 번(60초)에 약 240만 · 활발한 서버에서 일주일에 잡을 수 있는 정도
+let WB_HP0 = 1.3e9;   // 풀템 Lv.100 한 번(60초)에 약 240만 · 활발한 서버에서 일주일에 잡을 수 있는 정도 (1211-05부터 이건 최대치)
+// 1211-05 참여자 수에 맞춘 체력: 한 사람당 1,500만 × 참여 인원(최소 3명) · 최대 WB_HP0 · 주차마다 +8%는 그대로. 사람이 적은 출시 초기에도 잡을 수 있게
+const WB_PP = 1.5e7, WB_MINP = 3; let wbN = WB_MINP;   // wbN: 마지막으로 불러온 이번 주 참여 인원 (세이브에 안 넣음)
+const wbHPn = (w, n) => Math.min(wbHP(w), Math.round(WB_PP * Math.max(WB_MINP, n || 0) * (1 + (w - 1) * 0.08)));
 const WB_RW = [[1, 400], [3, 250], [10, 120], [9999, 50]];   // 지난주 순위 → 희망코인 (참여만 해도 50)
 const wbTries = () => { const b = P.wb, d = today(); if (!b.tr || b.tr.d !== d) b.tr = { d, n:0, ad:0 }; return WB_TRY + b.tr.ad - b.tr.n; };
 const wbReady = () => { if (!P || P.lv < WB_LV) return false; weekRoll(); return wbTries() > 0 || !!(P.wb.prev && P.wb.prev.w === weekNo() - 1 && P.wb.prev.dmg > 0 && !P.wb.prev.cl); };
@@ -4202,11 +4244,11 @@ function enterWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w);
 function wbTick(dt){ const W = MAP.wb; if (!W || W.done) return; W.time -= dt; if (W.time <= 0){ W.time = 0; wbEnd(false); } }
 function wbEnd(died){ const W = MAP.wb; if (!W || W.done) return; W.done = true; const B = W.boss, dmg = Math.min(9e11, Math.max(0, Math.round(1e15 - B.hp)));
   weekRoll(); P.wb.dmg = Math.min(9.99e11, P.wb.dmg + dmg); P.wb.best = Math.max(P.wb.best || 0, dmg);
-  const g = Math.round(P.lv * P.lv * 15 + dmg / 2e5), grade = dmg >= wbHP(weekNo()) * 0.02 ? 3 : dmg >= wbHP(weekNo()) * 0.005 ? 2 : 1; P.gold += g; const gk = gemDrop(grade, '월드 보스');
+  const g = Math.round(P.lv * P.lv * 15 + dmg / 2e5), wh = wbHPn(weekNo(), wbN), grade = dmg >= wh * 0.02 ? 3 : dmg >= wh * 0.005 ? 2 : 1; P.gold += g; const gk = gemDrop(grade, '월드 보스');
   B.dead = true; burst(B.x, B.y - 60, 40, '#ff6a6a'); pushRank(true); save();
   setTimeout(() => { if (!died) enterTown(); MAP.wb = null; modal('🌍 월드 보스 결과', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (died ? '쓰러졌지만 ' : '') + '피해 ' + fmt(dmg) + '</div><div class="note">이번 주 내 피해 합계 ' + fmt(P.wb.dmg) + '</div></div><div class="kv"><div>골드<b>💰' + fmt(g) + '</b></div><div>보석<b>' + gemName(gk) + '</b></div></div><button class="btn gold big" id="wbOk">좋아요</button>'); $('wbOk').onclick = () => { closeModal(); openWB(); }; }, died ? 2600 : 1500);
   banner('🌍 전투 종료', '피해 ' + fmt(dmg) + (died ? ' · 쓰러졌어요' : '')); }
-async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), HP = wbHP(w), b = P.wb, ok = P.lv >= WB_LV, tries = wbTries();
+async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), b = P.wb; let HP = wbHPn(w, wbN); const ok = P.lv >= WB_LV, tries = wbTries();
   let h = '<div style="text-align:center"><div class="serif" style="font-size:5.4cqw;color:#ff8a8a">' + B.n + '</div><div class="note">' + w + '주차 · 남은 ' + leftTxt(weekLeft()) + ' · 한 번에 ' + WB_T + '초 · 하루 ' + WB_TRY + '번</div></div>';
   h += '<div id="wbBar"><div class="note" style="text-align:center">전 서버 피해를 불러오는 중…</div></div>';
   h += '<div class="kv"><div>이번 주 내 피해<b>' + fmt(b.dmg) + '</b></div><div>오늘 남은 도전<b>' + tries + '번</b></div></div>';
@@ -4217,10 +4259,10 @@ async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), HP = wbH
   modal('🌍 월드 보스', h);
   if ($('wbGo')) $('wbGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (wbTries() <= 0) return; P.wb.tr.n++; save(); closeModal(); enterWB(); setAuto(true); };
   if ($('wbAd')) $('wbAd').onclick = () => watchAd('wb', () => { P.wb.tr.ad = (P.wb.tr.ad || 0) + 1; openWB(); });
-  if ($('wbCl')) $('wbCl').onclick = async () => { let rank = 9999, kill = false; try { const pw = w - 1, l = (await rankBy('wbp', 1000)).filter(r => Math.floor((r.wbp || 0) / 1e12) === pw); const me = l.findIndex(r => r.id === (fbAuth || {}).uid); if (me >= 0) rank = me + 1; kill = l.reduce((t, r) => t + (r.wbp - pw * 1e12), 0) >= wbHP(pw); } catch(e){}
+  if ($('wbCl')) $('wbCl').onclick = async () => { let rank = 9999, kill = false; try { const pw = w - 1, l = (await rankBy('wbp', 1000)).filter(r => Math.floor((r.wbp || 0) / 1e12) === pw); const me = l.findIndex(r => r.id === (fbAuth || {}).uid); if (me >= 0) rank = me + 1; kill = l.reduce((t, r) => t + (r.wbp - pw * 1e12), 0) >= wbHPn(pw, l.length); } catch(e){}
     if (!P.wb.prev || P.wb.prev.cl) return; const c = (WB_RW.find(([n]) => rank <= n) || [0, 50])[1] + (kill ? 100 : 0); P.wb.prev.cl = 1; P.coin = (P.coin || 0) + coinR(c); banner('🌍 지난주 월드 보스 보상', (rank < 9999 ? rank + '위 · ' : '') + '💠 +' + c + (kill ? ' (토벌 성공 보너스 포함)' : '')); sfx('drop3'); save(); openWB(); };
   if (!FB_ON()) { $('wbBar').innerHTML = ''; $('wbRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
-  try { const l = (await rankBy('wb')).filter(r => Math.floor((r.wb || 0) / 1e12) === w).map(r => ({ ...r, d:r.wb - w * 1e12 })).filter(r => r.d > 0), tot = l.reduce((t, r) => t + r.d, 0), left = Math.max(0, HP - tot), pc = left / HP * 100;
+  try { const l = (await rankBy('wb')).filter(r => Math.floor((r.wb || 0) / 1e12) === w).map(r => ({ ...r, d:r.wb - w * 1e12 })).filter(r => r.d > 0); wbN = l.length; HP = wbHPn(w, l.length); const tot = l.reduce((t, r) => t + r.d, 0), left = Math.max(0, HP - tot), pc = left / HP * 100;
     const bar = $('wbBar'); if (bar) bar.innerHTML = '<div style="margin:2cqw 0"><div style="height:4cqw;background:#000;border:2px solid #6a2a2a;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pc + '%;background:linear-gradient(90deg,#8a0a0a,#ff4a3a)"></div></div><div class="note" style="text-align:center;margin-top:.8cqw">' + (left <= 0 ? '<span style="color:#9aff7a">✦ 토벌 성공! 모두에게 보너스 💠100</span>' : '남은 체력 ' + fmt(left) + ' / ' + fmt(HP) + ' (' + pc.toFixed(1) + '%)') + ' · 참여 ' + l.length + '명</div></div>';
     const el = $('wbRk'); if (el) el.innerHTML = l.length ? l.slice(0, 20).map((r, i) => rankRow(i, r, fmt(r.d), r.id === (fbAuth || {}).uid)).join('') : '<div class="note" style="text-align:center">아직 아무도 도전하지 않았어요 · 첫 번째가 되어 보세요!</div>'; } catch(e){ const el = $('wbRk'); if (el) el.innerHTML = '<div class="note" style="text-align:center">순위를 불러오지 못했어요</div>'; } }
 function wbTrack(el){ const W = MAP.wb, tt = Math.max(0, Math.ceil(W.time)), d = W.boss ? Math.max(0, 1e15 - W.boss.hp) : 0;
@@ -4398,7 +4440,7 @@ function startGame(fresh){ allies = []; corpses = [];
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
-  if (!fresh){ offline(); novaComp(); setTimeout(patchCheck, 4500); } else P.seenPatch = PATCH.v;
+  if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else P.seenPatch = PATCH.v;
   enterTown(); mercSpawn(); ctrDraw();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
