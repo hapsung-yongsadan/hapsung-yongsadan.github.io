@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1212-07 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1212-08 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -552,7 +552,7 @@ function palC(name, pal){ const f = ATL.f[name], c = document.createElement('can
   g.putImageData(d, 0, 0); return c; }
 function spr(name, x, y, o){
   const f = ATL.f[name]; if (!f) return; o = o || {}; const s = o.s || PX, w = f[2] * s, h = f[3] * s;
-  cx.save(); cx.translate(Math.round(x), Math.round(y)); if (o.flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot); if (o.a != null) cx.globalAlpha = o.a;
+  cx.save(); cx.translate(Math.round(x), Math.round(y)); if (o.flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot); if (o.sk) cx.transform(1, 0, o.sk, 1, 0, 0); if (o.sx || o.sy) cx.scale(o.sx || 1, o.sy || 1); if (o.a != null) cx.globalAlpha = o.a;
   const ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h;
   if (o.hue) cx.drawImage(hueC(name, o.hue), -ox, -oy, w, h); else cx.drawImage(IMD, f[0], f[1], f[2], f[3], -ox, -oy, w, h);
   if (o.flash > 0.05){ cx.globalAlpha = o.flash * (o.a != null ? o.a : 1); cx.drawImage(tint(name, o.fc || '#fff'), -ox, -oy, w, h); }
@@ -1685,7 +1685,7 @@ function die(){
   const RD = MAP.rift && !MAP.rift.tower && !MAP.rift.done && P.riftAuto && autoOn ? MAP.rift : null; if (RD) RD.fail = true;
   const BK = autoOn && MAP.zone && !MAP.town && !MAP.rift && !MAP.wb ? { t:Date.now(), zi:ZONES.indexOf(MAP.zone), fl:MAP.floor || 1, nm:MAP.nm || 0 } : null;   // 1211-05 자동 사냥 중에 쓰러졌는지
   if (BK && mobs.some(m => m.boss && !m.dead && (m === P.target || Math.hypot(m.x - P.x, m.y - P.y) < 700))){ bossLose = { zi:BK.zi, fl:BK.fl, nm:BK.nm, t:Date.now(), lv:P.lv }; bossLoseMsg = 0; }   // 1212-04 보스에게 졌는지
-  P.dead = true; P.hp = 0; P.target = null; setAuto(false); allies = [];
+  P.dead = true; deadAt = T; P.hp = 0; P.target = null; setAuto(false); allies = [];
   const lose = Math.round(P.xp * 0.05); P.xp -= lose; sfx('fail');
   banner('당신은 쓰러졌습니다', '성채에서 다시 깨어나요' + (lose ? ' · 경험치 -' + fmt(lose) : '') + (BK ? ' · 잠시 뒤 사냥터로 돌아가요' : ''));
   setTimeout(() => { P.dead = false; ST = calc(); P.hp = ST.maxHp * 0.6; P.mp = ST.maxMp * 0.6; enterTown(); if (RD){ setAuto(true); riftAgainAt(riftRetryT(RD.t)); } if (BK) deathBack(BK); }, 2400);
@@ -2248,20 +2248,35 @@ function drawDrop(d, beamPass){
 const hexA = (h, a) => 'rgba(' + hexRgb(h) + ',' + a + ')';
 const ICC = {};
 function itemIconCanvas(it){ const k = it.icon; return ICC[k] || (ICC[k] = ICV(k, 56, 56)); }
+// 1212-08 영웅 동작: 같은 도트 그림을 기울이고 늘이고 눕혀서 공격(앞으로 숙임)·시전(몸을 펴며 떠오름, 발밑 마법진)·맞음(뒤로 젖힘)·쓰러짐(뒤로 넘어짐)·숨쉬기를 보여줘요
+let deadAt = -9;
+function heroPose(C, face){ const sa = P.swing || 0, ph = Math.sin(Math.PI * sa), caster = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard', o = { sk:0, sx:1, sy:1, dy:0, rot:0, a:1 };
+  if (P.dead){ const k = Math.min(1, (T - deadAt) / 0.45), e = 1 - Math.pow(1 - k, 3); o.rot = -1.42 * e; o.dy = -Math.sin(Math.PI * k) * 10; o.a = T - deadAt > 1 ? Math.max(0.55, 1 - (T - deadAt - 1) * 0.6) : 1; return o; }
+  if (P.hurt > 0.05) o.sk += 0.16 * P.hurt;   // 맞으면 뒤로 젖힘
+  if (sa > 0.01){ if (caster){ o.sy += 0.07 * ph; o.sx -= 0.03 * ph; o.dy -= 7 * ph; }
+    else if (C.melee){ o.sk -= 0.22 * ph; o.sy -= 0.05 * ph; o.sx += 0.05 * ph; }
+    else { o.sk += 0.09 * sa; o.sx -= 0.02 * sa; } }
+  else if (P.run) o.sk -= 0.05;
+  else { const b = Math.sin(T * 2.6); o.sy += 0.018 * b; o.sx -= 0.008 * b; }
+  return o; }
+function castCircle(){ const sa = P.swing || 0; if (!(sa > 0.02) || !(P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard') || P.dead) return; const cc = CAST_C[P.cls], r = 44 + (1 - sa) * 16;
+  cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = Math.min(1, sa * 1.6); cx.strokeStyle = hexA(cc, 0.85); cx.lineWidth = 3; cx.beginPath(); cx.ellipse(P.x, P.y, r, r * 0.36, 0, 0, Math.PI * 2); cx.stroke();
+  cx.lineWidth = 2; cx.beginPath(); cx.ellipse(P.x, P.y, r * 0.66, r * 0.24, 0, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = hexA(cc, 0.9);
+  for (let q = 0; q < 6; q++){ const a = T * 2.4 + q * Math.PI / 3; cx.fillRect(Math.round(P.x + Math.cos(a) * r * 0.83) - 3, Math.round(P.y + Math.sin(a) * r * 0.3) - 3, 6, 6); } cx.restore(); }
 function drawPlayer(){
   const C = CLASSES[P.cls], base = heroSpr(P), fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
   const face = P.face || 1, kx = (P.kick || 0) * face * 12;
   // 발밑 빛
   cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,190,100,.35)', 'rgba(255,190,100,0)'), P.x, P.y, 60, 22); cx.restore();
   { const tr = trRank(); if (tr){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineWidth = 3; cx.strokeStyle = ['', 'rgba(150,200,255,.75)', 'rgba(255,210,120,.8)', 'rgba(255,120,220,.85)'][tr]; for (let q = 0; q < tr; q++){ const a0 = T * (1.2 + q * 0.6) * (q % 2 ? -1 : 1); cx.beginPath(); cx.ellipse(P.x, P.y, 48 + q * 11, 17 + q * 4, 0, a0, a0 + Math.PI * 1.4); cx.stroke(); } cx.restore(); } }
-  shadow(P.x, P.y, 26); drawCosBack();
+  shadow(P.x, P.y, 26); castCircle(); drawCosBack();
   if (P.buff.guard > 0 || P.shield > 0){ cx.save(); cx.globalAlpha = 0.45 + Math.sin(T*6)*0.15; cx.strokeStyle = P.shield > 0 ? '#ffffff' : '#ffd060'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(P.x, P.y - 60, 60, 84, 0, 0, Math.PI*2); cx.stroke(); cx.restore(); }
   if (P.buff.dash > 0 && P.run) for (let k = 1; k <= 3; k++) spr(fr, P.x - face*k*22, P.y, { flip: face < 0, a:0.15, hue:skinHue() });
   // 무기 (뒤)
   const wp = P.eq.weapon, wIcon = wp && !wp.unid ? wp.icon : null, swingA = (P.swing || 0);
   // 무기: 손 위치(몸 앞쪽 허리 높이)에 쥔 모습. 기사는 휘두를 때 크게 회전
   const caster = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard', sw = 1 - Math.pow(1 - swingA, 3);
-  const drawW = () => { if (!wIcon) return; const bob = P.run ? Math.abs(Math.sin(T*16)) * 3 : 0, hx = P.x + kx + face * 16 - (P.cls === 'ranger' ? face * swingA * 8 : 0), hy = P.y - 34 - bob - (caster ? swingA * 14 : 0);
+  const drawW = () => { if (!wIcon || P.dead) return; const bob = P.run ? Math.abs(Math.sin(T*16)) * 3 : 0, hx = P.x + kx + face * 16 - (P.cls === 'ranger' ? face * swingA * 8 : 0), hy = P.y - 34 - bob - (caster ? swingA * 14 : 0);
     if (wIcon[0] === 'd'){ const f = ATL.f[wIcon.slice(2)] || [0,0,8,16], ws = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? clamp(62 / f[3], 1.5, 2.2) : clamp(44 / f[3], 1.2, 1.9);
       const ang = C.melee ? face * (0.45 - sw * 2.6) : caster ? face * (0.12 - swingA * 0.5) : face * -0.18 * swingA, cyW = f[3] * ws * (P.cls === 'ranger' ? 0.5 : 0.88);
       if (C.melee && swingA > 0.15) for (let q = 1; q <= 2; q++) spr(wIcon.slice(2), hx, hy, { s:ws, rot: face * (0.45 - Math.min(1, sw + q * 0.18) * 2.6), flip: face < 0, cy:cyW, a:0.22 / q });
@@ -2269,7 +2284,7 @@ function drawPlayer(){
       if (caster && swingA > 0.02){ const L2 = f[3] * ws * 0.88, tx = hx + face * Math.sin(ang) * L2, ty = hy - Math.cos(ang) * L2; cx.save(); cx.globalCompositeOperation = 'lighter'; const cc = CAST_C[P.cls]; glowAt(glow(hexA(cc, 0.95), hexA(cc, 0), [0.35, hexA(cc, 0.5)]), tx, ty, 14 + swingA * 30); cx.restore(); } }
     else { const c = itemIconCanvas(wp); cx.save(); cx.translate(hx, hy); cx.rotate(face * (C.melee ? 0.45 - swingA * 2.6 : 0.1)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -13, -32, 28, 28); cx.restore(); } };
   if (face < 0) drawW();
-  spr(fr, P.x + kx, P.y, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: P.dead ? 0.5 : 1, hue:skinHue() });
+  { const po = heroPose(C, face); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
   if (face >= 0) drawW();
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
   if (P.beta) label('「여명의 개척자」', P.x, P.y + 46, '#ffc890', 14);
@@ -2731,7 +2746,11 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1212-07', d:'2026-12-12', t:'제목 글꼴', list:[
+const PATCH = { v:'1212-08', d:'2026-12-12', t:'영웅 동작', list:[
+  ['🗡','공격 동작','칼·도끼 직업은 휘두를 때 몸을 앞으로 숙이고, 활은 쏠 때 살짝 뒤로 버텨요'],
+  ['✨','시전 동작','마법사·강령술사·음유시인은 기술을 쓸 때 몸을 펴며 살짝 떠오르고 발밑에 마법진이 돌아요'],
+  ['💥','맞음·쓰러짐','맞으면 뒤로 젖혀지고, 쓰러지면 뒤로 넘어져요 · 가만히 있으면 숨을 쉬어요'] ] };
+const PATCH_1212_07 = { v:'1212-07', d:'2026-12-12', t:'제목 글꼴', list:[
   ['🔤','제목 글꼴도 갈무리','첫 화면 「루미에르」 글자도 게임 글꼴(갈무리)로 맞췄어요 · 이제 모든 글자가 같은 도트 글꼴이에요'] ] };
 const PATCH_1212_06 = { v:'1212-06', d:'2026-12-12', t:'도트 아이콘', list:[
   ['🎨','도트 아이콘 57가지','가방·골드·희망 코인·보석·방패 같이 자주 보이는 그림 문자를 루미에르 도트 그림으로 바꿨어요 · 메뉴·버튼·알림·지도·바닥에 떨어진 물건에 모두 적용'] ] };
@@ -2769,7 +2788,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
