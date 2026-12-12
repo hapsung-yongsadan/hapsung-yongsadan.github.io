@@ -412,7 +412,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1212-02 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1212-03 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1402,6 +1402,9 @@ const sockCost = it => ({ gold: Math.round(2000 + it.ilvl * it.ilvl * 3) * ((it.
 const gemKey = (t, g) => t + g, gemOf = key => ({ t:key.replace(/\d$/, ''), g:+key.slice(-1) }), gemName = key => { const { t, g } = gemOf(key); return GEMS[t].em + ' ' + GEM_G[g - 1] + ' ' + GEMS[t].n; };
 const gemTxt = key => { const { t, g } = gemOf(key), G = GEMS[t]; return AFF[G.k].n.replace('{v}', G.v[g - 1]); };
 function gemAdd(key, n){ P.gems = P.gems || {}; P.gems[key] = (P.gems[key] || 0) + (n || 1); }
+// 보석을 박은 장비: 한꺼번에 분해·판매할 때는 잠근 장비처럼 빠져요 · 하나씩 분해·판매하면 보석은 주머니로 돌아와요
+const hasGem = x => !!(x && x.sock && x.sock.some(Boolean)), keepIt = x => !!(x.lock || hasGem(x));
+function gemBack(it){ let n = 0; if (it && it.sock) it.sock.forEach((k, j) => { if (k){ gemAdd(k); it.sock[j] = null; n++; } }); return n; }
 function gemDrop(maxG, why){ const t = pick(Object.keys(GEMS)), g = Math.max(1, Math.min(5, maxG)); gemAdd(gemKey(t, g)); toast('💎 ' + gemName(gemKey(t, g)) + (why ? ' · ' + why : '')); return gemKey(t, g); }
 function gemAff(S){ for (const s of SLOTS){ const it = P.eq[s]; if (!it || it.unid || !it.sock) continue; for (const key of it.sock) if (key){ const { t, g } = gemOf(key), G = GEMS[t]; S[G.k] = (S[G.k] || 0) + G.v[g - 1]; } } return S; }
 
@@ -2383,9 +2386,9 @@ function cmpHTML(it){ const cur = P.eq[it.slot]; if (it.unid || !cur || cur === 
   const v = other ? '<span class="dn">⚠ ' + CLASSES[it.cls].name + ' 전용이라 착용할 수 없어요</span>' : d > 0 ? '<span class="up">▲ 새 장비가 더 좋아요 (점수 +' + d + ')</span>' : d < 0 ? '<span class="dn">▼ 지금 착용한 게 더 좋아요 (점수 ' + d + ')</span>' : '비슷해요';
   return '<div class="cmpV">' + v + '</div><div class="cmp2"><div><div class="cmpH">⬅ 착용 중</div>' + tipHTML(cur) + '</div><div><div class="cmpH" style="color:#ffd060">새 장비 ➡</div>' + tipHTML(it, cur) + '</div></div>'; }
 // 나쁜 장비: 감정됨 · 안 잠금 · 일반~희귀 · 전설/세트 아님 · (다른 직업 무기거나 착용 중인 것보다 점수 낮음)
-const isJunk = x => !x.unid && !x.lock && !x.leg && !x.set && x.rar <= 2 && ((x.slot === 'weapon' && x.cls !== P.cls) || (P.eq[x.slot] && itemScore(x) < itemScore(P.eq[x.slot])));
+const isJunk = x => !x.unid && !keepIt(x) && !x.leg && !x.set && x.rar <= 2 && ((x.slot === 'weapon' && x.cls !== P.cls) || (P.eq[x.slot] && itemScore(x) < itemScore(P.eq[x.slot])));
 function salvList(list){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), mt = {}, ids = new Set(list.map(x => x.id)); let n = 0;
-  P.bag = P.bag.filter(x => { if (!ids.has(x.id) || x.lock) return true; const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; });
+  P.bag = P.bag.filter(x => { if (!ids.has(x.id) || keepIt(x)) return true; const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; });
   if (n) daily('salv', n); return { n, mt }; }
 const matSum = list => { const mt = {}; list.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; }); return matTxt(mt) || '-'; };
 function tipHTML(it, cmp){
@@ -2442,7 +2445,7 @@ function openBag(){
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>가방 ' + P.bag.length + ' / ' + bagMax() + ' · 💰' + fmt(P.gold) + ' · 📜' + (P.scrolls || 0) + '</span><span>' + (unid ? '<b class="r2" style="font-weight:400">미확인 ' + unid + '개</b>' : '') + '</span></div><div class="grid">';
   const order = P.bag.map((it, i) => i); if (bagSort === 'rar') order.sort((a, b) => P.bag[b].rar - P.bag[a].rar || P.bag[b].ilvl - P.bag[a].ilvl);
   for (let k = 0; k < bagMax(); k++){ const i = order[k], it = P.bag[i];
-    h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (i === bagSel && it ? ' sel' : '') + (it && bagPick && bagPick.has(it.id) ? ' pick' : '') + '" data-i="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
+    h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (i === bagSel && it ? ' sel' : '') + (it && bagPick && bagPick.has(it.id) ? ' pick' : '') + '" data-i="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : hasGem(it) ? '<span class="lk">💎</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
   h += '</div>';
   let pop = '';
   if (typeof bagSel === 'string' && P.eq[bagSel.slice(2)]){ const it = P.eq[bagSel.slice(2)];   // 착용 중인 장비 누름
@@ -2453,21 +2456,21 @@ function openBag(){
       (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' + (() => { const n = P.bag.filter(x => x.unid && !x.lock).length, nr = P.bag.filter(x => x.unid && !x.lock && x.rar === it.rar).length; return n > 1 ? '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'r' ? ' red' : '') + '" data-a="salvR">' + (salvAllAsk === 'r' ? '정말? ' : '🔨 ') + '미확인 ' + RAR[it.rar].n + ' 모두 (' + nr + ')</button><button class="btn' + (salvAllAsk === 'a' ? ' red' : '') + '" data-a="salvA">' + (salvAllAsk === 'a' ? '정말? ' : '🔨 ') + '미확인 전부 (' + n + ')</button></div>' : ''; })() : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ ' + (it.rar === 4 ? '신화 각인' : '각인') + (it.rar !== 4 ? ((P.codex || {})[it.leg] ? ' (이미 배움 · 정수 2)' : ' (성공 ' + ENGR_P + '%)') : Object.keys(MYTH).some(k => !(P.mcodex || {})[k]) ? ' (성공 ' + ENGR_MP + '%)' : '') + '</button>' : '') +
         (it.set ? '<button class="btn gold" data-a="sswap"' + ((P.mat && P.mat.ess >= 3) && !it.lock ? '' : ' disabled') + '>◈ 다른 부위로 (정수 3)</button>' : '') + '<button class="btn" data-a="lock">' + (it.lock ? '🔓 잠금 풀기' : '🔒 잠그기') + '</button></div>') +
       '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>';
-    if (!it.unid && !it.leg && !it.set && it.rar <= 2){ const same = P.bag.filter(x => !x.unid && !x.lock && !x.leg && !x.set && x.rar === it.rar);
+    if (!it.unid && !it.leg && !it.set && it.rar <= 2){ const same = P.bag.filter(x => !x.unid && !keepIt(x) && !x.leg && !x.set && x.rar === it.rar);
       if (same.length > 1){ const ri = '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'ri' ? ' red' : '') + '" data-a="salvRI">' + (salvAllAsk === 'ri' ? '정말요? ' : '🔨 ') + RAR[it.rar].n + ' 모두 분해 (' + same.length + '개 · ' + matSum(same) + ')</button></div>', at = pop.lastIndexOf('<div class="acts2"'); pop = pop.slice(0, at) + ri + pop.slice(at); } } }
   if (bagPick){ const L = P.bag.filter(x => bagPick.has(x.id)), g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
     pop = '<div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + L.length + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요</div>' +
       '<div class="acts2"><button class="btn" data-a="pkBad">나쁜 장비 모두</button><button class="btn" data-a="pkLow">일반~희귀 모두</button><button class="btn" data-a="pkUnid">미확인 모두</button><button class="btn" data-a="pkNone">모두 빼기</button></div>' +
-      '<div class="acts2" style="margin-top:1cqw">' + RAR.map((R, r) => { const n = P.bag.filter(x => !x.lock && !x.unid && x.rar === r).length, on = n && P.bag.every(x => !(!x.lock && !x.unid && x.rar === r) || bagPick.has(x.id)); return '<button class="btn' + (on ? ' gold' : '') + '" data-a="pkR" data-r="' + r + '"' + (n ? '' : ' disabled') + ' style="font-size:2.6cqw;padding:1cqw .6cqw"><span style="color:' + R.col + '">' + R.n + '</span> ' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="acts2" style="margin-top:1cqw">' + RAR.map((R, r) => { const n = P.bag.filter(x => !keepIt(x) && !x.unid && x.rar === r).length, on = n && P.bag.every(x => !(!keepIt(x) && !x.unid && x.rar === r) || bagPick.has(x.id)); return '<button class="btn' + (on ? ' gold' : '') + '" data-a="pkR" data-r="' + r + '"' + (n ? '' : ' disabled') + ' style="font-size:2.6cqw;padding:1cqw .6cqw"><span style="color:' + R.col + '">' + R.n + '</span> ' + n + '</button>'; }).join('') + '</div>' +
       (L.some(x => x.unid) ? '<div class="acts2" style="margin-top:1cqw"><button class="btn gold" data-a="pkId"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 고른 미확인 감정 (' + Math.min(P.scrolls || 0, L.filter(x => x.unid).length) + '/' + L.filter(x => x.unid).length + ' · 주문서 ' + (P.scrolls || 0) + ')</button></div>' : '') +
       '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pickM">끝내기</button></div>' +
-      '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비는 고를 수 없어요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
+      '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비·💎 보석 박은 장비는 고를 수 없어요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
   // 고른 아이템 정보는 화면 아래에 붙어서 떠요 (42칸 아래로 밀려 안 보이던 문제)
   if (pop) h += '<div class="bagPop">' + pop + '</div>';
   modal('🎒 가방', h);
   const B = $('modB');
   B.querySelectorAll('.slot').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i < 0) return; const x = P.bag[i];
-    if (bagPick){ if (x.lock){ toast('🔒 잠근 장비예요'); return; } if (bagPick.has(x.id)) bagPick.delete(x.id); else bagPick.add(x.id); keepScroll(openBag); return; }
+    if (bagPick){ if (x.lock){ toast('🔒 잠근 장비예요'); return; } if (hasGem(x)){ toast('💎 보석을 박은 장비는 한꺼번에 고를 수 없어요 · 하나씩 분해하면 보석이 돌아와요'); return; } if (bagPick.has(x.id)) bagPick.delete(x.id); else bagPick.add(x.id); keepScroll(openBag); return; }
     bagSel = i; salvAllAsk = null; keepScroll(openBag); });
   B.querySelectorAll('.es[data-eq]').forEach(el => el.onclick = () => { const s = el.dataset.eq; if (!P.eq[s]) return; bagSel = 'e:' + s; keepScroll(openBag); });
   B.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
@@ -2475,7 +2478,7 @@ function openBag(){
     if (a === 'close'){ bagSel = -1; keepScroll(openBag); return; }
     if (a === 'pickM'){ bagPick = bagPick ? null : new Set(); bagSel = -1; keepScroll(openBag); return; }
     if (a === 'cube'){ openCube(); return; }
-    const canPick = x => !x.lock;
+    const canPick = x => !keepIt(x);
     if (a === 'pkNone'){ bagPick.clear(); keepScroll(openBag); return; }
     if (a === 'pkR'){ const r = +b.dataset.r, xs = P.bag.filter(x => canPick(x) && !x.unid && x.rar === r), all = xs.every(x => bagPick.has(x.id)); xs.forEach(x => all ? bagPick.delete(x.id) : bagPick.add(x.id)); salvAllAsk = null; keepScroll(openBag); return; }
     if (a === 'pkLow'){ P.bag.forEach(x => { if (canPick(x) && !x.unid && x.rar <= 2) bagPick.add(x.id); }); keepScroll(openBag); return; }
@@ -2491,9 +2494,9 @@ function openBag(){
       P.bag = P.bag.filter(x => { if (x.unid && !x.lock && (key === 'a' || x.rar === rr)){ const sv = salvageOf(x); for (const k in sv){ M[k] += sv[k]; mt[k] = (mt[k] || 0) + sv[k]; } n++; return false; } return true; });
       bagSel = -1; daily('salv', n); toast('🔨 미확인 ' + n + '개 분해 · ' + matTxt(mt)); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'badSalv' || a === 'salvRI'){ const key = a === 'badSalv' ? 'bad' : 'ri'; if (salvAllAsk !== key){ salvAllAsk = key; keepScroll(openBag); return; } salvAllAsk = null;
-      const list = a === 'badSalv' ? P.bag.filter(isJunk) : P.bag.filter(x => !x.unid && !x.lock && !x.leg && !x.set && x.rar === it.rar);
+      const list = a === 'badSalv' ? P.bag.filter(isJunk) : P.bag.filter(x => !x.unid && !keepIt(x) && !x.leg && !x.set && x.rar === it.rar);
       const r = salvList(list); bagSel = -1; toast('🔨 ' + r.n + '개 분해 · ' + (matTxt(r.mt) || '')); sfx('boom'); save(); keepScroll(openBag); return; }
-    if (a === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; P.bag.splice(bagSel, 1); bagSel = -1; daily('salv', 1); toast('🔨 분해 · ' + matTxt(sv)); sfx('boom'); save(); keepScroll(openBag); return; }
+    if (a === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(it), gb = gemBack(it); for (const k in sv) M[k] += sv[k]; P.bag.splice(bagSel, 1); bagSel = -1; daily('salv', 1); toast('🔨 분해 · ' + matTxt(sv) + (gb ? ' · 💎 보석 ' + gb + '개 돌려받음' : '')); sfx('boom'); save(); keepScroll(openBag); return; }
     if (a === 'engr'){ P.codex = P.codex || {}; const known = P.codex[it.leg];
       if (it.rar === 4 && Object.keys(MYTH).some(k => !(P.mcodex || {})[k])){ const R = aidRoll(ENGR_MP, 0); if (!R.ok){ P.bag.splice(bagSel, 1); bagSel = -1; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; save();
         rollFx({ rate:R.r, ok:false, lk:R.lk, big:true, icon:true, sym:'🔥', symNo:'💨', title:'신화 각인 중…', okT:'', noT:'신화의 힘이 흩어졌어요<small>전설 정수 3개를 얻었어요</small>', after:() => keepScroll(openBag) }); return; } }
@@ -2513,7 +2516,7 @@ function openBag(){
     if (a === 'legch'){ const it = typeof bagSel === 'string' ? P.eq[bagSel.slice(2)] : P.bag[bagSel]; if (!it || !it.leg || !(P.legTk > 0)) return; legChange(it); return; }
     if (a === 'uneq'){ const s = bagSel.slice(2), e = P.eq[s]; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(e); P.eq[s] = null; bagSel = -1; toast(esc(itemName(e)) + ' 벗음'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'eq'){ const old = P.eq[it.slot]; P.eq[it.slot] = it; P.bag.splice(bagSel, 1); if (old) P.bag.push(old); toast('<span class="r' + it.rar + '">' + esc(itemName(it)) + '</span> 착용'); sfx('pick'); bagSel = -1; }
-    if (a === 'sell'){ if (it.lock) return; P.gold += sellPrice(it); P.bag.splice(bagSel, 1); sfx('coin'); bagSel = -1; }
+    if (a === 'sell'){ if (it.lock) return; const gb = gemBack(it); if (gb) toast('💎 보석 ' + gb + '개는 주머니로 돌려받았어요'); P.gold += sellPrice(it); P.bag.splice(bagSel, 1); sfx('coin'); bagSel = -1; }
     if (a === 'scroll'){ P.scrolls--; bagSel = -1; closeModal(); revealSeq([it], () => openBag()); return; }
     if (a === 'idAll' || a === 'pkId'){ const un = P.bag.filter(x => x.unid && (a === 'idAll' || bagPick.has(x.id))), n2 = Math.min(P.scrolls || 0, un.length); if (!n2) return;
       const list = un.slice().sort((x, y) => y.rar - x.rar).slice(0, n2); P.scrolls -= n2; if (bagPick) list.forEach(x => bagPick.delete(x.id)); bagSel = -1;
@@ -2524,7 +2527,7 @@ function openBag(){
     // 1211 강화 전 수치로 비교 · 강화 전 점수가 같으면 강화가 더 된 쪽
     if (a === 'best'){ let n = 0; const better = (x, y) => { const bx = itemScore(x, true), by = itemScore(y, true); return bx > by || (bx === by && itemScore(x) > itemScore(y)); };
       for (const s of SLOTS){ let bi = -1, bx = P.eq[s]; P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && better(x, bx)){ bx = x; bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요 · 강화 전 수치로 비교' : '지금이 가장 좋아요 · 강화 전 수치로 비교'); bagSel = -1; }
-    if (a === 'sell0'){ let g = 0, n = 0; P.bag = P.bag.filter(x => { if (x.rar <= 1 && !x.unid && !x.lock){ g += sellPrice(x); n++; return false; } return true; }); P.gold += g; toast(n ? n + '개 판매 · 💰' + fmt(g) : '팔 장비가 없어요'); if (n) sfx('coin'); bagSel = -1; }
+    if (a === 'sell0'){ let g = 0, n = 0; P.bag = P.bag.filter(x => { if (x.rar <= 1 && !x.unid && !keepIt(x)){ g += sellPrice(x); n++; return false; } return true; }); P.gold += g; toast(n ? n + '개 판매 · 💰' + fmt(g) : '팔 장비가 없어요'); if (n) sfx('coin'); bagSel = -1; }
     if (a === 'goid'){ closeModal(); if (MAP.town){ const n = NPCS.find(x => x.id === 'appr'); tapMove = { x:n.c*TS, y:n.r*TS + 60 }; pendingNpc = n; } else toast('성채로 돌아가면 감정사가 있어요 (위쪽 ▲ 사다리)'); return; }
     ST = calc(); save(); keepScroll(openBag);
   });
@@ -2687,7 +2690,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1212-02', d:'2026-12-12', t:'장비 아이콘 모두 새 그림', list:[
+const PATCH = { v:'1212-03', d:'2026-12-12', t:'보석 박은 장비 보호', list:[
+  ['💎', '보석 박은 장비 보호', '보석을 박은 장비는 「나쁜 장비 정리」·등급별 분해·전부 분해·여러 개 고르기에서 잠근 장비처럼 빠져요 · 가방에서 💎 표시로 보여요 · 하나씩 분해하거나 팔면 박혀 있던 보석은 주머니로 돌아와요'] ] };
+const PATCH_1212_02 = { v:'1212-02', d:'2026-12-12', t:'장비 아이콘 모두 새 그림', list:[
   ['🗡', '장비 아이콘 52개 모두 새로 그림', '무기 27 · 투구 6 · 갑옷 5 · 장갑 3 · 장화 4 · 반지 5 · 목걸이 2를 영웅·몬스터와 같은 그림체로 다시 그렸어요 · 가지고 있던 장비도 새 그림으로 보여요'] ] };
 const PATCH_1212_01 = { v:'1212-01', d:'2026-12-12', t:'장비 아이콘 새 그림 (시안)', list:[
   ['🗡', '장비 아이콘 새로 그림', '영웅·몬스터와 같은 그림체로 다시 그렸어요 · 이번엔 녹슨 검 · 기사의 검 · 황금 홀 · 사냥 활 · 철 투구 · 판금 갑옷 · 가죽 장갑 · 금 반지 8개 먼저 · 가지고 있던 장비도 새 그림으로 보여요'] ] };
@@ -2713,7 +2718,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3021,11 +3026,11 @@ function openSmith(){
   if (smithTab === 'craft'){ const C = craftDay();
     h += '<div class="note" style="margin-bottom:1.6cqw">재료로 강화권을 만들어요 · 종류마다 하루 1장 · 매일 0시에 다시 만들 수 있어요</div>' + Object.entries(CRAFT).map(([k, c]) => { const ok = !C[k] && M.ess >= c.ess && M.crys >= c.crys; return '<div class="row"><div class="ic">' + c.em + '</div><div class="tx">' + c.n + ' <small>(보유 ' + (P[k] || 0) + ')</small><small>' + c.d + '<br>전설 정수 ' + c.ess + ' · 빛의 결정 ' + c.crys + (C[k] ? ' · <span style="color:#9aff7a">오늘 만들었어요</span>' : '') + '</small></div><button class="btn gold" data-cr="' + k + '"' + (ok ? '' : ' disabled') + '>제작</button></div>'; }).join('') + relicUI(); }
   else if (smithTab === 'salv'){
-    const sel = r => P.bag.filter(i => !i.unid && i.rar === r).length;
+    const sel = r => P.bag.filter(i => !i.unid && !keepIt(i) && i.rar === r).length;
     h += '<div class="note" style="margin-bottom:1.6cqw">장비를 녹여 재료를 얻어요. 일반·마법 → 마력 가루 · 희귀 → 빛의 결정 · 전설 이상 → 전설 정수</div>';
     [0,1,2].forEach(r => h += '<div class="row"><div class="tx"><span class="r' + r + '">' + RAR[r].n + '</span> 장비 모두 분해<small>가방에 ' + sel(r) + '개 (감정된 것만)</small></div><button class="btn" data-salv="' + r + '"' + (sel(r) ? '' : ' disabled') + '>분해</button></div>');
-    { const U = P.bag.filter(i => !i.lock), cnt = [0,0,0,0,0,0,0]; U.forEach(i => cnt[i.rar]++); const mt = {}; U.forEach(i => { const sv = salvageOf(i); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
-      h += '<div class="row" style="border-color:#8a6a3a"><div class="tx">🔥 가방 장비 전부 분해<small>' + (U.length ? cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '<br>얻는 재료: ' + matTxt(mt) : '가방에 분해할 장비가 없어요') + '<br>미확인·감정한 장비 모두 녹여요 · 🔒 잠근 장비만 남아요</small></div><button class="btn' + (salvU ? ' red' : '') + '" data-salvu="1"' + (U.length ? '' : ' disabled') + '>' + (salvU ? '정말 분해 ' + U.length + '개' : '분해') + '</button></div>'; }
+    { const U = P.bag.filter(i => !keepIt(i)), cnt = [0,0,0,0,0,0,0]; U.forEach(i => cnt[i.rar]++); const mt = {}; U.forEach(i => { const sv = salvageOf(i); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
+      h += '<div class="row" style="border-color:#8a6a3a"><div class="tx">🔥 가방 장비 전부 분해<small>' + (U.length ? cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '<br>얻는 재료: ' + matTxt(mt) : '가방에 분해할 장비가 없어요') + '<br>미확인·감정한 장비 모두 녹여요 · 🔒 잠근 장비와 💎 보석 박은 장비는 남아요</small></div><button class="btn' + (salvU ? ' red' : '') + '" data-salvu="1"' + (U.length ? '' : ' disabled') + '>' + (salvU ? '정말 분해 ' + U.length + '개' : '분해') + '</button></div>'; }
   } else {
     const list = SLOTS.map(s => P.eq[s]).filter(Boolean).filter(i => !i.unid && (smithTab !== 'gem' || SOCK_MAX(i) > 0)).concat(P.bag.filter(i => !i.unid && (smithTab === 'enh' || (smithTab === 'gem' ? SOCK_MAX(i) > 0 : i.aff.length))));
     if (smithSel >= list.length) smithSel = -1; if (WB && smithSel < 0 && list.length) smithSel = 0; let gemPouch = '';
@@ -3060,9 +3065,9 @@ function openSmith(){
   relicBind(B, M);
   B.querySelectorAll('button[data-cr]').forEach(b => b.onclick = () => { const k = b.dataset.cr, c = CRAFT[k], C = craftDay(); if (C[k] || M.ess < c.ess || M.crys < c.crys) return; M.ess -= c.ess; M.crys -= c.crys; C[k] = 1; P[k] = (P[k] || 0) + 1; banner(c.em + ' ' + c.n + ' 제작!', '보유 ' + P[k] + '장'); sfx('hatch'); save(); keepScroll(openSmith); });
   B.querySelectorAll('button[data-salvu]').forEach(b => b.onclick = () => { if (!salvU){ salvU = true; keepScroll(openSmith); return; } salvU = false; let n = 0; const mt = {};
-    P.bag = P.bag.filter(it => { if (!it.lock){ const s = salvageOf(it); for (const k in s){ M[k] += s[k]; mt[k] = (mt[k] || 0) + s[k]; } n++; return false; } return true; });
+    P.bag = P.bag.filter(it => { if (!keepIt(it)){ const s = salvageOf(it); for (const k in s){ M[k] += s[k]; mt[k] = (mt[k] || 0) + s[k]; } n++; return false; } return true; });
     toast('🔨 장비 ' + n + '개 분해 · ' + matTxt(mt)); daily('salv', n); if (P.q.acc && Q().type === 'salv'){ P.q.c += n; if (qDone()) toast('📜 퀘스트 완료! 수호천사 세라에게'); } sfx('boom'); save(); keepScroll(openSmith); });
-  B.querySelectorAll('button[data-salv]').forEach(b => b.onclick = () => { const r = +b.dataset.salv; let n = 0; P.bag = P.bag.filter(it => { if (!it.unid && !it.lock && it.rar === r){ const s = salvageOf(it); for (const k in s) M[k] += s[k]; n++; return false; } return true; }); toast('🔨 ' + n + '개 분해 완료'); daily('salv', n); if (P.q.acc && Q().type === 'salv'){ P.q.c += n; if (qDone()) toast('📜 퀘스트 완료! 수호천사 세라에게'); } sfx('boom'); save(); openSmith(); });
+  B.querySelectorAll('button[data-salv]').forEach(b => b.onclick = () => { const r = +b.dataset.salv; let n = 0; P.bag = P.bag.filter(it => { if (!it.unid && !keepIt(it) && it.rar === r){ const s = salvageOf(it); for (const k in s) M[k] += s[k]; n++; return false; } return true; }); toast('🔨 ' + n + '개 분해 완료'); daily('salv', n); if (P.q.acc && Q().type === 'salv'){ P.q.c += n; if (qDone()) toast('📜 퀘스트 완료! 수호천사 세라에게'); } sfx('boom'); save(); openSmith(); });
   B.querySelectorAll('.slot[data-s]').forEach(el => el.onclick = () => { smithSel = +el.dataset.s; rrSel = 0; keepScroll(openSmith); });
   B.querySelectorAll('button[data-ro]').forEach(b => b.onclick = () => { rrSel = +b.dataset.ro; keepScroll(openSmith); });
   aidBind(openSmith);
