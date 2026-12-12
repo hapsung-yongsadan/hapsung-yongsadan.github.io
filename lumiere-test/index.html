@@ -119,6 +119,8 @@
   #skAB{position:absolute;left:21cqw;bottom:47cqw;z-index:6;font-size:2.2cqw;padding:0.8cqw 1.8cqw;border-radius:6px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#bba888}
   #skAB.on{border-color:#c8a0ff;color:#f0e0ff;background:linear-gradient(180deg,#3a2060,#140828)}
   #ctrB.on{border-color:#7ac8ff;color:#d8f0ff;background:linear-gradient(180deg,#1a3a5a,#081828)}
+  #abB{position:absolute;left:27cqw;bottom:39.3cqw;z-index:6;font-size:2.1cqw;padding:0.8cqw 1.8cqw;border-radius:6px;background:linear-gradient(180deg,#3a1414,#140606);border:2px solid #c85a4a;box-shadow:0 0 0 1.5px #000;color:#ffd8c8}
+  #abB.mob{background:linear-gradient(180deg,#1a3020,#06140a);border-color:#6ac87a;color:#d8ffe0}
   #autoB.on{background:linear-gradient(180deg,#c8701a,#5a2a04);border-color:#ffc060;color:#fff;box-shadow:0 0 0 1.5px #000,0 0 14px rgba(255,140,30,.7)}
   #acts{position:absolute;right:2.4cqw;bottom:2.4cqw;width:46cqw;height:46cqw;z-index:6;pointer-events:none}
   #acts button{position:absolute;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -375,6 +377,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
   <button id="ctrB" class="on">🛡 반격 켜짐</button>
   <button id="skAB" class="on">✨ 스킬 자동 켜짐</button>
   <button id="autoB">⚔ 자동 사냥</button>
+  <button id="abB">💀 보스까지</button>
   <div id="pots"><button class="pb" id="pHp"><canvas width="16" height="16"></canvas><b id="nHp">0</b></button><button class="pb" id="pMp"><canvas width="16" height="16"></canvas><b id="nMp">0</b></button></div>
   <div class="orb" id="hpO"><i></i><b></b></div>
   <div class="orb" id="mpO"><i></i><b></b></div>
@@ -412,7 +415,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1212-04 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1212-05 · 12월 12일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1685,20 +1688,19 @@ function deathBack(b){ const now = Date.now(); deathLog = deathLog.filter(d => n
     if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요'); else toast('⚔ 다시 사냥터로 돌아왔어요'); }, DB_WAIT); }
 
 // 1212-04 자동 사냥 보스 대처: ① 빨간 경고 원 안에 서 있으면 원 밖으로 먼저 피해요
-// ② 자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스를 피해 주변 몬스터만 사냥해요 · 기록은 세이브에 넣지 않음
+// ② 자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 기록은 세이브에 넣지 않음
+// 1212-05 자동 사냥 방식: P.autoBoss (기본 true) · true 보스까지 사냥 · false 몹만 사냥 (정예 포함) · 어느 쪽이든 보스가 먼저 다가와 싸우면 맞서 싸워요
 const BL_WIN = 10 * 60 * 1000; let bossLose = null, bossLoseMsg = 0;
 function bossShyOn(){ const b = bossLose; if (!b || MAP.town || MAP.rift || MAP.wb || !MAP.zone) return false;
   if (Date.now() - b.t > BL_WIN || P.lv > b.lv){ bossLose = null; return false; }
   return b.zi === ZONES.indexOf(MAP.zone) && b.fl === (MAP.floor || 1) && b.nm === (MAP.nm || 0); }
-const shyMob = m => !!(m && bossShyOn() && (m.boss || mobs.some(b => b.boss && !b.dead && Math.hypot(b.x - m.x, b.y - m.y) < 560)));
+const bossSeek = () => !!(MAP.rift || MAP.wb || ((P.autoBoss ?? true) && !bossShyOn()));   // 보스에게 먼저 찾아가는지
+const bossFight = m => !!(m && m.boss && !m.dead && m.st === 'chase' && Math.hypot(m.x - P.x, m.y - P.y) < 640);   // 보스가 먼저 다가와 싸우는 중
+const shyMob = m => !!(m && !bossSeek() && (m.boss ? !bossFight(m) : mobs.some(b => b.boss && !b.dead && b.st !== 'chase' && Math.hypot(b.x - m.x, b.y - m.y) < 560)));   // 자고 있는 보스 곁의 몬스터도 건드리지 않음
 function dodgeGoal(){ let w = null; for (const f of fx) if (f.k === 'warn' && f.cb && f.t < f.life && Math.hypot(P.x - f.x, P.y - f.y) < f.r + 24 && (!w || f.life - f.t < w.life - w.t)) w = f; if (!w) return null;
   const inWarn = (x, y) => fx.some(f => f.k === 'warn' && f.cb && f.t < f.life && Math.hypot(x - f.x, y - f.y) < f.r + 24);
   let best = null, bs = -1e9; for (let a = 0; a < 16; a++){ const ang = a / 16 * Math.PI * 2, x = w.x + Math.cos(ang) * (w.r + 70), y = w.y + Math.sin(ang) * (w.r + 70); if (!walk(x, y)) continue;
     const sc = -Math.hypot(x - P.x, y - P.y) - (clearLine(P.x, P.y, x, y) ? 0 : 400) - (inWarn(x, y) ? 1e5 : 0); if (sc > bs){ bs = sc; best = { x, y, dodge:true }; } }
-  return best; }
-function fleeGoal(){ if (!bossShyOn()) return null; const b = mobs.find(m => m.boss && !m.dead && m.st === 'chase' && Math.hypot(m.x - P.x, m.y - P.y) < 420); if (!b) return null;
-  let best = null, bs = -1e9; for (let a = 0; a < 16; a++){ const ang = a / 16 * Math.PI * 2, x = P.x + Math.cos(ang) * 260, y = P.y + Math.sin(ang) * 260; if (!walk(x, y)) continue;
-    const sc = Math.hypot(x - b.x, y - b.y) - (clearLine(P.x, P.y, x, y) ? 0 : 300); if (sc > bs){ bs = sc; best = { x, y }; } }
   return best; }
 
 // =================== 효과 ===================
@@ -1908,8 +1910,7 @@ function update(dt){
         else if (MAP.rift && MAP.rift.done && MAP.exit){ autoDrop = null; const n = nearestMob(P.x, P.y, 220, m => m.st === 'chase' && walkDist(m.x, m.y) >= 0); if (n) P.target = n; else if (T - (MAP.rift.doneAt || 0) > 1.8){ goal = { x:MAP.exit.x, y:MAP.exit.y + 10 }; if (!MAP.rift.exitMsg){ MAP.rift.exitMsg = 1; toast('🪜 전리품을 다 주웠어요 · 사다리로 귀환해요'); } } }
         else { autoDrop = null; P.target = autoTarget(); } } }
     if (P.target && P.target.dead) P.target = null;
-    const dg = autoOn && !jd && !tapMove && !town ? (dodgeGoal() || fleeGoal()) : null;   // 1212-04 경고 원 피하기 · 이길 수 없던 보스 피하기
-    if (dg && !dg.dodge && P.target && shyMob(P.target)) P.target = null;
+    const dg = autoOn && !jd && !tapMove && !town ? dodgeGoal() : null;   // 1212-04 경고 원 피하기
     if (P.target && !jd && !dg){
       const m = P.target, d = Math.hypot(m.x - P.x, m.y - P.y);
       if (d > ST.range + m.r * 0.5) goal = { x:m.x, y:m.y };
@@ -2327,7 +2328,11 @@ function drink(k){
 $('pHp').onclick = () => drink('hp'); $('pMp').onclick = () => drink('mp'); $('hpO').onclick = () => drink('hp'); $('mpO').onclick = () => drink('mp');
 function setAuto(on){ autoOn = on; $('autoB').classList.toggle('on', on); $('autoB').textContent = on ? '⚔ 자동 사냥 중' : '⚔ 자동 사냥'; if (on && MAP && MAP.town) toast('던전에서 켜져요 · 아래쪽 던전 입구로'); }
 $('autoB').onclick = () => setAuto(!autoOn);
-function ctrDraw(){ const on = P ? (P.counter ?? true) : true; $('ctrB').classList.toggle('on', on); $('ctrB').textContent = on ? '🛡 반격 켜짐' : '🛡 반격 꺼짐'; const sk = P ? (P.autoSk ?? true) : true; $('skAB').classList.toggle('on', sk); $('skAB').textContent = sk ? '✨ 스킬 자동 켜짐' : '✨ 스킬 자동 꺼짐'; }
+// 1212-05 자동 사냥 방식 고르기 (세이브 P.autoBoss)
+function abDraw(){ const b = P ? (P.autoBoss ?? true) : true, el = $('abB'); if (!el) return; el.classList.toggle('mob', !b); el.textContent = b ? '💀 보스까지' : '⚔ 몹만 사냥'; }
+function abSet(b){ P.autoBoss = b; abDraw(); if (!b && P.target && P.target.boss && !bossFight(P.target)) P.target = null; toast(b ? '💀 자동 사냥이 보스까지 찾아가 싸워요' : '⚔ 자동 사냥이 몹·정예만 사냥해요 · 보스가 다가와 싸우면 맞서 싸워요'); save(); }
+$('abB').onclick = () => abSet(!(P.autoBoss ?? true));
+function ctrDraw(){ abDraw(); const on = P ? (P.counter ?? true) : true; $('ctrB').classList.toggle('on', on); $('ctrB').textContent = on ? '🛡 반격 켜짐' : '🛡 반격 꺼짐'; const sk = P ? (P.autoSk ?? true) : true; $('skAB').classList.toggle('on', sk); $('skAB').textContent = sk ? '✨ 스킬 자동 켜짐' : '✨ 스킬 자동 꺼짐'; }
 $('skAB').onclick = () => { P.autoSk = !(P.autoSk ?? true); ctrDraw(); toast(P.autoSk ? '✨ 조이스틱으로 움직여도 스킬을 알아서 써요' : '✨ 스킬은 직접 누를 때만 나가요 (자동 사냥 중엔 자동)'); save(); };
 $('ctrB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); toast(P.counter ? '🛡 맞으면 자동으로 반격해요' : '🛡 반격을 껐어요 · 맞아도 가만히 있어요'); save(); };
 $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
@@ -2711,10 +2716,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1212-04', d:'2026-12-12', t:'자동 사냥 보스 대처', list:[
+const PATCH = { v:'1212-05', d:'2026-12-12', t:'자동 사냥 방식 고르기', list:[
+  ['⚔','몹만 사냥 · 보스까지 사냥','자동 사냥 버튼 위 버튼(☰ 메뉴에도 있어요)으로 골라요 · 몹만 사냥은 정예까지 잡고 보스에게는 먼저 가지 않아요 · 어느 쪽이든 보스가 다가와 싸우면 맞서 싸워요 · 처음엔 보스까지 사냥'] ] };
+const PATCH_1212_04 = { v:'1212-04', d:'2026-12-12', t:'자동 사냥 보스 대처', list:[
   ['⭕','빨간 경고 원 피하기','자동 사냥 중 보스의 내려찍기·폭발·서리 같은 빨간 원 안에 서 있으면 원 밖으로 먼저 피했다가 다시 싸워요'],
-  ['💀','이기지 못한 보스는 잠시 피하기','자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스와 그 주변을 피해 다른 몬스터를 사냥해요 · 보스가 쫓아오면 멀리 떨어져요'],
-  ['🏃','보스에게 돌진 안 하기','보스를 피하는 동안에는 돌진 기술이 보스를 향해 날아가지 않아요'] ] };
+  ['💀','이기지 못한 보스는 잠시 기다리기','자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 보스가 다가와 싸우면 맞서 싸워요'],
+  ['🏃','보스에게 돌진 안 하기','보스에게 먼저 가지 않는 동안에는 돌진 기술이 자고 있는 보스를 향해 날아가지 않아요'] ] };
 const PATCH_1212_03 = { v:'1212-03', d:'2026-12-12', t:'보석 박은 장비 보호', list:[
   ['💎', '보석 박은 장비 보호', '보석을 박은 장비는 「나쁜 장비 정리」·등급별 분해·전부 분해·여러 개 고르기에서 잠근 장비처럼 빠져요 · 가방에서 💎 표시로 보여요 · 하나씩 분해하거나 팔면 박혀 있던 보석은 주머니로 돌아와요'] ] };
 const PATCH_1212_02 = { v:'1212-02', d:'2026-12-12', t:'장비 아이콘 모두 새 그림', list:[
@@ -2743,7 +2750,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -2841,6 +2848,7 @@ function openMenu(){
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🐉</div><div class="tx">데리고 다니는 신수<small>' + (petHide() ? '숨김 · 모습만 안 보이고 함께 싸워요' : '보임') + '</small></div><button class="btn" id="petHB">' + (petHide() ? '보이기' : '숨기기') + '</button></div>' +
     '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
     '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
@@ -2857,6 +2865,7 @@ function openMenu(){
   if ($('petHB')) $('petHB').onclick = () => { lsSet('lumi_pethide', petHide() ? '0' : '1'); toast(petHide() ? '🐉 신수 모습을 숨겼어요 · 능력은 그대로예요' : '🐉 신수가 다시 보여요'); openMenu(); };
   $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '1' ? '0' : '1'); tickerDraw(); openMenu(); };
   $('ctrSB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); save(); keepScroll(openMenu); };
+  $('abMB').onclick = () => { abSet(!(P.autoBoss ?? true)); keepScroll(openMenu); };
   $('skSB').onclick = () => { P.autoSk = !(P.autoSk ?? true); ctrDraw(); save(); keepScroll(openMenu); };
   $('cpB').onclick = openCoupon;
   if ($('gLinkB')) $('gLinkB').onclick = () => gLinkNow();
@@ -3366,12 +3375,12 @@ function autoQuest(){
 }
 $('qTrack').onclick = autoQuest;
 function autoTarget(){
-  const shy = bossShyOn(), ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0 && !(shy && shyMob(m));
-  if (shy && !bossLoseMsg && mobs.some(m => m.boss && !m.dead)){ bossLoseMsg = 1; toast('💀 보스가 아직 버거워요 · 10분 동안(또는 레벨이 오를 때까지) 보스를 피해 사냥해요'); }
+  const shy = !bossSeek(), ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0 && !(shy && shyMob(m));
+  if (bossShyOn() && (P.autoBoss ?? true) && !bossLoseMsg && mobs.some(m => m.boss && !m.dead)){ bossLoseMsg = 1; toast('💀 보스가 아직 버거워요 · 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 다가오면 싸워요'); }
   const best = f => { let b = null, bd = 1e9; for (const m of mobs){ if (!ok(m) || (f && !f(m))) continue; const d = walkDist(m.x, m.y); if (d < bd){ bd = d; b = m; } } return b; };
   if (MAP.rift){ const rb = mobs.find(m => m.boss && ok(m)); if (rb) return rb; }   // 균열: 수호자가 나오면 무조건 먼저
   { const near = best(m => m.st === 'chase' && !m.treasure && Math.hypot(m.x - P.x, m.y - P.y) < 260); if (near) return near; }
-  const boss = mobs.find(m => m.boss && ok(m)); if (boss && (MAP.rift || nmOn() || P.lv >= boss.lv - 3)) return boss; if (boss && questBossOn && !P.bossWarn){ P.bossWarn = 1; toast('💀 ' + boss.n + ' Lv.' + boss.lv + ' · Lv.' + (boss.lv - 3) + '부터 자동으로 도전해요. 그 전엔 주변 몬스터를 사냥해요'); }
+  const boss = mobs.find(m => m.boss && ok(m)); if (boss && (MAP.rift || nmOn() || P.lv >= boss.lv - 3)) return boss; if (boss && questBossOn && !P.bossWarn && !shy){ P.bossWarn = 1; toast('💀 ' + boss.n + ' Lv.' + boss.lv + ' · Lv.' + (boss.lv - 3) + '부터 자동으로 도전해요. 그 전엔 주변 몬스터를 사냥해요'); }
   if (questMob){ const t = best(m => m.n.replace('정예 ', '') === questMob); if (t) return t; }
   if (questEliteOn){ const t = best(m => m.elite && walkDist(m.x, m.y) <= 40); if (t) return t; }
   return best(m => walkDist(m.x, m.y) <= 30) || best();
