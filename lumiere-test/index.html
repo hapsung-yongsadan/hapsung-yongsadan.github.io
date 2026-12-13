@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-02 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-03 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2770,7 +2770,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-02', d:'2026-12-13', t:'6구역부터 새 몬스터 · 보스 패턴', list:[
+const PATCH = { v:'1213-03', d:'2026-12-13', t:'희망 상점 💳 프리미엄 탭 (미리 보기)', list:[
+  '💠 희망 상점에 💳 프리미엄 탭이 생겼어요 · 앱 출시 때 열릴 현금 상품 구성을 미리 볼 수 있어요',
+  '💠 희망코인 묶음 5가지 (처음 사면 2배) · 광고 제거 · 희망의 축복 30일 · 시즌 패스 · 성장 응원 패키지 Lv.20/45/75 · 고급 코스튬',
+  '지금은 시험판이라 결제도 지급도 되지 않아요 · 현금 상품에 무작위(확률형) 상품은 없어요',
+]};
+const PATCH_1213_02 = { v:'1213-02', d:'2026-12-13', t:'6구역부터 새 몬스터 · 보스 패턴', list:[
   ['🟢','분열형','역병 덩어리(6) · 공허 분열체(9) · 심연 덩어리(12) · 쓰러지면 작은 몬스터 3마리(정예는 4마리)로 갈라져요'],
   ['⚠','도약형','용암 도약자(8) · 거울 무희(10) · 내 자리에 붉은 원을 띄우고 0.9초 뒤 그 자리로 뛰어내려요'],
   ['⛏','함정형','모래 함정꾼(7) · 서리 함정꾼(11) · 멀리서 내 발밑에 가시를 솟게 해요 · 맞으면 잠시 느려져요'],
@@ -2821,7 +2826,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3888,10 +3893,33 @@ function openClsChg(){ let pick = null; const draw = () => {
 function openPathChg(){ const JB = JOBS[P.cls], other = P.job === 'A' ? 'B' : 'A', J = JB[other];
   modal('🔀 전직 길 변경권', '<div class="note" style="margin-bottom:2cqw">지금 <b style="font-weight:400;color:#ffd060">' + JB[P.job].n1 + '</b> → <b style="font-weight:400;color:#7aff7a">' + J.n1 + (P.job2 ? ' · ' + J.n2 : '') + '</b>(으)로 바꿔요. 이전 길 기술에 쓴 기술 점수는 돌려받아요.</div>' + J.sk.map(id => '<div class="row"><div class="ic">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="note">Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join('') + '<button class="btn gold big" id="pcGo">🔀 바꾸기 · 💠400</button>');
   $('pcGo').onclick = () => { if ((P.coin || 0) < 400) return; P.coin -= 400; for (const id of JB[P.job].sk){ if (P.skl[id]){ P.sp = (P.sp || 0) + P.skl[id] - 1; delete P.skl[id]; } } P.job = other; skSync(false); ST = calc(); save(); closeModal(); banner('🔀 ' + J[P.job2 ? 'n2' : 'n1'], '새 길의 기술을 스킬덱에 장착하세요'); flashScreen('rgba(200,180,255,.5)'); sfx('hatch'); }; }
-let petAsk = null;
+let petAsk = null, premAsk = null;
+// 1213-03 프리미엄(현금) 상품: 화면과 구성만. 실제 결제는 아직 없어요(앱 출시 때 Google Play 결제를 붙여요). 무작위 상품은 없어요.
+const PREM = [
+  { sec:'💠 희망코인 묶음', k:'c100', ic:'💠', n:'희망코인 100개', w:1200, c:100, d:'처음 사면 2배 · 200개' },
+  { k:'c520', ic:'💠', n:'희망코인 520개', w:5900, c:520, d:'처음 사면 2배 · 1,040개' },
+  { k:'c1100', ic:'💠', n:'희망코인 1,100개', w:12000, c:1100, d:'처음 사면 2배 · 2,200개' },
+  { k:'c3200', ic:'💠', n:'희망코인 3,200개', w:33000, c:3200, d:'처음 사면 2배 · 6,400개' },
+  { k:'c6500', ic:'💠', n:'희망코인 6,500개', w:59000, c:6500, d:'처음 사면 2배 · 13,000개 · 가장 이득' },
+  { sec:'🌟 정기·영구 상품', k:'noad', ic:'🚫', n:'광고 제거 (영구)', w:5900, d:'광고 없이 광고 보상을 바로 받아요 · 오프라인 보상 2배·부활·상자 등 모든 광고 버튼 포함' },
+  { k:'bless', ic:'🌅', n:'희망의 축복 30일', w:5900, d:'바로 💠300 + 30일 동안 매일 💠50 · 그동안 희망 패키지 효과 · 오프라인 보상 최대 8시간 → 12시간' },
+  { k:'pass', ic:'🎟', n:'시즌 패스 (8주)', w:9900, d:'일일 퀘스트로 패스 단계를 올려요 · 무료 칸은 누구나, 유료 칸은 💠·한정 코스튬·편의 아이템' },
+  { sec:'🌱 성장 응원 패키지 (각 한 번만)', k:'g20', ic:'🌱', n:'1차 전직 응원 (Lv.20)', w:3300, lv:20, d:'경험치 2배 2시간 · 행운의 주문서 3 · 하락 방지 부적 3 · 가방 +6칸 · 💠150' },
+  { k:'g45', ic:'🌿', n:'2차 전직 응원 (Lv.45)', w:5500, lv:45, d:'경험치 2배 2시간 · 행운의 주문서 5 · 하락 방지 부적 5 · 가방 +6칸 · 💠300' },
+  { k:'g75', ic:'🌳', n:'악몽 도전 응원 (Lv.75)', w:9900, lv:75, d:'경험치 2배 2시간 · 행운의 주문서 10 · 하락 방지 부적 10 · 가방 +6칸 · 💠600' },
+  { sec:'👑 고급 코스튬 (현금 전용, 출시 때 공개)', k:'cosA', ic:'👑', n:'고급 외형 코스튬', w:9900, d:'직업별 특별 외형 · 모습만 바뀌고 능력치는 그대로예요' },
+  { k:'cosB', ic:'✨', n:'고급 오라·날개', w:4900, d:'움직일 때 빛 꼬리가 남는 오라·날개 · 능력치는 그대로예요' },
+];
+function premShop(){ let h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">💳 현금 상품은 앱 정식 출시 때 Google Play 결제로 열려요. 지금은 구성만 보여 드려요 · 결제되지 않아요</div>';
+  for (const q of PREM){ if (q.sec) h += '<div class="sec">' + q.sec + '</div>';
+    const lock = q.lv && P.lv < q.lv, done = (P.premBuy || []).includes(q.k);
+    h += '<div class="row"' + (premAsk === q.k ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + q.ic + '</div><div class="tx">' + q.n + '<small>' + q.d + '</small></div><button class="btn gold" data-pm="' + q.k + '"' + (lock || done ? ' disabled' : '') + '>' + (done ? '구매함' : lock ? 'Lv.' + q.lv + '부터' : q.w.toLocaleString() + '원') + '</button></div>';
+    if (premAsk === q.k) h += '<div class="row" style="display:block;border:2px solid #c8963a;background:rgba(40,28,8,.7);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.3cqw;color:#ffd060">' + q.n + ' · ' + q.w.toLocaleString() + '원<small style="color:#e8d8b8">' + (isApp() ? '출시 업데이트에서 이 버튼으로 바로 결제할 수 있어요.' : '웹에서는 결제가 열리지 않아요. 출시 뒤 앱에서 구매할 수 있어요.') + '<br>지금은 시험판이라 결제도, 지급도 되지 않아요.</small></div></div>'; }
+  h += '<div class="note" style="margin-top:2cqw;line-height:1.5">· 현금 상품에는 무작위(확률형) 상품이 없어요. 받는 것은 모두 표시된 그대로예요.<br>· 사지 않은 상품과 쓰지 않은 💠는 구매 후 7일 안에 청약 철회(환불)할 수 있어요. 이미 쓴 💠·시작된 기간 상품은 제외돼요.<br>· 미성년자가 법정대리인 동의 없이 결제하면 취소될 수 있어요.<br>· 현금 상품도 장비·강화 재료·골드는 팔지 않아요.</div>';
+  return h; }
 function openCoinShop(){
   if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰으로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
-  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button></div>';
+  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button><button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button></div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
@@ -3902,12 +3930,14 @@ function openCoinShop(){
         h += '<div class="row" style="display:block;border:2px solid #ff3a3a;background:rgba(60,0,0,.55);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.5cqw;color:#ff5a5a">' + (petAsk.two ? '🔥 ' + SPECIES[sp].n + ' 돌파 재료를' : '🐉 ' + SPECIES[sp].n + (((SPECIES[sp].n.charCodeAt(SPECIES[sp].n.length - 1) - 0xAC00) % 28) ? '을' : '를')) + ' 살까요?<small style="color:#e8c8b8">💠' + fmt(pr) + ' 사용 · 지금 💠' + fmt(P.coin || 0) + ' → 남는 코인 <b style="font-weight:400;color:#ffd060">💠' + fmt((P.coin || 0) - pr) + '</b></small></div>' +
           '<div class="acts2" style="margin-top:1.2cqw"><button class="btn" data-pa="no">취소</button><button class="btn gold" data-pa="yes" style="background:linear-gradient(#c8323a,#7a1018);border-color:#ff6a6a;color:#fff">💠' + fmt(pr) + ' 구매</button></div></div>'; } }
       h += '<div class="note" style="margin-top:1.4cqw">이미 가진 신수는 <b style="font-weight:400;color:#ffd060">돌파 재료</b>로 60% 가격에 하나 더 살 수 있어요 (신수 창 → 🔥 신수 돌파에서 흡수)</div>'; }
+  else if (coinTab === 'prem') h += premShop();
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
   if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">무작위 뽑기 상품은 팔지 않아요 · 모든 상품은 표시된 그대로 받아요</div>';
   modal('💠 희망 상점', h); drawNpcs();
   const B = $('modB'), pay = (p, nm) => { if ((P.coin || 0) < p) return false; P.coin -= p; sfx('coin'); if (nm) buyMark(nm, p, '💠'); return true; }, re = () => { save(); keepScroll(openCoinShop); };
   B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { coinTab = b.dataset.t; openCoinShop(); });
+  B.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { premAsk = premAsk === b.dataset.pm ? null : b.dataset.pm; sfx('pick'); keepScroll(openCoinShop); });
   B.querySelectorAll('[data-mgb]').forEach(b => b.onclick = () => { if (!pay(1200, '자석 신수')) return; P.magnet = true; P.magOn = true; banner('🧲 자석 신수', '신수가 주변 전리품을 끌어와요'); re(); });
   B.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { P.magOn = P.magOn === false; toast('🧲 자석 ' + (P.magOn ? '켜짐' : '꺼짐')); re(); });
   B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!pay(1500, '희망 패키지 30일')) return; P.pack = Math.max(Date.now(), P.pack || 0) + 30 * 86400000; banner('🧳 희망 패키지', '오른쪽 🧳 원격 버튼으로 어디서나 이용하세요 · ' + packLeft()); re(); });
