@@ -34,6 +34,12 @@ header h1{font-size:21px;line-height:1.1;letter-spacing:.5px;text-shadow:0 2px 0
 .pill svg{width:24px;height:24px}
 #money{font-family:Jua,sans-serif;font-size:24px;line-height:1.15;color:#ffe27a;min-width:3ch;text-align:right}
 #rate{font-size:12px;opacity:.8;margin-top:2px}
+.mrow{display:flex;align-items:center;gap:6px}
+.pearlPill{padding:3px 10px 3px 3px;color:#fff;font-family:Jua,sans-serif;font-size:17px;cursor:pointer}
+.pearlPill svg{width:20px;height:20px}
+.buy small svg[viewBox],.seaBtn small svg{width:13px;height:13px}
+.bobPv{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:light-dark(#e4f3fa,#14303d)}
+.buy.soon{background:var(--line);color:var(--sub);box-shadow:none}
 /* 장면 */
 #scene{position:relative;height:min(46vh,380px);min-height:260px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;background:#0d5c7a}
 #cv{position:absolute;inset:0;width:100%;height:100%}
@@ -69,7 +75,7 @@ header h1{font-size:21px;line-height:1.1;letter-spacing:.5px;text-shadow:0 2px 0
 #log:empty::before{content:"낚은 물고기가 여기에 적혀요";color:var(--sub);display:block;padding:30px 0;text-align:center}
 .rr0{color:var(--r0)}.rr1{color:var(--r1)}.rr2{color:var(--r2)}.rr3{color:var(--r3)}.gg{color:var(--gold)}
 /* 탭 */
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:sticky;top:0;z-index:6;margin:10px 0 0;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:sticky;top:0;z-index:6;margin:10px 0 0;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-family:Jua,sans-serif;font-size:14px;color:var(--sub)}
 nav button svg{width:24px;height:24px}
 nav button[aria-selected=true]{color:var(--acc);background:light-dark(#fff0e9,#2a1c17)}
@@ -85,7 +91,9 @@ nav .dot{position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;b
 .ic{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,light-dark(#e8f5fb,#18384d),light-dark(#cfe7f2,#10293a));box-shadow:inset 0 -3px 0 #0b335014}
 .ic svg{width:34px;height:34px}
 .buy{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;min-height:50px;padding:5px 10px;border-radius:14px;background:linear-gradient(180deg,var(--acc2),var(--acc));color:#fff;font-family:Jua,sans-serif;font-size:16px;line-height:1.15;box-shadow:0 3px 0 #c2461d;transition:transform .08s}
-.buy:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c2461d}
+.buy:active:not(:disabled),.buy.hold:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c2461d}
+.buy{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.buy *{pointer-events:none}
 .buy small{display:flex;align-items:center;gap:3px;font-family:"Gowun Dodum",sans-serif;font-size:12px;opacity:.95}
 .buy small svg{width:13px;height:13px}
 .buy:disabled{background:var(--line);color:var(--sub);box-shadow:none;cursor:default}
@@ -160,7 +168,7 @@ nav .dot{position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;b
 <div id="app">
 <header>
   <div class="logo"><div class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 Q8 4.5 15 7.5 Q18.5 9.5 18.5 12 Q18.5 14.5 15 16.5 Q8 19.5 2.5 12Z M17.5 12 L22.5 7.5 V16.5Z" fill="#fff"/><circle cx="7" cy="11" r="1.4" fill="#ff6b3d"/></svg></div><div><h1>오늘도 출조</h1><div id="shipName">할아버지의 돛단배</div></div></div>
-  <div class="moneyBox"><div class="pill"><span id="coinIc"></span><span id="money">0</span></div><div id="rate">초당 0</div></div>
+  <div class="moneyBox"><div class="mrow"><button class="pill pearlPill" id="pearlBtn" aria-label="진주 상점 열기"><span id="pearlIc"></span><span id="pearl">0</span></button><div class="pill"><span id="coinIc"></span><span id="money">0</span></div></div><div id="rate">초당 0</div></div>
 </header>
 <div id="scene" aria-label="바다. 입질이 뜨면 탭하세요">
   <canvas id="cv" aria-hidden="true"></canvas>
@@ -176,6 +184,7 @@ nav .dot{position:absolute;top:4px;right:calc(50% - 20px);width:9px;height:9px;b
   <button role="tab" data-t="ship" aria-selected="false">배·바다</button>
   <button role="tab" data-t="dex" aria-selected="false">도감</button>
   <button role="tab" data-t="wx" aria-selected="false">날씨</button>
+  <button role="tab" data-t="shop" aria-selected="false">진주</button>
 </nav>
 <div id="panel"></div>
 </div>
@@ -484,6 +493,8 @@ const ICON={
  gear:I('<path d="M4 21 L19 3" stroke="#8a5a33" stroke-width="2.4" stroke-linecap="round"/><path d="M19 3 Q22 10 20 17" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="7" cy="17" r="2.6" fill="currentColor"/>'),
  ship:I('<path d="M3 15 H21 L18 20 H6Z" fill="currentColor"/><path d="M12 4 V14 M12 5 L18 13 H12" stroke="currentColor" stroke-width="1.8" fill="none"/>'),
  dex:I('<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12 Q10 8 15 10 Q17 12 15 14 Q10 16 7 12Z M15 12 L18 10 V14Z" fill="currentColor"/>'),
+ pearl:I('<defs><radialGradient id="prl" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3e6f2"/><stop offset="1" stop-color="#c7b2cf"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#prl)"/><circle cx="12" cy="12" r="9" fill="none" stroke="#a88fb3" stroke-width="1"/><ellipse cx="9" cy="8.6" rx="2.6" ry="1.7" fill="#fff" opacity=".9"/>'),
+ shop:I('<path d="M3 13 Q3 6 12 6 Q21 6 21 13Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 13 Q8 9 12 8.5 M17 13 Q16 9 12 8.5 M12 8.5 V13" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="12" cy="16.5" r="3.3" fill="currentColor"/><path d="M4 13 H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
  wx:I('<circle cx="9" cy="9" r="4" fill="currentColor"/><path d="M8 18 Q5 18 5 15.5 Q5 13 8 13 Q9 10 13 10 Q17 10 17.5 13.5 Q20 13.5 20 16 Q20 18 17.5 18Z" fill="none" stroke="currentColor" stroke-width="1.8"/>')
 };
 // 날씨 아이콘
@@ -513,7 +524,7 @@ function R(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return 
 function create(opts){
   const art=opts.art,getImg=opts.getImg;
   let W=360,H=300,ctx=null;
-  const st={sea:0,wx:'sun',lamp:0,ids:[0,1,2,3],bite:false,tug:null};
+  const st={sea:0,wx:'sun',lamp:0,ids:[0,1,2,3],bite:false,tug:null,bobC:['#ff4a3a','#fff',0]};
   let swimmers=[],fx=[],arcs=[],rings=[],bolt=null,nextBolt=0,spout=null,lastT=0,biteT=0,deep=false;
   const rnd=Math.random;
   function setSize(w,h,c){W=w;H=h;ctx=c;}
@@ -635,7 +646,7 @@ function create(opts){
   function float(c,b,t){if(deep){return;}
     c.save();c.translate(b.x,b.y);if(st.bite)c.rotate(Math.sin((t-biteT)*16)*.25);
     c.strokeStyle='#333';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-6);c.lineTo(0,-14);c.stroke();
-    c.fillStyle='#ff4a3a';c.beginPath();c.arc(0,-1,5.5,Math.PI,0);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,-1,5.5,0,Math.PI);c.fill();
+    const bc=st.bobC||['#ff4a3a','#fff',0];if(bc[2]){c.fillStyle='rgba(255,226,122,'+(.25+.15*Math.sin(t*3))+')';c.beginPath();c.arc(0,-1,10,0,7);c.fill();}c.fillStyle=bc[0];c.beginPath();c.arc(0,-1,5.5,Math.PI,0);c.fill();c.fillStyle=bc[1];c.beginPath();c.arc(0,-1,5.5,0,Math.PI);c.fill();
     c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(-2,-3,1.5,0,7);c.fill();c.restore();
     if(st.bite&&Math.random()<.12)rings.push({x:b.x,y:b.y+2,r:4,a:.8});}
   function hook(c,x,y,t){if(deep){// 빛나는 미끼
@@ -875,7 +886,7 @@ const UP=[
  {id:'reel',n:'릴',d:'자동 낚시가 빨라져요',st:0,b:20,g:1.22,max:30,f:l=>interval(l).toFixed(2)+'초마다'},
  {id:'bait',n:'미끼',d:'귀한 물고기가 더 잘 물어요',st:0,b:40,g:1.3,max:25,f:l=>'귀한 고기 ×'+(1+.12*l).toFixed(2)},
  {id:'crew',n:'선원',d:'자동 낚싯대가 하나씩 늘어요',st:0,b:300,g:8,max:4,f:l=>'낚싯대 '+(1+l)+'개'},
- {id:'hold',n:'어창',d:'자리를 비워도 쌓이는 시간',st:0,b:150,g:3.2,max:10,f:l=>'최대 '+(2+l)+'시간'},
+ {id:'hold',n:'어창',d:'자리를 비워도 쌓이는 시간',st:0,b:150,g:3.2,max:10,f:l=>'최대 '+(2+l+(S.holdX||0))+'시간'},
  {id:'net',n:'그물',d:'자잘한 일반 물고기를 함께 건져요',st:1,b:2500,g:1.35,max:30,f:l=>'한 번에 +'+(l*.25).toFixed(2)+'마리'},
  {id:'crane',n:'크레인',d:'대형 어류를 끌어올려요 (없으면 놓쳐요)',st:2,b:2e5,g:1.4,max:20,f:l=>l?'성공 '+Math.round(craneOk(l)*100)+'%, 대형 값 ×'+(1+.1*l).toFixed(1):'없음'},
  {id:'lamp',n:'탐조등',d:'심해에서 귀한 고기를 비춰요',st:4,b:2e11,g:1.4,max:15,f:l=>l?'심해 귀한 고기 ×'+(1+.15*l).toFixed(2):'꺼짐 (전설 못 만남)'}
@@ -894,12 +905,12 @@ const KEY='nakshigwang_v1',SAVE_VER=1;
 const CAP=(window.Capacitor&&window.Capacitor.Plugins)||null,PREF=CAP&&CAP.Preferences;
 const OPT0=()=>({mute:false,sfx:true,mus:true,vib:true});
 const migrate=o=>{if(!o||typeof o!=='object')return null;if(!o.v)o.v=1;
-  if(o.tut===undefined)o.tut=(o.catches>0?99:0);if(o.life===undefined)o.life=o.total||0;o.opt=Object.assign(OPT0(),o.opt||{});return o;};
-const fresh=()=>({v:SAVE_VER,money:0,total:0,ship:0,sea:0,lv:{},dex:{},story:{},wx:'sun',wxEnd:Date.now()+WX_MS,wxNext:'cloud',last:Date.now(),ended:false,catches:0,tut:0,badges:0,promo:0,life:0,opt:OPT0()});
+  if(o.tut===undefined)o.tut=(o.catches>0?99:0);if(o.life===undefined)o.life=o.total||0;o.opt=Object.assign(OPT0(),o.opt||{});if(!o.bobs||typeof o.bobs!=='object')o.bobs={red:1};if(!o.att||typeof o.att!=='object')o.att={d:'',n:0};return o;};
+const fresh=()=>({v:SAVE_VER,money:0,total:0,ship:0,sea:0,lv:{},dex:{},story:{},wx:'sun',wxEnd:Date.now()+WX_MS,wxNext:'cloud',last:Date.now(),ended:false,catches:0,tut:0,badges:0,promo:0,life:0,opt:OPT0(),pearl:0,boostEnd:0,holdX:0,bob:'red',bobs:{red:1},att:{d:'',n:0}});
 let S=fresh();
 try{const t=localStorage.getItem(KEY);const o=t&&migrate(JSON.parse(t));if(o)S=Object.assign(fresh(),o);}catch(e){}
 const save=()=>{S.last=Date.now();S.v=SAVE_VER;const j=JSON.stringify(S);try{localStorage.setItem(KEY,j);}catch(e){}if(PREF)PREF.set({key:KEY,value:j}).catch(()=>{});};
-if(PREF)PREF.get({key:KEY}).then(r=>{const o=r&&r.value&&migrate(JSON.parse(r.value));if(o&&(o.last||0)>(S.last||0)){S=Object.assign(fresh(),o);drawnSea=-1;SOUND.setOpt(S.opt);updSnd();drawScene();render();}}).catch(()=>{});
+if(PREF)PREF.get({key:KEY}).then(r=>{const o=r&&r.value&&migrate(JSON.parse(r.value));if(o&&(o.last||0)>(S.last||0)){S=Object.assign(fresh(),o);drawnSea=-1;SOUND.setOpt(S.opt);updSnd();bobApply();drawScene();render();}}).catch(()=>{});
 const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function fromCode(c){try{const o=migrate(JSON.parse(decodeURIComponent(escape(atob(String(c).trim())))));return o&&typeof o.money==='number'&&o.lv&&o.dex?o:null;}catch(e){return null;}}
 const lv=id=>S.lv[id]||0;
@@ -913,6 +924,28 @@ const BADGE_UNIT=1e9;
 function badgesFor(life){return Math.floor(Math.sqrt(Math.max(0,life)/BADGE_UNIT));}
 function promoGain(){return Math.max(0,badgesFor(S.life)-(S.badges||0));}
 function canPromote(){return S.ship>=4&&promoGain()>=1;}
+// ---------- 진주 ----------
+// 특별 화폐. 드물게 모이고(손맛으로 낚은 영웅·전설·대물, 출석, 승급) 편의·꾸미기에 써요. 무작위 뽑기 상품은 없어요.
+const BOOST_MS=2*3600*1000,BOOST_MAX=8*3600*1000,BOOST_COST=10,WXSET_COST=3,HOLDX_MAX=6;
+const holdXCost=()=>15+5*(S.holdX||0);
+const capHours=()=>2+lv('hold')+(S.holdX||0);
+const BOBS=[{id:'red',n:'빨간 찌',c:['#ff4a3a','#ffffff',0],p:0,d:'처음부터 쓰던 찌'},{id:'yellow',n:'노란 찌',c:['#ffd23f','#ffffff',0],p:6,d:'흐린 날에도 잘 보여요'},{id:'mint',n:'민트 찌',c:['#3fd6b0','#ffffff',0],p:6,d:'바다색에 어울리는 산뜻한 찌'},{id:'navy',n:'밤바다 찌',c:['#2f4f9e','#ffe680',0],p:8,d:'노란 아랫부분이 반짝여요'},{id:'gold',n:'황금 찌',c:['#f2b705','#fff3c4',1],p:20,d:'은은하게 빛나는 자랑용 찌'}];
+const bobOf=id=>BOBS.find(b=>b.id===id)||BOBS[0];
+let offCalc=false;
+function boostLeft(){return Math.max(0,(S.boostEnd||0)-Date.now());}
+function boostMul(){return !offCalc&&boostLeft()>0?2:1;}
+function addPearl(n,why){if(n<=0)return;S.pearl=(S.pearl||0)+n;toast((why||'진주를 찾았어요!')+' 진주 +'+n,null,null,'pearl');}
+// 낚을 때 진주가 나올 확률: 손맛(직접 탭)으로 낚은 귀한 고기만, 켜 두기만 할 땐 전설만 아주 가끔
+function pearlChance(c,active){let p=0;
+  if(active){if(c.f.r===3)p=.5;else if(c.f.big)p=.25;else if(c.f.r===2)p=.08;}
+  else if(c.f.r===3)p=.05;
+  if(c.gold)p+=.05;return p;}
+function pearlDrop(c,active){if(Math.random()<pearlChance(c,active)){addPearl(1,(c.gold?'황금 ':'')+c.f.n+' 입속에서 진주가 나왔어요!');SOUND.play('rare');}}
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+// 출석: 하루 한 번 진주 1개, 7일 연속마다 3개
+function attend(){const now=Date.now(),today=dayKey(now);if(S.att.d===today)return;
+  const n=S.att.d===dayKey(now-864e5)?S.att.n+1:1,g=n%7===0?3:1;S.att={d:today,n};addPearl(g,'출석 '+n+'일째!');save();}
+const promoPearls=g=>3+Math.min(12,Math.floor(g/3));
 function earn(v){S.money+=v;S.total+=v;S.life=(S.life||0)+v;}
 function upCost(u){return Math.ceil(u.b*Math.pow(u.g,lv(u.id)));}
 function dexBonus(s){return F.filter(f=>f.s===s).every(f=>S.dex[f.id])?1.2:1;}
@@ -943,6 +976,7 @@ function roll(sea,wx,active,commonOnly){
   let v=f.v*rodMul(lv('rod'))*(.8+.5*k)*(gold?10:1)*(active?2:1)*dexBonus(sea)*badgeMul();
   if(commonOnly)v*=.5;
   if(f.big)v*=1+.1*lv('crane');
+  v*=boostMul();
   return {f,cm,gold,v:Math.round(v)};
 }
 function apply(c,quiet){
@@ -961,7 +995,7 @@ const $=id=>document.getElementById(id);
 function fmt(n){n=Math.floor(n);const u=[[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];
   for(const [d,s] of u)if(n>=d){const x=n/d;return (x>=100?String(Math.floor(x)):x>=10?x.toFixed(1):x.toFixed(2)).replace(/\.0+$/,'')+s;}
   return n.toLocaleString('ko-KR');}
-let toastT;function toast(t,fid,wx){const e=$('toast');e.innerHTML=(fid!=null?ART.fish(fid,true):wx?ART.WXI[wx]:'')+'<span>'+esc(t)+'</span>';e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
+let toastT;function toast(t,fid,wx,ic){const e=$('toast');e.innerHTML=(ic==='pearl'?PRL():fid!=null?ART.fish(fid,true):wx?ART.WXI[wx]:'')+'<span>'+esc(t)+'</span>';e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- 그림 ----------
 const fishSvg=(f,known)=>ART.fish(f.id,known);
@@ -1001,7 +1035,7 @@ function cycle(){
   for(let i=0;i<lines;i++){
     const c=roll(S.sea,S.wx,false);
     if(c.f.big&&Math.random()>craneOk(lv('crane'))){esc_=c.f;continue;}
-    const r=apply(c);got+=c.v;last=c;
+    const r=apply(c);got+=c.v;last=c;pearlDrop(c,false);
     if(r.isNew||r.rec||c.f.r>=2||c.gold)addLog(catchLine(c,false,r.rec&&!r.isNew?' <b>최고 기록!</b>':''),c.f.id);
   }
   if(lv('net')){let n=Math.floor(lv('net')*.25);if(Math.random()<(lv('net')*.25)%1)n++;
@@ -1022,7 +1056,7 @@ function hitBite(){
   if(S.tut===1)setTimeout(()=>tutGo(2),900);
   if(c.f.big||c.f.r===3){startTug(c);return;}
   SOUND.play(c.gold||c.f.r>=2?'rare':'splash');
-  const r=apply(c);addLog(catchLine(c,true,r.rec&&!r.isNew?' <b>최고 기록!</b>':''),c.f.id);floatText('손맛! +'+fmt(c.v),c.gold?'g':'r'+c.f.r);scn.catchFish(Object.assign({gold:c.gold},c.f),performance.now());
+  const r=apply(c);pearlDrop(c,true);addLog(catchLine(c,true,r.rec&&!r.isNew?' <b>최고 기록!</b>':''),c.f.id);floatText('손맛! +'+fmt(c.v),c.gold?'g':'r'+c.f.r);scn.catchFish(Object.assign({gold:c.gold},c.f),performance.now());
 }
 function startTug(c){
   if(c.f.big&&!lv('crane')){addLog(`<span class="rr${c.f.r}">${esc(c.f.n)}</span>가 물었지만 크레인이 없어 끌어올리지 못했어요`,c.f.id);return;}
@@ -1033,7 +1067,7 @@ function startTug(c){
 function updTug(){const p=Math.min(1,tug.n/tug.need);$('tugBar').firstElementChild.style.width=p*100+'%';scn.setTug({id:tug.c.f.id,big:tug.c.f.big,p});
   $('tugT').textContent='빠르게 연타! '+Math.max(0,(tug.end-Date.now())/1000).toFixed(1)+'초';}
 function endTug(ok){const c=tug.c;tug=null;$('tug').classList.remove('on');scn.setTug(null);
-  if(ok){SOUND.play('big');SOUND.play('win');SOUND.vib(120);const r=apply(c);addLog(catchLine(c,true,r.rec&&!r.isNew?' <b>최고 기록!</b>':''),c.f.id);floatText('대물! +'+fmt(c.v),c.gold?'g':'r'+c.f.r);scn.catchFish(Object.assign({gold:c.gold},c.f),performance.now());}
+  if(ok){SOUND.play('big');SOUND.play('win');SOUND.vib(120);const r=apply(c);pearlDrop(c,true);addLog(catchLine(c,true,r.rec&&!r.isNew?' <b>최고 기록!</b>':''),c.f.id);floatText('대물! +'+fmt(c.v),c.gold?'g':'r'+c.f.r);scn.catchFish(Object.assign({gold:c.gold},c.f),performance.now());}
   else{SOUND.play('lose');addLog(`<span class="rr${c.f.r}">${esc(c.f.n)}</span>와의 줄다리기에서 졌어요`,c.f.id);}}
 $('bite').addEventListener('click',()=>{if(biteOn)hitBite();});
 $('scene').addEventListener('pointerdown',e=>{
@@ -1056,7 +1090,7 @@ function drawWx(){const deep=SEAS[S.sea].deep,k=deep?'deep':S.wx,key=k+'|'+S.wxN
 // ---------- 오프라인 ----------
 function offline(){
   const now=Date.now(),gone=(now-S.last)/1000;if(gone<60)return;
-  const cap=(2+lv('hold'))*3600,t=Math.min(gone,cap);
+  const cap=capHours()*3600,t=Math.min(gone,cap);offCalc=true;
   // 날씨는 자리 비운 동안에도 흘러감
   let wx=S.wx,end=S.wxEnd,nx=S.wxNext;while(end<now){wx=nx;nx=pickWx(wx);end+=WX_MS;}
   const cycles=t/interval(lv('reel')),sim=Math.min(cycles,3000),scale=cycles/sim;
@@ -1069,18 +1103,22 @@ function offline(){
     if(netE){const n=Math.floor(netE)+(Math.random()<netE%1?1:0);for(let k=0;k<n;k++){const c=roll(S.sea,w,false,true);money+=c.v;}}
   }
   // 자리 비운 보상은 켜 둔 것의 절반, 광고를 보면 켜 둔 만큼(2배)
-  money=Math.round(money*scale*.5);earn(money);adBonus=money;
+  offCalc=false;
+  // 수익 2배가 켜져 있던 동안만큼 더해 줌
+  const bOver=Math.max(0,Math.min(now,S.boostEnd||0)-S.last)/1000,bFrac=Math.min(1,bOver/Math.max(1,t));
+  money=Math.round(money*scale*.5*(1+bFrac));earn(money);adBonus=money;
   S.wx=wx;S.wxEnd=end;S.wxNext=nx;
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,k])=>esc(n)+' '+fmt(Math.round(k*scale))+'마리').join(', ');
   const h=Math.floor(t/3600),m=Math.floor(t%3600/60);
-  modal(`<div class="mart${SEAS[S.sea].deep?' deep':''}">${boatArt(S.sea)}</div><h2>다녀오셨어요!</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안 끼룩이가 지켰어요.</p><p class="big" style="font-size:28px;color:var(--acc)">+${fmt(money)}</p><p style="font-size:14px;color:var(--sub)">자리를 비운 동안은 켜 둔 것의 절반만 쌓여요.</p><p>${top}</p>${news.length?'<p>새로 만난 물고기: <b>'+news.map(f=>esc(f.n)).join(', ')+'</b></p>':''}${gone>cap?'<p style="color:var(--sub);font-size:14px">어창이 '+(2+lv('hold'))+'시간치로 가득 차서 그 뒤로는 쉬었어요. 어창을 키우면 더 오래 쌓여요.</p>':''}`,money>0?'<button class="no" id="adDouble" style="background:var(--gold);color:#3a2a00;font-family:Jua,sans-serif;font-size:17px">광고 보고 2배 받기 (+'+fmt(money)+')</button><p class="foot" style="margin-top:6px">시제품에서는 광고 없이 바로 받아요.</p>':'');
+  modal(`<div class="mart${SEAS[S.sea].deep?' deep':''}">${boatArt(S.sea)}</div><h2>다녀오셨어요!</h2><p>자리를 비운 ${h?h+'시간 ':''}${m}분 동안 끼룩이가 지켰어요.</p><p class="big" style="font-size:28px;color:var(--acc)">+${fmt(money)}</p><p style="font-size:14px;color:var(--sub)">자리를 비운 동안은 켜 둔 것의 절반만 쌓여요.</p><p>${top}</p>${news.length?'<p>새로 만난 물고기: <b>'+news.map(f=>esc(f.n)).join(', ')+'</b></p>':''}${gone>cap?'<p style="color:var(--sub);font-size:14px">어창이 '+capHours()+'시간치로 가득 차서 그 뒤로는 쉬었어요. 장비의 어창이나 진주로 어창을 늘리면 더 오래 쌓여요.</p>':''}`,money>0?'<button class="no" id="adDouble" style="background:var(--gold);color:#3a2a00;font-family:Jua,sans-serif;font-size:17px">광고 보고 2배 받기 (+'+fmt(money)+')</button><p class="foot" style="margin-top:6px">시제품에서는 광고 없이 바로 받아요.</p>':'');
   save();
 }
 
 // ---------- 패널 ----------
 let tab='gear';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{SOUND.play('click');tab=b.dataset.t;if(tab==='dex')dexDot=false;render();});
-const TABN={gear:'장비',ship:'배·바다',dex:'도감',wx:'날씨·설정'};
+const TABN={gear:'장비',ship:'배·바다',dex:'도감',wx:'날씨·설정',shop:'진주'};
+const PRL=()=>ART.ICON.pearl.replace(/id="prl"/,'id="prl'+(++prlN)+'"').replace('url(#prl)','url(#prl'+prlN+')');let prlN=0;
 const COIN=()=>ART.ICON.coin;
 const boatArt=i=>ART.BOATS[i].replace(/id="(\w+)"/g,'id="$1m"').replace(/url\(#(\w+)\)/g,'url(#$1m)');
 const BADGE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 1.5h4.2l2.3 6.5H8.8z" fill="#2f8fd8"/><path d="M17.5 1.5h-4.2L11 8h4.2z" fill="#e8590c"/><circle cx="12" cy="14.6" r="7.2" fill="#f2b705" stroke="#b88400" stroke-width="1.3"/><circle cx="12" cy="14.6" r="5.2" fill="none" stroke="#fff3b0" stroke-width=".8" opacity=".8"/><path d="M12 10.4l1.3 2.7 3 .4-2.2 2.1.5 3L12 17.2l-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff6c8"/></svg>';
@@ -1095,10 +1133,10 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>{const t=b.dataset.t;b.setAttribute('aria-selected',t===tab);b.innerHTML=ART.ICON[t]+'<span>'+TABN[t]+'</span>'+(t==='dex'&&dexDot?'<span class="dot"></span>':'')+(t==='ship'&&canShip()?'<span class="dot"></span>':'');});
   const p=$('panel');
   if(tab==='gear'){
-    p.innerHTML=UP.map(u=>{const l=lv(u.id),locked=S.ship<u.st,maxed=l>=u.max,c=upCost(u);
-      if(locked)return `<div class="card lock"><div class="ic">${ART.ICON[u.id]}</div><div class="t"><h3>${u.n}</h3><p>${SEAS[u.st].ship}를 타면 열려요</p></div></div>`;
-      return `<div class="card"><div class="ic">${ART.ICON[u.id]}</div><div class="t"><h3>${u.n}<span class="lv">Lv ${l}</span></h3><p>${u.d}</p><p class="stat">${u.f(l)}${maxed?'':' → <b>'+u.f(l+1)+'</b>'}</p></div><button class="buy" data-u="${u.id}" ${maxed||S.money<c?'disabled':''}>${maxed?'최대':'강화<small>'+COIN()+fmt(c)+'</small>'}</button></div>`;}).join('')+
-      `<p class="foot">손맛 탭은 값 2배, 귀한 고기 확률 3배, 황금 확률 3배예요.</p>`;
+    p.innerHTML=UP.map(u=>{
+      if(S.ship<u.st)return `<div class="card lock"><div class="ic">${ART.ICON[u.id]}</div><div class="t"><h3>${u.n}</h3><p>${SEAS[u.st].ship}를 타면 열려요</p></div></div>`;
+      return `<div class="card"><div class="ic">${ART.ICON[u.id]}</div><div class="t">${upTxt(u)}</div><button class="buy" data-u="${u.id}" ${upOff(u)?'disabled':''}>${upBtn(u)}</button></div>`;}).join('')+
+      `<p class="foot">강화 버튼을 꾹 누르고 있으면 돈이 되는 동안 계속 강화돼요.<br>손맛 탭은 값 2배, 귀한 고기 확률 3배, 황금 확률 3배예요.</p>`;
   }else if(tab==='ship'){
     const nx=S.ship+1<SEAS.length?SEAS[S.ship+1]:null;
     p.innerHTML=(nx?`<div class="card boatCard"><div class="art${nx.deep?' deep':''}">${boatArt(S.ship+1)}</div><div class="row"><div class="t"><h3>다음 배: ${nx.ship}</h3><p>${nx.sea}로 나갈 수 있어요</p><div class="bar"><i style="width:${Math.min(100,S.money/nx.cost*100)}%"></i></div><p>${fmt(S.money)} / ${fmt(nx.cost)}</p></div><button class="buy" id="buyShip" ${S.money<nx.cost?'disabled':''}>구입<small>${COIN()}${fmt(nx.cost)}</small></button></div></div>`:`<div class="card"><div class="t"><h3>모든 배를 모았어요</h3><p>${S.ended?'심연의 등불고기를 만났어요. 아래에서 명예 어부로 승급할 수 있어요.':'이제 심연의 등불고기를 찾아보세요. 아래에서 명예 어부로 승급할 수도 있어요.'}</p></div></div>`)+promoCard()+
@@ -1112,42 +1150,95 @@ function render(){
       return `<div class="sec">${s.sea}<small>${fs.filter(f=>S.dex[f.id]).length} / ${fs.length}</small></div><div class="dex">`+fs.map(f=>{const d=S.dex[f.id],dp=s.deep?' dp':'';
         if(!d)return `<div class="fc unk${dp}"><div class="fa">${open?fishSvg(f,false):''}</div><b>${open?'???':'잠김'}</b>${RN[f.r]}</div>`;
         return `<div class="fc f${f.r}${dp}"><span class="rk">${RN[f.r]}</span><div class="fa">${fishSvg(f,true)}</div><b>${esc(f.n)}</b>${f.big?'대형 · ':''}최고 ${d.best}cm<br>${fmt(d.n)}마리${d.gold?' · <span class="gd">황금</span>':''}</div>`;}).join('')+'</div>';}).join('');
+  }else if(tab==='shop'){p.innerHTML=shopHtml();
   }else{
     const sea=S.sea;
     p.innerHTML=(SEAS[sea].deep?'<p>심해는 날씨와 상관없이 항상 같아요. 위 바다로 이동하면 날씨 효과를 볼 수 있어요.</p>':'')+
-      `<p style="margin:2px 2px 10px;font-size:14px;color:var(--sub)">날씨는 4분마다 바뀌어요. 지금 바다(<b>${SEAS[sea].sea}</b>) 기준으로 잘 잡히는 물고기예요.</p>`+
+      `<p style="margin:2px 2px 10px;font-size:14px;color:var(--sub)">날씨는 4분마다 바뀌어요. 지금 바다(<b>${SEAS[sea].sea}</b>) 기준으로 잘 잡히는 물고기예요. 진주 ${WXSET_COST}개로 원하는 날씨로 바로 바꿀 수 있어요.</p>`+
       WX_KEYS.map(k=>{const fs=F.filter(f=>f.s===sea),good=fs.filter(f=>f.good.includes(k)),bad=fs.filter(f=>f.bad.includes(k));
-        return `<div class="card wxc${S.wx===k?' now':''}"><div class="ic">${ART.WXI[k]}</div><div class="t"><h3>${WX[k].n}${S.wx===k?'<span class="lv">지금</span>':''}</h3><p>잘 잡힘: ${good.map(f=>S.dex[f.id]?esc(f.n):'???').join(', ')||'-'}</p><p>안 잡힘: ${bad.map(f=>S.dex[f.id]?esc(f.n):'???').join(', ')||'-'}</p>${k==='storm'?'<p>폭풍엔 전설 물고기가 3배 잘 나와요</p>':''}${k==='rain'?'<p>비 오는 날엔 입질이 더 자주 와요</p>':''}</div></div>`;}).join('')+
-      `<div class="sec">설정</div>`+[['sfx','효과음','입질, 낚아 올리기, 강화할 때 소리'],['mus','배경음','파도, 비바람 소리와 잔잔한 음악'],['vib','진동','입질과 대물 줄다리기 때 휴대폰이 떨려요']].map(([k,n,d])=>`<div class="card"><div class="t"><h3>${n}</h3><p>${d}</p></div><button class="tog" data-opt="${k}" aria-pressed="${!!S.opt[k]}">${S.opt[k]?'켜짐':'꺼짐'}</button></div>`).join('')+`<div class="card"><div class="t"><h3>처음 안내 다시 보기</h3><p>낚시하는 법을 처음부터 다시 짚어 줘요</p></div><button class="seaBtn" id="tutAgain">보기</button></div><div class="card"><div class="t"><h3>처음부터 다시</h3><p>저장된 진행이 모두 지워져요</p></div><button class="seaBtn" id="reset">초기화</button></div><div class="card"><div class="t"><h3>진행 백업</h3><p>백업 코드를 메모해 두면 다른 기기나 앱에서 이어서 할 수 있어요</p></div><div style="display:flex;flex-direction:column;gap:6px"><button class="seaBtn" id="exportSave">코드 만들기</button><button class="seaBtn" id="importSave">불러오기</button></div></div><p class="foot">진행은 이 기기에 저장돼요. 그림과 소리는 모두 이 게임을 위해 직접 만들었어요.<br>버전 1213-01 (12월 13일): 소리와 진동을 넣었어요. 파도·비바람 소리와 잔잔한 음악, 입질·낚아 올리기·대물·강화·배 구입 소리가 나요. 처음 하는 분을 위한 안내와, 심해 잠수함을 타면 배지를 받고 다시 출조하는 명예 어부 승급도 넣었어요.<br>버전 1212-04 (12월 12일): 그래픽을 새로 그렸어요. 물고기 40종과 배 5척을 한 화풍으로 다시 그리고, 바다마다 다른 배경, 비·안개·폭풍·강풍 효과, 찌가 흔들리는 입질과 물고기를 끌어올리는 움직임, 버튼과 화면 구성을 바꿨어요.<br>버전 1212-03 (12월 12일): 게임 이름을 「오늘도 출조」로 정했어요.<br>버전 1212-02 (12월 12일): 앱 출시 준비로 진행 백업 코드를 넣고, 자리 비운 보상을 절반으로 낮추는 대신 광고를 보면 2배로 받게 했어요. 앱에서는 기기 저장소에도 함께 저장해요.<br>버전 1212-01 (12월 12일): 첫 시제품.</p>`;
+        return `<div class="card wxc${S.wx===k?' now':''}"><div class="ic">${ART.WXI[k]}</div><div class="t"><h3>${WX[k].n}${S.wx===k?'<span class="lv">지금</span>':''}</h3><p>잘 잡힘: ${good.map(f=>S.dex[f.id]?esc(f.n):'???').join(', ')||'-'}</p><p>안 잡힘: ${bad.map(f=>S.dex[f.id]?esc(f.n):'???').join(', ')||'-'}</p>${k==='storm'?'<p>폭풍엔 전설 물고기가 3배 잘 나와요</p>':''}${k==='rain'?'<p>비 오는 날엔 입질이 더 자주 와요</p>':''}</div>${S.wx===k||SEAS[sea].deep?'':`<button class="seaBtn" data-wxset="${k}" ${S.pearl<WXSET_COST?'disabled':''}>바꾸기<small style="display:flex;align-items:center;gap:2px;justify-content:center">${PRL()}${WXSET_COST}</small></button>`}</div>`;}).join('')+
+      `<div class="sec">설정</div>`+[['sfx','효과음','입질, 낚아 올리기, 강화할 때 소리'],['mus','배경음','파도, 비바람 소리와 잔잔한 음악'],['vib','진동','입질과 대물 줄다리기 때 휴대폰이 떨려요']].map(([k,n,d])=>`<div class="card"><div class="t"><h3>${n}</h3><p>${d}</p></div><button class="tog" data-opt="${k}" aria-pressed="${!!S.opt[k]}">${S.opt[k]?'켜짐':'꺼짐'}</button></div>`).join('')+`<div class="card"><div class="t"><h3>처음 안내 다시 보기</h3><p>낚시하는 법을 처음부터 다시 짚어 줘요</p></div><button class="seaBtn" id="tutAgain">보기</button></div><div class="card"><div class="t"><h3>처음부터 다시</h3><p>저장된 진행이 모두 지워져요</p></div><button class="seaBtn" id="reset">초기화</button></div><div class="card"><div class="t"><h3>진행 백업</h3><p>백업 코드를 메모해 두면 다른 기기나 앱에서 이어서 할 수 있어요</p></div><div style="display:flex;flex-direction:column;gap:6px"><button class="seaBtn" id="exportSave">코드 만들기</button><button class="seaBtn" id="importSave">불러오기</button></div></div><p class="foot">진행은 이 기기에 저장돼요. 그림과 소리는 모두 이 게임을 위해 직접 만들었어요.<br>버전 1213-02 (12월 13일): 특별 화폐 진주를 넣었어요. 손맛으로 영웅·전설 물고기나 대물을 낚으면 가끔 나오고, 매일 출석과 명예 어부 승급 때도 받아요. 진주로 수익 2배, 어창 늘리기, 날씨 바꾸기, 찌 꾸미기를 할 수 있어요. 강화 버튼은 꾹 누르고 있으면 돈이 되는 동안 점점 빠르게 계속 강화돼요.<br>버전 1213-01 (12월 13일): 소리와 진동을 넣었어요. 파도·비바람 소리와 잔잔한 음악, 입질·낚아 올리기·대물·강화·배 구입 소리가 나요. 처음 하는 분을 위한 안내와, 심해 잠수함을 타면 배지를 받고 다시 출조하는 명예 어부 승급도 넣었어요.<br>버전 1212-04 (12월 12일): 그래픽을 새로 그렸어요. 물고기 40종과 배 5척을 한 화풍으로 다시 그리고, 바다마다 다른 배경, 비·안개·폭풍·강풍 효과, 찌가 흔들리는 입질과 물고기를 끌어올리는 움직임, 버튼과 화면 구성을 바꿨어요.<br>버전 1212-03 (12월 12일): 게임 이름을 「오늘도 출조」로 정했어요.<br>버전 1212-02 (12월 12일): 앱 출시 준비로 진행 백업 코드를 넣고, 자리 비운 보상을 절반으로 낮추는 대신 광고를 보면 2배로 받게 했어요. 앱에서는 기기 저장소에도 함께 저장해요.<br>버전 1212-01 (12월 12일): 첫 시제품.</p>`;
   }
 }
+// ---------- 진주 상점 ----------
+const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');};
+const pCost=n=>`<small>${PRL()}${n}</small>`;
+const bobSvg=b=>`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${b.c[2]?'<circle cx="12" cy="13" r="10" fill="#ffe27a" opacity=".45"/>':''}<path d="M12 2 V7" stroke="#333" stroke-width="1.4"/><path d="M5 13 A7 7 0 0 1 19 13Z" fill="${b.c[0]}"/><path d="M5 13 A7 7 0 0 0 19 13Z" fill="${b.c[1]}" stroke="#0002" stroke-width=".6"/><circle cx="9.5" cy="10.5" r="1.6" fill="#fff" opacity=".7"/></svg>`;
+const PACKS=[['진주 30개','','1,200원'],['진주 140개','보너스 20개 포함','5,900원'],['진주 300개','보너스 60개 포함','11,000원'],['광고 제거','자리 비운 보상 2배를 광고 없이 바로 받아요','4,900원']];
+function shopHtml(){const bl=boostLeft(),hx=S.holdX||0;
+  return `<div class="card"><div class="ic">${PRL()}</div><div class="t"><h3>진주 ${fmt(S.pearl||0)}개</h3><p>손맛으로 영웅·전설 물고기나 대물을 낚으면 가끔 입속에서 나와요. 매일 출석과 명예 어부 승급 때도 받아요.</p><p class="stat">출석 연속 ${S.att.n||0}일째 · 7일째마다 진주 3개</p></div></div>`+
+  `<div class="sec">진주 쓰기</div>`+
+  `<div class="card"><div class="ic">${ART.ICON.coin}</div><div class="t"><h3>수익 2배${bl?'<span class="lv" id="boostLeft">'+hms(bl)+'</span>':''}</h3><p>2시간 동안 낚는 돈이 모두 2배예요. 최대 8시간까지 쌓아 둘 수 있어요.</p></div><button class="buy" data-pearl="boost" ${S.pearl<BOOST_COST||bl>BOOST_MAX-BOOST_MS?'disabled':''}>쓰기${pCost(BOOST_COST)}</button></div>`+
+  `<div class="card"><div class="ic">${ART.ICON.hold}</div><div class="t"><h3>어창 늘리기<span class="lv">+${hx}시간</span></h3><p>자리를 비운 동안 쌓이는 시간이 1시간 늘어요. 지금은 최대 ${capHours()}시간이에요.</p></div><button class="buy" data-pearl="holdx" ${hx>=HOLDX_MAX||S.pearl<holdXCost()?'disabled':''}>${hx>=HOLDX_MAX?'최대':'늘리기'+pCost(holdXCost())}</button></div>`+
+  `<div class="card"><div class="ic">${ART.ICON.wx.replace('aria-hidden','style="color:var(--acc)" aria-hidden')}</div><div class="t"><h3>날씨 바꾸기</h3><p>날씨 탭에서 원하는 날씨를 골라 바로 바꿔요. 한 번에 진주 ${WXSET_COST}개예요.</p></div><button class="seaBtn" data-goto="wx">날씨 보기</button></div>`+
+  `<div class="sec">찌 꾸미기</div>`+BOBS.map(b=>{const own=S.bobs[b.id],on=S.bob===b.id;
+    return `<div class="card"><div class="bobPv">${bobSvg(b)}</div><div class="t"><h3>${b.n}${on?'<span class="lv">쓰는 중</span>':''}</h3><p>${b.d}</p></div>${own?`<button class="seaBtn" data-bob="${b.id}" aria-pressed="${on}" ${on?'disabled':''}>${on?'쓰는 중':'쓰기'}</button>`:`<button class="buy" data-bob="${b.id}" ${S.pearl<b.p?'disabled':''}>사기${pCost(b.p)}</button>`}</div>`;}).join('')+
+  `<div class="sec">진주 사기<small>준비 중</small></div>`+PACKS.map(([n,d,w])=>`<div class="card"><div class="ic">${n==='광고 제거'?ART.ICON.lamp:PRL()}</div><div class="t"><h3>${n}</h3>${d?'<p>'+d+'</p>':''}<p class="stat">${w}</p></div><button class="buy soon" disabled>준비 중</button></div>`).join('')+
+  `<p class="foot">진주 사기와 광고 제거는 앱으로 나올 때 열려요. 무작위로 나오는 뽑기 상품은 팔지 않아요.</p>`;}
+let pendPearl=null;
+function askPearl(title,body,cost,fn){pendPearl={cost,fn};modal(`<div class="mart fish">${PRL()}</div><h2>${title}</h2><p>${body}</p><p style="font-size:14px;color:var(--sub)">가진 진주 ${fmt(S.pearl)}개 → ${fmt(S.pearl-cost)}개</p>`,`<button class="no" id="doPearl">진주 ${cost}개 쓰기</button>`);}
+function bobApply(){scn.set({bobC:bobOf(S.bob).c});}
 function canShip(){const nx=SEAS[S.ship+1];return nx&&S.money>=nx.cost;}
+function upTxt(u){const l=lv(u.id),maxed=l>=u.max;return `<h3>${u.n}<span class="lv">Lv ${l}</span></h3><p>${u.d}</p><p class="stat">${u.f(l)}${maxed?'':' → <b>'+u.f(l+1)+'</b>'}</p>`;}
+function upOff(u){return lv(u.id)>=u.max||S.money<upCost(u);}
+function upBtn(u){return lv(u.id)>=u.max?'최대':'강화<small>'+COIN()+fmt(upCost(u))+'</small>';}
+// 강화: 한 번 누르면 1번, 꾹 누르고 있으면 돈이 되는 동안 점점 빠르게 계속
+function doUp(id){const u=UP.find(x=>x.id===id);if(!u)return false;const c=upCost(u);
+  if(S.money<c||lv(u.id)>=u.max)return false;
+  S.money-=c;S.lv[u.id]=lv(u.id)+1;SOUND.play('coin');if(S.tut===2&&u.id==='rod')tutGo(3);return true;}
+let hold=null;
+function holdBtn(){return hold&&hold.el.isConnected?hold.el:null;}
+function holdStep(){if(!hold)return;
+  if(!holdBtn()){holdEnd(false);return;}
+  if(!doUp(hold.id)){holdEnd(false);return;}
+  hold.n++;const b=holdBtn();if(b){const u=UP.find(x=>x.id===hold.id);b.closest('.card').querySelector('.t').innerHTML=upTxt(u);b.innerHTML=upBtn(u);b.disabled=upOff(u);}$('money').textContent=fmt(S.money);
+  hold.t=setTimeout(holdStep,Math.max(60,170*Math.pow(.88,hold.n)));}
+function holdEnd(tap){if(!hold)return;clearTimeout(hold.t);const h=hold;hold=null;
+  if(tap&&h.n===0)doUp(h.id);
+  save();render();}
+$('panel').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const b=e.target.closest('.buy[data-u]');if(!b||b.disabled)return;
+  if(hold)holdEnd(false);
+  hold={id:b.dataset.u,n:0,t:0,el:b};b.classList.add('hold');
+  hold.t=setTimeout(holdStep,350);});
+window.addEventListener('pointerup',()=>holdEnd(true));
+window.addEventListener('pointercancel',()=>holdEnd(false));
+window.addEventListener('blur',()=>holdEnd(false));
+$('panel').addEventListener('contextmenu',e=>{if(e.target.closest('.buy'))e.preventDefault();});
 $('panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.u){const u=UP.find(x=>x.id===b.dataset.u),c=upCost(u);if(S.money>=c&&lv(u.id)<u.max){S.money-=c;S.lv[u.id]=lv(u.id)+1;SOUND.play('coin');save();render();if(S.tut===2&&u.id==='rod')tutGo(3);}}
+  if(b.dataset.u){if(e.detail===0&&doUp(b.dataset.u)){save();render();}}
   else if(b.id==='buyShip'){const nx=SEAS[S.ship+1];if(S.money>=nx.cost){S.money-=nx.cost;S.ship++;S.sea=S.ship;SOUND.play('horn');SOUND.vib(80);save();drawScene();render();story(S.ship);}}
+  else if(b.dataset.pearl==='boost'){if(S.pearl<BOOST_COST)return;SOUND.play('click');askPearl('수익 2배','2시간 동안 낚는 돈이 모두 2배가 돼요.'+(boostLeft()?' 지금 남은 시간에 2시간이 더해져요.':''),BOOST_COST,()=>{S.boostEnd=Math.max(Date.now(),S.boostEnd||0)+BOOST_MS;toast('수익 2배! 2시간 동안 낚는 돈이 2배예요',null,null,'pearl');});}
+  else if(b.dataset.pearl==='holdx'){const c=holdXCost();if(S.pearl<c||(S.holdX||0)>=HOLDX_MAX)return;SOUND.play('click');askPearl('어창 늘리기','자리를 비운 동안 쌓이는 시간이 '+capHours()+'시간에서 '+(capHours()+1)+'시간으로 늘어요. 한 번 늘리면 계속 유지돼요.',c,()=>{S.holdX=(S.holdX||0)+1;toast('어창이 넓어졌어요! 최대 '+capHours()+'시간',null,null,'pearl');});}
+  else if(b.dataset.goto){SOUND.play('click');tab=b.dataset.goto;render();}
+  else if(b.dataset.wxset){const k=b.dataset.wxset;if(S.pearl<WXSET_COST||SEAS[S.sea].deep||S.wx===k)return;SOUND.play('click');askPearl('날씨 바꾸기','지금 날씨를 <b>'+WX[k].n+'</b>(으)로 바꿔요. 4분 동안 이어져요.',WXSET_COST,()=>{S.wx=k;S.wxEnd=Date.now()+WX_MS;S.wxNext=pickWx(k);drawScene();toast('날씨를 바꿨어요: '+WX[k].n,null,k);});}
+  else if(b.dataset.bob){const bo=bobOf(b.dataset.bob);if(S.bobs[bo.id]){S.bob=bo.id;bobApply();SOUND.play('click');save();render();}
+    else{if(S.pearl<bo.p)return;SOUND.play('click');askPearl(bo.n+' 사기',bo.d+'. 사면 계속 갖고 있고 언제든 바꿔 쓸 수 있어요.',bo.p,()=>{S.bobs[bo.id]=1;S.bob=bo.id;bobApply();toast(bo.n+'로 바꿨어요',null,null,'pearl');});}}
   else if(b.dataset.sea){SOUND.play('click');S.sea=+b.dataset.sea;hideBite();save();drawScene();render();}
   else if(b.dataset.story){story(+b.dataset.story,true);}
   else if(b.dataset.opt){const k=b.dataset.opt;S.opt[k]=!S.opt[k];if(S.opt[k]&&k!=='vib')S.opt.mute=false;SOUND.unlock();SOUND.setOpt(S.opt);updSnd();save();render();SOUND.play('click');if(k==='vib'&&S.opt.vib)SOUND.vib(40);}
   else if(b.id==='tutAgain'){S.tut=0;save();window.scrollTo({top:0});tutGo(0);}
   else if(b.id==='promo'){if(!canPromote())return;const g=promoGain(),tot=(S.badges||0)+g;SOUND.play('click');
-    modal(`<div class="mart fish">${BADGE}</div><h2>명예 어부 승급</h2><p>배지 <b>${fmt(g)}개</b>를 받고, 할아버지의 돛단배로 고향 앞바다에서 다시 출조해요.</p><p>승급하면 배지 ${fmt(tot)}개, 모든 물고기 값 <b>+${fmt(tot*10)}%</b></p><p style="font-size:14px;color:var(--sub)">처음으로 돌아가는 것: 돈, 배, 장비<br>그대로 남는 것: 도감과 도감 완성 보너스, 배지, 이야기, 설정</p>`,'<button class="no" id="doPromo">승급할게요</button>');}
+    modal(`<div class="mart fish">${BADGE}</div><h2>명예 어부 승급</h2><p>배지 <b>${fmt(g)}개</b>를 받고, 할아버지의 돛단배로 고향 앞바다에서 다시 출조해요.</p><p>승급하면 배지 ${fmt(tot)}개, 모든 물고기 값 <b>+${fmt(tot*10)}%</b>, 진주 ${promoPearls(g)}개</p><p style="font-size:14px;color:var(--sub)">처음으로 돌아가는 것: 돈, 배, 장비<br>그대로 남는 것: 도감과 도감 완성 보너스, 배지, 진주와 진주로 산 것, 이야기, 설정</p>`,'<button class="no" id="doPromo">승급할게요</button>');}
   else if(b.id==='exportSave'){save();modal('<h2>진행 백업 코드</h2><p>아래 코드를 전부 복사해서 메모해 두세요. 불러오기에 붙여 넣으면 지금 상태로 돌아와요.</p><textarea readonly id="codeOut">'+toCode()+'</textarea>');const ta=$('codeOut');ta.focus();ta.select();}
   else if(b.id==='importSave'){modal('<h2>백업 코드 불러오기</h2><p>코드를 붙여 넣으면 지금 진행 대신 코드의 진행으로 바뀌어요.</p><textarea id="codeIn" placeholder="여기에 붙여 넣기"></textarea>','<button class="no" id="doImport">이 코드로 불러오기</button>');}
-  else if(b.id==='reset'){modal('<h2>처음부터 다시?</h2><p>돈, 배, 장비, 도감이 모두 지워져요.</p>','<button class="no" id="doReset">네, 지울게요</button>');}
+  else if(b.id==='reset'){modal('<h2>처음부터 다시?</h2><p>돈, 배, 장비, 도감, 진주가 모두 지워져요.</p>','<button class="no" id="doReset">네, 지울게요</button>');}
 });
 
 // ---------- 모달 ----------
 function modal(html,extra){$('mbox').innerHTML=html+(extra||'')+'<button class="ok" id="mok">확인</button>';$('modal').classList.add('on');$('mok').focus();}
 $('modal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='doPearl'){const pp=pendPearl;pendPearl=null;$('modal').classList.remove('on');if(!pp||S.pearl<pp.cost)return;S.pearl-=pp.cost;pp.fn();SOUND.play('coin');save();render();return;}
   if(b.id==='doPromo'){const g=promoGain();if(S.ship<4||g<1){$('modal').classList.remove('on');return;}
-    S.badges=(S.badges||0)+g;S.promo=(S.promo||0)+1;S.money=0;S.total=0;S.ship=0;S.sea=0;S.lv={};acc=0;earned=[];hideBite();scheduleBite();
+    S.badges=(S.badges||0)+g;S.promo=(S.promo||0)+1;const pg=promoPearls(g);S.pearl=(S.pearl||0)+pg;S.money=0;S.total=0;S.ship=0;S.sea=0;S.lv={};acc=0;earned=[];hideBite();scheduleBite();
     if(tug){tug=null;$('tug').classList.remove('on');scn.setTug(null);}logs.length=0;$('log').innerHTML='';save();drawScene();tab='ship';render();
     SOUND.play('fanfare');SOUND.vib(150);
-    modal(`<div class="mart">${boatArt(0)}</div><h2>명예 어부 ${S.promo}회차 출조</h2><p>가슴에 배지 ${fmt(S.badges)}개를 달고, 할아버지의 돛단배로 다시 고향 앞바다에 나왔어요.</p><p>이제 모든 물고기 값이 <b>+${fmt(S.badges*10)}%</b> 올라요. 도감은 그대로 남아 있어요.</p><p>끼룩이: "끼룩! 이번엔 더 빨리 가 보자!"</p>`);return;}
-  if(b.id==='doReset'){try{localStorage.removeItem(KEY);}catch(x){}const o=S.opt;S=fresh();S.opt=o;drawnSea=-1;logs.length=0;$('log').innerHTML='';$('modal').classList.remove('on');drawScene();render();story(0);return;}
+    modal(`<div class="mart">${boatArt(0)}</div><h2>명예 어부 ${S.promo}회차 출조</h2><p>가슴에 배지 ${fmt(S.badges)}개를 달고, 할아버지의 돛단배로 다시 고향 앞바다에 나왔어요.</p><p>이제 모든 물고기 값이 <b>+${fmt(S.badges*10)}%</b> 올라요. 도감은 그대로 남아 있어요.</p><p>승급 축하 진주 <b>${pg}개</b>도 받았어요.</p><p>끼룩이: "끼룩! 이번엔 더 빨리 가 보자!"</p>`);return;}
+  if(b.id==='doReset'){try{localStorage.removeItem(KEY);}catch(x){}const o=S.opt;S=fresh();S.opt=o;drawnSea=-1;logs.length=0;$('log').innerHTML='';$('modal').classList.remove('on');bobApply();drawScene();render();story(0);return;}
   if(b.id==='adDouble'){if(adBonus>0){earn(adBonus);SOUND.play('coin');toast('+'+fmt(adBonus)+' 더 받았어요');adBonus=0;save();}$('modal').classList.remove('on');return;}
-  if(b.id==='doImport'){const o=fromCode($('codeIn').value);if(!o){toast('코드를 읽지 못했어요. 전부 복사했는지 확인해 주세요');return;}S=Object.assign(fresh(),o);S.last=Date.now();drawnSea=-1;logs.length=0;$('log').innerHTML='';save();$('modal').classList.remove('on');drawScene();render();toast('불러왔어요');return;}
+  if(b.id==='doImport'){const o=fromCode($('codeIn').value);if(!o){toast('코드를 읽지 못했어요. 전부 복사했는지 확인해 주세요');return;}S=Object.assign(fresh(),o);S.last=Date.now();drawnSea=-1;logs.length=0;$('log').innerHTML='';save();$('modal').classList.remove('on');bobApply();drawScene();render();toast('불러왔어요');return;}
   if(b.id==='mok'){$('modal').classList.remove('on');if(S.tut!==99)setTimeout(()=>tutGo(S.tut),350);}});
 let adBonus=0;
 // ---------- 첫 실행 안내 ----------
@@ -1208,12 +1299,16 @@ function tick(){
   }
   uiT+=dt;if(uiT>.25){uiT=0;ui();}
 }
-let saveT=0;
+let saveT=0,lastPearl=null;
 function ui(){
   $('money').textContent=fmt(S.money);
   const t=Date.now();earned=earned.filter(x=>t-x[0]<30000);
   const span=Math.min(30,Math.max(1,(t-(earned[0]?earned[0][0]:t))/1000));
-  $('rate').textContent='초당 '+fmt(earned.reduce((a,b)=>a+b[1],0)/span)+(S.badges?' · 배지 '+fmt(S.badges):'');
+  const bl=boostLeft();
+  $('rate').textContent='초당 '+fmt(earned.reduce((a,b)=>a+b[1],0)/span)+(S.badges?' · 배지 '+fmt(S.badges):'')+(bl?' · 2배 '+hms(bl):'');
+  $('pearl').textContent=fmt(S.pearl||0);
+  if(lastPearl!==S.pearl){lastPearl=S.pearl;if(tab==='shop'||tab==='wx')render();}
+  if(tab==='shop'){const e=$('boostLeft');if(e)e.textContent=hms(bl);else if(bl)render();}
   tutPos();
   $('shipName').textContent=SEAS[S.sea].ship+' · '+SEAS[S.sea].sea;
   drawWx();
@@ -1223,16 +1318,18 @@ function ui(){
     const bar=document.querySelector('#panel .bar i');if(bar&&SEAS[S.ship+1])bar.style.width=Math.min(100,S.money/SEAS[S.ship+1].cost*100)+'%';}
   if(!document.hidden){saveT++;if(saveT>20){saveT=0;save();}}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();SOUND.pause();}else{SOUND.resume();lastT=performance.now();offline();drawScene();render();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){holdEnd(false);save();SOUND.pause();}else{SOUND.resume();lastT=performance.now();offline();attend();drawScene();render();}});
 window.addEventListener('resize',()=>{resize();tutPos();});
 window.addEventListener('pagehide',save);
 
 // 시작
 if(!S.wxNext||!WX[S.wxNext])S.wxNext=pickWx(S.wx);
-$('coinIc').innerHTML=ART.ICON.coin;SOUND.setOpt(S.opt);updSnd();resize();drawScene();render();ui();requestAnimationFrame(frame);
+$('coinIc').innerHTML=ART.ICON.coin;$('pearlIc').innerHTML=PRL();$('pearlBtn').addEventListener('click',()=>{SOUND.play('click');tab='shop';render();$('panel').scrollIntoView({block:'start',behavior:'smooth'});});
+SOUND.setOpt(S.opt);updSnd();resize();bobApply();drawScene();render();ui();requestAnimationFrame(frame);
 if(!S.story[0])story(0);else{offline();if(S.tut!==99&&!$('modal').classList.contains('on'))tutGo(S.tut);}
+setTimeout(attend,1500);
 setInterval(tick,100);
-window.__game={S:()=>S,F,UP,SEAS,roll,weights,interval,rodMul,craneOk,upCost,badgesFor,promoGain,canPromote,tutGo};
+window.__game={S:()=>S,F,UP,SEAS,roll,weights,interval,rodMul,craneOk,upCost,badgesFor,promoGain,canPromote,tutGo,pearlChance,attend,boostMul,capHours,offline,dayKey};
 }
 
 }
