@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-06 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-07 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1528,7 +1528,7 @@ const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp
 // 지옥: 악몽 빛의 근원 보스를 잡으면 열림 · 몬스터 Lv.110~120 · 균열 20단계 ~ 38단계 정도 (+ 레벨·저항 40%·정예 특성 +2)
 const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, hx:4.5, ax:1.3, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, hx:9, ax:1.6, res:40, af:2, xg:2 },
   // 1213-04 칠흑 1~10단계: 지옥 빛의 근원 보스를 잡으면 열림 · 12개 사냥터 아무 데서나 단계를 골라 사냥 · 1단계 ≒ 균열 41~45단계, 단계마다 균열 +3단계
-  { get n(){ return '칠흑 ' + abT() + '단계'; }, em:'🌌', c:'#8ae8ff', b:'#1a6a8a', bg:'linear-gradient(#1a4a7a,#06162e)', bc:'#4aa8d8', fc:'#d8f4ff', get t0(){ return 38 + 3 * abT(); }, tn:4, hx:9, ax:1.6, get res(){ return Math.min(60, 40 + 2 * abT()); }, get af(){ return abT() >= 6 ? 3 : 2; }, get xg(){ return +(2 + 0.25 * abT()).toFixed(2); } }];
+  { get n(){ return '칠흑 ' + abT() + '단계'; }, em:'🌌', c:'#8ae8ff', b:'#1a6a8a', bg:'linear-gradient(#1a4a7a,#06162e)', bc:'#4aa8d8', fc:'#d8f4ff', t0:41, tn:4, get hx(){ return 9 * Math.pow(2, abT() - 1); }, get ax(){ return 1.6 * Math.pow(1.35, abT() - 1); }, get res(){ return Math.min(60, 40 + 2 * abT()); }, get af(){ return abT() >= 6 ? 3 : 2; }, get xg(){ return +(2.25 * Math.pow(1.3, abT() - 1)).toFixed(1); } }];   // 1213-07 그니님: 단계마다 넘사벽 · 체력 ×2·공격 ×1.35씩 (10단계 = 1단계의 체력 512배·공격 15배)
 const AB_MAX = 10, abT = () => clamp((MAP && MAP.nm === 3 && MAP.abT) || P.abT || 1, 1, AB_MAX), abTop = () => Math.min(AB_MAX, (P.abMax || 0) + 1);
 const NM_LV = (i, d) => (d || nmOn()) === 3 ? 119 + abT() + Math.round(i * 5 / 11) : 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
 const nmClr = d => d === 3 ? (P.abClr = P.abClr || {}) : d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
@@ -1598,7 +1598,7 @@ function killMob(m){
   if (m.elite) questElite();
   if (MAP.rift) riftKill(m);
   if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
-  for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 25 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * 0.5 : 1)) rar = 6;
+  for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
@@ -2791,7 +2791,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-06', d:'2026-12-13', t:'지옥 다음 난이도 이름 「칠흑」', list:[
+const PATCH = { v:'1213-07', d:'2026-12-13', t:'칠흑 단계마다 넘사벽', list:[
+  '🌌 칠흑은 단계가 하나 오를 때마다 몬스터 체력 ×2 · 공격 ×1.35 (10단계 = 1단계의 체력 512배 · 공격 약 15배)',
+  '보상도 크게: 경험치·골드 단계마다 ×1.3 (1단계 ×2.3 → 10단계 ×24) · 아이템 발견 +50%/단계 · 초월 확률 1단계 ×1.5 → 10단계 ×51',
+  '자리 비움 보상은 그 단계를 켜 두고 사냥해 본 속도가 있을 때만 그 단계 보상으로 쳐요',
+]};
+const PATCH_1213_06 = { v:'1213-06', d:'2026-12-13', t:'지옥 다음 난이도 이름 「칠흑」', list:[
   '🌌 지옥 다음 난이도 이름을 「칠흑 1~10단계」로 바꿨어요 · 빛이 하나도 없는 어둠 · 「심연의 균열」과 헷갈리지 않게',
   '던전 입구 탭 · 안내 · 정복 알림 · 쓰러짐 보호 알림 모두 칠흑으로 표시돼요 (내용은 그대로)',
 ]};
@@ -2866,7 +2871,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3081,7 +3086,7 @@ function openGate(){
   while (P.diff && !nmUnlock(P.diff)) P.diff--; if (!nmUnlock(1)) P.diff = 0; const nm = P.diff || 0, D = DIF[nm];
   h += '<div class="tabs"><button data-dif="0"' + (nm ? '' : ' class="on"') + '>☀ 보통</button>' + [1, 2, 3].filter(d => d < 3 || nmUnlock(2)).map(d => '<button data-dif="' + d + '"' + (nm === d ? ' class="on"' : '') + (nmUnlock(d) ? '' : ' style="opacity:.5"') + '>' + DIF[d].em + ' ' + DIF[d].n + (nmUnlock(d) ? '' : ' 🔒') + '</button>').join('') + '</div>';
   if (nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); h += '<div class="row" style="display:block;border-color:' + D.b + ';box-shadow:0 0 12px rgba(90,200,255,.3)"><div class="tx" style="font-size:4cqw;color:' + D.c + '">🌌 칠흑 단계 고르기<small>12개 사냥터 어디서나 같은 단계로 사냥해요 · 아무 사냥터의 3층 보스를 잡으면 다음 단계가 열려요<br>최고 정복 <b style="font-weight:400;color:#ffd060">' + (P.abMax || 0) + '단계</b> / ' + AB_MAX + '단계</small></div><div style="display:flex;gap:2cqw;align-items:center;margin-top:1.6cqw"><button class="btn" id="abDn">－</button><b style="font-weight:400;font-size:5cqw;flex:1;text-align:center;color:#ffd060">' + P.abT + '단계</b><button class="btn" id="abUp">＋</button></div></div>';
-    h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, 3) + '~' + (NM_LV(11, 3) + 5) + ' · 지옥 빛의 근원보다 체력 약 ' + (Math.pow(1.09, D.t0 - 38)).toFixed(1).replace(/\.0$/, '') + '배 · 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 최대 130 (단계가 높을수록 높게) · 경험치·골드 ×' + D.xg + ' · 아이템 발견 +' + (P.abT * 25) + '% · 초월 확률 ×' + (1 + P.abT * 0.5) + ' · 보스는 보석을 꼭 줘요</div>'; }
+    h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, 3) + '~' + (NM_LV(11, 3) + 5) + ' · 지옥 빛의 근원보다 체력 약 ' + fmt(Math.pow(1.09, D.t0 - 38) * D.hx / 9) + '배 · 공격 약 ' + (Math.pow(1.05, D.t0 - 38) * D.ax / 1.6).toFixed(1).replace(/\.0$/, '') + '배 · 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 최대 130 (단계가 높을수록 높게) · 경험치·골드 ×' + D.xg + ' · 아이템 발견 +' + (P.abT * 50) + '% · 초월 확률 ×' + (1 + P.abT * P.abT * 0.5) + ' · 보스는 보석을 꼭 줘요</div>'; }
   else if (nm) h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, nm) + '~' + (NM_LV(11, nm)) + ' · 훨씬 강하고 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 ' + NM_LV(0, nm) + '~' + (nm === 2 ? 120 : 110) + ' 장비 · 경험치·골드 ×' + D.xg + ' · 앞 사냥터 보스를 잡아야 다음 사냥터가 열려요</div>';
   else h += '<div class="note" style="margin-bottom:2cqw">' + (nmUnlock(3) ? '🌌 칠흑은 지옥 다음 난이도예요 · 1~10단계' : nmUnlock(2) ? '🌌 칠흑은 <b style="font-weight:400;color:#8ae8ff">지옥 빛의 근원</b> 보스를 잡으면 열려요' : nmUnlock(1) ? '🔥 지옥은 <b style="font-weight:400;color:#ffa88a">악몽 빛의 근원</b> 보스를 잡으면 열려요' : '🌑 악몽은 <b style="font-weight:400;color:#c8a8ff">빛의 근원</b> 보스를 잡으면 열려요') + '</div>';
   if (nm) ZONES.forEach((Z, i) => { if (Z.a4) return; const ok = nmOk(i, nm); if (ACT[i]) h += '<div class="sec">' + ACT[i].replace(/ \(Lv\.[^)]*\)/, '') + ' · ' + D.n + '</div>';
@@ -3586,7 +3591,7 @@ setInterval(() => { try { featTick(); } catch(e){} }, 2500);
 const OFF_K = 2/3, OFF_AD = 0.5;   // 오프라인은 켜 둔 속도의 2/3 · 광고를 보면 골드·경험치 +50% 더 → 켜 둔 것과 같아짐 (1208 그니님 요청)
 let kRateK = null;
 setInterval(() => { if (typeof P === 'undefined' || !P) return; const k = P.kills || 0, hunting = MAP && MAP.zone && !MAP.rift && !MAP.wb && !MAP.town && !resting && !document.hidden && P.where === P.lastHunt;
-  if (hunting && kRateK != null){ const r = (k - kRateK) * 2, key = P.lastHunt + ':' + (MAP.nm || 0); if (P.kRateKey !== key){ P.kRateKey = key; P.kRate = r; } else P.kRate = P.kRate == null ? r : P.kRate * 0.8 + r * 0.2; } kRateK = k; }, 30000);
+  if (hunting && kRateK != null){ const r = (k - kRateK) * 2, key = P.lastHunt + ':' + (MAP.nm || 0) + (MAP.nm === 3 ? ':' + abT() : ''); if (P.kRateKey !== key){ P.kRateKey = key; P.kRate = r; } else P.kRate = P.kRate == null ? r : P.kRate * 0.8 + r * 0.2; } kRateK = k; }, 30000);
 function offline(base, now){
   if (!base){ base = P.restAt || P.ts; } P.restAt = null; now = now || Date.now();
   const away = Math.min(8 * 3600, (now - (base || now)) / 1000);   // 시각이 거꾸로 가면 음수 → 보상 없음
@@ -3594,9 +3599,9 @@ function offline(base, now){
   const Z = ZONES[P.lastHunt]; ST = calc();
   const d = P.hNm && nmOk(P.lastHunt, P.hNm) ? P.hNm : 0, lv = d ? NM_LV(P.lastHunt, d) : Math.round((Z.lv[0] + Z.lv[1]) / 2), m = mobStats(d ? lv : Math.min(lv, P.lv + 2), false), dps = ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd;
   // 켜 두고 사냥한 실제 속도(분당 처치)가 있으면 그 50%, 없으면 공격력으로 어림
-  const live = P.kRate != null && P.kRateKey === P.lastHunt + ':' + d ? P.kRate : null, kpm = live != null ? clamp(live, 1, 3000) * OFF_K : clamp(dps / m.hp * 60 * 0.3, 1, 30) * 0.6, kills = Math.floor(kpm * away / 60);
+  const live = P.kRate != null && P.kRateKey === P.lastHunt + ':' + d + (d === 3 ? ':' + abT() : '') ? P.kRate : null, kpm = live != null ? clamp(live, 1, 3000) * OFF_K : clamp(dps / m.hp * 60 * 0.3, 1, 30) * 0.6, kills = Math.floor(kpm * away / 60);
   if (kills <= 0) return;
-  const gap = P.lv - m.lv, xm = d ? 1 : gap > 6 ? 0.2 : gap > 3 ? 0.6 : 1, xg = d ? DIF[d].xg : 1;
+  const gap = P.lv - m.lv, xm = d ? 1 : gap > 6 ? 0.2 : gap > 3 ? 0.6 : 1, xg = d ? (d === 3 && live == null ? 2.25 : DIF[d].xg) : 1;   // 칠흑은 실제로 사냥해 본 단계만 그 보상으로
   const xp = Math.round(kills * m.xp * xm * xg * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * xg * (1 + ST.gold/100));
   let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
