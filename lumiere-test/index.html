@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-01 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-02 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1148,25 +1148,25 @@ const ZONES = [
     mobs:[ {k:'ice_zombie', n:'서리 망자 근위병', el:'frost', hue:20, res:{frost:60, fire:-30}}, {k:'skelet', n:'서리 해골 기사', role:'armor', hue:190, res:{phys:40, frost:40, fire:-25}}, {k:'necromancer', n:'얼음 주술사', ranged:true, tall:true, role:'summon', el:'frost', hue:180, res:{frost:50}}, {k:'wogol', n:'설원 야수', tall:true, role:'charge', hue:180, res:{frost:40, fire:-25}}, {k:'imp', n:'얼음 정령', fast:true, role:'bomb', el:'frost', hue:180, res:{frost:60, fire:-40}} ],
     boss:{ k:'ogre', n:'서리 거인 이미르', lv:52, hue:190, res:{frost:50, phys:20, fire:-25} } },
   { id:6, name:'타락한 대성당', lv:[50,60], amb:0.94, tint:'rgba(110,20,90,.30)',
-    mobs:[ {k:'chort', n:'타락한 악마', tall:true, role:'charge', el:'fire', hue:280, res:{fire:50, shock:-25}}, {k:'doc', n:'광신도 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:300, res:{shock:40, phys:-20}}, {k:'masked_orc', n:'심판의 집행자', tall:true, role:'armor', hue:260, res:{phys:45, fire:20, frost:-25}}, {k:'imp', n:'공허 임프', fast:true, role:'bomb', el:'shock', hue:270, res:{shock:50}}, {k:'necromancer', n:'공허 소환사', ranged:true, tall:true, role:'summon', el:'shock', hue:300, res:{shock:40, frost:20}} ],
-    boss:{ k:'big_demon', n:'타락한 대천사 루시엘', lv:62, hue:200, res:{fire:30, frost:30, shock:30, phys:20} } },
+    mobs:[ {k:'chort', n:'타락한 악마', tall:true, role:'charge', el:'fire', hue:280, res:{fire:50, shock:-25}}, {k:'doc', n:'광신도 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:300, res:{shock:40, phys:-20}}, {k:'masked_orc', n:'심판의 집행자', tall:true, role:'armor', hue:260, res:{phys:45, fire:20, frost:-25}}, {k:'imp', n:'공허 임프', fast:true, role:'bomb', el:'shock', hue:270, res:{shock:50}}, {k:'necromancer', n:'공허 소환사', ranged:true, tall:true, role:'summon', el:'shock', hue:300, res:{shock:40, frost:20}}, {k:'swampy', n:'역병 덩어리', role:'split', hue:280, res:{phys:20, shock:30, fire:-25}} ],
+    boss:{ k:'big_demon', n:'타락한 대천사 루시엘', lv:62, hue:200, res:{fire:30, frost:30, shock:30, phys:20}, pat:'leap', pat2:['beams'] } },
   { id:7, name:'잿빛 사막 폐허', lv:[60,67], amb:0.9, tint:'rgba(200,150,60,.26)', rule:'sand',
-    mobs:[ {k:'skelet', n:'모래 해골 전사', role:'armor', hue:35, res:{phys:40, frost:20, shock:-25}}, {k:'lizard_m', n:'사막 도마뱀 전사', tall:true, role:'charge', hue:20, res:{fire:40, frost:-30}}, {k:'tiny_slug', n:'모래 벌레', fast:true, role:'bomb', el:'fire', hue:30, res:{fire:50}}, {k:'orc_shaman', n:'모래 주술사', ranged:true, tall:true, role:'heal', el:'fire', hue:40, res:{fire:40, shock:-20}}, {k:'wogol', n:'사막 하이에나', fast:true, hue:30, res:{phys:20, frost:-20}} ],
-    boss:{ k:'big_zombie', n:'모래 여왕 세크메트', lv:69, hue:40, res:{fire:40, phys:25, frost:-20}, pat:'summon' } },
+    mobs:[ {k:'skelet', n:'모래 해골 전사', role:'armor', hue:35, res:{phys:40, frost:20, shock:-25}}, {k:'lizard_m', n:'사막 도마뱀 전사', tall:true, role:'charge', hue:20, res:{fire:40, frost:-30}}, {k:'tiny_slug', n:'모래 벌레', fast:true, role:'bomb', el:'fire', hue:30, res:{fire:50}}, {k:'orc_shaman', n:'모래 주술사', ranged:true, tall:true, role:'heal', el:'fire', hue:40, res:{fire:40, shock:-20}}, {k:'wogol', n:'사막 하이에나', fast:true, hue:30, res:{phys:20, frost:-20}}, {k:'goblin', n:'모래 함정꾼', ranged:true, role:'spikes', hue:40, res:{fire:30, frost:-25}} ],
+    boss:{ k:'big_zombie', n:'모래 여왕 세크메트', lv:69, hue:40, res:{fire:40, phys:25, frost:-20}, pat:'summon', pat2:['spikes'] } },
   { id:8, name:'용암 대장간', lv:[67,74], amb:0.94, tint:'rgba(230,70,10,.28)', rule:'lava',
-    mobs:[ {k:'chort', n:'용암 악마', tall:true, role:'charge', el:'fire', hue:10, res:{fire:60, frost:-30}}, {k:'muddy', n:'흑요석 골렘', role:'armor', hue:350, res:{phys:50, fire:40, frost:-25}}, {k:'imp', n:'불씨 임프', fast:true, role:'bomb', el:'fire', res:{fire:60, frost:-40}}, {k:'goblin', n:'대장간 노예', fast:true, hue:10, res:{fire:30}}, {k:'necromancer', n:'화염 소환사', ranged:true, tall:true, role:'summon', el:'fire', hue:20, res:{fire:50, shock:-20}} ],
-    boss:{ k:'ogre', n:'불꽃 거인 대장장이 볼칸', lv:76, hue:350, res:{fire:50, phys:25, frost:-25}, pat:'nova' } },
+    mobs:[ {k:'chort', n:'용암 악마', tall:true, role:'charge', el:'fire', hue:10, res:{fire:60, frost:-30}}, {k:'muddy', n:'흑요석 골렘', role:'armor', hue:350, res:{phys:50, fire:40, frost:-25}}, {k:'imp', n:'불씨 임프', fast:true, role:'bomb', el:'fire', res:{fire:60, frost:-40}}, {k:'goblin', n:'대장간 노예', fast:true, hue:10, res:{fire:30}}, {k:'necromancer', n:'화염 소환사', ranged:true, tall:true, role:'summon', el:'fire', hue:20, res:{fire:50, shock:-20}}, {k:'orc_warrior', n:'용암 도약자', tall:true, role:'leap', el:'fire', hue:10, res:{fire:50, frost:-30}} ],
+    boss:{ k:'ogre', n:'불꽃 거인 대장장이 볼칸', lv:76, hue:350, res:{fire:50, phys:25, frost:-25}, pat:'nova', pat2:['leap'] } },
   { id:9, name:'공허의 첨탑', lv:[74,80], amb:0.95, tint:'rgba(80,40,200,.30)', rule:'void',
-    mobs:[ {k:'necromancer', n:'첨탑 마법사', ranged:true, tall:true, role:'summon', el:'shock', hue:260, res:{shock:50, phys:-20}}, {k:'wizzard_m', n:'공허 술사', ranged:true, tall:true, el:'shock', hue:270, res:{shock:40, fire:-20}}, {k:'masked_orc', n:'첨탑 수문장', tall:true, role:'armor', hue:240, res:{phys:50, frost:20, shock:-25}}, {k:'chort', n:'공허 추적자', tall:true, role:'charge', hue:250, res:{fire:30, frost:30, shock:-20}}, {k:'imp', n:'공허 파편', fast:true, role:'bomb', el:'shock', hue:260, res:{shock:60}} ],
-    boss:{ k:'big_demon', n:'탑의 군주 아자젤', lv:82, hue:240, res:{shock:40, fire:30, frost:30, phys:20}, pat:'blink' } },
+    mobs:[ {k:'necromancer', n:'첨탑 마법사', ranged:true, tall:true, role:'summon', el:'shock', hue:260, res:{shock:50, phys:-20}}, {k:'wizzard_m', n:'공허 술사', ranged:true, tall:true, el:'shock', hue:270, res:{shock:40, fire:-20}}, {k:'masked_orc', n:'첨탑 수문장', tall:true, role:'armor', hue:240, res:{phys:50, frost:20, shock:-25}}, {k:'chort', n:'공허 추적자', tall:true, role:'charge', hue:250, res:{fire:30, frost:30, shock:-20}}, {k:'imp', n:'공허 파편', fast:true, role:'bomb', el:'shock', hue:260, res:{shock:60}}, {k:'muddy', n:'공허 분열체', role:'split', el:'shock', hue:250, res:{shock:40, phys:20, fire:-20}} ],
+    boss:{ k:'big_demon', n:'탑의 군주 아자젤', lv:82, hue:240, res:{shock:40, fire:30, frost:30, phys:20}, pat:'blink', pat2:['spikes'] } },
   { id:10, name:'거울 미궁', lv:[80,87], amb:0.95, tint:'rgba(120,200,255,.22)', rule:'mirror',
-    mobs:[ {k:'knight_m', n:'거울 기사', tall:true, role:'armor', hue:200, res:{phys:50, shock:-25}}, {k:'elf_m', n:'거울 궁수', ranged:true, tall:true, hue:200, res:{frost:30, fire:-20}}, {k:'wizzard_m', n:'거울 마법사', ranged:true, tall:true, el:'frost', hue:190, res:{frost:50, fire:-25}}, {k:'lizard_m', n:'거울 암살자', fast:true, tall:true, role:'charge', hue:210, res:{phys:20, shock:20}}, {k:'doc', n:'거울 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:200, res:{shock:40, phys:-20}} ],
-    boss:{ k:'big_demon', n:'거울 속의 나', lv:89, hue:1200, res:{fire:30, frost:30, shock:30, phys:30}, pat:'mirror' } },
+    mobs:[ {k:'knight_m', n:'거울 기사', tall:true, role:'armor', hue:200, res:{phys:50, shock:-25}}, {k:'elf_m', n:'거울 궁수', ranged:true, tall:true, hue:200, res:{frost:30, fire:-20}}, {k:'wizzard_m', n:'거울 마법사', ranged:true, tall:true, el:'frost', hue:190, res:{frost:50, fire:-25}}, {k:'lizard_m', n:'거울 암살자', fast:true, tall:true, role:'charge', hue:210, res:{phys:20, shock:20}}, {k:'doc', n:'거울 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:200, res:{shock:40, phys:-20}}, {k:'lizard_f', n:'거울 무희', tall:true, fast:true, role:'leap', hue:200, res:{frost:30, shock:20, fire:-20}} ],
+    boss:{ k:'big_demon', n:'거울 속의 나', lv:89, hue:1200, res:{fire:30, frost:30, shock:30, phys:30}, pat:'mirror', pat2:['leap'] } },
   { id:11, name:'얼어붙은 왕좌', lv:[87,94], amb:0.95, tint:'rgba(150,210,255,.32)', rule:'cold',
-    mobs:[ {k:'ice_zombie', n:'얼음 왕실 근위병', el:'frost', hue:10, res:{frost:60, fire:-30}}, {k:'skelet', n:'동토의 기사', role:'armor', hue:190, res:{phys:45, frost:40, fire:-25}}, {k:'wogol', n:'서리 늑대', fast:true, role:'charge', hue:190, res:{frost:40, fire:-25}}, {k:'necromancer', n:'서리 마녀', ranged:true, tall:true, role:'summon', el:'frost', hue:180, res:{frost:60, shock:-20}}, {k:'imp', n:'눈보라 정령', fast:true, role:'bomb', el:'frost', hue:190, res:{frost:60, fire:-40}} ],
-    boss:{ k:'big_zombie', n:'서리 왕비 스카디', lv:96, hue:180, res:{frost:60, phys:25, fire:-25}, pat:'frost' } },
+    mobs:[ {k:'ice_zombie', n:'얼음 왕실 근위병', el:'frost', hue:10, res:{frost:60, fire:-30}}, {k:'skelet', n:'동토의 기사', role:'armor', hue:190, res:{phys:45, frost:40, fire:-25}}, {k:'wogol', n:'서리 늑대', fast:true, role:'charge', hue:190, res:{frost:40, fire:-25}}, {k:'necromancer', n:'서리 마녀', ranged:true, tall:true, role:'summon', el:'frost', hue:180, res:{frost:60, shock:-20}}, {k:'imp', n:'눈보라 정령', fast:true, role:'bomb', el:'frost', hue:190, res:{frost:60, fire:-40}}, {k:'goblin', n:'서리 함정꾼', ranged:true, role:'spikes', el:'frost', hue:190, res:{frost:50, fire:-30}} ],
+    boss:{ k:'big_zombie', n:'서리 왕비 스카디', lv:96, hue:180, res:{frost:60, phys:25, fire:-25}, pat:'frost', pat2:['spikes'] } },
   { id:12, name:'빛의 근원', lv:[94,100], amb:0.97, tint:'rgba(40,0,60,.40)', rule:'abyss',
-    mobs:[ {k:'angel', n:'타락 천사', ranged:true, tall:true, el:'shock', hue:280, res:{shock:40, frost:20, phys:-20}}, {k:'chort', n:'심연의 사도', tall:true, role:'charge', el:'fire', hue:300, res:{fire:50, frost:-20}}, {k:'masked_orc', n:'어둠의 집행자', tall:true, role:'armor', hue:290, res:{phys:50, shock:-25}}, {k:'doc', n:'어둠의 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:280, res:{shock:40, fire:-20}}, {k:'necromancer', n:'종말의 소환사', ranged:true, tall:true, role:'summon', el:'frost', hue:300, res:{frost:40, fire:-20}} ],
+    mobs:[ {k:'angel', n:'타락 천사', ranged:true, tall:true, el:'shock', hue:280, res:{shock:40, frost:20, phys:-20}}, {k:'chort', n:'심연의 사도', tall:true, role:'charge', el:'fire', hue:300, res:{fire:50, frost:-20}}, {k:'masked_orc', n:'어둠의 집행자', tall:true, role:'armor', hue:290, res:{phys:50, shock:-25}}, {k:'doc', n:'어둠의 사제', ranged:true, tall:true, role:'heal', el:'shock', hue:280, res:{shock:40, fire:-20}}, {k:'necromancer', n:'종말의 소환사', ranged:true, tall:true, role:'summon', el:'frost', hue:300, res:{frost:40, fire:-20}}, {k:'swampy', n:'심연 덩어리', role:'split', el:'frost', hue:300, res:{frost:40, phys:20, fire:-20}} ],
     boss:{ k:'big_demon', n:'어둠의 근원', lv:102, hue:1280, res:{fire:35, frost:35, shock:35, phys:30}, pat:'final' } },
 ];
 // 1211-02 층마다 분위기: 어둠 색 · 횃불 색 · 떠다니는 입자 (색조가 없던 1~3구역은 옅은 색조 추가)
@@ -1215,7 +1215,7 @@ function drawMotes(dt, sx, sy){
     cx.globalAlpha = fade * tw * (kind === 'void' ? 0.7 * (1 - k) : 0.9); glowAt(glow(hexA(m.c, 0.7), hexA(m.c, 0)), m.x, m.y, m.r * (kind === 'fly' ? 5 : 3.2)); cx.fillStyle = '#fff'; cx.globalAlpha *= 0.8; cx.fillRect(m.x - 1, m.y - 1, 2, 2); }
   cx.restore(); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
 }
-const ROLE_N = { charge:'돌진형', bomb:'자폭형', summon:'소환형', heal:'치유형', armor:'갑옷형' };
+const ROLE_N = { charge:'돌진형', bomb:'자폭형', summon:'소환형', heal:'치유형', armor:'갑옷형', split:'분열형', leap:'도약형', spikes:'함정형' };
 const EL_N = { phys:'물리', fire:'화염', frost:'냉기', shock:'번개', arcane:'비전' };
 // 정예 특성 (디아블로식): 구역이 깊을수록 더 많이 붙음
 const AFX = { fast:{n:'신속'}, fire:{n:'화염 강화'}, frost:{n:'냉기 강화'}, vamp:{n:'흡혈'}, iron:{n:'강철 피부'}, rage:{n:'광폭'} };
@@ -1585,6 +1585,12 @@ function killMob(m){
   if (m.boss && MAP.rift) riftWin(m);
   else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 1e9; MAP.bossK = 0; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
+  // 1212-09 분열형: 쓰러지면 작은 몬스터 3마리(정예는 4마리)로 갈라져요 · 작은 것은 다시 갈라지지 않아요
+  if (m.role === 'split' && !m.minion && !m.selfKill && mobs.length < MOB_CAP + 10){ const n2 = m.elite ? 4 : 3, base = m.n.replace(/^정예 /, '');
+    for (let k = 0; k < n2; k++){ const st = mobStats(Math.max(1, m.lv - 2), false); st.hp = st.max = Math.round(st.hp * 0.3); st.xp = Math.round(st.xp * 0.2); st.gold = Math.round(st.gold * 0.1);
+      const a = k / n2 * Math.PI * 2, x = m.x + Math.cos(a) * 50, y = m.y + Math.sin(a) * 28, ok = walk(x, y);
+      mobs.push(mkMob(st, { k:'tiny_zombie', n:'갈라진 ' + base, hue:m.hue, fast:true, el:m.el }, { minion:true, x:ok ? x : m.x, y:ok ? y : m.y, zi:m.zi, gid:m.gid })); }
+    burst(m.x, m.y - 30, 26, '#b8ff9a'); addFx({ k:'ring', x:m.x, y:m.y - 10, r0:10, r1:90, life:0.35, c:'170,255,140' }); }
   if (P.target === m) P.target = null;
 }
 // 1211-02 타격감: 멈칫(히트스톱) · 쓰러지는 몬스터
@@ -1863,6 +1869,10 @@ function mobMelee(m){ hurtBy = m; playerHurt(mAtk(m), m.lv, m.el);
   if (m.af.includes('fire')) playerHurt(mAtk(m) * 0.3, m.lv, 'fire');
   if (m.af.includes('frost')) P.buff.chill = 2; }
 // 역할별 특수 행동. true를 돌려주면 이번 프레임의 일반 행동은 건너뜀
+// 1212-09 가시 함정: 붉은 원 뒤에 바닥에서 가시가 솟아요 (맞으면 잠시 느려져요 · 서리 가시는 더 오래)
+function spikeAt(x, y, r, dmg, lv, el, life, hue){ addFx({ k:'warn', x, y, r, life, cb:() => { addFx({ k:'spike', x, y, r, life:1.1, hue:hue || 0 }); sfx('hit');
+  if (!P.dead && Math.hypot(P.x - x, P.y - y) < r){ playerHurt(dmg, lv, el || 'phys'); P.buff.chill = Math.max(P.buff.chill || 0, el === 'frost' ? 2.5 : 1.2); } burst(x, y - 10, 14, el === 'frost' ? '#d8f4ff' : '#d8c8a8'); } }); }
+const SPK = []; for (let yy = -2; yy <= 2; yy++) for (let xx = -3; xx <= 3; xx++) SPK.push([xx * 46 + (yy % 2 ? 23 : 0), yy * 26]);
 function mobRole(m, d, dt){
   if (m.role === 'flee'){ m.life -= dt; if (m.life <= 0){ m.dead = true; burst(m.x, m.y - 20, 30, '#ffe060'); addFx({ k:'ring', x:m.x, y:m.y - 20, r0:10, r1:120, life:0.5, c:'255,220,90' }); toast('💨 보물 고블린이 차원문으로 도망쳤어요'); return true; }
     if (m.stun > 0) return true; const w = MAP.w, c = Math.floor(m.x / TS), r = Math.floor(m.y / TS); let bc = c, br = r, bv = FLOW ? FLOW[r * w + c] : -1;
@@ -1884,6 +1894,14 @@ function mobRole(m, d, dt){
         if (Math.hypot(P.x - m.x, P.y - m.y) < 140) playerHurt(mAtk(m) * 1.8, m.lv, m.el); m.hp = 0; m.selfKill = true; killMob(m); } return true; }
     if (d < 85){ m.fuse = 0.75; return true; }
   }
+  // 1212-09 도약형: 내 자리에 붉은 원을 띄우고 0.9초 뒤 그 자리로 뛰어내려요
+  if (m.role === 'leap'){ m.lcd = (m.lcd ?? rnd(1.5, 3.5)) - dt;
+    if (m.lw > 0){ m.lw -= dt; m.run = false; m.hit = Math.max(m.hit, 0.25); return true; }
+    if (m.lcd <= 0 && d > 150 && d < 440 && clearLine(m.x, m.y, P.x, P.y)){ m.lcd = rnd(6, 8); m.lw = 0.9; const tx = P.x, ty = P.y, R = m.elite ? 125 : 105; m.face = tx >= m.x ? 1 : -1;
+      addFx({ k:'warn', x:tx, y:ty, r:R, life:0.9, cb:() => { if (m.dead) return; if (walk(tx, ty)){ burst(m.x, m.y - 30, 14, '#c8a070'); m.x = tx; m.y = ty; m.hx = tx; m.hy = ty; }
+        if (!P.dead && Math.hypot(P.x - tx, P.y - ty) < R) playerHurt(mAtk(m) * 1.5, m.lv, m.el); burst(tx, ty - 10, 22, '#ffb070'); addFx({ k:'ring', x:tx, y:ty - 10, r0:10, r1:R + 15, life:0.3, c:'255,180,110' }); shake = Math.max(shake, 7); sfx('land'); } }); return true; } }
+  // 1212-09 함정형: 멀리서 내 발밑에 가시를 솟게 해요
+  if (m.role === 'spikes'){ m.spk = (m.spk ?? rnd(2, 4)) - dt; if (m.spk <= 0 && d < 540){ m.spk = rnd(6, 8); spikeAt(P.x, P.y, m.elite ? 110 : 95, mAtk(m) * 1.3, m.lv, m.el, 1.0, m.hue); } }
   if (m.role === 'summon' && m.sk <= 0 && d < 600){ m.sk = rnd(8, 10); const Z = MAP.zone, base = Z.mobs.find(x => !x.role && !x.ranged) || Z.mobs[0];
     if (mobs.length < MOB_CAP + 6 && mobs.filter(o => o.minion && o.gid === m.gid && !o.dead).length < 4) for (let k = 0; k < 2; k++){ const st = mobStats(Math.max(1, m.lv - 2), false); st.hp = st.max = Math.round(st.hp * 0.4); st.xp = Math.round(st.xp * 0.3); st.gold = Math.round(st.gold * 0.2);
       const mm = mkMob(st, { ...base, n:'소환된 ' + base.n }, { minion:true, x:m.x + rnd(-60, 60), y:m.y + rnd(-20, 40), zi:m.zi, gid:m.gid }); if (walk(mm.x, mm.y)) { mobs.push(mm); addFx({ k:'ring', x:mm.x, y:mm.y - 10, r0:10, r1:70, life:0.4, c:'160,120,255' }); } } }
@@ -2115,6 +2133,9 @@ function render(dt){
   for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); cx.restore(); }
   // 경고 원
   for (const f of fx) if (f.k === 'warn'){ const k = f.t / f.life; cx.fillStyle = 'rgba(200,20,20,' + (0.12 + k*0.22) + ')'; cx.strokeStyle = 'rgba(255,60,60,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(f.x, f.y, f.r, f.r*0.5, 0, 0, Math.PI*2); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(255,40,40,.3)'; cx.beginPath(); cx.ellipse(f.x, f.y, f.r*k, f.r*0.5*k, 0, 0, Math.PI*2); cx.fill(); }
+  // 1212-09 가시 함정 (솟았다가 들어가요)
+  for (const f of fx) if (f.k === 'spike'){ const k = f.t / f.life, fi = k < 0.15 ? Math.floor(k / 0.15 * 3) : k > 0.8 ? Math.max(0, 3 - Math.ceil((k - 0.8) / 0.2 * 3)) : 3;
+    for (const [ox, oy] of SPK) if ((ox * ox) / (f.r * f.r) + (oy * oy) / (f.r * f.r * 0.25) < 1) spr('floor_spikes_anim_f' + fi, f.x + ox, f.y + oy + 30, { s:3.6, hue:f.hue || 0 }); }
   // 바닥 물건
   if (corpses.length) for (const c of corpses) drawCorpse(c);
   for (const d of drops) drawDrop(d, true);
@@ -2749,7 +2770,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-01', d:'2026-12-13', t:'감정 창 · 코스튬 그림', list:[
+const PATCH = { v:'1213-02', d:'2026-12-13', t:'6구역부터 새 몬스터 · 보스 패턴', list:[
+  ['🟢','분열형','역병 덩어리(6) · 공허 분열체(9) · 심연 덩어리(12) · 쓰러지면 작은 몬스터 3마리(정예는 4마리)로 갈라져요'],
+  ['⚠','도약형','용암 도약자(8) · 거울 무희(10) · 내 자리에 붉은 원을 띄우고 0.9초 뒤 그 자리로 뛰어내려요'],
+  ['⛏','함정형','모래 함정꾼(7) · 서리 함정꾼(11) · 멀리서 내 발밑에 가시를 솟게 해요 · 맞으면 잠시 느려져요'],
+  ['💀','보스 두 번째 패턴','6구역 루시엘은 뛰어내리기와 빛줄기, 7~11구역 보스는 원래 패턴과 가시 함정·뛰어내리기를 번갈아 써요 · 12구역 어둠의 근원도 두 패턴을 더 써요 · 모두 붉은 원이 먼저 떠서 피할 수 있어요 (자동 사냥도 피해요)'] ] };
+const PATCH_1213_01 = { v:'1213-01', d:'2026-12-13', t:'감정 창 · 코스튬 그림', list:[
   ['🔍','감정 창','감정한 장비를 그 자리에서 분해하거나 판매하면 설명이 접히고, 남은 카드가 없으면 감정 창이 저절로 닫혀요 · 감정 창에 「판매」 버튼도 생겼어요'],
   ['👗','이름표 미리보기','코스튬 상점의 이름표가 글자 대신 내 영웅과 이름이 그 색으로 보이는 그림으로 바뀌었어요'],
   ['🕊','태초의 가호 그림','희망 상점 편의 탭의 태초의 가호에 그림이 생겼어요 · 날개 코스튬 그림도 도트로 바꿨어요'] ] };
@@ -2795,7 +2821,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -4206,13 +4232,17 @@ function bossPat(m, dt){ const Z = ZONES[m.zi], B = Z && Z.boss; if (!B || !B.pa
   if (!m.ph2 && hp < 0.5){ m.ph2 = true; m.atk = Math.round(m.atk * 1.2); banner('💢 ' + m.n + ' 격노!', '체력 50% · 공격이 더 거세져요'); flashScreen('rgba(255,40,40,.35)'); sfx('boom'); shake = 16; if (B.pat === 'mirror') mirrorShades(3, m.lv); if (B.pat === 'summon') bossMinions(m, 6); }
   if (B.pat === 'final' && !m.ph3 && hp < 0.25){ m.ph3 = true; m.atk = Math.round(m.atk * 1.15); banner('🌑 ' + m.n + ' · 최후의 형태', '빛이 꺼져 가요… 끝까지 버티세요'); flashScreen('rgba(0,0,0,.6)'); bossMinions(m, 6); mirrorShades(2, m.lv); }
   if (m.pt2 > 0) return; m.pt2 = m.ph3 ? 4.5 : m.ph2 ? 7 : 10;
-  const pt = B.pat === 'final' ? pick(m.ph2 ? ['summon','nova','beams','frost','blink'] : ['nova','beams']) : B.pat;
+  m.pi = (m.pi || 0) + 1; const pt = B.pat === 'final' ? pick(m.ph2 ? ['summon','nova','beams','frost','blink','leap','spikes'] : ['nova','beams','leap']) : B.pat2 && m.pi % 2 === 0 ? pick(B.pat2) : B.pat;   // 1212-09 6구역부터 보스마다 두 번째 패턴을 번갈아 써요
   if (pt === 'summon') bossMinions(m, m.ph2 ? 5 : 3);
   else if (pt === 'nova'){ const R = 300, x = m.x, y = m.y; addFx({ k:'warn', x, y, r:R, life:1.3, cb:() => { if (!P.dead && Math.hypot(P.x - x, P.y - y) < R) playerHurt(m.atk * 1.8, m.lv, 'fire'); addFx({ k:'ring', x, y:y - 20, r0:30, r1:R, life:0.45, c:'255,120,40' }); burst(x, y - 30, 40, '#ff8a3a'); shake = 14; sfx('boom'); } }); }
   else if (pt === 'blink'){ const f = cellNear(P.x, P.y, 160, 280); if (f){ burst(m.x, m.y - 40, 30, '#a070ff'); m.x = (f[0] + 0.5) * TS; m.y = (f[1] + 0.7) * TS; burst(m.x, m.y - 40, 30, '#c8a0ff'); sfx('magic'); } beams(m, m.ph2 ? 4 : 2); }
   else if (pt === 'beams') beams(m, m.ph3 ? 7 : m.ph2 ? 5 : 4);
   else if (pt === 'frost'){ const x = P.x, y = P.y; addFx({ k:'warn', x, y, r:220, life:1.2, cb:() => { if (!P.dead && Math.hypot(P.x - x, P.y - y) < 220){ playerHurt(m.atk * 1.5, m.lv, 'frost'); P.buff.chill = Math.max(P.buff.chill || 0, 3); } for (let q = 0; q < 26; q++) fx.push({ k:'p', x:x + rnd(-200, 200), y:y + rnd(-110, 110), vx:0, vy:-rnd(40, 120), t:0, life:rnd(0.4, 0.9), c:'#d8f4ff', r:rnd(2, 5) }); sfx('magic'); } }); }
   else if (pt === 'mirror') mirrorShades(m.ph2 ? 2 : 1, m.lv);
+  else if (pt === 'leap'){ const tx = P.x, ty = P.y, R = 210; burst(m.x, m.y - 60, 20, '#ffd0a0'); toast('⚠ ' + m.n + '이(가) 뛰어올라요 · 붉은 원에서 벗어나세요');
+    addFx({ k:'warn', x:tx, y:ty, r:R, life:1.25, cb:() => { if (m.dead) return; if (walk(tx, ty)){ m.x = tx; m.y = ty; } if (!P.dead && Math.hypot(P.x - tx, P.y - ty) < R) playerHurt(m.atk * 2.0, m.lv, 'phys');
+      addFx({ k:'ring', x:tx, y:ty - 20, r0:30, r1:R + 30, life:0.4, c:'255,200,140' }); burst(tx, ty - 30, 40, '#ffc890'); shake = 16; sfx('boom'); if (m.ph2) for (let k = 0; k < 4; k++){ const a = k * Math.PI / 2 + rnd(-0.3, 0.3); spikeAt(tx + Math.cos(a) * 260, ty + Math.sin(a) * 150, 95, m.atk * 1.1, m.lv, 'phys', 1.0 + k * 0.1, (Z.boss.hue < 1000 ? Z.boss.hue : 0)); } } }); }
+  else if (pt === 'spikes'){ const n = m.ph2 ? 5 : 3; for (let k = 0; k < n; k++){ const tx = k ? P.x + rnd(-200, 200) : P.x, ty = k ? P.y + rnd(-140, 140) : P.y; if (walk(tx, ty)) spikeAt(tx, ty, 100, m.atk * 1.3, m.lv, Z.rule === 'cold' ? 'frost' : 'phys', 1.0 + k * 0.15, (Z.boss.hue < 1000 ? Z.boss.hue : 0)); } sfx('magic'); }
 }
 const RULE_N = { sand:'🌪 모래 폭풍이 불어요', lava:'🌋 바닥에서 용암이 솟아요 · 몬스터도 데어요', void:'🌀 정예가 많고 순간이동해요', mirror:'🪞 내 그림자가 쫓아와요', cold:'❄ 눈보라가 몰아쳐요', abyss:'🌑 몬스터가 더 강하고 빛줄기가 떨어져요' };
 function zoneRule(dt){ const Z = MAP.zone, R = Z && Z.rule; if (!R || MAP.rift || P.dead) return; MAP.ruleT = (MAP.ruleT ?? 14) - dt;
