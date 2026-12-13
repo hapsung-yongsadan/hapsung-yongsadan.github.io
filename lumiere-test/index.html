@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-03 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-04 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1386,7 +1386,7 @@ function spawnMob(boss, elite, opt){
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
   const pack = opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
   for (let k = 0; k < pack; k++){ const c = cells[Math.floor(Math.random() * cells.length)] || f, el = elite && k === 0;
-    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 126), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); }
+    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); }
     const zi = ZONES.indexOf(Z), af = [];
     if (el){ st.hp *= 4; st.max = st.hp; st.atk = Math.round(st.atk * 1.4); st.xp *= 4; st.gold *= 4; const pool = Object.keys(AFX); for (let a = 0; a < (zi < 2 ? 1 : 2) + (zi >= 4 && Math.random() < 0.3 ? 1 : 0) + (nmOn() ? DIF[nmOn()].af : 0); a++) af.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); }
     const mx2 = (c[0] + rnd(0.3, 0.7))*TS, my2 = (c[1] + rnd(0.4, 0.8))*TS;
@@ -1513,19 +1513,25 @@ const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp
 // 보통 빛의 근원 보스를 잡으면 열림 · 같은 12개 사냥터를 몬스터 Lv.100~110으로 · 강함은 균열 16단계(1막 지하묘지) ~ 28단계(빛의 근원) 정도 (1201: 8단계는 장비 좋은 유저가 원킬해서 올림)
 // 1202 상향: 장비·각인 다 갖춘 계정이 악몽·지옥을 녹여서 체력 악몽 ×4.5·지옥 ×9 (1202 아침 한 번 더 2배), 공격 악몽 ×1.3·지옥 ×1.6 추가
 // 지옥: 악몽 빛의 근원 보스를 잡으면 열림 · 몬스터 Lv.110~120 · 균열 20단계 ~ 38단계 정도 (+ 레벨·저항 40%·정예 특성 +2)
-const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, hx:4.5, ax:1.3, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, hx:9, ax:1.6, res:40, af:2, xg:2 }];
-const NM_LV = (i, d) => 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
-const nmClr = d => d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
-const nmUnlock = (d) => (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
+const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, hx:4.5, ax:1.3, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, hx:9, ax:1.6, res:40, af:2, xg:2 },
+  // 1213-04 심연 1~10단계: 지옥 빛의 근원 보스를 잡으면 열림 · 12개 사냥터 아무 데서나 단계를 골라 사냥 · 1단계 ≒ 균열 41~45단계, 단계마다 균열 +3단계
+  { get n(){ return '심연 ' + abT() + '단계'; }, em:'🌌', c:'#8ae8ff', b:'#1a6a8a', bg:'linear-gradient(#1a4a7a,#06162e)', bc:'#4aa8d8', fc:'#d8f4ff', get t0(){ return 38 + 3 * abT(); }, tn:4, hx:9, ax:1.6, get res(){ return Math.min(60, 40 + 2 * abT()); }, get af(){ return abT() >= 6 ? 3 : 2; }, get xg(){ return +(2 + 0.25 * abT()).toFixed(2); } }];
+const AB_MAX = 10, abT = () => clamp((MAP && MAP.nm === 3 && MAP.abT) || P.abT || 1, 1, AB_MAX), abTop = () => Math.min(AB_MAX, (P.abMax || 0) + 1);
+const NM_LV = (i, d) => (d || nmOn()) === 3 ? 119 + abT() + Math.round(i * 5 / 11) : 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
+const nmClr = d => d === 3 ? (P.abClr = P.abClr || {}) : d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
+const nmUnlock = (d) => d === 3 ? !!(P.hlClr && P.hlClr[ZONES[11].id]) : (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
 const nmOn = () => (MAP && MAP.nm && !MAP.rift && !MAP.wb && !MAP.town) ? MAP.nm : 0;
-const nmOk = (i, d) => { d = d || 1; return nmUnlock(d) && (i === 0 || !!nmClr(d)[ZONES[i - 1].id]); };
+const nmOk = (i, d) => { d = d || 1; return nmUnlock(d) && (i === 0 || d === 3 || !!nmClr(d)[ZONES[i - 1].id]); };
 const TR_P = 1 / 1000;   // 지옥에서 신화가 나올 때 초월로 바뀔 확률 (1201 측정: 풀세팅 지옥 사냥 시간당 신화 6~7개 → 초월은 약 150시간에 1개)
-const ilCap = () => nmOn() === 2 ? 120 : 110;
+const ilCap = () => nmOn() >= 2 ? 120 : 110;
 // 1201 보통 난이도 상향: Lv.10까지는 그대로, Lv.60부터 체력 ×1.35·공격 ×1.25 (사이는 비례) · 균열·악몽·지옥에는 안 붙음
 function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
 function nmScale(st){ const d = nmOn(); if (!d){ normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
-function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
+function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(3); C[MAP.zone.id] = Math.max(C[MAP.zone.id] || 0, t);
+  setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '심연 보스 전리품'), 900);
+  if (t > (P.abMax || 0)){ P.abMax = t; P.abT = t; setTimeout(() => { banner('🌌 심연 ' + t + '단계 정복', t < AB_MAX ? '심연 ' + (t + 1) + '단계가 열렸어요 · 던전 입구 🌌 심연 탭에서 단계를 올리세요' : '심연을 모두 정복했어요!'); flashScreen('rgba(90,200,255,.45)'); }, 2600); if (t === AB_MAX) brag('심연 10단계를 모두 정복했어요!'); else if (t % 5 === 0) brag('심연 ' + t + '단계를 정복했어요!'); } }
+function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14; k < np; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
@@ -1577,13 +1583,13 @@ function killMob(m){
   if (m.elite) questElite();
   if (MAP.rift) riftKill(m);
   if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
-  for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && nmOn() === 2 && Math.random() < TR_P) rar = 6;
+  for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 25 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && nmOn() >= 2 && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
   if (m.boss && MAP.rift) riftWin(m);
-  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 1e9; MAP.bossK = 0; if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
+  else if (m.boss){ if (Math.random() < 0.02) dropMisc(m.x, m.y - 30, 'medal'); if (Math.random() < 0.03) dropMisc(m.x + 40, m.y, 'luck'); if (Math.random() < 0.01) dropMisc(m.x - 40, m.y, 'prot'); if (Math.random() < 0.25) setTimeout(() => gemDrop(1 + Math.floor(ZONES.indexOf(MAP.zone) / 4), '보스 전리품'), 600); MAP.bossUp = false; MAP.bossT = 1e9; MAP.bossK = 0; if (nmOn() === 3) abyssClear(); else if (nmOn()){ const d = nmOn(), D = DIF[d], C = nmClr(d), zi = ZONES.indexOf(MAP.zone), f1 = !C[MAP.zone.id]; C[MAP.zone.id] = (C[MAP.zone.id] || 0) + 1; if (f1) setTimeout(() => { banner(D.em + ' ' + D.n + ' · ' + MAP.zone.name + ' 정복', zi < 11 ? D.n + ' ' + ZONES[zi + 1].name + '이(가) 열렸어요' : d === 1 ? '🔥 지옥 난이도가 열렸어요! · 던전 입구에서 지옥을 고르세요' : '지옥을 모두 깼어요!'); if (zi === 11) flashScreen(d === 1 ? 'rgba(220,70,30,.45)' : 'rgba(255,220,140,.5)'); }, 2600); if (f1 && zi === 11) brag(D.n + ' 난이도를 모두 정복했어요!'); } else { const nm1 = MAP.zone === ZONES[11] && !nmUnlock(); P.bossKills = P.bossKills || {}; P.bossKills[MAP.zone.id] = (P.bossKills[MAP.zone.id] || 0) + 1; if (nm1) setTimeout(() => { banner('🌑 악몽 난이도가 열렸어요', '▼ 던전 입구 맨 위에서 악몽을 골라 1막부터 다시 도전하세요'); flashScreen('rgba(120,60,200,.45)'); }, 2600); } banner('🏆 ' + m.n + ' 처치!', '전리품을 확인하세요'); questBoss(MAP.zone.id); flashScreen('rgba(255,200,120,.45)'); }
   else if (!MAP.packT && !m.minion) MAP.packT = MAP.rift ? 1 : 2.5;
   // 1212-09 분열형: 쓰러지면 작은 몬스터 3마리(정예는 4마리)로 갈라져요 · 작은 것은 다시 갈라지지 않아요
   if (m.role === 'split' && !m.minion && !m.selfKill && mobs.length < MOB_CAP + 10){ const n2 = m.elite ? 4 : 3, base = m.n.replace(/^정예 /, '');
@@ -1699,14 +1705,14 @@ function die(){
 // 1211-05 쓰러짐 보호 (방치 중 같은 곳에서 계속 쓰러지는 문제): 자동 사냥 중에 쓰러지면 성채에서 잠깐 쉬었다가 같은 사냥터로 돌아가요
 // 같은 사냥터·층에서 10분 안에 3번 쓰러지면 한 층 아래로 (1층이면 앞 사냥터 3층) 옮겨요 · 기록은 세이브에 넣지 않음 (껐다 켜면 새로 셈)
 const DB_WIN = 10 * 60 * 1000, DB_N = 3, DB_WAIT = 4000; let deathLog = [];
-function deathDown(b){ let { zi, fl, nm } = b; if (fl > 1) fl--; else if (zi > 0){ zi--; fl = 3; } else return null;
+function deathDown(b){ let { zi, fl, nm } = b; if (nm === 3){ if ((P.abT || 1) <= 1) return null; P.abT--; return { zi, fl, nm, abDn:P.abT }; } if (fl > 1) fl--; else if (zi > 0){ zi--; fl = 3; } else return null;
   if (nm && !nmOk(zi, nm)) return null; if (!nm) while (fl > 1 && !floorOk(zi, fl)) fl--; return { zi, fl, nm }; }
 function deathBack(b){ const now = Date.now(); deathLog = deathLog.filter(d => now - d.t < DB_WIN); deathLog.push(b);
   const same = deathLog.filter(d => d.zi === b.zi && d.fl === b.fl && d.nm === b.nm), dn = same.length >= DB_N ? deathDown(b) : null, to = dn || b;
   if (dn) deathLog = deathLog.filter(d => !(d.zi === b.zi && d.fl === b.fl && d.nm === b.nm));
   setTimeout(() => { if (!P || P.dead || autoOn || resting || !MAP.town || P.where !== 'town' || $('mod').classList.contains('on') || !ZONES[to.zi]) return;   // 그 사이에 직접 움직였으면 그대로 둠
     if (to.nm && !nmOk(to.zi, to.nm)) return; enterZone(to.zi, to.fl, to.nm || 0); setAuto(true);
-    if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요'); else toast('⚔ 다시 사냥터로 돌아왔어요'); }, DB_WAIT); }
+    if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + (dn.abDn ? '심연 ' + dn.abDn + '단계로 낮췄어요' : ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요')); else toast('⚔ 다시 사냥터로 돌아왔어요'); }, DB_WAIT); }
 
 // 1212-04 자동 사냥 보스 대처: ① 빨간 경고 원 안에 서 있으면 원 밖으로 먼저 피해요
 // ② 자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 기록은 세이브에 넣지 않음
@@ -2770,7 +2776,14 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-03', d:'2026-12-13', t:'희망 상점 💳 프리미엄 탭 (미리 보기)', list:[
+const PATCH = { v:'1213-04', d:'2026-12-13', t:'🌌 심연 1~10단계', list:[
+  '🌌 지옥 다음 난이도 「심연」이 생겼어요 · 지옥 빛의 근원 보스를 잡으면 던전 입구에 🌌 심연 탭이 열려요',
+  '12개 사냥터 어디서나 고른 단계로 사냥해요 · 아무 사냥터의 3층 보스를 잡으면 다음 단계가 열려요 (최대 10단계)',
+  '단계가 오를수록 몬스터 Lv.120~134 · 체력·공격·원소 저항·정예 특성이 올라가요 (1단계 ≒ 지옥 빛의 근원보다 조금 강함, 10단계 ≒ 체력 약 13배)',
+  '보상: 아이템 레벨 120 · 경험치·골드 ×2.25~4.5 · 아이템 발견 +25%/단계 · 초월 확률 ×1.5~6 · 심연 보스는 보석을 꼭 줘요',
+  '자동 사냥 중 10분에 3번 쓰러지면 심연 단계를 하나 낮춰요',
+]};
+const PATCH_1213_03 = { v:'1213-03', d:'2026-12-13', t:'희망 상점 💳 프리미엄 탭 (미리 보기)', list:[
   '💠 희망 상점에 💳 프리미엄 탭이 생겼어요 · 앱 출시 때 열릴 현금 상품 구성을 미리 볼 수 있어요',
   '💠 희망코인 묶음 5가지 (처음 사면 2배) · 광고 제거 · 희망의 축복 30일 · 시즌 패스 · 성장 응원 패키지 Lv.20/45/75 · 고급 코스튬',
   '지금은 시험판이라 결제도 지급도 되지 않아요 · 현금 상품에 무작위(확률형) 상품은 없어요',
@@ -2826,7 +2839,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3038,12 +3051,14 @@ function openGate(){
   closeModal();
   let h = '<div class="note" style="margin-bottom:2cqw">던전마다 3개 층 · 깊을수록 강하지만 전리품이 좋아요 · 보스는 3층에만 나와요</div>';
   const ACT = { 0:'액트 1 · 어둠이 내린 땅', 6:'액트 2 · 불타는 변경 (Lv.60~80)', 9:'액트 3 · 빛의 근원 (Lv.80~100)' };
-  if (!nmUnlock(P.diff || 1)) P.diff = P.diff === 2 && nmUnlock(1) ? 1 : 0; if (!nmUnlock(1)) P.diff = 0; const nm = P.diff || 0, D = DIF[nm];
-  h += '<div class="tabs"><button data-dif="0"' + (nm ? '' : ' class="on"') + '>☀ 보통</button>' + [1, 2].map(d => '<button data-dif="' + d + '"' + (nm === d ? ' class="on"' : '') + (nmUnlock(d) ? '' : ' style="opacity:.5"') + '>' + DIF[d].em + ' ' + DIF[d].n + (nmUnlock(d) ? '' : ' 🔒') + '</button>').join('') + '</div>';
-  if (nm) h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, nm) + '~' + (NM_LV(11, nm)) + ' · 훨씬 강하고 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 ' + NM_LV(0, nm) + '~' + (nm === 2 ? 120 : 110) + ' 장비 · 경험치·골드 ×' + D.xg + ' · 앞 사냥터 보스를 잡아야 다음 사냥터가 열려요</div>';
-  else h += '<div class="note" style="margin-bottom:2cqw">' + (nmUnlock(1) ? '🔥 지옥은 <b style="font-weight:400;color:#ffa88a">악몽 빛의 근원</b> 보스를 잡으면 열려요' : '🌑 악몽은 <b style="font-weight:400;color:#c8a8ff">빛의 근원</b> 보스를 잡으면 열려요') + '</div>';
+  while (P.diff && !nmUnlock(P.diff)) P.diff--; if (!nmUnlock(1)) P.diff = 0; const nm = P.diff || 0, D = DIF[nm];
+  h += '<div class="tabs"><button data-dif="0"' + (nm ? '' : ' class="on"') + '>☀ 보통</button>' + [1, 2, 3].filter(d => d < 3 || nmUnlock(2)).map(d => '<button data-dif="' + d + '"' + (nm === d ? ' class="on"' : '') + (nmUnlock(d) ? '' : ' style="opacity:.5"') + '>' + DIF[d].em + ' ' + DIF[d].n + (nmUnlock(d) ? '' : ' 🔒') + '</button>').join('') + '</div>';
+  if (nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); h += '<div class="row" style="display:block;border-color:' + D.b + ';box-shadow:0 0 12px rgba(90,200,255,.3)"><div class="tx" style="font-size:4cqw;color:' + D.c + '">🌌 심연 단계 고르기<small>12개 사냥터 어디서나 같은 단계로 사냥해요 · 아무 사냥터의 3층 보스를 잡으면 다음 단계가 열려요<br>최고 정복 <b style="font-weight:400;color:#ffd060">' + (P.abMax || 0) + '단계</b> / ' + AB_MAX + '단계</small></div><div style="display:flex;gap:2cqw;align-items:center;margin-top:1.6cqw"><button class="btn" id="abDn">－</button><b style="font-weight:400;font-size:5cqw;flex:1;text-align:center;color:#ffd060">' + P.abT + '단계</b><button class="btn" id="abUp">＋</button></div></div>';
+    h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, 3) + '~' + (NM_LV(11, 3) + 5) + ' · 지옥 빛의 근원보다 체력 약 ' + (Math.pow(1.09, D.t0 - 38)).toFixed(1).replace(/\.0$/, '') + '배 · 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 120 · 경험치·골드 ×' + D.xg + ' · 아이템 발견 +' + (P.abT * 25) + '% · 초월 확률 ×' + (1 + P.abT * 0.5) + ' · 보스는 보석을 꼭 줘요</div>'; }
+  else if (nm) h += '<div class="note" style="margin-bottom:2cqw;color:' + D.c + '">' + D.em + ' ' + D.n + ' · 몬스터 Lv.' + NM_LV(0, nm) + '~' + (NM_LV(11, nm)) + ' · 훨씬 강하고 원소 저항 +' + D.res + '% · 정예 특성 +' + D.af + '<br>아이템 레벨 ' + NM_LV(0, nm) + '~' + (nm === 2 ? 120 : 110) + ' 장비 · 경험치·골드 ×' + D.xg + ' · 앞 사냥터 보스를 잡아야 다음 사냥터가 열려요</div>';
+  else h += '<div class="note" style="margin-bottom:2cqw">' + (nmUnlock(3) ? '🌌 심연은 지옥 다음 난이도예요 · 1~10단계' : nmUnlock(2) ? '🌌 심연은 <b style="font-weight:400;color:#8ae8ff">지옥 빛의 근원</b> 보스를 잡으면 열려요' : nmUnlock(1) ? '🔥 지옥은 <b style="font-weight:400;color:#ffa88a">악몽 빛의 근원</b> 보스를 잡으면 열려요' : '🌑 악몽은 <b style="font-weight:400;color:#c8a8ff">빛의 근원</b> 보스를 잡으면 열려요') + '</div>';
   if (nm) ZONES.forEach((Z, i) => { const ok = nmOk(i, nm); if (ACT[i]) h += '<div class="sec">' + ACT[i].replace(/ \(Lv\.[^)]*\)/, '') + ' · ' + D.n + '</div>';
-    h += '<div class="row" style="display:block' + (ok ? ';border-color:' + D.b : ';opacity:.55') + '"><div style="display:flex;gap:2.4cqw;align-items:center"><div class="ic">' + iconPH('d:' + frameOf(Z.boss.k, 'idle', 0), 48, 48) + '</div><div class="tx">' + Z.name + (nmClr(nm)[Z.id] ? ' <span style="color:#9aff7a;font-size:3cqw">✔ 정복</span>' : '') + '<small>몬스터 Lv.' + NM_LV(i, nm) + '~' + (NM_LV(i, nm) + 5) + ' · 보스 ' + D.n + '의 ' + Z.boss.n + (Z.rule ? '<br>' + RULE_N[Z.rule] : '') + (ok ? '' : '<br><span class="dn">🔒 ' + (i === 0 ? '악몽 빛의 근원' : D.n + ' ' + ZONES[i - 1].name) + ' 보스를 잡으면 열려요</span>') + '</small></div></div>' +
+    h += '<div class="row" style="display:block' + (ok ? ';border-color:' + D.b : ';opacity:.55') + '"><div style="display:flex;gap:2.4cqw;align-items:center"><div class="ic">' + iconPH('d:' + frameOf(Z.boss.k, 'idle', 0), 48, 48) + '</div><div class="tx">' + Z.name + (nmClr(nm)[Z.id] ? ' <span style="color:#9aff7a;font-size:3cqw">✔ ' + (nm === 3 ? nmClr(3)[Z.id] + '단계 ' : '') + '정복</span>' : '') + '<small>몬스터 Lv.' + NM_LV(i, nm) + '~' + (NM_LV(i, nm) + 5) + ' · 보스 ' + D.n + '의 ' + Z.boss.n + (Z.rule ? '<br>' + RULE_N[Z.rule] : '') + (ok ? '' : '<br><span class="dn">🔒 ' + (i === 0 ? '악몽 빛의 근원' : D.n + ' ' + ZONES[i - 1].name) + ' 보스를 잡으면 열려요</span>') + '</small></div></div>' +
       (ok ? '<div style="display:flex;gap:1.6cqw;margin-top:1.6cqw">' + [1,2,3].map(fl => '<button class="btn gold" style="flex:1;font-size:3cqw;padding:1.6cqw 0;background:' + D.bg + ';color:' + D.fc + ';border-color:' + D.bc + '" data-z="' + i + '" data-f="' + fl + '">' + fl + '층 · ' + LAYOUT_N[FLOOR_T[i][fl - 1]] + (fl === 3 ? ' 💀' : '') + '</button>').join('') + '</div>' : '') + '</div>'; });
   else ZONES.forEach((Z, i) => { const ok = floorOk(i, 1); if (ACT[i]) h += '<div class="sec">' + ACT[i] + '</div>';
     h += '<div class="row" style="display:block"><div style="display:flex;gap:2.4cqw;align-items:center"><div class="ic">' + iconPH('d:' + frameOf(Z.boss.k, 'idle', 0), 48, 48) + '</div><div class="tx">' + Z.name + '<small>권장 Lv.' + Z.lv[0] + '~' + Z.lv[1] + ' · 보스 ' + Z.boss.n + (Z.rule ? '<br>' + RULE_N[Z.rule] : '') + (ok ? '' : '<br><span class="dn">⚠ 레벨이 낮아요 · 몬스터가 아주 강해요 (경험치 +30%)</span>') + '</small></div></div>' +
@@ -3056,7 +3071,8 @@ function openGate(){
     if (P.diff && nmUnlock(P.diff)){ if (!nmOk(z, P.diff)) return; closeModal(); enterZone(z, f, P.diff); return; }
     if (!floorOk(z, f) && gateAsk !== z + '-' + f){ gateAsk = z + '-' + f; toast('⚠ 권장 Lv.' + need + ' · 지금 Lv.' + P.lv + ' — 몬스터가 아주 강해요. 한 번 더 누르면 들어가요'); sfx('fail'); return; }
     gateAsk = null; closeModal(); enterZone(z, f, false); });
-  $('modB').querySelectorAll('button[data-dif]').forEach(b => b.onclick = () => { const d = +b.dataset.dif; if (d && !nmUnlock(d)){ toast(d === 1 ? '🔒 보통 난이도 빛의 근원 보스를 잡으면 악몽이 열려요' : '🔒 악몽 빛의 근원 보스를 잡으면 지옥이 열려요'); sfx('fail'); return; } P.diff = d; save(); keepScroll(openGate); });
+  $('modB').querySelectorAll('button[data-dif]').forEach(b => b.onclick = () => { const d = +b.dataset.dif; if (d && !nmUnlock(d)){ toast(d === 1 ? '🔒 보통 난이도 빛의 근원 보스를 잡으면 악몽이 열려요' : d === 3 ? '🔒 지옥 빛의 근원 보스를 잡으면 심연이 열려요' : '🔒 악몽 빛의 근원 보스를 잡으면 지옥이 열려요'); sfx('fail'); return; } P.diff = d; save(); keepScroll(openGate); });
+  if (nm === 3){ $('abDn').onclick = () => { P.abT = Math.max(1, P.abT - 1); save(); keepScroll(openGate); }; $('abUp').onclick = () => { P.abT = Math.min(abTop(), P.abT + 1); if (P.abT === abTop() && P.abT > (P.abMax || 0) + 0 && P.abT > 1) toast('🌌 ' + P.abT + '단계는 아직 정복 전이에요 · 3층 보스를 잡으면 다음 단계가 열려요'); save(); keepScroll(openGate); }; }
   if (rOk){ $('rDn').onclick = () => { P.riftSel = Math.max(1, P.riftSel - 1); keepScroll(openGate); }; $('rUp').onclick = () => { P.riftSel = Math.min(rMax + 1, P.riftSel + 1); keepScroll(openGate); }; $('rGo').onclick = () => { closeModal(); enterRift(P.riftSel); if (P.riftAuto) setAuto(true); }; $('rBless').onclick = () => { P.blessOn = !P.blessOn; save(); keepScroll(openGate); }; $('rAuto').onclick = () => { P.riftAuto = !P.riftAuto; save(); keepScroll(openGate); }; $('rMode').onclick = () => { P.riftUp = P.riftUp === false; save(); keepScroll(openGate); }; }
 }
 function openNpc(n){
