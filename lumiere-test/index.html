@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-09 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-10 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2791,7 +2791,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-09', d:'2026-12-13', t:'💳 Google Play 결제 준비', list:[
+const PATCH = { v:'1213-10', d:'2026-12-13', t:'✧ 초월·태초 레벨 올리기', list:[
+  ['✧','초월·태초 레벨 올리기','대장간 › 제작 탭 맨 아래 · 더 높은 레벨의 신화 장비(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 올라요 (최대 130)'],
+  ['🛡','그대로 남는 것','옵션 종류·강화·보석·전설 능력·잠금은 그대로 · 공격력·방어력과 옵션 수치만 새 레벨에 맞게 올라요'],
+  ['🎯','재료','잠갔거나 보석 박은 신화는 쓰지 않아요 · 낮은 레벨 신화부터 써요 · 「모두」를 누르면 쓸 수 있는 만큼 한 번에'],
+  ['🗺','높은 신화 얻는 곳','Lv.111~120 신화는 지옥 뒤쪽 사냥터 · Lv.121~130 신화는 칠흑과 액트 4에서 나와요'] ] };
+const PATCH_1213_09 = { v:'1213-09', d:'2026-12-13', t:'💳 Google Play 결제 준비', list:[
   ['💳','앱에서 진짜 결제','희망 상점 💳 프리미엄 탭에서 Google Play로 결제할 수 있게 준비했어요 · 앱이 결제 기능이 든 버전으로 업데이트되면 열려요 · 웹에서는 결제되지 않아요'],
   ['💠','지금 살 수 있는 상품','희망코인 묶음 5가지 (상품마다 처음 사면 2배) · 광고 제거 (영구) · 성장 응원 패키지 Lv.20/45/75 (캐릭터마다 한 번)'],
   ['🚫','광고 제거','광고 버튼을 누르면 광고 없이 보상을 바로 받아요 · 하루 횟수는 그대로'],
@@ -2874,7 +2879,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_09, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3154,9 +3159,36 @@ function relicUI(){ const M = P.mat || {}, sl = relicSlot, my = mythsOf(sl), tr 
     '<div class="row" style="border-color:#8a6a2a"><div class="ic" style="color:#ffd98a">☀</div><div class="tx"><span style="color:#ffd98a">' + EPIC[sl].n + '</span> <small style="color:#ffd98a">' + EPIC[sl].d + '</small><small>' +
       '<span style="color:#7af4ff">초월 장비(아무 부위) ' + tr.length + '/' + EPC_TR + '</span> · <span style="color:#ff3a5a">신화 ' + SLOTN[sl] + ' ' + my.length + '/' + EPC_MYTH + '</span> · 🎖' + (P.medal || 0) + '/' + EPC_MEDAL + ' · 💰' + fmt(eg) +
       (tr.length >= EPC_TR ? '<br>재료 초월: ' + tr.slice(0, EPC_TR).map(i => itemName(i) + ' Lv.' + i.ilvl).join(', ') : '') +
-      '<br>성공 ' + EPC_P + '% · 실패하면 초월 1개가 사라져요 · 태초의 가호 ' + (P.eprot || 0) + '개' + ((P.eprot || 0) ? ' (자동 사용)' : '') + '</small></div><button class="btn gold" data-rep="1"' + (epOk ? '' : ' disabled') + '>제작</button></div>'; }
+      '<br>성공 ' + EPC_P + '% · 실패하면 초월 1개가 사라져요 · 태초의 가호 ' + (P.eprot || 0) + '개' + ((P.eprot || 0) ? ' (자동 사용)' : '') + '</small></div><button class="btn gold" data-rep="1"' + (epOk ? '' : ' disabled') + '>제작</button></div>' + lvupUI(); }
+// =================== 1213-10 초월·태초 레벨 올리기 ===================
+// 더 높은 레벨의 신화(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 · 옵션·강화·보석·전설 능력·잠금은 그대로
+// 기본 공격력·방어력은 처음 만들 때의 굴림 비율(it.bk)을 지켜서, 옵션은 굴림(q)대로 새 레벨 수치로 다시 계산 (반올림이 쌓여 안 오르는 일 없게)
+const LVUP_MAX = 130;
+const lvupTargets = () => SLOTS.map(s => P.eq[s]).filter(i => i && i.rar >= 6 && !i.unid).concat(P.bag.filter(i => i.rar >= 6 && !i.unid));
+const lvupPool = () => P.bag.filter(i => i.rar === 4 && !i.unid && !keepIt(i)).sort((a, b) => a.ilvl - b.ilvl);
+const lvupMats = it => lvupPool().filter(m => m.ilvl > it.ilvl);
+function lvupGain(it){ let L = it.ilvl, n = 0; for (const m of lvupPool()) if (m.ilvl > L && L < LVUP_MAX){ L++; n++; } return { L, n }; }
+function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
+  if (it.dmg){ if (it.bk == null) it.bk = it.dmg / (8 + L * 3.4); it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
+  if (it.arm){ if (it.bk == null) it.bk = it.arm / (2 + L * ak); it.arm = Math.round(it.bk * (2 + N * ak)); }
+  for (const a of it.aff){ const A = AFF[a.k]; if (!A || !A.v) continue; const v = a.q ? A.v(N) * a.q : a.v * A.v(N) / (A.v(L) || 1); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
+  it.ilvl = N; }
+function lvupUI(){ const T = lvupTargets(), pool = lvupPool();
+  let h = '<div class="sec" style="margin-top:2.4cqw">✧ 초월·태초 레벨 올리기</div><div class="note" style="margin-bottom:1.2cqw">더 높은 레벨의 신화 장비(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 올라요 (최대 ' + LVUP_MAX + ') · 옵션·강화·보석은 그대로 · 잠갔거나 보석 박은 신화는 쓰지 않아요 · 낮은 레벨 신화부터 써요</div>';
+  if (!T.length) return h + '<div class="note">초월·태초 장비가 생기면 여기서 레벨을 올릴 수 있어요</div>';
+  T.forEach((it, i) => { const m = lvupMats(it), g = lvupGain(it), eq = SLOTS.some(s => P.eq[s] === it);
+    h += '<div class="row"><div class="ic">' + iconPH(it.icon, 40, 40) + '</div><div class="tx"><span class="r' + it.rar + '">' + esc(itemName(it)) + '</span> <b style="font-weight:400;color:#ffd060">Lv.' + it.ilvl + '</b>' + (eq ? ' <small style="display:inline;color:#9ad8ff">착용 중</small>' : '') +
+      '<small>' + (it.ilvl >= LVUP_MAX ? '최대 레벨이에요' : m.length ? '쓸 수 있는 신화 ' + m.length + '개 · 모두 넣으면 Lv.' + g.L + ' (신화 ' + g.n + '개)' : 'Lv.' + (it.ilvl + 1) + ' 이상 신화가 가방에 없어요' + (pool.length ? ' (가방 신화 최고 Lv.' + pool[pool.length - 1].ilvl + ')' : '')) + '</small></div>' +
+      '<div style="display:flex;flex-direction:column;gap:.8cqw"><button class="btn gold" data-lu1="' + i + '"' + (m.length && it.ilvl < LVUP_MAX ? '' : ' disabled') + '>+1</button><button class="btn" data-lua="' + i + '"' + (g.n > 1 ? '' : ' disabled') + '>모두</button></div></div>'; });
+  return h; }
+function lvupRun(it, all){ const L0 = it.ilvl; let n = 0; const rid = x => { const i = P.bag.indexOf(x); if (i >= 0) P.bag.splice(i, 1); };
+  for (const m of lvupPool()){ if (it.ilvl >= LVUP_MAX) break; if (m.ilvl <= it.ilvl) continue; rid(m); itemLvUp(it); n++; if (!all) break; }
+  if (!n) return; ST = calc(); save(); sfx('lvl'); flashScreen('rgba(140,240,255,.35)');
+  banner('✧ 레벨 상승 ✧', esc(itemName(it)) + ' Lv.' + L0 + ' → Lv.' + it.ilvl + ' · 신화 ' + n + '개 사용'); keepScroll(openSmith); }
 function relicBind(B, M){
   B.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { relicSlot = b.dataset.rs; keepScroll(openSmith); });
+  B.querySelectorAll('[data-lu1]').forEach(b => b.onclick = () => { const it = lvupTargets()[+b.dataset.lu1]; if (it) lvupRun(it, false); });
+  B.querySelectorAll('[data-lua]').forEach(b => b.onclick = () => { const it = lvupTargets()[+b.dataset.lua]; if (it) lvupRun(it, true); });
   const rid = it => { const i = P.bag.indexOf(it); if (i >= 0) P.bag.splice(i, 1); };
   B.querySelectorAll('[data-rtr]').forEach(b => b.onclick = () => { if (rollBusy) return; const sl = relicSlot, my = mythsOf(sl).slice(0, TRC_N), g = trcGold();
     if (my.length < TRC_N || M.ess < TRC_MAT.ess || M.crys < TRC_MAT.crys || P.gold < g) return;
