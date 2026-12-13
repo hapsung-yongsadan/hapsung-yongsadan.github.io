@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-10 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1213-11 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -479,6 +479,7 @@ if (TEST_SRV){ document.title = '[테스트] ' + document.title;
   const tb = document.createElement('div'); tb.innerHTML = '🧪 테스트 서버<small>진짜 캐릭터와 따로 저장돼요 · 서버 저장·랭킹·채팅·구글 로그인은 꺼져 있어요</small>';
   tb.style.cssText = 'position:relative;z-index:5;margin:0 auto 2cqw;padding:2cqw 3cqw;width:86%;background:#b3261e;color:#fff;border:2px solid #ffd88a;border-radius:2cqw;text-align:center;font-size:6cqw;line-height:1.3;font-weight:700';
   tb.querySelector('small').style.cssText = 'display:block;font-size:2.9cqw;font-weight:400;opacity:.92;margin-top:.8cqw';
+  { const ib = document.createElement('button'); ib.textContent = '📥 본 게임 캐릭터 불러오기'; ib.style.cssText = 'display:block;margin:1.6cqw auto 0;padding:1.6cqw 3cqw;font:inherit;font-size:3.6cqw;font-weight:700;color:#3a1a00;background:#ffd88a;border:2px solid #fff3c8;border-radius:1.6cqw'; ib.onclick = e => { e.stopPropagation(); testImport(); }; tb.appendChild(ib); }
   const tl = document.getElementById('title'); if (tl) tl.insertBefore(tb, document.getElementById('logo'));
   const tg = document.createElement('div'); tg.textContent = 'TEST'; tg.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:9999;padding:2px 6px;background:#b3261e;color:#fff;font:700 11px sans-serif;border-radius:4px;opacity:.75;pointer-events:none';
   document.body.appendChild(tg); }
@@ -2948,7 +2949,38 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
   { g:'기타', id:'chars', em:'👥', n:'캐릭터 바꾸기', go:() => openChars(), dot:() => collReady() ? '!' : '' },
   { g:'기타', id:'patch', em:'📢', n:'업데이트 소식', go:() => openPatch() },
   { g:'기타', id:'menu', em:'⚙', n:'설정', go:() => openMenu() },
+  { g:'기타', id:'tdev', em:'🧪', n:'테스트 도구', go:() => openTestTools(), show:() => TEST_SRV },   // 1213-11 시험 주소에서만 보임
 ];
+// =================== 1213-11 테스트 도구 (시험 주소 /lumiere-test/ 에서만) ===================
+// 본 게임 저장(lumi_save_s1)은 읽기만 하고 절대 쓰지 않음 · 시험 저장(lumi_test_…)에만 씀 · 본 게임 주소에서는 메뉴에 안 보이고 눌러도 아무 일 없음
+function testLive(){ if (!TEST_SRV) return null; let o = null; try { o = okSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch(e){}
+  if (!o) try { o = okSave(JSON.parse(localStorage.getItem(BAK_KEY) || 'null')); } catch(e){} return o; }
+function testImport(){ if (!TEST_SRV) return; const o = testLive();
+  if (!o){ modal('📥 본 게임 캐릭터 불러오기', '<div class="note">이 브라우저에서 본 게임 캐릭터를 찾지 못했어요.<br><br>본 게임을 이 브라우저(같은 폰·같은 앱)에서 한 번 열었다가 다시 눌러 주세요. 다른 기기에서 하던 캐릭터라면 본 게임 ⚙ 설정 → 저장 코드 → 복사 후, 여기서 ⚙ 설정 → 저장 코드 → 넣기로 옮길 수 있어요.</div>'); return; }
+  const cur = load();
+  modal('📥 본 게임 캐릭터 불러오기', '<div class="row"><div class="ic">⚔</div><div class="tx">' + esc(o.nick) + ' · ' + CLASSES[o.cls].name + ' Lv.' + o.lv + '<small>본 게임 캐릭터를 시험 주소로 복사해요 · 본 게임 저장은 읽기만 하고 바뀌지 않아요</small></div></div>' +
+    '<div class="note" style="margin:2cqw 0">' + (cur ? '지금 테스트 캐릭터(' + esc(cur.nick) + ' Lv.' + cur.lv + ')는 ⚙ 설정 → 보관된 캐릭터로 옮겨져요. ' : '') + '여기서 바뀐 것(레벨·장비·재료)은 본 게임에 전혀 반영되지 않아요.</div><button class="btn gold big" id="tImpGo">복사해서 시작</button>');
+  $('tImpGo').onclick = () => { const o2 = testLive(); if (!o2) return; o2.ts = Date.now(); o2.testCopy = 1; if (P) save(true); const c = lsGet(SAVE_KEY); if (c) lsSet(PREV_KEY, c);
+    const s2 = JSON.stringify(o2); lsSet(SAVE_KEY, s2); lsSet(BAK_KEY, s2); P = null; location.reload(); }; }
+const T_MYTH = [112, 115, 118, 120, 122, 125, 128, 130];
+function testCheat(k){ if (!TEST_SRV || !P) return;
+  if (k === 'lv'){ if (P.lv >= MAX_LV){ toast('이미 Lv.' + MAX_LV + '이에요'); return; } const n = MAX_LV - P.lv; P.lv = MAX_LV; P.xp = 0; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; skSync(true); toast('⚡ Lv.' + MAX_LV + ' · 능력치 ' + n * 2 + '점 · 기술 ' + n + '점'); }
+  else if (k === 'res'){ P.gold = (P.gold || 0) + 100000000; P.mat = P.mat || { dust:0, crys:0, ess:0 }; for (const m of ['dust','crys','ess']) P.mat[m] = (P.mat[m] || 0) + 5000; P.coin = (P.coin || 0) + 100000; P.scrolls = (P.scrolls || 0) + 500; P.pots = P.pots || { hp:0, mp:0 }; P.pots.hp = (P.pots.hp || 0) + 200; P.pots.mp = (P.pots.mp || 0) + 200; toast('💰 골드 1억 · 재료 각 5,000 · 💠10만 · 감정서 500 · 물약 200개씩'); }
+  else if (k === 'myth' || k === 'trans'){ const need = k === 'myth' ? T_MYTH.length : 1; if (P.bag.length + need > bagMax()){ toast('가방을 ' + need + '칸 비우고 다시 눌러 주세요'); return; }
+    if (k === 'myth') for (const lv of T_MYTH) P.bag.push(mkItem(pick(SLOTS), P.cls, lv, 4, { known:true }));
+    else P.bag.push(mkItem('weapon', P.cls, 110, 6, { known:true }));
+    toast(k === 'myth' ? '✦ 신화 장비 ' + need + '개 (Lv.' + T_MYTH[0] + '~' + T_MYTH[T_MYTH.length - 1] + ') 가방에 넣었어요' : '✧ 초월 무기 Lv.110을 가방에 넣었어요'); }
+  else return;
+  ST = calc(); save(true); keepScroll(openTestTools); }
+function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
+  const row = (em, t, d, k, b) => '<div class="row"><div class="ic">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div><button class="btn' + (k === 'imp' ? ' gold' : '') + '" data-tc="' + k + '">' + b + '</button></div>';
+  modal('🧪 테스트 도구', '<div class="note" style="margin-bottom:2cqw">시험 주소에서만 보여요 · 여기서 바뀐 건 본 게임과 상관없어요</div>' +
+    row('📥', '본 게임 캐릭터 불러오기', lv ? esc(lv.nick) + ' Lv.' + lv.lv + ' · 본 게임 저장은 바뀌지 않아요' : '이 브라우저에 본 게임 캐릭터가 없어요', 'imp', '불러오기') +
+    row('⚡', '레벨 ' + MAX_LV, '능력치·기술 점수도 같이 받아요', 'lv', '올리기') +
+    row('💰', '골드·재료 넉넉히', '골드 1억 · 가루·결정·정수 각 5,000 · 💠10만 · 감정서 500 · 물약 200', 'res', '받기') +
+    row('✦', '높은 레벨 신화 장비 8개', 'Lv.' + T_MYTH.join(' · ') + ' · 부위 무작위 · 초월 레벨 올리기 재료로', 'myth', '받기') +
+    row('✧', '초월 무기 Lv.110', '레벨 올리기 시험용 · 대장간 › 📜 제작 맨 아래에서 올려요', 'trans', '받기'));
+  $('modB').querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const k = b.dataset.tc; if (k === 'imp') testImport(); else testCheat(k); }); }
 const moreDot = () => MORE.some(m => (!m.show || m.show()) && m.dot && m.dot());
 function openMore(){ let lg = ''; modal('☰ 메뉴', '<div class="moreG">' + MORE.filter(m => !m.show || m.show()).map(m => { const d = m.dot && m.dot(), hd = m.g !== lg ? '<div class="moreH">' + m.g + '</div>' : ''; lg = m.g; return hd + '<button data-mo="' + m.id + '">' + m.em + '<small>' + m.n + '</small>' + (d ? '<i>' + d + '</i>' : '') + '</button>'; }).join('') + '</div>');
   $('modB').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const m = MORE.find(x => x.id === b.dataset.mo); closeModal(); setTimeout(() => m.go(), 30); }); }
