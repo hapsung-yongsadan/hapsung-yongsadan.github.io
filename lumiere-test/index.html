@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-10 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-11 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2872,7 +2872,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-10', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+const PATCH = { v:'1214-11', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+  ['🌟','태초 재련 품질 바로잡기','대장간 재련에서 태초 장비 옵션이 50~100%로 나오던 것을 떨어질 때와 같은 97~100%로 고쳤어요 (초월은 95~100% 그대로)'],
+  ['📝','안내 문구 바로잡기','감정사: 전설 이상이 미확인으로 떨어져요 · 용병 강화 성공 창: 단계마다 체력·공격 +6% (2차 +8% · 3차 +10%) · 일일 퀘스트 모두 완료 보너스: 💠5 · 🍖2 · 🍀1'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 채팅과 랭킹에도 이름 앞에 보여요 · 안 달기도 돼요'],
   ['🍖','신수 먹이도 개수 적어서 구매','상점에서 살 개수를 숫자로 적고 한 번에 사요 · 「최대」는 가진 골드만큼 · 1개 값은 그대로'],
   ['👆','내 캐릭터 누르면 캐릭터 창','화면 왼쪽 위 내 얼굴이나 이름을 누르면 능력치 · 특성 창이 바로 열려요'],
@@ -3270,7 +3272,7 @@ function openNpc(n){
 }
 function openAppraiser(){
   const un = P.bag.filter(i => i.unid), cost = un.reduce((a, i) => a + idCost(i), 0);
-  let h = '<div class="talk">' + npcPH('doc') + '<p><b>감정사 오르도</b><br>' + (un.length ? '흠… 어둠의 기운이 짙군. <b>' + un.length + '개</b>나 되는 미확인 물건이라니. 무엇이 숨어 있는지 봐 드리지.' : '가져올 미확인 물건이 없군. 희귀(노란색) 이상의 물건은 늘 정체를 숨기고 떨어진다네.') + '</p></div>';
+  let h = '<div class="talk">' + npcPH('doc') + '<p><b>감정사 오르도</b><br>' + (un.length ? '흠… 어둠의 기운이 짙군. <b>' + un.length + '개</b>나 되는 미확인 물건이라니. 무엇이 숨어 있는지 봐 드리지.' : '가져올 미확인 물건이 없군. 전설(주황색) 이상의 물건은 늘 정체를 숨기고 떨어진다네.') + '</p></div>';
   if (un.length){ const cnt = [0,0,0,0,0,0,0]; un.forEach(i => cnt[i.rar]++);
     h += '<div class="row"><div class="tx">미확인 물건<small>' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</small></div></div>';
     h += '<button class="btn gold big" id="idAllB"' + (P.gold >= cost ? '' : ' disabled') + '>✦ 모두 감정하기 (💰' + fmt(cost) + ')</button>';
@@ -3450,7 +3452,7 @@ function openSmith(){
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if ((it.aff[k].q || 0) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(it.aff[k].q * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = it.rar === 6 ? rnd(0.95, 1) : rnd(0.5, 1), v = A.v(it.ilvl) * roll;
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = it.rar === 7 ? rnd(0.97, 1) : it.rar === 6 ? rnd(0.95, 1) : rnd(0.5, 1), v = A.v(it.ilvl) * roll;   // 1214-11 태초 재련도 떨어질 때처럼 97~100%
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
@@ -4069,14 +4071,14 @@ const dailyReady = () => P && P.daily && (P.daily.list.some(q => q.c >= q.n && !
 const dailyGold = () => 300 + P.lv * P.lv * 4;
 function openDaily(){
   dailyCheck(); const D = P.daily;
-  let h = '<div class="note" style="margin-bottom:2cqw">매일 자정에 새 퀘스트 3개 · 하나마다 💠 희망코인 ' + DAILY_COIN + ' · 💰' + fmt(dailyGold()) + ' · 📜1<br>세 개 모두 끝내면 보너스 💠 ' + DAILY_BONUS + ' · 🍖2</div>';
+  let h = '<div class="note" style="margin-bottom:2cqw">매일 자정에 새 퀘스트 3개 · 하나마다 💠 희망코인 ' + DAILY_COIN + ' · 💰' + fmt(dailyGold()) + ' · 📜1<br>세 개 모두 끝내면 보너스 💠 ' + DAILY_BONUS + ' · 🍖2 · 🍀1</div>';
   D.list.forEach((q, i) => { const done = q.c >= q.n; h += '<div class="row"' + (q.got ? ' style="opacity:.5"' : done ? ' style="border-color:#7aff7a"' : '') + '><div class="ic">' + (q.got ? '✅' : '📅') + '</div><div class="tx">' + q.t + '<small>' + Math.min(q.c, q.n) + ' / ' + q.n + '</small></div><button class="btn gold" data-d="' + i + '"' + (done && !q.got ? '' : ' disabled') + '>' + (q.got ? '받음' : '받기') + '</button></div>'; });
-  const all = D.list.every(q => q.got); h += '<button class="btn gold big" id="dBon"' + (all && !D.bonus ? '' : ' disabled') + '>' + (D.bonus ? '✅ 오늘 보너스 받음' : '🎁 모두 완료 보너스 💠' + DAILY_BONUS + ' + 🍀1') + '</button>';
+  const all = D.list.every(q => q.got); h += '<button class="btn gold big" id="dBon"' + (all && !D.bonus ? '' : ' disabled') + '>' + (D.bonus ? '✅ 오늘 보너스 받음' : '🎁 모두 완료 보너스 💠' + DAILY_BONUS + ' · 🍖2 · 🍀1') + '</button>';
   h += '<div class="note" style="text-align:center;margin-top:2cqw">연속 완료 ' + ((P.stat && P.stat.days) || 0) + '일</div>';
   if (isAlt()) h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">👥 부캐릭터는 희망코인 없이 골드 · 주문서 · 먹이를 받아요 (희망코인은 대표 캐릭터가)</div>' + h;
   modal('📅 일일 퀘스트', h);
   $('modB').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const q = D.list[+b.dataset.d]; if (q.got || q.c < q.n) return; q.got = true; P.coin = (P.coin || 0) + coinR(DAILY_COIN); P.gold += dailyGold(); P.scrolls = (P.scrolls || 0) + 1; sfx('coin'); toast('💠 +' + DAILY_COIN); save(); openDaily(); });
-  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + coinR(DAILY_BONUS); P.food = (P.food || 0) + 2; P.luck = (P.luck || 0) + 1; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', '💠 희망코인 +' + DAILY_BONUS + ' · 🍀 행운의 주문서 1'); save(); openDaily(); };
+  $('dBon').onclick = () => { if (D.bonus || !all) return; D.bonus = true; P.coin = (P.coin || 0) + coinR(DAILY_BONUS); P.food = (P.food || 0) + 2; P.luck = (P.luck || 0) + 1; stat('days', 1); sfx('lvl'); banner('🎁 일일 보너스', (isAlt() ? '' : '💠 희망코인 +' + DAILY_BONUS + ' · ') + '🍖 신수 먹이 2 · 🍀 행운의 주문서 1'); save(); openDaily(); };
 }
 
 // =================== 업적 ===================
@@ -4514,7 +4516,7 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
 const mercCost = () => 300 + P.lv * 120;
 // 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +6% · 공격 속도 +3% · 스킬 주기 -2% (1208-05 하향: 용병은 치명타·흡혈 미적용) · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
 const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤
-// 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.3배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +15%)
+// 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.3배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +8% · mercK 기준)
 const MJOB_P = 25, MJOB_MEDAL = 5;
 const MJOB = { tank:{ n:'수호기사 브란', k:'hero_guardian', sk:'10초마다 3초간 내가 받는 피해 -50%' }, heal:{ n:'성녀 엘다', k:'hero_saint', sk:'회복이 3초마다 · 회복량 2배' },
   archer:{ n:'별의 사수 실바', k:'hero_starshot', sk:'화살이 3갈래로 날아가요' }, mage:{ n:'대마법사 리아', k:'hero_archmage', sk:'15초마다 운석 · 넓은 범위에 큰 피해' },
@@ -4546,7 +4548,7 @@ function openMerc(){
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✦', symOk:'✦', symNo:'💨', title:MJOB[k].n + ' 3차 전직 중…', okT:'✦ 3차 전직 성공!<small>「' + MJOB3[k].n + '」 · ' + MJOB3[k].sk + '</small>', noT:'전직 실패<small>영웅의 훈장 ' + MJOB3_MEDAL + '개가 사라졌어요 · 강화 단계는 그대로</small>', after:() => keepScroll(openMerc) }); });
   $('modB').querySelectorAll('[data-mup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mup, lv = mercLv(k), c = mercUpCost(k); if (lv >= MERC_MAX || P.gold < c) return;
     P.gold -= c; const R = aidRoll(MERC_P[lv], 0); P.mercUp = P.mercUp || {}; if (R.ok) P.mercUp[k] = lv + 1; mercSpawn(); save();
-    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:mercName(k) + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * [10, 15, 20][mercTier(k)]) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:mercName(k) + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * [6, 8, 10][mercTier(k)]) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
 }
 function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def, lv || P.lv)))); merc.hp -= d; merc.hit = 1; num(merc.x + rnd(-12, 12), merc.y - 130, d, '#ffb0b0', false, true);
   if (merc.hp <= 0){ merc.hp = 0; merc.down = 20; toast('💤 ' + MERCS[merc.t].n + '이(가) 쓰러졌어요 · 20초 뒤 일어나요'); for (const m of mobs) m.taunt = 0; } }
