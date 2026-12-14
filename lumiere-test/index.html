@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-07 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-08 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -815,6 +815,30 @@ const JOB3 = {
   bard:     { A:{ n3:'천상의 찬가', ult:'holyChorus', pas:{ hpP:20, dr:10, atkP:15 }, pd:'최대 체력 +20% · 받는 피해 -10% · 공격력 +15%' }, B:{ n3:'성가의 성녀', ult:'requiemMass', pas:{ atkP:20, pen:15 }, pd:'공격력 +20% · 저항 관통 +15%' } },
 };
 const J3 = () => P.job3 && P.job ? JOB3[P.cls][P.job] : null;
+// =================== 1214-08 레벨 특성 (Lv.30 · 60 · 90) + 직업 성장치 ===================
+// 민첩은 공격력·속도·치명타를 한꺼번에 올려서 레인저·암살자 성장치는 민첩·행운을 적게(치명타가 이미 높아요) · 사제는 생존이 이미 높아 체력 대신 행운
+// 전직(20·45·75·100) 사이에 목표를 하나씩 · 레벨마다 직업 성장치 1점이 저절로 붙어요(찍는 2점과 따로) · 이미 키운 캐릭터도 지금 레벨만큼 바로 받아요
+const LT_LV = [30, 60, 90];
+const LT_GROW = { knight:{ str:0.5, vit:0.5 }, wizard:{ int:1 }, ranger:{ dex:0.2, str:0.3, vit:0.5 }, assassin:{ dex:0.2, str:0.3, vit:0.5 }, cleric:{ int:0.7, luk:0.3 }, necro:{ int:1 }, bard:{ int:0.5, luk:0.5 } };
+const LT30 = { em:'💚', n:'생명의 숨결', d:'초당 최대 체력 0.5% 회복 (싸우는 중에도)' };
+const LT = {
+  knight:   { em60:'🛡', n60:'불굴', d60:'체력이 30% 아래로 떨어지면 5초 동안 받는 피해 -30% (60초마다)', em90:'💪', n90:'강철 육체', d90:'최대 체력 +10%', p90:{ hpP:10 } },
+  wizard:   { em60:'🔮', n60:'마나 순환', d60:'기술을 쓰면 쓴 마나의 25%를 돌려받아요', em90:'⏳', n90:'시간 왜곡', d90:'재사용 대기 -10%', p90:{ cdr:10 } },
+  ranger:   { em60:'🎯', n60:'집중', d60:'같은 적을 3번 맞히면 다음 화살은 치명타', em90:'🏹', n90:'급소 사격', d90:'치명타 피해 +8%', p90:{ critD:8 } },
+  assassin: { em60:'💨', n60:'그림자 걸음', d60:'공격을 피하면 2초 동안 공격 속도 +20%', em90:'🗡', n90:'암살 본능', d90:'치명타 확률 +3%', p90:{ crit:3 } },
+  cleric:   { em60:'⚖', n60:'심판', d60:'기술에 맞은 적은 3초 동안 받는 피해 +10%', em90:'🙏', n90:'은총', d90:'회복량 +10%', p90:{} },
+  necro:    { em60:'💀', n60:'망자의 부름', d60:'해골 최대 수 +1', em90:'☠', n90:'사령의 힘', d90:'소환수 공격력 +15%', p90:{} },
+  bard:     { em60:'🎵', n60:'울림', d60:'버프 기술 지속 시간 +30%', em90:'🎸', n90:'빠른 손놀림', d90:'공격 속도 +5%', p90:{ aspd:5 } },
+};
+const ltOn = (n, cls) => !!P && P.lv >= n && (!cls || P.cls === cls);
+const ltList = () => { const T = LT[P.cls]; return [ { lv:30, em:LT30.em, n:LT30.n, d:LT30.d }, { lv:60, em:T.em60, n:T.n60, d:T.d60 }, { lv:90, em:T.em90, n:T.n90, d:T.d90 } ]; };
+const ltGrowTxt = () => Object.entries(LT_GROW[P.cls] || {}).map(([k, v]) => STATS[k].n + ' +' + v).join(' · ');
+let rgT = null, rgN = 0, skHit = false;   // 레인저 집중 · 사제 심판
+function ltCheck(){ if (!P || !LT[P.cls]) return; const got = ltList().filter(t => P.lv >= t.lv), seen = P.ltN || 0; if (got.length <= seen){ P.ltN = got.length; return; }
+  const nw = got.slice(seen); P.ltN = got.length; save();
+  if ($('mod').classList.contains('on')){ for (const t of nw) banner(t.em + ' 새 특성: ' + t.n, t.d); return; }
+  modal('✨ 새 특성을 얻었어요', '<div class="note" style="margin-bottom:2cqw;line-height:1.6">' + CLASSES[P.cls].name + ' Lv.' + P.lv + ' · 지금부터 바로 적용돼요</div>' + nw.map(t => '<div class="row"><div class="ic" style="font-size:6cqw">' + t.em + '</div><div class="tx">Lv.' + t.lv + ' 「' + t.n + '」<br><span class="note">' + t.d + '</span></div></div>').join('') + '<div class="note" style="margin-top:2cqw">☰ 메뉴 → 캐릭터에서 모든 특성을 볼 수 있어요</div><button class="btn gold big" id="ltOk" style="margin-top:2cqw">좋아요</button>');
+  sfx('hatch'); flashScreen('rgba(200,255,200,.35)'); $('ltOk').onclick = () => closeModal(); }
 // =================== 4차 전직 「각성」 (Lv.100 + 악몽 정복) ===================
 // 궁극기 위력 ×1.5 · 재사용 -20% · 직업마다 궁극기 추가 효과(ux) · 상시 효과는 약한 직업일수록 크게 (1201 비교 시험 기준)
 const J4_LV = 100, J4ok = () => P.lv >= J4_LV && !!(P.nmClr && P.nmClr[ZONES[11].id]);
@@ -1447,7 +1471,7 @@ const CRIT_MAX = 1, CAP_K = 0.5, CAP = { dodge:0.6, cdr:0.6, res:60, dr:0.6, asp
 const capS = (on, v) => '<small style="display:inline;color:' + (on ? '#ffd060' : '#8a7a62') + '"> ' + (on ? '최대' : '/ ' + v) + '</small>';
 function hopeMine(){ try { return !!P && hopeOn(P.cls); } catch(e){ return false; } }
 function calc(){
-  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); A.atkP = (A.atkP || 0) + trRank() * 5; const j3 = J3(), j4 = J4(); if (j3) for (const k in j3.pas) if (k !== 'dr' && k !== 'minion') A[k] = (A[k] || 0) + j3.pas[k]; if (j4) for (const k in j4.pas) if (k !== 'dr') A[k] = (A[k] || 0) + j4.pas[k]; for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0);
+  const C = CLASSES[P.cls], A = sumAff(), s = {}, SB = setBonus(A); parApply(A); A.atkP = (A.atkP || 0) + trRank() * 5; const j3 = J3(), j4 = J4(); if (j3) for (const k in j3.pas) if (k !== 'dr' && k !== 'minion') A[k] = (A[k] || 0) + j3.pas[k]; if (j4) for (const k in j4.pas) if (k !== 'dr') A[k] = (A[k] || 0) + j4.pas[k]; if (LT[P.cls] && P.lv >= 90) for (const k in LT[P.cls].p90) A[k] = (A[k] || 0) + LT[P.cls].p90[k]; for (const k in P.st) s[k] = P.st[k] + Math.floor(A[k] || 0); { const G = LT_GROW[P.cls]; if (G) for (const k in G) s[k] = (s[k] || 0) + Math.floor((P.lv - 1) * G[k]); }
   const wp = P.eq.weapon && !P.eq.weapon.unid ? P.eq.weapon : null; let arm = 0; for (const k of ['helm','armor','gloves','boots']){ const it = P.eq[k]; if (it && !it.unid) arm += (it.arm || 0) * enhMul(it); }
   const LKB = linkBonus(); for (const k in LKB) if (k !== 'dr') A[k] = (A[k] || 0) + LKB[k];
   const pet = petBonus(), own = petOwn(), D = { s, A, L:legs() };
@@ -1457,14 +1481,14 @@ function calc(){
   D.def = Math.round((arm + s.vit * 0.9 + P.lv * 0.5 + (A.def || 0)) * (1 + (B.bulwark > 0 ? 0.6 : 0) + (B.avatar > 0 ? 0.5 : 0) + (B.mdef > 0 ? 0.3 : 0)));
   D.maxHp = Math.round((90 + s.vit * 14 + P.lv * 12 + (A.hp || 0)) * (1 + (A.hpP || 0)/100 + (C.hpB || 0) + own.hp));
   D.maxMp = Math.round(30 + s.int * 6 + P.lv * 3 + (A.mana || 0));
-  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0) + (B.msong > 0 ? [0.1, 0.15, 0.2][+P.msongJ || 0] * (1 + 0.06 * mercLv('bard')) : 0));
+  D.aspd = C.aspd / (1 + s.dex * 0.012 + (A.aspd || 0)/100 + (P.frenzy || 0) * 0.12 + (B.rage > 0 ? 0.25 : 0) + (B.song > 0 ? 0.2 : 0) + (B.shadowW > 0 ? 0.2 : 0) + (B.msong > 0 ? [0.1, 0.15, 0.2][+P.msongJ || 0] * (1 + 0.06 * mercLv('bard')) : 0));
   D.crit = (0.05 + (C.critB || 0) + s.dex * 0.003 + s.luk * 0.002 + (A.crit || 0)/100 + (B.eagle > 0 ? 0.25 : 0));
   D.critD = 1.5 + s.luk * 0.012 + (A.critD || 0)/100 + (B.eagle > 0 ? 0.5 : 0) + blv('crit') * 0.25; D.crit = D.crit + blv('crit') * 0.1; D.atk = Math.round(D.atk * (1 + blv('power') * 0.2));
   D.dodge = ((C.dodgeB || 0) + s.dex * 0.002 + (P.buff.dash > 0 ? 0.4 : 0) + (B.smoke > 0 ? 0.4 : 0));
   D.spd = 240 * (1 + (A.mspd || 0)/100) * (P.buff.dash > 0 ? 1.6 : 1) * (P.buff.chill > 0 ? 0.6 : 1) * (P.buff.sand > 0 ? 0.75 : 1);
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf + (D.L.greed ? 40 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
   if (hopeMine()){ D.xp += HOPE_B; D.mf += HOPE_B; }
-  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
+  D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0) + (P.lv >= 30 ? 0.005 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
   D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
   D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100 + (LKB.dr || 0) / 100); D.setCnt = SB.cnt;
   D.res = A.res || 0; D.pen = Math.min(50, A.pen || 0);
@@ -1565,6 +1589,7 @@ function hitMob(m, mult, o){
   if (r.crit && m.boss && MAP && (MAP.rift || MAP.wb) && ST.critD > 1) v = Math.round(v * (1 + (ST.critD - 1) * (1 - BOSS_CRIT_RES)) / ST.critD);
   if (m.af.includes('iron')) v = Math.round(v * 0.6);
   if (m.curse > 0) v = Math.round(v * (1 + m.curseV));
+  if (m.judgE > Date.now()) v = Math.round(v * 1.1); if (skHit && !o.merc && ltOn(60, 'cleric')) m.judgE = Date.now() + 3000;
   v = Math.max(1, v);
   if (o.stun) m.stun = Math.max(m.stun || 0, m.boss ? o.stun * 0.4 : o.stun);
   if (o.curse){ m.curse = o.curse.t; m.curseV = o.curse.v; }
@@ -1690,6 +1715,7 @@ function gainXp(v){
     if (jobReady() && !P.job2 && (P.lv === 20 || P.lv === 45 || P.lv % 5 === 0)){ banner('⚔ ' + (P.job ? '2차' : '1차') + ' 전직 가능!', '☰ 메뉴 → 캐릭터에서 나아갈 길을 고르세요'); flashScreen('rgba(255,220,150,.4)'); }   // 1211-05: 20·45를 건너뛰어도(한 번에 여러 레벨) 5레벨마다 다시 알려 줘요
     else if (t1 > t0 && !P.job){ banner('✦ ' + jobTitle() + ' ✦', '새로운 칭호를 얻었어요 · Lv.' + P.lv); flashScreen('rgba(255,220,150,.4)'); }
     else banner('LEVEL UP', 'Lv.' + P.lv + ' · 능력치 2점 획득');
+    if (LT_LV.includes(P.lv)) setTimeout(ltCheck, 1400);
     skSync(true); if (P.lv % 5 === 0) pushRank(true);
     questLv();
   }
@@ -1699,11 +1725,12 @@ const defRed = (def, lv) => Math.min(0.75, def / (def + 25 + lv * 9));
 function playerHurt(v, lv, el){
   if (P.dead) return;
   if (P.buff.invul > 0){ if (Math.random() < 0.2) num(P.x, P.y - 130, '무적', '#ffe08a'); return; }
-  if (Math.random() < ST.dodge){ num(P.x, P.y - 130, '회피', '#9ad8ff'); return; }
+  if (Math.random() < ST.dodge){ num(P.x, P.y - 130, '회피', '#9ad8ff'); if (ltOn(60, 'assassin')) P.buff.shadowW = 2; return; }
   const dr = defRed(ST.def, lv || P.lv), red = !el || el === 'phys' ? dr : Math.min(0.85, ST.res / 100 + dr * 0.75);
-  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); if (ST.dr) d = Math.round(d * (1 - ST.dr));
+  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); if (ST.dr) d = Math.round(d * (1 - ST.dr)); if (P.buff.unbow > 0) d = Math.round(d * 0.7);
   if (P.shield > 0){ const a = Math.min(P.shield, d); P.shield -= a; d -= a; if (d <= 0){ num(P.x, P.y - 130, '보호막', '#ffe8a0'); return; } }
   P.hp -= d; P.hurt = 1; num(P.x + rnd(-15, 15), P.y - 140, d, el === 'fire' ? '#ff8a3a' : el === 'frost' ? '#8ad0ff' : el === 'shock' ? '#fff07a' : '#ff5a5a'); sfx('hurt');
+  if (ltOn(60, 'knight') && P.hp > 0 && P.hp < ST.maxHp * 0.3 && (P.unbowT || 0) <= 0){ P.buff.unbow = 5; P.unbowT = 60; num(P.x, P.y - 170, '🛡 불굴!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:20, r1:120, life:0.5, c:'255,210,120' }); }
   if (ST.L.aegis && P.hp < ST.maxHp * 0.35 && (P.aegisT || 0) <= 0){ P.shield = ST.maxHp * 0.4 * legX('aegis'); P.aegisT = 12; toast('🛡 [전설] 보호막 발동!'); }
   if (P.hp <= 0){ if (ST.L.phoenix && (P.phoenixT || 0) <= 0){ P.hp = ST.maxHp * 0.7; P.buff.invul = Math.max(P.buff.invul || 0, 2); P.phoenixT = Math.round(60 / legX('phoenix')); banner('🔥 불사조의 가호', '죽음에서 되살아났어요'); burst(P.x, P.y - 60, 50, '#ff8a3a'); return; } die(); }
 }
@@ -1791,8 +1818,8 @@ function useSkill(i){
   if (f0.a === 'raise'){ const cap = allyCap(f0.kind, sl); if (allyN(f0.kind) >= cap){ toast('더 부를 수 없어요 (최대 ' + cap + ')'); return; } }
   if (f0.a === 'sac' && !sacOk()){ toast('바칠 해골이 없어요'); return; }
   if (f0.a === 'cexp' && !(f0.all ? corpseNear(P.x, P.y, 900) : corpseNear(tg ? tg.x : P.x, tg ? tg.y : P.y, 420))){ toast('터뜨릴 시체가 없어요'); return; }
-  P.mp -= S.mp; P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
-  castFx(S, sl, tg, id); ST = calc();
+  P.mp -= S.mp; if (ltOn(60, 'wizard')) P.mp = Math.min(ST.maxMp, P.mp + S.mp * 0.25); P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
+  skHit = true; try { castFx(S, sl, tg, id); } finally { skHit = false; } ST = calc();
   // 1211-05 기술 시전 동작: 발밑에 직업 색 마법진이 퍼지고 빛 알갱이가 솟아요 (기본 공격은 그대로)
   if (fx.length < 400){ const rc = RUNE_C[P.cls] || '255,220,150'; addFx({ k:'ring', x:P.x, y:P.y + 4, r0:18, r1:S.ult ? 150 : 95, life:S.ult ? 0.55 : 0.4, c:rc }); burst(P.x, P.y - 30, S.ult ? 22 : 10, 'rgb(' + rc + ')'); }
 }
@@ -1858,12 +1885,12 @@ function doFx(f, m, o, tg, tx, ty, sl){
       setTimeout(() => { if (P.dead) return; addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 22, '#ff8a3a'); sfx('boom'); shake = Math.max(shake, 8); aoeAt(x, y, f.r, m, o, 1.2); }, 600); }, q * 90); }
   else if (a === 'meteors' && f.arrow){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-260, 260), y = ty + rnd(-170, 170); addFx({ k:'rain', x, y, life:0.25 }); setTimeout(() => { burst(x, y - 10, 8, '#e8d8b0'); aoeAt(x, y, f.r, m, o, 1.2); }, 120); if (q % 4 === 0) sfx('swing'); }, q * 70); }
   else if (a === 'meteors'){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-220, 220), y = ty + rnd(-150, 150); addFx({ k:'meteor', x, y, life:0.55, cb:() => { addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 24, '#ff9a3a'); sfx('boom'); shake = 10; aoeAt(x, y, f.r, m, o, 1.2); } }); }, q * 160); }
-  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl); if (f.dot) P.venomK = f.dot * skK(skLv(Object.keys(SK).find(id => SK[id].fx.includes(f))) || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
-  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
+  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl) * (ltOn(60, 'bard') ? 1.3 : 1); if (f.dot) P.venomK = f.dot * skK(skLv(Object.keys(SK).find(id => SK[id].fx.includes(f))) || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
+  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl) * (ltOn(90, 'cleric') ? 1.1 : 1)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
   else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p * skE(sl)); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
   else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520) || { x:P.x + rnd(-90, 90), y:P.y + rnd(-40, 70) }; spawnAlly(f.kind, m, c); }   // 1130-36: 시체가 없으면 땅에서 뼈를 일으켜요
   else if (a === 'golem'){ for (const q of allies) if (q.kind === 'golem'){ q.dead = true; burst(q.x, q.y - 30, 20, '#a08060'); } allies = allies.filter(q => !q.dead); spawnAlly('golem', m, { x:P.x + (P.face || 1) * 60, y:P.y + 10 }); }
-  else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p * skE(sl)); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
+  else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p * skE(sl) * (ltOn(90, 'cleric') ? 1.1 : 1)); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
   else if (a === 'cexp'){ const cx0 = f.all ? P.x : alive ? tg.x : tx, cy0 = f.all ? P.y : alive ? tg.y : ty, list = corpses.filter(c => Math.hypot(c.x - cx0, c.y - cy0) < (f.all ? 900 : 420)).sort((p1, p2) => Math.hypot(p1.x - cx0, p1.y - cy0) - Math.hypot(p2.x - cx0, p2.y - cy0)).slice(0, f.n || 1);
     list.forEach((c, q) => { c.used = true; setTimeout(() => { const i2 = corpses.indexOf(c); if (i2 >= 0) corpses.splice(i2, 1); addFx({ k:'ring', x:c.x, y:c.y - 10, r0:20, r1:f.r, life:0.4, c:'255,110,60' }); burst(c.x, c.y - 20, 34, '#d03020'); burst(c.x, c.y - 20, 16, '#ffa040'); sfx('boom'); shake = Math.max(shake, 10);
       aoeAt(c.x, c.y, f.r, m * (c.boss ? 2 : c.elite ? 1.5 : 1), o, 1.2); }, q * 110); }); }
@@ -1891,7 +1918,7 @@ function basicAttack(m){
     else if (P.cls === 'wizard') shoot({ x:P.x + P.face*28, y:P.y - 96, tg:m, sp:900, kind:'orb', mult:1, aoe:95 });
     else if (P.cls === 'necro') shoot({ x:P.x + P.face*28, y:P.y - 90, tg:m, sp:1000, kind:'bone', mult:1.05, aoe:60 });
     else if (P.cls === 'bard'){ shoot({ x:P.x + P.face*26, y:P.y - 88, tg:m, sp:950, kind:'orb', mult:0.85, aoe:80 }); const m2 = nearestMob(m.x, m.y, 260, o => o !== m); if (m2) shoot({ x:P.x + P.face*26, y:P.y - 92, tg:m2, sp:950, kind:'orb', mult:0.45, aoe:60 }); }
-    else { shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1 }); const m2 = nearestMob(m.x, m.y, 300, o => o !== m); if (m2) shoot({ x:P.x + P.face*24, y:P.y - 74, tg:m2, sp:1400, kind:'arrow', mult:0.6 }); }
+    else { let fc = false; if (ltOn(60, 'ranger')){ if (rgT === m) rgN++; else { rgT = m; rgN = 1; } if (rgN > 3){ fc = true; rgN = 0; } } shoot({ x:P.x + P.face*24, y:P.y - 70, tg:m, sp:1400, kind:'arrow', mult:1, o:fc ? { crit:true } : null }); const m2 = nearestMob(m.x, m.y, 300, o => o !== m); if (m2) shoot({ x:P.x + P.face*24, y:P.y - 74, tg:m2, sp:1400, kind:'arrow', mult:0.6 }); }
   };
   once(); if (twice) setTimeout(() => { if (!m.dead) once(); }, 120);
   if (epicOn('weapon') && Math.random() < 0.1){ const tx = m.x, ty = m.y; addFx({ k:'ring', x:tx, y:ty - 20, r0:20, r1:220, life:0.45, c:'255,220,140' }); burst(tx, ty - 30, 30, '#ffe6a0'); shake = Math.max(shake, 8); for (const o of mobs) if (!o.dead && Math.hypot(o.x - tx, o.y - ty) < 200) hitMob(o, 3, { noElem:true, el:'holy', chained:true }); }
@@ -1953,7 +1980,7 @@ function update(dt){
   for (let i = 0; i < 5; i++) P.cd[i] = Math.max(0, (P.cd[i] || 0) - dt);
   hsCd = Math.max(0, hsCd - dt); for (const d of dying) d.t += dt; if (dying.length) dying = dying.filter(d => d.t < d.life);
   P.kick = Math.max(0, (P.kick||0) - dt*5); P.hurt = Math.max(0, (P.hurt||0) - dt*4); P.atkT = Math.max(0, (P.atkT||0) - dt); P.swing = Math.max(0, (P.swing||0) - dt*5);
-  P.aegisT = Math.max(0, (P.aegisT||0) - dt); P.phoenixT = Math.max(0, (P.phoenixT||0) - dt);
+  P.aegisT = Math.max(0, (P.aegisT||0) - dt); P.unbowT = Math.max(0, (P.unbowT||0) - dt); P.phoenixT = Math.max(0, (P.phoenixT||0) - dt);
   if (P.frenzyT > 0){ P.frenzyT -= dt; if (P.frenzyT <= 0) P.frenzy = 0; }
   // 회복: 성채에서는 빠르게
   const town = MAP.town, rg = town ? 0.15 : 0.01;
@@ -2714,6 +2741,7 @@ function openChar(){
     '<b>주는 피해</b> = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타(×' + ST.critD.toFixed(2) + ', ' + (ST.crit*100).toFixed(1) + '%)<br>· ' + (P.cls === 'necro' ? '뼈 마법은 저항 무시 · 시체 폭발은 화염 · 소환수는 내 공격력을 따라가요' : P.cls === 'wizard' ? '기본 공격은 비전(저항 무시), 기술은 화염·냉기·번개' : P.cls === 'bard' ? '기본 공격과 노래는 마법(저항 무시) · 음표가 옆 적에게도 튕겨요' : '기본 공격과 기술은 물리 · 갑옷형 몬스터는 물리 -40%') + '<br>· 원소 추가 피해 옵션은 그 원소의 저항을 따로 받아요 · 약점은 초록 숫자<br>' +
     '<b>받는 피해</b><br>· 물리: 방어력 ÷ (방어력 + 25 + 몬스터 레벨×9) 만큼 감소 → 같은 레벨 기준 ' + Math.round(defRed(ST.def, P.lv) * 100) + '%<br>· 원소: 원소 저항 + 방어 감소의 3/4 → ' + Math.round(Math.min(0.85, ST.res / 100 + defRed(ST.def, P.lv) * 0.75) * 100) + '% (저항 최대 60%)</div></details>';
   const LL = Object.keys(ST.L); if (LL.length) h += '<div class="sec">◆ 전설 능력</div>' + LL.map(k => '<div class="note r3" style="color:#ff9a3a;margin-bottom:1cqw">◆ ' + LEG[k].n + (ST.L[k] > 1 ? ' <b style="font-weight:400;color:#9aff7a">×' + ST.L[k] + ' 겹침 (위력 ' + legX(k) + '배)</b>' : '') + '</div>').join('');
+  if (LT[P.cls]) h += '<div class="sec">✨ 레벨 특성</div><div class="note" style="margin-bottom:1cqw">직업 성장치: 레벨마다 ' + ltGrowTxt() + ' 저절로</div>' + ltList().map(t => '<div class="row"' + (P.lv >= t.lv ? ' style="border-color:#7ac87a"' : ' style="opacity:.45"') + '><div class="ic" style="font-size:5cqw">' + t.em + '</div><div class="tx">Lv.' + t.lv + ' 「' + t.n + '」' + (P.lv >= t.lv ? ' <span style="color:#9aff7a">✓</span>' : '') + '<br><span class="note">' + t.d + '</span></div></div>').join('');
   const JB = JOBS[P.cls]; h += '<div class="sec">✦ 전직</div>' + ['A','B'].map(k => { const J = JB[k], on = P.job === k; return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : P.job ? ' style="opacity:.45"' : '') + '><div class="tx">' + J.n1 + ' → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '<br>Lv.20 1차 · Lv.45 2차' + (on ? ' · <b style="font-weight:400;color:#ffd060">' + (P.job2 ? '2차 완료' : '1차 완료') + '</b>' : '') + '</small></div></div>'; }).join('');
   if (P.lv >= MAX_LV) h = '<button class="btn gold big" id="parB" style="margin-bottom:2cqw">' + (trRank() ? '🌟 ' + TR_N[trRank()] + ' · ' : '') + '✦ 빛의 각인 Lv.' + ((P.par || {}).lv || 0) + (parFree() ? ' · 남은 점수 ' + parFree() : '') + '</button>' + h;
   modal('⚔ 캐릭터', h); if ($('parB')) $('parB').onclick = openPar;
@@ -2826,7 +2854,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-07', d:'2026-12-14', t:'✨ 희망의 직업 순서 · 👥 새 캐릭터는 광고 1번', list:[
+const PATCH = { v:'1214-08', d:'2026-12-14', t:'✨ 레벨 특성 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+  ['✨','레벨 특성','Lv.30 · 60 · 90에 특성을 하나씩 얻어요 · Lv.30은 모든 직업 「생명의 숨결」(초당 체력 0.5% 회복) · Lv.60은 직업 고유 효과 · Lv.90은 특수 능력치 · ☰ 메뉴 → 캐릭터에서 확인'],
+  ['📈','직업 성장치','레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 (찍는 2점과 따로) · 이미 키운 캐릭터도 지금 레벨만큼 바로 받아요'],
   ['✨','희망의 직업이 한 주에 하나씩','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30% · 이번 주는 그대로예요'],
   ['👥','새 캐릭터는 광고 1번 보고','두 번째 캐릭터부터 새로 만들 때 광고 1번을 끝까지 보면 만들어져요 · 하루 광고 횟수와는 따로예요 · 볼 수 있는 광고가 없으면 그냥 만들어져요'] ] };
 const PATCH_1214_05 = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
@@ -4409,7 +4439,7 @@ const ALLY = { skel:{ k:'skelet', s:4.6, hp:1.1, range:70, acd:0.75, life:1e9 },
   golem:{ k:'muddy', s:7.5, hp:4, range:80, acd:1.0, life:1e9 }, rev:{ hp:1.2, acd:1.25, life:50 },
   beast:{ k:'wogol', hue:30, s:5.2, hp:0.8, range:70, acd:0.8, life:20 }, shade:{ k:'skelet', s:4.6, hp:0.5, range:80, acd:0.9, life:20 }, giant:{ k:'big_zombie', hue:1060, s:6, hp:2.5, range:110, acd:1.4, life:30 } };
 const allyN = k => allies.filter(a => a.kind === k && !a.dead).length;
-const allyCap = (k, sl) => k === 'skel' ? Math.min(9, 3 + Math.floor((sl || 1) / 2)) + (J3() && J3().pas.minion ? 2 : 0) : k === 'mage' ? Math.min(5, 1 + Math.floor((sl || 1) / 3)) : k === 'rev' ? Math.min(5, 2 + Math.floor((sl || 1) / 4)) : 1;
+const allyCap = (k, sl) => k === 'skel' ? Math.min(9, 3 + Math.floor((sl || 1) / 2)) + (J3() && J3().pas.minion ? 2 : 0) + (ltOn(60, 'necro') ? 1 : 0) : k === 'mage' ? Math.min(5, 1 + Math.floor((sl || 1) / 3)) : k === 'rev' ? Math.min(5, 2 + Math.floor((sl || 1) / 4)) : 1;
 function canSummon(S, sl, tg, d){ const f = S.fx[0]; if (f.kind === 'golem') return !allies.some(a => a.kind === 'golem') && !!tg && d < ST.range + 300;
   return allyN(f.kind) < allyCap(f.kind, sl) && (!!corpseNear(P.x, P.y, 520) || (!!tg && d < ST.range + 400)); }
 function spawnAlly(kind, mult, c){ const A = ALLY[kind], rev = kind === 'rev';
@@ -4432,7 +4462,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1), o = { noElem:true, quiet:true, el:a.el };
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1), o = { noElem:true, quiet:true, el:a.el };
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
@@ -4897,6 +4927,7 @@ function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !=
   $('modB').querySelectorAll('[data-lc]').forEach(b => b.onclick = () => done(b.dataset.lc));
   $('lcR').onclick = () => done(pick(Object.keys(LEG).filter(k => k !== it.leg && k !== 'nova'))); }
 function startGame(fresh){ allies = []; corpses = [];
+  setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
