@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>루미에르 온라인 · 공식 페이지</title>
+<meta name="description" content="빛이 꺼진 세계, 마지막 성채에서 시작하는 어두운 판타지 방치형 RPG. 장비 파밍, 알부터 키우는 신수, 7가지 직업.">
+<meta property="og:title" content="루미에르 온라인">
+<meta property="og:description" content="어두운 판타지 방치형 RPG · 장비 파밍 · 알부터 키우는 신수">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#050308">
+<style>
+  @font-face{font-family:'Galmuri11';src:url('../lumiere/assets/fonts/Galmuri11.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Galmuri11';src:url('../lumiere/assets/fonts/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#050308;color:#efe6d6;font-family:'Galmuri11',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  body{background:radial-gradient(ellipse at 50% -10%,rgba(255,150,40,.22),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(120,60,200,.18),transparent 60%),#050308;min-height:100vh}
+  a{color:#ffd88a}
+  main{max-width:640px;margin:0 auto;padding:44px 18px 40px}
+  .px{image-rendering:pixelated;image-rendering:crisp-edges}
+  header{text-align:center}
+  .logo b{display:block;font-weight:700;font-size:56px;line-height:1;color:#ffe8b8;letter-spacing:2px;text-shadow:0 0 20px rgba(255,170,60,.9),0 0 50px rgba(255,120,30,.5),0 4px 0 #2a1404}
+  .logo small{display:block;font-size:15px;letter-spacing:12px;margin-left:12px;color:#c8a46a;margin-top:8px;text-shadow:0 0 8px rgba(255,150,40,.6)}
+  .genre{display:inline-block;margin:18px 0 6px;padding:5px 12px;border:1.5px solid #6a5232;border-radius:4px;background:rgba(40,28,18,.7);font-size:13px;color:#e8c27a}
+  .sub{font-size:15px;line-height:1.7;color:#bba888;margin:10px 0 0;word-break:keep-all}
+  .heroes{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:28px 0 4px;flex-wrap:wrap}
+  .hero{width:32px;height:56px;background-size:288px 56px;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 0 6px rgba(255,170,60,.35));animation:bob 1.6s ease-in-out infinite}
+  .hero:nth-child(2n){animation-delay:.4s}.hero:nth-child(3n){animation-delay:.8s}
+  @keyframes bob{50%{transform:translateY(-3px)}}
+  .floor{height:10px;margin:0 auto 26px;max-width:340px;background:radial-gradient(ellipse,rgba(255,170,60,.35),transparent 70%)}
+  .play{display:block;width:100%;text-align:center;text-decoration:none;font-weight:700;font-size:20px;padding:16px;border-radius:6px;background:linear-gradient(180deg,#b8781e,#5a3204);color:#fff;border:2px solid #ffcc6a;box-shadow:0 0 0 2px #000,0 0 24px rgba(255,150,40,.45)}
+  .play:active{transform:translateY(1px)}
+  .gp{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:12px;border-radius:6px;border:1.5px dashed #4a3a22;color:#9a8a6a;font-size:15px;background:rgba(10,6,4,.6)}
+  .gp b{font-weight:400;color:#c8b89a}
+  .soon{font-size:12px;padding:2px 8px;border-radius:3px;background:#3a2410;color:#ffd88a;border:1px solid #6a5232}
+  h2{font-weight:700;font-size:20px;color:#ffd88a;margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid #4a3a22;text-shadow:0 0 10px rgba(255,150,40,.35)}
+  .feat{display:flex;gap:14px;align-items:flex-start;padding:14px;margin-bottom:10px;border-radius:6px;background:linear-gradient(180deg,rgba(40,28,18,.85),rgba(10,6,4,.92));border:2px solid #4a3a22;box-shadow:0 0 0 1.5px #000}
+  .ic{flex:0 0 48px;height:48px;border-radius:4px;background-color:#140e08;border:1.5px solid #6a5232;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .gear{background-image:url('../lumiere/assets/gear.png');background-size:480px 288px}
+  .feat b{display:block;font-size:16px;color:#f3e2c0;margin:2px 0 5px}
+  .feat p{margin:0;font-size:14px;line-height:1.65;color:#bba888;word-break:keep-all}
+  .icons{display:flex;justify-content:center;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+  .icons span{width:48px;height:48px;border-radius:4px;border:1.5px solid #4a3a22;background-color:#140e08}
+  details{margin-bottom:10px;border-radius:6px;border:1.5px solid #4a3a22;background:rgba(20,14,10,.85)}
+  summary{cursor:pointer;padding:13px 14px;font-size:15px;color:#f3e2c0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸ ';color:#c8963a}
+  details[open] summary::before{content:'▾ '}
+  summary small{display:block;font-size:12px;color:#9a8a6a;margin-top:3px}
+  details ul{margin:0;padding:0 16px 14px 34px;font-size:14px;line-height:1.7;color:#bba888}
+  details li{margin:3px 0;word-break:keep-all}
+  .contact{padding:16px;border-radius:6px;border:2px solid #4a3a22;background:rgba(20,14,10,.85);font-size:15px;line-height:1.8}
+  .contact .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .contact span{color:#9a8a6a}
+  footer{margin-top:40px;text-align:center;font-size:12px;color:#6a5a44;line-height:1.8}
+  @media (max-width:360px){.logo b{font-size:46px}.hero{width:28px;height:49px;background-size:252px 49px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><b>루미에르</b><small>ONLINE</small></div>
+    <div class="genre">어두운 판타지 방치형 RPG</div>
+    <p class="sub">빛이 꺼진 세계, 마지막 성채에서<br>어둠을 걷어낼 모험가를 기다립니다</p>
+    <div class="heroes" aria-hidden="true">
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/swordsman.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/pyromancer.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/windarcher.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/dragonknight.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/rogue.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/saint.png')"></i>
+      <i class="hero px" style="background-image:url('../lumiere/assets/heroes/bard.png')"></i>
+    </div>
+    <div class="floor"></div>
+  </header>
+
+  <a class="play" href="../lumiere/">▶ 웹으로 바로 플레이</a>
+  <div class="gp">Google Play <b>안드로이드 앱</b> <span class="soon">곧 출시</span></div>
+
+  <h2>이런 게임이에요</h2>
+  <div class="feat"><div class="ic gear px" style="background-position:-336px -48px"></div><div>
+    <b>끝없는 장비 파밍</b>
+    <p>몬스터가 떨어뜨린 장비를 감정해 옵션을 확인하고, 강화·보석·각인으로 키워요. 일반부터 전설·신화를 지나 초월·태초 장비까지 직접 만들어요.</p></div></div>
+  <div class="feat"><div class="ic">🥚</div><div>
+    <b>알부터 키우는 신수</b>
+    <p>사냥할수록 신비한 알이 따뜻해지고, 다 데워지면 신수가 태어나요. 함께 싸우며 자라고, 여러 종을 모을수록 더 강해져요.</p></div></div>
+  <div class="feat"><div class="ic gear px" style="background-position:-240px -144px"></div><div>
+    <b>7가지 직업과 전직</b>
+    <p>기사·마법사·레인저·암살자·사제·네크로맨서·음유시인. 레벨이 오르면 전직해 모습과 기술이 바뀌어요.</p></div></div>
+  <div class="feat"><div class="ic">⚔</div><div>
+    <b>자동 사냥과 방치 보상</b>
+    <p>자동 사냥을 켜 두면 알아서 싸우고 전리품을 모아요. 게임을 꺼 둔 동안에도 보상이 쌓여요.</p></div></div>
+  <div class="feat"><div class="ic gear px" style="background-position:-48px -96px"></div><div>
+    <b>깊어지는 도전</b>
+    <p>액트 1~4의 사냥터와 보스, 악몽·지옥을 넘어 칠흑 1~10단계까지. 심연의 균열·무한의 탑·월드 보스에서 실력을 겨뤄요.</p></div></div>
+
+  <div class="icons" aria-hidden="true">
+    <span class="gear px" style="background-position:-336px -48px"></span>
+    <span class="gear px" style="background-position:-384px -96px"></span>
+    <span class="gear px" style="background-position:-240px -144px"></span>
+    <span class="gear px" style="background-position:-432px -144px"></span>
+    <span class="gear px" style="background-position:-240px -192px"></span>
+    <span class="gear px" style="background-position:-432px -192px"></span>
+    <span class="gear px" style="background-position:-48px -240px"></span>
+  </div>
+
+  <h2>최신 업데이트</h2>
+  <details open><summary>🏦 창고 · 제작 재료 고르기<small>2026년 12월 14일</small></summary><ul>
+    <li>성채에서 장비를 넣고 꺼내는 80칸 창고가 생겼어요</li>
+    <li>초월·태초 제작에서 메인 장비와 재료를 직접 골라요 · 만들어지는 레벨은 메인 장비 레벨</li>
+    <li>제작에 실패해도 메인 장비는 남아요</li>
+    <li>신수가 맵 끝 보스까지 쏘던 문제와 전리품을 못 줍던 문제를 고쳤어요</li></ul></details>
+  <details><summary>✧ 초월·태초 레벨 올리기<small>2026년 12월 13일</small></summary><ul>
+    <li>더 높은 레벨의 신화 장비를 넣을 때마다 초월·태초 장비의 아이템 레벨이 1씩 올라요</li>
+    <li>옵션·강화·보석은 그대로 남아요</li></ul></details>
+  <details><summary>☄ 액트 4 · 종말의 하늘<small>2026년 12월 13일</small></summary><ul>
+    <li>새 사냥터 3곳: 무너진 하늘섬 · 시간이 멈춘 서고 · 종말의 문</li>
+    <li>새 몬스터 18종과 보스 3마리</li>
+    <li>아이템 레벨 최대 130</li></ul></details>
+  <details><summary>🌌 새 난이도 칠흑 1~10단계<small>2026년 12월 13일</small></summary><ul>
+    <li>지옥을 넘어서면 열리는 새 난이도</li>
+    <li>단계마다 몬스터가 강해지고 보상도 좋아져요</li></ul></details>
+
+  <h2>문의</h2>
+  <div class="contact">
+    <div class="row"><span>이메일</span><a href="mailto:lumiere.online.help@gmail.com">lumiere.online.help@gmail.com</a></div>
+    <div class="row"><span>개인정보</span><a href="../lumiere/privacy.html">개인정보처리방침 보기</a></div>
+  </div>
+
+  <footer>© 2026 루미에르 온라인<br>도트 그림 일부: 0x72 DungeonTileset II (CC0) · 글꼴: 갈무리 (OFL)</footer>
+</main>
+</body>
+</html>
