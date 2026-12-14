@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-16 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-17 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -555,6 +555,12 @@ function palC(name, pal){ const f = ATL.f[name], c = document.createElement('can
   g.putImageData(d, 0, 0); return c; }
 function spr(name, x, y, o){
   const f = ATL.f[name]; if (!f) return; o = o || {}; const s = o.s || PX, w = f[2] * s, h = f[3] * s;
+  if (!o.rot && !o.sk && !o.sx && !o.sy && o.a == null){   // 1214-17 기울이기·투명도 없는 그림은 상태 저장 없이 바로 그림 (모습 같음)
+    const X = Math.round(x), Y = Math.round(y), ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h, src = o.hue ? hueC(name, o.hue) : null, fl = o.flash > 0.05 ? tint(name, o.fc || '#fff') : null;
+    if (o.flip){ cx.translate(X, Y); cx.scale(-1, 1); } const dx = o.flip ? -ox : X - ox, dy = o.flip ? -oy : Y - oy;
+    if (src) cx.drawImage(src, dx, dy, w, h); else cx.drawImage(IMD, f[0], f[1], f[2], f[3], dx, dy, w, h);
+    if (fl){ const ga = cx.globalAlpha; cx.globalAlpha = o.flash; cx.drawImage(fl, dx, dy, w, h); cx.globalAlpha = ga; }
+    if (o.flip){ cx.scale(-1, 1); cx.translate(-X, -Y); } return; }
   cx.save(); cx.translate(Math.round(x), Math.round(y)); if (o.flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot); if (o.sk) cx.transform(1, 0, o.sk, 1, 0, 0); if (o.sx || o.sy) cx.scale(o.sx || 1, o.sy || 1); if (o.a != null) cx.globalAlpha = o.a;
   const ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h;
   if (o.hue) cx.drawImage(hueC(name, o.hue), -ox, -oy, w, h); else cx.drawImage(IMD, f[0], f[1], f[2], f[3], -ox, -oy, w, h);
@@ -2180,7 +2186,7 @@ function unstick(e, r){ r = r || 18; if (boxOk(e.x, e.y, r)) return false;
 // =================== 그리기 ===================
 let LC = document.createElement('canvas'), lx = LC.getContext('2d');
 function render(dt){
-  const sc = cv.width / W; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false;
+  const sc = cv.width / W; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false; RSC = Math.max(0.5, Math.min(4, Math.round(sc * 4) / 4));
   cx.fillStyle = '#050308'; cx.fillRect(0, 0, W, H);
   const sx = Math.round(cam.x + rnd(-shake, shake)), sy = Math.round(cam.y + rnd(-shake, shake));
   cx.save(); cx.translate(-sx, -sy);
@@ -2292,8 +2298,19 @@ function drawLight(sx, sy){
   glowAt(glow('rgba(255,180,90,.10)', 'rgba(255,180,90,0)'), P.x, P.y - 40, 300);
   cx.restore();
 }
-function shadow(x, y, r){ cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.ellipse(x, y, r, r*0.35, 0, 0, Math.PI*2); cx.fill(); }
-function label(txt, x, y, col, size){ cx.font = '400 ' + (size || 22) + 'px Galmuri11, Jua, sans-serif'; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(0,0,0,.9)'; cx.strokeText(txt, x, y); cx.fillStyle = col || '#fff'; cx.fillText(txt, x, y); }
+// 1214-17 폰 렉 줄이기: 그림자·이름표 글자를 한 번 그려 두고 다시 씀 (모습은 그대로, 폰이 매번 새로 그리던 일을 줄임)
+const SHC = new Map(), LBC = new Map(); let lbcOk = false;
+let RSC = 1; const pxs = () => RSC;   // 화면 배율 (render에서 정함)
+function shadow(x, y, r){ const sc = pxs(), k = r + '|' + sc; let c = SHC.get(k);
+  if (!c){ const w = Math.ceil(r * 2 * sc) + 4, h = Math.ceil(r * 0.7 * sc) + 4; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(w / 2, h / 2, r * sc, r * 0.35 * sc, 0, 0, Math.PI * 2); g.fill(); c._w = w / sc; c._h = h / sc; SHC.set(k, c); }
+  cx.drawImage(c, x - c._w / 2, y - c._h / 2, c._w, c._h); }
+function labelRaw(g, txt, x, y, col, size){ g.font = '400 ' + (size || 22) + 'px Galmuri11, Jua, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.9)'; g.strokeText(txt, x, y); g.fillStyle = col || '#fff'; g.fillText(txt, x, y); }
+function label(txt, x, y, col, size){
+  if (!lbcOk){ lbcOk = !document.fonts || document.fonts.status === 'loaded'; if (!lbcOk){ labelRaw(cx, txt, x, y, col, size); return; } }
+  const sz = size || 22, sc = pxs(), k = txt + '|' + (col || '#fff') + '|' + sz + '|' + sc; let c = LBC.get(k);
+  if (!c){ if (LBC.size > 400) LBC.clear(); const g0 = document.createElement('canvas').getContext('2d'); g0.font = '400 ' + sz + 'px Galmuri11, Jua, sans-serif'; const tw = Math.ceil((g0.measureText(String(txt)).width || sz) + 10), th = Math.ceil(sz * 1.5 + 10);
+    c = document.createElement('canvas'); c.width = Math.ceil(tw * sc); c.height = Math.ceil(th * sc); const g = c.getContext('2d'); g.scale(sc, sc); labelRaw(g, txt, tw / 2, sz + 5, col, sz); c._w = tw; c._h = th; c._oy = sz + 5; LBC.set(k, c); }
+  cx.drawImage(c, x - c._w / 2, y - c._oy, c._w, c._h); }
 function drawMob(m){
   shadow(m.x, m.y, m.boss ? 70 : 28);
   if (m.boss || m.elite){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
@@ -2881,7 +2898,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-16', d:'2026-12-14', t:'🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-17', d:'2026-12-14', t:'🚀 폰 렉 줄이기 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🚀','폰에서 더 가볍게','몬스터 그림자·이름표·피해 숫자를 한 번 그려 두고 다시 써요 · 몬스터가 많을 때 폰이 매 화면 그리는 일이 3분의 1쯤 줄어요 · 모습은 그대로예요'],
   ['🔒','저장 보호','저장과 저장 코드에 검사값을 붙여, 저장 글자를 고치면 알아챌 수 있게 했어요 · 예전 저장은 그대로 읽어요'],
   ['🕒','하루 횟수·오프라인 보상은 서버 시간 기준','광고·출석·일일 임무·월드 보스 도전권·상점 한도는 한국 날짜로 바뀌어요 · 폰 시계를 돌려도 늘어나지 않아요 · 인터넷이 끊겨 있으면 자리 비운 보상은 연결된 뒤에 받아요'],
   ['📝','능력치 최대치 안내에 신화 각인 이름','「타이탄」「공허」「시간」 대신 「거인의 심장」「공허의 눈」「시간의 지배자」로 적었어요 · 「공허의 눈」 설명의 관통 최대치를 실제 계산대로 80으로 고쳤어요'],
