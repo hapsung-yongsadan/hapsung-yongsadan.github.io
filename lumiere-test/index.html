@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1213-11 · 12월 13일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-01 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1517,7 +1517,7 @@ function hatch(){
   banner('🥚 알이 부화했어요!', PET_Q[pt.q].n + ' 자질의 ' + PET_EL[pt.el].n + ' ' + petStName(pt, 1) + ' (' + petSp(pt).n + ')');
   burst(P.x, P.y - 60, 80, PET_EL[pt.el].c[4]); pet.x = P.x; pet.y = P.y; save();
 }
-const pet = { x:0, y:0, cd:1, face:1, t:0 };
+const pet = { x:0, y:0, cd:1, face:1, t:0 }, PET_RNG = 380;   // 1214-01 신수 사거리 (자석 범위 480 안쪽이라 신수가 잡은 전리품도 끌어와요)
 
 // =================== 맵 들어가기 ===================
 function enterTown(){ if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb = null; } buildTown(); P.where = 'town'; placeAt(MAP.start); banner('루미에르 성채', '마지막 빛이 남은 곳 · 분수 근처에서 빠르게 회복돼요'); afterEnter(); }
@@ -2028,7 +2028,7 @@ function update(dt){
   // 신수
   const pt = P.pet;
   if (pt){ const fx2 = P.x - (P.face||1) * 80, fy = P.y - 10, dd = Math.hypot(fx2 - pet.x, fy - pet.y); if (dd > 6){ const s = Math.min(dd, Math.max(ST.spd * 1.1, dd * 3) * dt); pet.x += (fx2 - pet.x)/dd*s; pet.y += (fy - pet.y)/dd*s; } pet.face = P.face || 1;
-    if (pt.hatched && !town && !P.dead){ pet.cd -= dt; if (pet.cd <= 0){ const t = P.target && !P.target.dead ? P.target : nearestMob(pet.x, pet.y, 420); if (t){ pet.cd = 1.6; pet.face = t.x >= pet.x ? 1 : -1;
+    if (pt.hatched && !town && !P.dead){ pet.cd -= dt; if (pet.cd <= 0){ const t = P.target && !P.target.dead && Math.hypot(P.target.x - pet.x, P.target.y - pet.y) < PET_RNG ? P.target : nearestMob(pet.x, pet.y, PET_RNG); /* 1214-01 내 목표라도 신수 사거리 밖이면 안 쏴요 */ if (t){ pet.cd = 1.6; pet.face = t.x >= pet.x ? 1 : -1;
       const q = PET_Q[pt.q].m, mul = (0.3 + pt.lv * 0.025) * q * (1 + (pt.star || 0) * 0.1) * btMul(pt) * (mythOn('dragon') ? 1 + mm('dragon') : 1); shoot({ x:pet.x + pet.face*20, y:pet.y - 50, tg:t, sp:700, kind:'breath', el:pt.el, mult:mul, aoe: petStage(pt) >= 3 ? 90 : 0 }); } } } }
   // 투사체
   for (let i = shots.length - 1; i >= 0; i--){
@@ -2508,6 +2508,23 @@ function tipHTML(it, cmp){
 
 // =================== 가방 ===================
 let bagSel = -1, bagSort = 'new', bagPick = null;
+// 1214-01 창고: 성채에서만 넣고 빼요 · 캐릭터마다 80칸
+const STASH_MAX = 80; let stSel = -1;
+const stashL = () => P.stash || (P.stash = []);
+function stashPut(L){ if (!MAP.town){ toast('🏦 창고는 성채에서만 쓸 수 있어요'); return false; } const S = stashL(); if (!L.length) return false; if (S.length + L.length > STASH_MAX){ toast('창고 자리가 ' + (STASH_MAX - S.length) + '칸 남았어요'); return false; }
+  for (const x of L){ const i = P.bag.indexOf(x); if (i >= 0){ P.bag.splice(i, 1); S.push(x); } } toast('🏦 창고에 ' + L.length + '개 넣었어요 · 창고 ' + S.length + '/' + STASH_MAX); return true; }
+function openStash(){ const S = stashL(), town = !!MAP.town, order = S.map((x, i) => i).sort((a, b) => S[b].rar - S[a].rar || S[b].ilvl - S[a].ilvl);
+  let h = '<div class="note" style="margin-bottom:1.4cqw">' + (town ? '칸을 누르면 꺼낼 수 있어요 · 넣을 때는 가방에서 장비를 누르고 「🏦 창고에 넣기」' : '창고는 성채에서만 넣고 뺄 수 있어요 · 지금은 보기만 돼요') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>창고 ' + S.length + ' / ' + STASH_MAX + '</span><span>가방 ' + P.bag.length + ' / ' + bagMax() + '</span></div><div class="grid">';
+  for (let k = 0; k < STASH_MAX; k++){ const i = order[k], it = S[i]; h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (it && i === stSel ? ' sel' : '') + '" data-si="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : hasGem(it) ? '<span class="lk">💎</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
+  h += '</div>'; const it = S[stSel];
+  h += '<div class="bagPop">' + (it ? tipHTML(it) + '<div class="acts2"><button class="btn gold" data-st="out"' + (town && P.bag.length < bagMax() ? '' : ' disabled') + '>🎒 가방으로 꺼내기</button><button class="btn" data-st="close">닫기</button></div>' : '') + '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-st="bag">🎒 가방 열기</button></div></div>';
+  modal('🏦 창고', h); const B = $('modB');
+  B.querySelectorAll('[data-si]').forEach(el => el.onclick = () => { const i = +el.dataset.si; if (i < 0) return; stSel = i; keepScroll(openStash); });
+  B.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const a = b.dataset.st;
+    if (a === 'bag'){ stSel = -1; openBag(); return; } if (a === 'close'){ stSel = -1; keepScroll(openStash); return; }
+    if (a === 'out'){ const x = S[stSel]; if (!x || !MAP.town) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } S.splice(stSel, 1); P.bag.push(x); stSel = -1; toast('🎒 ' + itemName(x) + ' 꺼냄'); save(); keepScroll(openStash); } }); }
+
 const matTxt = m => Object.entries(m).filter(([, v]) => v).map(([k, v]) => MAT[k] + ' ' + v).join(' · ');
 // =================== 전설 각인함 (카나이 함처럼) ===================
 // 전설·신화 장비를 부수면 그 능력을 영구히 배우고, 3칸에 끼워 장비 없이도 켤 수 있어요
@@ -2538,6 +2555,7 @@ function openBag(){
   // 자주 쓰는 버튼은 가방 칸 위로 (1208 그니님 요청)
   h += '<div class="acts2"><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn' + (bagPick ? ' gold' : '') + '" data-a="pickM">' + (bagPick ? '☑ 고르는 중' : '☑ 여러 개 고르기') + '</button></div>';
   h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
+  h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="stash">🏦 창고 ' + stashL().length + '/' + STASH_MAX + (MAP.town ? '' : ' · 성채에서 넣고 빼요') + '</button></div>';
   { const bl = P.bag.filter(isJunk); if (bl.length) h += '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'bad' ? ' red' : ' gold') + '" data-a="badSalv">' + (salvAllAsk === 'bad' ? '정말요? 🔨 ' + bl.length + '개 분해 (' + matSum(bl) + ')' : '🔨 나쁜 장비 정리 (' + bl.length + '개)') + '</button></div>'; }
   if (unid) h += '<div class="acts2" style="margin-top:1cqw;margin-bottom:1.6cqw"><button class="btn gold" data-a="idAll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 미확인 전체 감정 (' + Math.min(P.scrolls || 0, unid) + '/' + unid + ')</button><button class="btn" data-a="goid">✦ 감정사에게</button></div>';
   else h += '<div style="height:1.6cqw"></div>';
@@ -2554,7 +2572,7 @@ function openBag(){
     pop += '<div class="acts2">' + (it.unid ? '<button class="btn gold" data-a="scroll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 주문서로 감정</button>' : '<button class="btn gold" data-a="eq"' + (can ? '' : ' disabled') + '>' + (can ? '착용' : CLASSES[it.cls].name + ' 전용') + '</button>') + '<button class="btn red" data-a="sell"' + (it.lock ? ' disabled' : '') + '>팔기 💰' + sellPrice(it) + '</button></div>' +
       (it.unid ? '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 감정 없이 분해 (' + matTxt(salvageOf(it)) + ')</button></div>' + (() => { const n = P.bag.filter(x => x.unid && !x.lock).length, nr = P.bag.filter(x => x.unid && !x.lock && x.rar === it.rar).length; return n > 1 ? '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'r' ? ' red' : '') + '" data-a="salvR">' + (salvAllAsk === 'r' ? '정말? ' : '🔨 ') + '미확인 ' + RAR[it.rar].n + ' 모두 (' + nr + ')</button><button class="btn' + (salvAllAsk === 'a' ? ' red' : '') + '" data-a="salvA">' + (salvAllAsk === 'a' ? '정말? ' : '🔨 ') + '미확인 전부 (' + n + ')</button></div>' : ''; })() : '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="salv"' + (it.lock ? ' disabled' : '') + '>🔨 분해 (' + matTxt(salvageOf(it)) + ')</button>' + (it.leg ? '<button class="btn gold" data-a="engr"' + (it.lock ? ' disabled' : '') + '>✦ ' + (it.rar === 4 ? '신화 각인' : '각인') + (it.rar !== 4 ? ((P.codex || {})[it.leg] ? ' (이미 배움 · 정수 2)' : ' (성공 ' + ENGR_P + '%)') : Object.keys(MYTH).some(k => !(P.mcodex || {})[k]) ? ' (성공 ' + ENGR_MP + '%)' : '') + '</button>' : '') +
         (it.set ? '<button class="btn gold" data-a="sswap"' + ((P.mat && P.mat.ess >= 3) && !it.lock ? '' : ' disabled') + '>◈ 다른 부위로 (정수 3)</button>' : '') + '<button class="btn" data-a="lock">' + (it.lock ? '🔓 잠금 풀기' : '🔒 잠그기') + '</button></div>') +
-      '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="close">닫기</button></div>';
+      '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="toSt"' + (MAP.town ? '' : ' disabled') + '>🏦 창고에 넣기</button><button class="btn" data-a="close">닫기</button></div>';
     if (!it.unid && !it.leg && !it.set && it.rar <= 2){ const same = P.bag.filter(x => !x.unid && !keepIt(x) && !x.leg && !x.set && x.rar === it.rar);
       if (same.length > 1){ const ri = '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'ri' ? ' red' : '') + '" data-a="salvRI">' + (salvAllAsk === 'ri' ? '정말요? ' : '🔨 ') + RAR[it.rar].n + ' 모두 분해 (' + same.length + '개 · ' + matSum(same) + ')</button></div>', at = pop.lastIndexOf('<div class="acts2"'); pop = pop.slice(0, at) + ri + pop.slice(at); } } }
   if (bagPick){ const L = P.bag.filter(x => bagPick.has(x.id)), g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
@@ -2562,7 +2580,7 @@ function openBag(){
       '<div class="acts2"><button class="btn" data-a="pkBad">나쁜 장비 모두</button><button class="btn" data-a="pkLow">일반~희귀 모두</button><button class="btn" data-a="pkUnid">미확인 모두</button><button class="btn" data-a="pkNone">모두 빼기</button></div>' +
       '<div class="acts2" style="margin-top:1cqw">' + RAR.map((R, r) => { const n = P.bag.filter(x => !keepIt(x) && !x.unid && x.rar === r).length, on = n && P.bag.every(x => !(!keepIt(x) && !x.unid && x.rar === r) || bagPick.has(x.id)); return '<button class="btn' + (on ? ' gold' : '') + '" data-a="pkR" data-r="' + r + '"' + (n ? '' : ' disabled') + ' style="font-size:2.6cqw;padding:1cqw .6cqw"><span style="color:' + R.col + '">' + R.n + '</span> ' + n + '</button>'; }).join('') + '</div>' +
       (L.some(x => x.unid) ? '<div class="acts2" style="margin-top:1cqw"><button class="btn gold" data-a="pkId"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 고른 미확인 감정 (' + Math.min(P.scrolls || 0, L.filter(x => x.unid).length) + '/' + L.filter(x => x.unid).length + ' · 주문서 ' + (P.scrolls || 0) + ')</button></div>' : '') +
-      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pickM">끝내기</button></div>' +
+      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pkSt"' + (L.length && MAP.town ? '' : ' disabled') + '>🏦 창고로</button><button class="btn" data-a="pickM">끝내기</button></div>' +
       '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비·💎 보석 박은 장비는 고를 수 없어요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
   // 고른 아이템 정보는 화면 아래에 붙어서 떠요 (42칸 아래로 밀려 안 보이던 문제)
   if (pop) h += '<div class="bagPop">' + pop + '</div>';
@@ -2577,6 +2595,9 @@ function openBag(){
     if (a === 'close'){ bagSel = -1; keepScroll(openBag); return; }
     if (a === 'pickM'){ bagPick = bagPick ? null : new Set(); bagSel = -1; keepScroll(openBag); return; }
     if (a === 'cube'){ openCube(); return; }
+    if (a === 'stash'){ stSel = -1; openStash(); return; }
+    if (a === 'toSt'){ if (!it) return; if (stashPut([it])){ bagSel = -1; save(); } keepScroll(openBag); return; }
+    if (a === 'pkSt'){ const L = P.bag.filter(x => bagPick && bagPick.has(x.id)); if (stashPut(L)){ bagPick.clear(); save(); } keepScroll(openBag); return; }
     const canPick = x => !keepIt(x);
     if (a === 'pkNone'){ bagPick.clear(); keepScroll(openBag); return; }
     if (a === 'pkR'){ const r = +b.dataset.r, xs = P.bag.filter(x => canPick(x) && !x.unid && x.rar === r), all = xs.every(x => bagPick.has(x.id)); xs.forEach(x => all ? bagPick.delete(x.id) : bagPick.add(x.id)); salvAllAsk = null; keepScroll(openBag); return; }
@@ -2792,7 +2813,14 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1213-10', d:'2026-12-13', t:'✧ 초월·태초 레벨 올리기', list:[
+const PATCH = { v:'1214-01', d:'2026-12-14', t:'🏦 창고 · 제작 재료 고르기', list:[
+  ['🏦','창고','가방 → 「🏦 창고」 · 성채에서 장비를 넣고 꺼내요 · 80칸 · 장비를 누르고 「창고에 넣기」, 여러 개 고르기에서 「창고로」'],
+  ['✧','제작 메인·재료 고르기','대장간 › 제작 · 초월·태초 제작에서 메인 장비와 재료를 직접 골라요 · 만들어지는 레벨 = 메인 장비 레벨 (예전엔 재료 평균이라 낮은 템이 섞이면 레벨이 내려갔어요)'],
+  ['🛡','실패해도 메인은 지켜요','초월 실패: 낮은 재료 3개만 사라지고 메인·재료 1개는 남아요 · 태초 실패: 재료 초월이 사라지고 메인 초월은 남아요'],
+  ['💰','제작 비용 고정','초월 1.5억 · 태초 5억으로 고정 (예전엔 캐릭터 레벨에 따라 올라갔어요)'],
+  ['🐉','신수 사거리','내 목표라도 신수 가까이(380) 있을 때만 공격해요 · 맵 끝 보스까지 쏘던 문제와, 신수가 멀리서 잡은 전리품을 못 줍던 문제를 고쳤어요'],
+  ['💎','보석 박은 신화','보석을 박은 신화는 제작 재료로 쓰지 않아요'] ] };
+const PATCH_1213_10 = { v:'1213-10', d:'2026-12-13', t:'✧ 초월·태초 레벨 올리기', list:[
   ['✧','초월·태초 레벨 올리기','대장간 › 제작 탭 맨 아래 · 더 높은 레벨의 신화 장비(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 올라요 (최대 130)'],
   ['🛡','그대로 남는 것','옵션 종류·강화·보석·전설 능력·잠금은 그대로 · 공격력·방어력과 옵션 수치만 새 레벨에 맞게 올라요'],
   ['🎯','재료','잠갔거나 보석 박은 신화는 쓰지 않아요 · 낮은 레벨 신화부터 써요 · 「모두」를 누르면 쓸 수 있는 만큼 한 번에'],
@@ -2880,7 +2908,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_09, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1213_10, PATCH_1213_09, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3176,22 +3204,41 @@ let smithTab = 'salv', smithSel = -1, salvU = false, salvAllAsk = null;
 const MAT = { dust:'마력 가루', crys:'빛의 결정', ess:'전설 정수' };
 // =================== 1208 유물 제작: 신화 → 초월 · 초월 → 태초 ===================
 const TRC_P = 10, EPC_P = 10, TRC_N = 5, EPC_MYTH = 3, EPC_TR = 2, EPC_MEDAL = 10, TRC_MAT = { ess:200, crys:300 };
-const trcGold = () => Math.round(gpm() * 6000 / 1000) * 1000, epcGold = () => Math.round(gpm() * 20000 / 1000) * 1000;
+// 1214-01 비용 고정 (예전엔 내 레벨에 따라 올라갔음 · Lv.100 기준 1억 4,760만 · 4억 9,200만 → 1.5억 · 5억으로 고정)
+const TRC_GOLD = 150000000, EPC_GOLD = 500000000, trcGold = () => TRC_GOLD, epcGold = () => EPC_GOLD;
 let relicSlot = 'weapon';
-const mythsOf = sl => P.bag.filter(i => i.rar === 4 && i.slot === sl && !i.lock).sort((a, b) => a.ilvl - b.ilvl);
+const mythsOf = sl => P.bag.filter(i => i.rar === 4 && i.slot === sl && !keepIt(i)).sort((a, b) => a.ilvl - b.ilvl);   // 1214-01 보석 박은 신화도 재료에서 빼요
 const transIn = () => P.bag.filter(i => i.rar === 6).sort((a, b) => a.ilvl - b.ilvl);
-function relicUI(){ const M = P.mat || {}, sl = relicSlot, my = mythsOf(sl), tr = transIn(), tg = trcGold(), eg = epcGold();
-  const trOk = my.length >= TRC_N && (M.ess || 0) >= TRC_MAT.ess && (M.crys || 0) >= TRC_MAT.crys && P.gold >= tg;
-  const epOk = tr.length >= EPC_TR && my.length >= EPC_MYTH && (P.medal || 0) >= EPC_MEDAL && P.gold >= eg;
-  return '<div class="sec" style="margin-top:2.4cqw">✦ 유물 제작</div><div class="note" style="margin-bottom:1.2cqw">만들 부위를 골라요 · 잠근 신화는 재료로 쓰지 않아요 · 낮은 레벨부터 사용</div>' +
+// 1214-01 제작할 때 메인·재료를 직접 골라요 · 만들어지는 장비 레벨 = 메인 장비 레벨 (예전: 초월은 재료 평균, 태초는 가장 높은 것)
+let rcMode = 'tr', rcMain = null, rcMat = new Set(), rcKey = '';
+const rcNeed = () => rcMode === 'tr' ? { my:TRC_N - 1, tr:0 } : { my:EPC_MYTH, tr:EPC_TR - 1 };
+const rcMainPool = () => rcMode === 'tr' ? mythsOf(relicSlot) : transIn();
+function rcSync(){ const key = rcMode + relicSlot, mp = rcMainPool(), my = mythsOf(relicSlot), tr = transIn();
+  if (rcMain && !mp.includes(rcMain)) rcMain = null; for (const x of [...rcMat]) if (!P.bag.includes(x) || x === rcMain || (x.rar === 4 ? !my.includes(x) : !(rcMode === 'ep' && tr.includes(x)))) rcMat.delete(x);
+  if (key !== rcKey){ rcKey = key; rcMain = null; rcMat = new Set(); const N = rcNeed();   // 처음 열면: 메인 = 가장 높은 레벨 · 재료 = 낮은 것부터
+    rcMain = mp.length ? mp[mp.length - 1] : null; my.filter(x => x !== rcMain).slice(0, N.my).forEach(x => rcMat.add(x)); tr.filter(x => x !== rcMain).slice(0, N.tr).forEach(x => rcMat.add(x)); } }
+const rcMats = () => { const L = [...rcMat]; return { my:L.filter(x => x.rar === 4).sort((a, b) => a.ilvl - b.ilvl), tr:L.filter(x => x.rar === 6).sort((a, b) => a.ilvl - b.ilvl) }; };
+function rcRows(L, kind){ if (!L.length) return '<div class="note">' + (kind === 'tr' ? '가방에 초월 장비가 없어요' : '잠그지 않은 신화 ' + SLOTN[relicSlot] + '이(가) 없어요') + '</div>';
+  return L.slice().sort((a, b) => b.ilvl - a.ilvl).slice(0, 14).map(x => { const i = P.bag.indexOf(x), mn = x === rcMain, mt = rcMat.has(x), canMain = rcMainPool().includes(x);
+    return '<div class="row" style="padding:1cqw 1.6cqw;margin-bottom:.8cqw' + (mn ? ';border-color:#ffd98a' : mt ? ';border-color:#7aff7a' : '') + '"><div class="tx" style="font-size:3cqw"><span class="r' + x.rar + '">' + esc(itemName(x)) + '</span> Lv.' + x.ilvl + (mn ? ' <b style="color:#ffd98a;font-weight:400">★ 메인</b>' : mt ? ' <b style="color:#7aff7a;font-weight:400">✓ 재료</b>' : '') + '</div>' +
+      (canMain ? '<button class="btn' + (mn ? ' gold' : '') + '" data-rcm="' + i + '" style="font-size:2.6cqw;padding:1cqw 1.6cqw">메인</button>' : '') + '<button class="btn' + (mt ? ' gold' : '') + '" data-rcx="' + i + '" style="font-size:2.6cqw;padding:1cqw 1.6cqw"' + (mn ? ' disabled' : '') + '>재료</button></div>'; }).join(''); }
+function relicUI(){ const M = P.mat || {}, sl = relicSlot; rcSync(); const tg = trcGold(), eg = epcGold(), N = rcNeed(), R = rcMats();
+  const matOk = R.my.length === N.my && R.tr.length === N.tr && !!rcMain;
+  const trOk = rcMode === 'tr' && matOk && (M.ess || 0) >= TRC_MAT.ess && (M.crys || 0) >= TRC_MAT.crys && P.gold >= tg;
+  const epOk = rcMode === 'ep' && matOk && (P.medal || 0) >= EPC_MEDAL && P.gold >= eg;
+  const tab = (k, t) => '<button class="btn' + (rcMode === k ? ' gold' : '') + '" data-rcmode="' + k + '" style="font-size:3cqw">' + t + '</button>';
+  let h = '<div class="sec" style="margin-top:2.4cqw">✦ 유물 제작</div><div class="note" style="margin-bottom:1.2cqw">만들 부위를 고르고, 메인 장비와 재료를 직접 골라요 · 만들어지는 장비 레벨 = <b style="color:#ffd98a;font-weight:400">메인 장비 레벨</b> · 잠그거나 보석 박은 신화는 목록에 안 나와요</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:1cqw;margin-bottom:1.6cqw">' + SLOTS.map(k => '<button class="btn' + (k === sl ? ' gold' : '') + '" data-rs="' + k + '" style="font-size:2.8cqw;padding:1cqw 1.8cqw">' + SLOTN[k] + ' <small style="display:inline;color:#ff6a80">' + mythsOf(k).length + '</small></button>').join('') + '</div>' +
-    '<div class="row"><div class="ic" style="color:#7af4ff">✧</div><div class="tx"><span style="color:#7af4ff">초월 ' + SLOTN[sl] + '</span> 제작 <small>' +
-      '<span style="color:#ff3a5a">신화 ' + SLOTN[sl] + ' ' + my.length + '/' + TRC_N + '</span> · 전설 정수 ' + (M.ess || 0) + '/' + TRC_MAT.ess + ' · 빛의 결정 ' + (M.crys || 0) + '/' + TRC_MAT.crys + ' · 💰' + fmt(tg) +
-      '<br>성공 ' + TRC_P + '% · 실패하면 신화 2개가 돌아와요</small></div><button class="btn gold" data-rtr="1"' + (trOk ? '' : ' disabled') + '>제작</button></div>' +
-    '<div class="row" style="border-color:#8a6a2a"><div class="ic" style="color:#ffd98a">☀</div><div class="tx"><span style="color:#ffd98a">' + EPIC[sl].n + '</span> <small style="color:#ffd98a">' + EPIC[sl].d + '</small><small>' +
-      '<span style="color:#7af4ff">초월 장비(아무 부위) ' + tr.length + '/' + EPC_TR + '</span> · <span style="color:#ff3a5a">신화 ' + SLOTN[sl] + ' ' + my.length + '/' + EPC_MYTH + '</span> · 🎖' + (P.medal || 0) + '/' + EPC_MEDAL + ' · 💰' + fmt(eg) +
-      (tr.length >= EPC_TR ? '<br>재료 초월: ' + tr.slice(0, EPC_TR).map(i => itemName(i) + ' Lv.' + i.ilvl).join(', ') : '') +
-      '<br>성공 ' + EPC_P + '% · 실패하면 초월 1개가 사라져요 · 태초의 가호 ' + (P.eprot || 0) + '개' + ((P.eprot || 0) ? ' (자동 사용)' : '') + '</small></div><button class="btn gold" data-rep="1"' + (epOk ? '' : ' disabled') + '>제작</button></div>' + lvupUI(); }
+    '<div class="acts2" style="margin-bottom:1.6cqw">' + tab('tr', '✧ 초월 ' + SLOTN[sl]) + tab('ep', '☀ ' + EPIC[sl].n) + '</div>';
+  if (rcMode === 'tr') h += '<div class="row"><div class="ic" style="color:#7af4ff">✧</div><div class="tx"><span style="color:#7af4ff">초월 ' + SLOTN[sl] + '</span> 제작 · <span style="color:#ffd98a">Lv.' + (rcMain ? rcMain.ilvl : '-') + '</span><small>' +
+      '메인 신화 ' + (rcMain ? 1 : 0) + '/1 · <span style="color:#7aff7a">재료 신화 ' + R.my.length + '/' + N.my + '</span> · 전설 정수 ' + (M.ess || 0) + '/' + TRC_MAT.ess + ' · 빛의 결정 ' + (M.crys || 0) + '/' + TRC_MAT.crys + ' · 💰' + fmt(tg) + ' (고정)' +
+      '<br>성공 ' + TRC_P + '% · 실패하면 메인과 가장 높은 재료 1개가 돌아와요</small></div><button class="btn gold" data-rtr="1"' + (trOk ? '' : ' disabled') + '>제작</button></div>' +
+      '<div class="sec" style="font-size:3cqw">신화 ' + SLOTN[sl] + ' 고르기</div>' + rcRows(mythsOf(sl), 'my');
+  else h += '<div class="row" style="border-color:#8a6a2a"><div class="ic" style="color:#ffd98a">☀</div><div class="tx"><span style="color:#ffd98a">' + EPIC[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + (rcMain ? rcMain.ilvl : '-') + '</span> <small style="color:#ffd98a">' + EPIC[sl].d + '</small><small>' +
+      '메인 초월 ' + (rcMain ? 1 : 0) + '/1 · <span style="color:#7aff7a">재료 초월 ' + R.tr.length + '/' + N.tr + ' · 재료 신화 ' + SLOTN[sl] + ' ' + R.my.length + '/' + N.my + '</span> · 🎖' + (P.medal || 0) + '/' + EPC_MEDAL + ' · 💰' + fmt(eg) + ' (고정)' +
+      '<br>성공 ' + EPC_P + '% · 실패하면 재료 초월 1개가 사라져요 (메인은 지켜요) · 태초의 가호 ' + (P.eprot || 0) + '개' + ((P.eprot || 0) ? ' (자동 사용)' : '') + '</small></div><button class="btn gold" data-rep="1"' + (epOk ? '' : ' disabled') + '>제작</button></div>' +
+      '<div class="sec" style="font-size:3cqw">초월 장비 고르기 (메인 1 · 재료 ' + N.tr + ')</div>' + rcRows(transIn(), 'tr') + '<div class="sec" style="font-size:3cqw">신화 ' + SLOTN[sl] + ' 고르기 (재료 ' + N.my + ')</div>' + rcRows(mythsOf(sl), 'my');
+  return h + lvupUI(); }
 // =================== 1213-10 초월·태초 레벨 올리기 ===================
 // 더 높은 레벨의 신화(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 · 옵션·강화·보석·전설 능력·잠금은 그대로
 // 기본 공격력·방어력은 처음 만들 때의 굴림 비율(it.bk)을 지켜서, 옵션은 굴림(q)대로 새 레벨 수치로 다시 계산 (반올림이 쌓여 안 오르는 일 없게)
@@ -3219,22 +3266,28 @@ function lvupRun(it, all){ const L0 = it.ilvl; let n = 0; const rid = x => { con
   banner('✧ 레벨 상승 ✧', esc(itemName(it)) + ' Lv.' + L0 + ' → Lv.' + it.ilvl + ' · 신화 ' + n + '개 사용'); keepScroll(openSmith); }
 function relicBind(B, M){
   B.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { relicSlot = b.dataset.rs; keepScroll(openSmith); });
+  B.querySelectorAll('[data-rcmode]').forEach(b => b.onclick = () => { rcMode = b.dataset.rcmode; keepScroll(openSmith); });
+  B.querySelectorAll('[data-rcm]').forEach(b => b.onclick = () => { const x = P.bag[+b.dataset.rcm]; if (!x) return; rcMat.delete(x); rcMain = rcMain === x ? null : x; keepScroll(openSmith); });
+  B.querySelectorAll('[data-rcx]').forEach(b => b.onclick = () => { const x = P.bag[+b.dataset.rcx]; if (!x || x === rcMain) return; if (rcMat.has(x)){ rcMat.delete(x); keepScroll(openSmith); return; } const N = rcNeed(), R = rcMats(), full = x.rar === 4 ? R.my.length >= N.my : R.tr.length >= N.tr;
+    if (full){ toast(x.rar === 4 ? '재료 신화는 ' + N.my + '개까지예요 · 다른 재료를 먼저 빼 주세요' : '재료 초월은 ' + N.tr + '개까지예요'); return; } rcMat.add(x); keepScroll(openSmith); });
   B.querySelectorAll('[data-lu1]').forEach(b => b.onclick = () => { const it = lvupTargets()[+b.dataset.lu1]; if (it) lvupRun(it, false); });
   B.querySelectorAll('[data-lua]').forEach(b => b.onclick = () => { const it = lvupTargets()[+b.dataset.lua]; if (it) lvupRun(it, true); });
   const rid = it => { const i = P.bag.indexOf(it); if (i >= 0) P.bag.splice(i, 1); };
-  B.querySelectorAll('[data-rtr]').forEach(b => b.onclick = () => { if (rollBusy) return; const sl = relicSlot, my = mythsOf(sl).slice(0, TRC_N), g = trcGold();
-    if (my.length < TRC_N || M.ess < TRC_MAT.ess || M.crys < TRC_MAT.crys || P.gold < g) return;
-    M.ess -= TRC_MAT.ess; M.crys -= TRC_MAT.crys; P.gold -= g; const R = aidRoll(TRC_P, 0), lv = Math.round(my.reduce((a, i) => a + i.ilvl, 0) / my.length);
-    let made = null; if (R.ok){ my.forEach(rid); made = mkItem(sl, P.cls, lv, 6, { known:true }); made.lock = true; P.bag.push(made); stat('trans', 1); brag('✧ 초월 장비를 제작했어요!! ✧'); } else my.slice(0, TRC_N - 2).forEach(rid);
+  B.querySelectorAll('[data-rtr]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'tr') return; rcSync(); const sl = relicSlot, mn = rcMain, mats = rcMats().my, g = trcGold();
+    if (!mn || mats.length !== TRC_N - 1 || M.ess < TRC_MAT.ess || M.crys < TRC_MAT.crys || P.gold < g) return;
+    M.ess -= TRC_MAT.ess; M.crys -= TRC_MAT.crys; P.gold -= g; const R = aidRoll(TRC_P, 0), lv = mn.ilvl;   // 1214-01 레벨 = 메인 장비 레벨
+    let made = null; if (R.ok){ [mn, ...mats].forEach(rid); made = mkItem(sl, P.cls, lv, 6, { known:true }); made.lock = true; P.bag.push(made); stat('trans', 1); brag('✧ 초월 장비를 제작했어요!! ✧'); } else mats.slice(0, TRC_N - 2).forEach(rid);   // 실패: 낮은 재료 3개만 사라지고 메인·가장 높은 재료는 남아요
+    rcKey = '';
     ST = calc(); save();
-    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✧', symOk:'✧', symNo:'💨', title:'초월 ' + SLOTN[sl] + ' 제작 중…', okT:'✧ 초월 제작 성공!<small>' + (made ? itemName(made) : '') + '</small>', noT:'제작 실패<small>신화 2개는 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
-  B.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { if (rollBusy) return; const sl = relicSlot, my = mythsOf(sl).slice(0, EPC_MYTH), tr = transIn().slice(0, EPC_TR), g = epcGold();
-    if (tr.length < EPC_TR || my.length < EPC_MYTH || (P.medal || 0) < EPC_MEDAL || P.gold < g) return;
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✧', symOk:'✧', symNo:'💨', title:'초월 ' + SLOTN[sl] + ' 제작 중…', okT:'✧ 초월 제작 성공!<small>' + (made ? itemName(made) : '') + '</small>', noT:'제작 실패<small>메인과 재료 1개는 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
+  B.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'ep') return; rcSync(); const sl = relicSlot, mn = rcMain, RM = rcMats(), my = RM.my, trm = RM.tr, g = epcGold();
+    if (!mn || trm.length !== EPC_TR - 1 || my.length !== EPC_MYTH || (P.medal || 0) < EPC_MEDAL || P.gold < g) return;
     P.medal -= EPC_MEDAL; P.gold -= g; my.forEach(rid); const R = aidRoll(EPC_P, 0); let made = null, saved = false;
-    if (R.ok){ tr.forEach(rid); made = mkItem(sl, P.cls, Math.max(...tr.map(i => i.ilvl), ...my.map(i => i.ilvl)), 7, { known:true }); made.lock = true; P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }
-    else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(tr[0]);
+    if (R.ok){ [mn, ...trm].forEach(rid); made = mkItem(sl, P.cls, mn.ilvl, 7, { known:true }); made.lock = true; P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }   // 1214-01 레벨 = 메인 초월 레벨
+    else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(trm[0]);   // 실패: 재료 초월이 사라지고 메인은 지켜요
+    rcKey = '';
     ST = calc(); save();
-    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'☀', symOk:'☀', symNo:'💨', title:EPIC[sl].n + ' 제작 중…', okT:'☀ 태초 제작 성공!<small>' + EPIC[sl].n + '</small>', noT: saved ? '제작 실패<small>🕊 태초의 가호가 초월 장비를 지켜 줬어요 · 남은 가호 ' + P.eprot + '개</small>' : '제작 실패<small>초월 장비 1개가 사라졌어요</small>', brk:!saved, after:() => keepScroll(openSmith) }); });
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'☀', symOk:'☀', symNo:'💨', title:EPIC[sl].n + ' 제작 중…', okT:'☀ 태초 제작 성공!<small>' + EPIC[sl].n + '</small>', noT: saved ? '제작 실패<small>🕊 태초의 가호가 초월 장비를 지켜 줬어요 · 남은 가호 ' + P.eprot + '개</small>' : '제작 실패<small>재료 초월 1개가 사라졌어요 · 메인은 남았어요</small>', brk:!saved, after:() => keepScroll(openSmith) }); });
 }
 function salvageOf(it){ if (it.rar === 5) return { crys:3, ess:3 }; if (it.rar === 6) return { crys:40, ess:40 }; if (it.rar === 7) return { crys:150, ess:150 }; return it.rar <= 1 ? { dust: 2 + it.rar * 2 + Math.floor(it.ilvl / 6) } : it.rar === 2 ? { dust:4, crys:1 + Math.floor(it.ilvl / 15) } : { crys:2, ess:1 + (it.rar === 4 ? 2 : 0) }; }
 // 1130-35 강화: 높을수록 확률이 크게 떨어지고, +7 도전부터 실패하면 단계가 내려갈 수 있어요 (장비는 안 부서짐) · 실패할 때마다 그 장비 확률 +1%p (최대 +15)
