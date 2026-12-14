@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-17 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-18 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2482,7 +2482,7 @@ addEventListener('keydown', e => { if (!P) return; if (e.target && /^(INPUT|TEXT
 function lootLog(h){ let t = $('loot'); if (!t){ t = document.createElement('div'); t.id = 'loot'; ($('toast').parentNode).appendChild(t); }
   const last = t.lastElementChild; if (last && last.dataset.h === h && !last.classList.contains('out')){ last.dataset.n = (+last.dataset.n || 1) + 1; last.innerHTML = h + ' <b style="color:#ffd88a;font-weight:400">×' + last.dataset.n + '</b>'; clearTimeout(last._t); last._t = setTimeout(() => { last.classList.add('out'); setTimeout(() => last.remove(), 500); }, 3000); return; }
   const el = document.createElement('div'); el.dataset.h = h; el.innerHTML = h; t.appendChild(el); while (t.children.length > 6) t.firstChild.remove(); el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 3000); }
-function toast(h){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
+function toast(h, ms){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
 let banT = null;
 function banner(a, b){ const el = $('banner'); el.querySelector('b').textContent = a; el.querySelector('small').textContent = b || ''; el.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => el.classList.remove('on'), 2400); }
 
@@ -2898,7 +2898,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-17', d:'2026-12-14', t:'🚀 폰 렉 줄이기 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-18', d:'2026-12-14', t:'🚀 폰 렉 줄이기 · 🔑 구글 연결 오류 안내 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🔑','구글 연결이 안 될 때 이유 표시','구글 로그인·연결이 실패하면 어느 단계에서 왜 막혔는지 짧은 코드로 보여 줘요 · 취소했을 때는 취소했다고 알려 줘요'],
   ['🚀','폰에서 더 가볍게','몬스터 그림자·이름표·피해 숫자를 한 번 그려 두고 다시 써요 · 몬스터가 많을 때 폰이 매 화면 그리는 일이 3분의 1쯤 줄어요 · 모습은 그대로예요'],
   ['🔒','저장 보호','저장과 저장 코드에 검사값을 붙여, 저장 글자를 고치면 알아챌 수 있게 했어요 · 예전 저장은 그대로 읽어요'],
   ['🕒','하루 횟수·오프라인 보상은 서버 시간 기준','광고·출석·일일 임무·월드 보스 도전권·상점 한도는 한국 날짜로 바뀌어요 · 폰 시계를 돌려도 늘어나지 않아요 · 인터넷이 끊겨 있으면 자리 비운 보상은 연결된 뒤에 받아요'],
@@ -3954,17 +3955,25 @@ const G_WEB_CLIENT = '903404904513-s0gmiocbba7sccemtrivo7ui8hj3nqpp.apps.googleu
 const isApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 function gisLoad(){ if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve(); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('gis')); document.head.appendChild(s); }); }
+// 1214-18: 구글 로그인 실패 때 어느 단계에서 왜 막혔는지 짧은 코드로 보여 줘요 (A=폰의 구글 창, F=Firebase, S=캐릭터 연결)
+function gTag(e, st){ const m = String((e && (e.message || e.code || e.errorMessage)) || e || '').replace(/\s+/g, ' ').trim(); const x = new Error(m); x.st = st; x.raw = m; return x; }
+function gWhy(e){ const m = (e && e.message) || ''; if (/준비/.test(m)) return '구글 로그인은 곧 열려요';
+  if (/업데이트/.test(m)) return '앱을 최신 버전으로 업데이트해 주세요 (코드 U)';
+  if (/cancel|취소|12501/i.test(m) && !/reauth|developer/i.test(m)) return '구글 로그인을 취소했어요';
+  const st = (e && e.st) || (/gis/.test(m) ? 'W' : 'S'), raw = ((e && e.raw) || m).slice(0, 70);
+  return '구글 로그인을 하지 못했어요 · 코드 ' + st + (raw ? ' · ' + esc(raw) : ''); }
 async function gToken(){
   if (!G_WEB_CLIENT) throw new Error('준비 중');
   if (isApp()){ const SL = window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin; if (!SL) throw new Error('앱 업데이트 필요');
-    if (!gToken.init){ await SL.initialize({ google:{ webClientId:G_WEB_CLIENT, mode:'online' } }); gToken.init = 1; }
-    const r = await SL.login({ provider:'google', options:{} }), res = (r && r.result) || r || {}; if (!res.idToken) throw new Error('취소'); return 'id_token=' + encodeURIComponent(res.idToken); }
+    if (!gToken.init){ try { await SL.initialize({ google:{ webClientId:G_WEB_CLIENT, mode:'online' } }); } catch(e){ throw gTag(e, 'A1'); } gToken.init = 1; }
+    let r; try { r = await SL.login({ provider:'google', options:{} }); } catch(e){ throw gTag(e, 'A2'); }
+    const res = (r && r.result) || r || {}; if (!res.idToken) throw gTag(new Error('no idToken'), 'A3'); return 'id_token=' + encodeURIComponent(res.idToken); }
   await gisLoad();
   return await new Promise((ok, no) => { const tc = google.accounts.oauth2.initTokenClient({ client_id:G_WEB_CLIENT, scope:'openid email profile',
     callback: r => r && r.access_token ? ok('access_token=' + encodeURIComponent(r.access_token)) : no(new Error('취소')), error_callback: () => no(new Error('취소')) }); tc.requestAccessToken({ prompt:'select_account' }); });
 }
 async function idt(m, body){ const r = await fetch(IDT + m + '?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }); const d = await r.json(); if (!r.ok) throw new Error((d.error && d.error.message) || m); return d; }
-async function gSignIn(){ const pb = await gToken(); const d = await idt('signInWithIdp', { postBody:pb + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true });
+async function gSignIn(){ const pb = await gToken(); let d; try { d = await idt('signInWithIdp', { postBody:pb + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true }); } catch(e){ throw gTag(e, 'F1'); }
   fbAuth = { uid:d.localId, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000, g:1 }; lsSet('lumi_auth2', JSON.stringify(fbAuth)); lsSet('lumi_glink', d.email || '1'); return d; }
 async function gAccGet(){ const d = await idt('lookup', { idToken:await fbToken() }), u = d.users && d.users[0], dn = (u && u.displayName) || ''; return dn.indexOf('acc:') === 0 ? dn.slice(4) : null; }
 async function gAccSet(code){ await idt('update', { idToken:await fbToken(), displayName:'acc:' + code, returnSecureToken:false }); }
@@ -3977,13 +3986,13 @@ async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 
       $('glY').onclick = async () => { closeModal(); try { await gAccSet(accId()); } catch(e){} audioInit(); P = load(); startGame(false); setTimeout(() => cloudSave(true), 2000); toast('🔗 구글 계정에 연결했어요'); };
       $('glN').onclick = () => { closeModal(); lsSet(ACC_KEY, ''); confirmNew = true; loginDone(); toast('새 모험가를 만들어 주세요'); }; return; }
     lsSet(ACC_KEY, ''); loginDone(); toast('새 모험가를 만들어 주세요');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요 · 지금은 게스트로 시작해 주세요' : /업데이트/.test(e.message) ? '앱을 최신 버전으로 업데이트해 주세요' : '구글 로그인을 하지 못했어요'); }
+  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); }
 }
 // 설정에서: 지금 캐릭터를 구글 계정에 연결
 async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
     if (code && code !== accId()){ fbAuth = prev; lsSet('lumi_auth2', JSON.stringify(prev)); lsSet('lumi_glink', ''); toast('이 구글 계정은 이미 다른 캐릭터와 연결돼 있어요'); return; }
     await gAccSet(accId()); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요' : '구글 로그인을 하지 못했어요'); } }
+  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); } }
 function loginDone(){ $('title').classList.remove('login'); title(); }
 
 async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + '?key=' + FB_KEY, opt); }
