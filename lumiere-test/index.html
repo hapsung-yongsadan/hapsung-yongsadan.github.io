@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-09 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-10 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2739,7 +2739,7 @@ const titleList = () => P ? [...new Set([...(P.beta ? ['여명의 개척자'] : 
 const titleOn = () => { if (!P) return ''; if (P.tSel === undefined) return P.beta ? '여명의 개척자' : ''; return P.tSel && titleList().includes(P.tSel) ? P.tSel : ''; };
 function openTitles(back){
   const l = titleList(), on = titleOn();
-  let h = '<div class="note" style="margin-bottom:2cqw">고른 칭호가 내 이름 아래에 「」로 보여요</div>';
+  let h = '<div class="note" style="margin-bottom:2cqw">고른 칭호가 내 이름 아래 · 채팅 · 랭킹에 「」로 보여요</div>';
   h += '<div class="row" data-ti="-1" style="cursor:pointer' + (!on ? ';border-color:#7ac8ff' : '') + '"><div class="ic">🚫</div><div class="tx">칭호 안 달기' + (!on ? ' <b style="font-weight:400;color:#7ac8ff">✓</b>' : '') + '</div></div>';
   if (l.length) h += l.map((t, i) => '<div class="row" data-ti="' + i + '" style="cursor:pointer' + (on === t ? ';border-color:#7ac8ff' : '') + '"><div class="ic">🎖</div><div class="tx"><span style="color:' + (TITLE_COL[t] || '#ffd060') + '">「' + esc(t) + '」</span>' + (on === t ? ' <b style="font-weight:400;color:#7ac8ff">✓ 달고 있어요</b>' : '') + '</div></div>').join('');
   else h += '<div class="note" style="margin-top:2cqw;line-height:1.7">아직 받은 칭호가 없어요<br>· 서로 다른 직업 3개 · 7개를 Lv.30까지 → 「세 갈래의 빛」 · 「일곱 갈래의 빛」<br>· 시즌이 끝나면 내 단계 칭호</div>';
@@ -2872,8 +2872,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-09', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
-  ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 안 달기도 돼요'],
+const PATCH = { v:'1214-10', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+  ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 채팅과 랭킹에도 이름 앞에 보여요 · 안 달기도 돼요'],
   ['👆','내 캐릭터 누르면 캐릭터 창','화면 왼쪽 위 내 얼굴이나 이름을 누르면 능력치 · 특성 창이 바로 열려요'],
   ['✨','레벨 특성','Lv.30 · 60 · 90에 특성을 하나씩 얻어요 · Lv.30은 모든 직업 「생명의 숨결」(초당 체력 0.5% 회복) · Lv.60은 직업 고유 효과 · Lv.90은 특수 능력치 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['📈','직업 성장치','레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 (찍는 2점과 따로) · 이미 키운 캐릭터도 지금 레벨만큼 바로 받아요'],
@@ -3091,7 +3091,7 @@ function tickerDraw(){ const el = $('chatT'); if (!el) return; const ci = $('cha
   if (ci){ const on = FB_ON() && typeof P !== 'undefined' && P && lsGet('lumi_ticker') !== '1'; ci.style.display = on ? '' : 'none'; const seen = +(lsGet('lumi_chatSeen') || 0), n = chatVis().filter(r => !r.sys && r.ts > seen).length; $('chatN').classList.toggle('on', !!on && n > 0); $('chatN').textContent = n > 9 ? '9+' : n; }
   if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = Date.now();
   const rows = chatVis().filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
-  el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + (opMsg(r) ? '[운영자] ' : '') + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + (opMsg(r) ? '[운영자] ' : ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 ' : '') + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
 // 1208 서버 사용량 줄이기: 예전엔 게임을 켜 둔 모든 사람이 6초마다 채팅을 읽어서(사람당 하루 최대 14,400번) 무료 한도(하루 5만 번)를 넘겼어요
 // → 화면을 만지고 있으면 20초마다, 3분 넘게 손대지 않으면(방치) 2분마다만 새 글 확인 · 채팅 창을 열면 지금처럼 바로바로
@@ -3938,7 +3938,7 @@ const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠
 function clsRankHtml(list){ const me = fbAuth && fbAuth.uid;
   let h = '<div class="note" style="margin:1.4cqw 0 2cqw;line-height:1.6">직업마다 레벨 1~3위 · 1위는 <b style="font-weight:400;color:#ffd060">「직업 대표」</b><br>✨ 이번 주 희망의 직업: <b style="font-weight:400;color:#9aff7a">' + hopeNames() + '</b> (경험치 · 아이템 발견 +30%)</div>';
   for (const [k, C] of Object.entries(CLASSES)){ const l = list.filter(r => r.cls === k).slice(0, 3);
-    h += '<div class="sec">' + C.name + (hopeOn(k) ? ' <span style="color:#9aff7a">✨ 희망</span>' : '') + '</div>' + (l.length ? l.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i ? '4.6' : '6') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i === 0 ? ' <i class="ttl">👑 ' + C.name + ' 대표</i>' : '') + '<small>' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">Lv.' + r.lv + '</b></div>').join('') : '<div class="note" style="padding:1cqw 0 2cqw">아직 아무도 없어요 · 지금 시작하면 바로 대표!</div>'); }
+    h += '<div class="sec">' + C.name + (hopeOn(k) ? ' <span style="color:#9aff7a">✨ 희망</span>' : '') + '</div>' + (l.length ? l.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i ? '4.6' : '6') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i === 0 ? ' <i class="ttl">👑 ' + C.name + ' 대표</i>' : '') + '<small>' + (ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 · ' : '') + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">Lv.' + r.lv + '</b></div>').join('') : '<div class="note" style="padding:1cqw 0 2cqw">아직 아무도 없어요 · 지금 시작하면 바로 대표!</div>'); }
   return h; }
 const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
 const myPow = () => { ST = calc(); return Math.round(ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd + ST.maxHp * 0.25 + ST.def * 2); };
@@ -3949,7 +3949,7 @@ function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b
 async function pushRank(force){
   if (!FB_ON() || !P || isAlt() || isOp() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
     if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
 }
@@ -3977,7 +3977,7 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   if (chatTab === 'chat'){ const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); }; } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
-  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   el.querySelectorAll('[data-ci]').forEach(d => d.onclick = () => chatAct(d.dataset.ci));
   if (atEnd) el.scrollTop = el.scrollHeight; }
 const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
@@ -4006,7 +4006,8 @@ async function chatSend(text, sys){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
   if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
-  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:{ uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) } }) }); return r.ok; } catch(e){ return false; }
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
+    let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); return r.ok; } catch(e){ return false; }
 }
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
 const brag = t => chatSend(P.nick + '님이 ' + t, true);
@@ -4019,7 +4020,7 @@ function openSocial(){
     modal('🏆 랭킹', tabs + '<div class="tabs">' + Object.entries(RANK_T).map(([k, R2]) => '<button data-rt="' + k + '"' + (rankTab === k ? ' class="on"' : '') + '>' + R2.n + '</button>').join('') + '</div><div id="rankL"><div class="note" style="text-align:center;padding:4cqw">불러오는 중…</div></div><div class="note" style="text-align:center;margin-top:2cqw">5분마다 갱신 · 1~3등은 칭호가 붙어요<br>30일 넘게 접속 안 한 기록은 숨겨져요</div>');
     pushRank(true); hopeLoad(); loadRank(rankTab === 'cls' ? 'lv' : rankTab).then(list => { const el = $('rankL'); if (!el) return; const R2 = RANK_T[rankTab], me = fbAuth && fbAuth.uid;
       if (rankTab === 'cls'){ el.innerHTML = clsRankHtml(list); return; }
-      el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
+      el.innerHTML = list.length ? list.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i < 3 ? '6' : '4') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i < 3 ? ' <i class="ttl">' + R2.t[i] + '</i>' : '') + '<small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' · ' + (ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 · ' : '') + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + R2.v(r) + '</b></div>').join('') : '<div class="note" style="text-align:center">아직 기록이 없어요</div>'; })
       .catch(() => { const el = $('rankL'); if (el) el.innerHTML = '<div class="note dn" style="text-align:center">랭킹 서버에 연결하지 못했어요</div>'; });
   } else {
     modal('💬 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
@@ -4390,6 +4391,9 @@ function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3�
 const COUPON_OP = '2746d7d3205fbf4aee3dbf183a7fa96ca74414145149c5721d5d8b20d35e63b7', OP_NICK = '루미에르', OP_U = [];
 const isOp = () => !!(P && P.op);
 const opMsg = r => !!(r && r.op && r.nick === OP_NICK && (!OP_U.length || OP_U.includes(r.uid)));
+// 1214-10 채팅·랭킹 칭호: 고른 칭호(ttl)를 이름 앞에 · 「운영자」는 진짜 운영자 표시(opTag)로만 보여요
+const ttlOf = r => { const t = r && typeof r.ttl === 'string' ? clean(r.ttl).slice(0, 16) : ''; return t && t !== '운영자' ? t : ''; };
+const ttlTag = r => ttlOf(r) ? '<i class="ttl" style="margin:0 1cqw 0 0;color:' + (TITLE_COL[ttlOf(r)] || '#ffd060') + '">「' + esc(ttlOf(r)) + '」</i>' : '';
 const opTag = r => opMsg(r) ? '<i class="ttl" style="color:#ff6a5a;margin:0 1cqw 0 0">[운영자]</i>' : '';
 function giftOp(h){ if (P.op){ toast('이미 운영자 캐릭터예요'); return; }
   const C = CLASSES[P.cls], n = MAX_LV - P.lv;
