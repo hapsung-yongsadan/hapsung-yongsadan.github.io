@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-01 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-02 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2813,7 +2813,10 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-01', d:'2026-12-14', t:'🏦 창고 · 제작 재료 고르기', list:[
+const PATCH = { v:'1214-02', d:'2026-12-14', t:'📺 정식 출시는 광고 보상으로', list:[
+  ['📺','광고 보상으로 운영해요','정식 출시 때는 현금 결제 없이 광고 보상으로만 운영해요 · 광고를 보면 오프라인 보상·부활·상자 등을 더 받아요'],
+  ['💳','프리미엄 탭 보류','희망 상점의 💳 프리미엄(현금) 탭은 당분간 닫아 둬요 · 희망코인은 지금처럼 쿠폰·일일 퀘스트·업적으로 모아요'] ] };
+const PATCH_1214_01 = { v:'1214-01', d:'2026-12-14', t:'🏦 창고 · 제작 재료 고르기', list:[
   ['🏦','창고','가방 → 「🏦 창고」 · 성채에서 장비를 넣고 꺼내요 · 80칸 · 장비를 누르고 「창고에 넣기」, 여러 개 고르기에서 「창고로」'],
   ['✧','제작 메인·재료 고르기','대장간 › 제작 · 초월·태초 제작에서 메인 장비와 재료를 직접 골라요 · 만들어지는 레벨 = 메인 장비 레벨 (예전엔 재료 평균이라 낮은 템이 섞이면 레벨이 내려갔어요)'],
   ['🛡','실패해도 메인은 지켜요','초월 실패: 낮은 재료 3개만 사라지고 메인·재료 1개는 남아요 · 태초 실패: 재료 초월이 사라지고 메인 초월은 남아요'],
@@ -2908,7 +2911,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1213_10, PATCH_1213_09, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_03, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -4090,7 +4093,9 @@ const PAY_ID = { c100:'lumi_coin_100', c520:'lumi_coin_520', c1100:'lumi_coin_11
 const PAY_KEY = Object.fromEntries(Object.entries(PAY_ID).map(([k, v]) => [v, k]));
 const GROW = { g20:[3, 150], g45:[5, 300], g75:[10, 600] };   // 행운의 주문서·하락 방지 부적 개수, 💠
 const payPlug = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NativePurchases;
-const payOn = () => isApp() && !!payPlug();
+// 1214-02 정식 출시는 광고만: 현금 결제(프리미엄 탭·Google Play 결제)는 코드만 남겨 두고 꺼 둠 · 다시 켜려면 CASH_ON = true (판매자 계정 = 주소 공개 문제 해결 뒤)
+const CASH_ON = false;
+const payOn = () => CASH_ON && isApp() && !!payPlug();
 let payPrice = {}, payBusy = false;
 const payPriceOf = q => payPrice[q.k] || q.w.toLocaleString() + '원';
 async function payLoad(){ const N = payPlug(); if (!payOn() || payLoad.st) return; payLoad.st = 1;
@@ -4135,8 +4140,9 @@ function premShop(){ payLoad(); let h = '<div class="note" style="margin-bottom:
   h += '<div class="note" style="margin-top:2cqw;line-height:1.5">· 현금 상품에는 무작위(확률형) 상품이 없어요. 받는 것은 모두 표시된 그대로예요.<br>· 사지 않은 상품과 쓰지 않은 💠는 구매 후 7일 안에 청약 철회(환불)할 수 있어요. 이미 쓴 💠·시작된 기간 상품은 제외돼요.<br>· 미성년자가 법정대리인 동의 없이 결제하면 취소될 수 있어요.<br>· 현금 상품도 장비·강화 재료·골드는 팔지 않아요.</div>';
   return h; }
 function openCoinShop(){
+  if (coinTab === 'prem' && !CASH_ON) coinTab = 'cos';
   if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰으로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
-  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button><button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button></div>';
+  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
@@ -4147,7 +4153,7 @@ function openCoinShop(){
         h += '<div class="row" style="display:block;border:2px solid #ff3a3a;background:rgba(60,0,0,.55);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.5cqw;color:#ff5a5a">' + (petAsk.two ? '🔥 ' + SPECIES[sp].n + ' 돌파 재료를' : '🐉 ' + SPECIES[sp].n + (((SPECIES[sp].n.charCodeAt(SPECIES[sp].n.length - 1) - 0xAC00) % 28) ? '을' : '를')) + ' 살까요?<small style="color:#e8c8b8">💠' + fmt(pr) + ' 사용 · 지금 💠' + fmt(P.coin || 0) + ' → 남는 코인 <b style="font-weight:400;color:#ffd060">💠' + fmt((P.coin || 0) - pr) + '</b></small></div>' +
           '<div class="acts2" style="margin-top:1.2cqw"><button class="btn" data-pa="no">취소</button><button class="btn gold" data-pa="yes" style="background:linear-gradient(#c8323a,#7a1018);border-color:#ff6a6a;color:#fff">💠' + fmt(pr) + ' 구매</button></div></div>'; } }
       h += '<div class="note" style="margin-top:1.4cqw">이미 가진 신수는 <b style="font-weight:400;color:#ffd060">돌파 재료</b>로 60% 가격에 하나 더 살 수 있어요 (신수 창 → 🔥 신수 돌파에서 흡수)</div>'; }
-  else if (coinTab === 'prem') h += premShop();
+  else if (coinTab === 'prem' && CASH_ON) h += premShop();
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
   if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">무작위 뽑기 상품은 팔지 않아요 · 모든 상품은 표시된 그대로 받아요</div>';
