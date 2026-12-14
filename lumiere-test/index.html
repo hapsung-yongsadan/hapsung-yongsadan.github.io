@@ -835,8 +835,8 @@ const ltList = () => { const T = LT[P.cls]; return [ { lv:30, em:LT30.em, n:LT30
 const ltGrowTxt = () => Object.entries(LT_GROW[P.cls] || {}).map(([k, v]) => STATS[k].n + ' +' + v).join(' · ');
 let rgT = null, rgN = 0, skHit = false;   // 레인저 집중 · 사제 심판
 function ltCheck(){ if (!P || !LT[P.cls]) return; const got = ltList().filter(t => P.lv >= t.lv), seen = P.ltN || 0; if (got.length <= seen){ P.ltN = got.length; return; }
+  if ($('mod').classList.contains('on')){ setTimeout(ltCheck, 3000); return; }   // 다른 창(오프라인 보상 등)이 닫힌 뒤에 보여줘요
   const nw = got.slice(seen); P.ltN = got.length; save();
-  if ($('mod').classList.contains('on')){ for (const t of nw) banner(t.em + ' 새 특성: ' + t.n, t.d); return; }
   modal('✨ 새 특성을 얻었어요', '<div class="note" style="margin-bottom:2cqw;line-height:1.6">' + CLASSES[P.cls].name + ' Lv.' + P.lv + ' · 지금부터 바로 적용돼요</div>' + nw.map(t => '<div class="row"><div class="ic" style="font-size:6cqw">' + t.em + '</div><div class="tx">Lv.' + t.lv + ' 「' + t.n + '」<br><span class="note">' + t.d + '</span></div></div>').join('') + '<div class="note" style="margin-top:2cqw">☰ 메뉴 → 캐릭터에서 모든 특성을 볼 수 있어요</div><button class="btn gold big" id="ltOk" style="margin-top:2cqw">좋아요</button>');
   sfx('hatch'); flashScreen('rgba(200,255,200,.35)'); $('ltOk').onclick = () => closeModal(); }
 // =================== 4차 전직 「각성」 (Lv.100 + 악몽 정복) ===================
@@ -3046,7 +3046,7 @@ function testImport(){ if (!TEST_SRV) return; const o = testLive();
     const s2 = JSON.stringify(o2); lsSet(SAVE_KEY, s2); lsSet(BAK_KEY, s2); P = null; location.reload(); }; }
 const T_MYTH = [112, 115, 118, 120, 122, 125, 128, 130];
 function testCheat(k){ if (!TEST_SRV || !P) return;
-  if (k === 'lv'){ if (P.lv >= MAX_LV){ toast('이미 Lv.' + MAX_LV + '이에요'); return; } const n = MAX_LV - P.lv; P.lv = MAX_LV; P.xp = 0; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; skSync(true); toast('⚡ Lv.' + MAX_LV + ' · 능력치 ' + n * 2 + '점 · 기술 ' + n + '점'); }
+  if (k === 'lv'){ if (P.lv >= MAX_LV){ toast('이미 Lv.' + MAX_LV + '이에요'); return; } const n = MAX_LV - P.lv; P.lv = MAX_LV; P.xp = 0; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; setTimeout(ltCheck, 800); skSync(true); toast('⚡ Lv.' + MAX_LV + ' · 능력치 ' + n * 2 + '점 · 기술 ' + n + '점'); }
   else if (k === 'res'){ P.gold = (P.gold || 0) + 100000000; P.mat = P.mat || { dust:0, crys:0, ess:0 }; for (const m of ['dust','crys','ess']) P.mat[m] = (P.mat[m] || 0) + 5000; P.coin = (P.coin || 0) + 100000; P.scrolls = (P.scrolls || 0) + 500; P.pots = P.pots || { hp:0, mp:0 }; P.pots.hp = (P.pots.hp || 0) + 200; P.pots.mp = (P.pots.mp || 0) + 200; toast('💰 골드 1억 · 재료 각 5,000 · 💠10만 · 감정서 500 · 물약 200개씩'); }
   else if (k === 'myth' || k === 'trans'){ const need = k === 'myth' ? T_MYTH.length : 1; if (P.bag.length + need > bagMax()){ toast('가방을 ' + need + '칸 비우고 다시 눌러 주세요'); return; }
     if (k === 'myth') for (const lv of T_MYTH) P.bag.push(mkItem(pick(SLOTS), P.cls, lv, 4, { known:true }));
