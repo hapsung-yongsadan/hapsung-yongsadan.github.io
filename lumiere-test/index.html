@@ -2874,6 +2874,7 @@ function openPet(){
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
 const PATCH = { v:'1214-10', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 채팅과 랭킹에도 이름 앞에 보여요 · 안 달기도 돼요'],
+  ['🍖','신수 먹이도 개수 적어서 구매','상점에서 살 개수를 숫자로 적고 한 번에 사요 · 「최대」는 가진 골드만큼 · 1개 값은 그대로'],
   ['👆','내 캐릭터 누르면 캐릭터 창','화면 왼쪽 위 내 얼굴이나 이름을 누르면 능력치 · 특성 창이 바로 열려요'],
   ['✨','레벨 특성','Lv.30 · 60 · 90에 특성을 하나씩 얻어요 · Lv.30은 모든 직업 「생명의 숨결」(초당 체력 0.5% 회복) · Lv.60은 직업 고유 효과 · Lv.90은 특수 능력치 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['📈','직업 성장치','레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 (찍는 2점과 따로) · 이미 키운 캐릭터도 지금 레벨만큼 바로 받아요'],
@@ -3471,13 +3472,17 @@ function buyMark(name, cost, unit){ const now = Date.now(); if (!buyInd || buyIn
   clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = 0; }, 1500); }
 function openShop(){
   const lv = P.lv, items = [
-    { k:'scroll', n:'감정 주문서', d:'미확인 아이템 하나를 감정', p: 60 + lv * 8, ic:'i:22' }, { k:'food', n:'신수 먹이', d:'신수에게 주면 경험치', p: 80 + lv * 10, ic:'i:61' },
+    { k:'scroll', n:'감정 주문서', d:'미확인 아이템 하나를 감정', p: 60 + lv * 8, ic:'i:22' },
     { k:'gamble', n:'🎲 수수께끼 상자 · 무작위 부위', d:'Lv.' + lv + ' 장비 (항상 미확인 · 마법 이상)', p: boxPrice(false), ic:'d:chest_full_open_anim_f0' } ];
-  let h = '<div class="talk">' + npcPH('lizard_m') + '<p><b>떠돌이 상인 카즈</b><br>크크, 어둠 속에서 살아남으려면 물약은 넉넉히. 그리고… 운을 시험해 볼 텐가? <b>수수께끼 상자</b>!<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div><div class="note" style="text-align:center;margin-bottom:1.4cqw">💡 물약은 개수를 적고 사요 · 다른 구매 버튼은 꾹 누르고 있으면 계속 사져요</div>';
+  let h = '<div class="talk">' + npcPH('lizard_m') + '<p><b>떠돌이 상인 카즈</b><br>크크, 어둠 속에서 살아남으려면 물약은 넉넉히. 그리고… 운을 시험해 볼 텐가? <b>수수께끼 상자</b>!<br><span style="color:#ffd060">💰 ' + fmt(P.gold) + '</span></p></div><div class="note" style="text-align:center;margin-bottom:1.4cqw">💡 물약 · 신수 먹이는 개수를 적고 사요 · 다른 구매 버튼은 꾹 누르고 있으면 계속 사져요</div>';
   // 1211 물약: 개수를 적어서 한 번에 (가격은 예전 그대로 1개 💰25 · 10개마다 💰220)
   h += POTS.map(o => { const n = potN[o.k], c = potPrice(n); return '<div class="row"><div class="ic">' + iconPH(o.ic, 48, 48) + '</div><div class="tx">' + o.n + ' <span class="note">· 지금 ' + fmt(P.pots[o.k]) + '개</span><small>' + o.d + ' · 1개 💰25 · 10개마다 💰220</small>' +
     '<div style="display:flex;gap:1.4cqw;align-items:center;margin-top:1cqw"><input class="potIn" data-pot="' + o.k + '" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="' + POT_MAX + '" value="' + n + '" style="width:16cqw;min-width:0;font:inherit;font-size:3.6cqw;padding:1.2cqw 1.4cqw;border-radius:4px;border:1.5px solid #a07a44;background:#0c0806;color:#fff;text-align:center"><span style="font-size:3cqw">개</span><button class="btn" data-potmax="' + o.k + '" style="font-size:2.7cqw;padding:1.2cqw 2cqw">최대</button></div></div>' +
     '<button class="btn gold" data-potbuy="' + o.k + '"' + (n >= 1 && P.gold >= c ? '' : ' disabled') + '>💰' + fmt(c) + '</button></div>'; }).join('');
+  // 1214-10 신수 먹이도 물약처럼 개수를 적어서 한 번에 (1개 값은 그대로 💰(80 + 레벨×10))
+  { const fp = 80 + lv * 10, n = foodN.n, c = fp * n; h += '<div class="row"><div class="ic">' + iconPH('i:61', 48, 48) + '</div><div class="tx">신수 먹이 <span class="note">· 지금 ' + fmt(P.food || 0) + '개</span><small>신수에게 주면 경험치 · 1개 💰' + fmt(fp) + '</small>' +
+    '<div style="display:flex;gap:1.4cqw;align-items:center;margin-top:1cqw"><input id="foodIn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="' + POT_MAX + '" value="' + n + '" style="width:16cqw;min-width:0;font:inherit;font-size:3.6cqw;padding:1.2cqw 1.4cqw;border-radius:4px;border:1.5px solid #a07a44;background:#0c0806;color:#fff;text-align:center"><span style="font-size:3cqw">개</span><button class="btn" id="foodMax" style="font-size:2.7cqw;padding:1.2cqw 2cqw">최대</button></div></div>' +
+    '<button class="btn gold" id="foodBuy"' + (n >= 1 && P.gold >= c ? '' : ' disabled') + '>💰' + fmt(c) + '</button></div>'; }
   h += items.map((s, i) => '<div class="row"><div class="ic">' + iconPH(s.ic, 48, 48) + '</div><div class="tx">' + s.n + '<small>' + s.d + '</small></div><button class="btn gold" data-hold data-i="' + i + '"' + (P.gold >= s.p ? '' : ' disabled') + '>💰' + fmt(s.p) + '</button></div>').join('');
   // 1208 골드 사용처: 부위를 골라 사는 수수께끼 상자 + 하루 한도 재료 상점
   const bp = boxPrice(true);
@@ -3491,6 +3496,11 @@ function openShop(){
   $('modB').querySelectorAll('button[data-potbuy]').forEach(b => b.onclick = () => { const k = b.dataset.potbuy, inp = $('modB').querySelector('input[data-pot="' + k + '"]'), n = Math.max(0, Math.min(POT_MAX, Math.floor(+(inp && inp.value)) || 0)), c = potPrice(n), o = POTS.find(x => x.k === k);
     if (!n){ toast('살 개수를 적어 주세요'); return; } if (P.gold < c){ toast('골드가 모자라요'); return; }
     P.gold -= c; P.pots[k] += n; potN[k] = n; sfx('coin'); buyMark(o.n + ' ' + n + '개', c, '💰'); toast((k === 'hp' ? '❤ ' : '💧 ') + o.n + ' +' + n + ' · 지금 ' + fmt(P.pots[k]) + '개'); save(); keepScroll(openShop); });
+  { const fp = 80 + lv * 10, fin = $('foodIn'), fb = $('foodBuy'), fN = () => Math.max(0, Math.min(POT_MAX, Math.floor(+fin.value) || 0)), fSync = () => { const n = fN(); if (n) foodN.n = n; fb.innerHTML = '💰' + fmt(fp * n); fb.disabled = !n || P.gold < fp * n; };
+    fin.oninput = fSync; fin.onfocus = () => fin.select(); fin.onkeydown = e => { if (e.key === 'Enter'){ fin.blur(); if (!fb.disabled) fb.onclick(); } };
+    $('foodMax').onclick = () => { const n = Math.min(POT_MAX, Math.floor(P.gold / fp)); if (!n){ toast('골드가 모자라요'); return; } fin.value = n; fSync(); };
+    fb.onclick = () => { const n = fN(), c = fp * n; if (!n){ toast('살 개수를 적어 주세요'); return; } if (P.gold < c){ toast('골드가 모자라요'); return; }
+      P.gold -= c; P.food = (P.food || 0) + n; foodN.n = n; sfx('coin'); buyMark('신수 먹이 ' + n + '개', c, '💰'); toast('🍖 신수 먹이 +' + n + ' · 지금 ' + fmt(P.food) + '개'); save(); keepScroll(openShop); }; }
   $('modB').querySelectorAll('button[data-box]').forEach(b => b.onclick = () => { const c = boxPrice(true); if (P.gold < c) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
     P.gold -= c; sfx('coin'); buyMark('부위 상자(' + SLOTN[b.dataset.box] + ')', c, '💰'); const it = mysteryItem(lv, b.dataset.box); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3){ sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } save(); keepScroll(openShop); });
   $('modB').querySelectorAll('button[data-mat]').forEach(b => b.onclick = () => { const k = b.dataset.mat, m = MSHOP.find(x => x.k === k), ms2 = mshop(), n = Math.min(+b.dataset.n, m.lim - (ms2[k] || 0)), c = matPrice(k) * n; if (n <= 0 || P.gold < c) return;
@@ -3498,13 +3508,13 @@ function openShop(){
   $('modB').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const s = items[+b.dataset.i]; if (P.gold < s.p) return;
     if (s.k === 'gamble' && P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
     P.gold -= s.p; sfx('coin'); buyMark(s.n.replace('🎲 ', ''), s.p, '💰');
-    if (s.k === 'scroll') P.scrolls = (P.scrolls || 0) + 1; else if (s.k === 'food') P.food = (P.food || 0) + 1;
+    if (s.k === 'scroll') P.scrolls = (P.scrolls || 0) + 1;
     else { const it = mysteryItem(lv); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3) { sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } }
     save(); keepScroll(openShop); });
 }
 const POTS = [ { k:'hp', n:'치유 물약', d:'체력 40% 회복', ic:'d:flask_big_red' }, { k:'mp', n:'마나 물약', d:'마나 50% 회복', ic:'d:flask_big_blue' } ], POT_MAX = 999;
 const potPrice = n => Math.floor(n / 10) * 220 + (n % 10) * 25;
-const potN = { hp:10, mp:10 };   // 마지막으로 적은 개수 (상점을 다시 열어도 그대로)
+const potN = { hp:10, mp:10 }, foodN = { n:10 };   // 마지막으로 적은 개수 (상점을 다시 열어도 그대로)
 // 수수께끼 상자: 상자라서 등급과 상관없이 항상 미확인 · 부위를 고르면 그 부위만 (등급 확률은 같음)
 function mysteryItem(lv, slot){ const it = mkItem(slot || pick(SLOTS), P.cls, lv, Math.max(1, rollRar(ST.mf + 60))); it.unid = true; it.box = true; return it; }
 // 1208 골드 사용처 · 가격은 그 레벨에서 1분 동안 버는 골드(gpm) 기준 · 재료는 하루 한도
