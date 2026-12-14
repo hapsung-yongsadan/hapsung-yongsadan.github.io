@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-05 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-06 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2826,7 +2826,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
+const PATCH = { v:'1214-06', d:'2026-12-14', t:'👥 새 캐릭터는 광고 1번 보고', list:[
+  ['👥','새 캐릭터는 광고 1번 보고','두 번째 캐릭터부터 새로 만들 때 광고 1번을 끝까지 보면 만들어져요 · 하루 광고 횟수와는 따로예요 · 볼 수 있는 광고가 없으면 그냥 만들어져요'] ] };
+const PATCH_1214_05 = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
   ['📺','광고 보상 횟수가 종류마다 따로','하루에 출석 2배 1번 · 보급 상자 6번 · 오프라인 보상 6번 · 월드 보스 도전권 6장 · 희망코인 6번 · 버튼에 남은 횟수가 보여요'],
   ['💠','광고 보고 희망코인 받기','희망상점 · 보급 상자에서 광고 1번에 💠50 · 하루 최대 💠300'],
   ['🔆','화면 켜두기','☰ 메뉴 → ⚙ 설정 → 「화면 켜두기」 · 켜 두면 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요 · 기본은 꺼짐'],
@@ -2929,7 +2931,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3117,6 +3119,10 @@ async function charSwitch(code){ if (code === accId()) return; save(true); lsSet
   if (gLinked()) try { await gAccSet(code); } catch(e){}
   P = null; location.reload(); }
 async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터는 ' + CHAR_MAX + '명까지 만들 수 있어요'); return; }
+  // 1214-06 새 캐릭터는 보상형 광고 1번 (하루 광고 횟수와 따로) · 광고를 못 불러오거나 웹(광고 없음)이면 막지 않고 그냥 만들어요 · 끝까지 안 보고 닫았을 때만 막기
+  if (P && !P.noad && window.LumiAds && LumiAds.show){ let ok = false; try { ok = await LumiAds.show('alt'); } catch(e){ ok = false; LumiAds.err = 'load'; }
+    if (!ok && LumiAds.err !== 'load'){ toast('광고를 끝까지 보면 새 캐릭터를 만들 수 있어요'); if ($('chNew')) $('chNew').disabled = false; return; }
+    if (!ok) toast('지금 볼 수 있는 광고가 없어서 바로 만들어요'); }
   save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); try { await cloudSave(true); } catch(e){} lsSet('lumi_newAlt', accId()); P = null; location.reload(); }
 // ---- 연결 보너스 (1208): 내 다른 캐릭터가 Lv.30 / 60 / 100에 오르면, 그 직업의 보너스가 지금 캐릭터에 붙어요 (직업마다 가장 높은 단계 하나) ----
 const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'crit', v:[1,2,3], n:'치명타 확률', u:'%' },
@@ -3131,7 +3137,7 @@ const collReady = () => !!P && COLL.some(x => collCnt() >= x.n && !(P.coll || {}
 function openChars(){ const l = charList(), me = accId(), mc = mainChar();
   let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
   h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
-  h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
+  h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + (window.LumiAds && P && !P.noad ? '📺 광고 1번 · ' : '') + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
   const lt = linkTiers();
   h += '<div class="sec">🔗 연결 보너스 <span class="note">다른 캐릭터가 Lv.30 · 60 · 100이 되면 지금 캐릭터에 붙어요</span></div>';
   h += Object.entries(LINK).map(([k, L]) => { const t = lt[k] || 0; return '<div class="row" style="padding:1.4cqw 2cqw' + (t ? ';border-color:#9aff7a' : ';opacity:.6') + '"><div class="tx" style="font-size:3.2cqw">' + CLASSES[k].name + ' · ' + L.n + '<small>' + L.v.map((v, i) => '<span style="color:' + (i < t ? '#9aff7a' : '#8a7a5a') + '">Lv.' + LINK_LV[i] + ' +' + v + L.u + '</span>').join(' · ') + '</small></div><b style="font-weight:400;color:' + (t ? '#9aff7a' : '#8a7a5a') + ';font-size:3.4cqw">' + (t ? '+' + L.v[t - 1] + L.u : '-') + '</b></div>'; }).join('');
