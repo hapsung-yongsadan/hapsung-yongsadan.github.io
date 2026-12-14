@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-06 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-07 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2826,7 +2826,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-06', d:'2026-12-14', t:'👥 새 캐릭터는 광고 1번 보고', list:[
+const PATCH = { v:'1214-07', d:'2026-12-14', t:'✨ 희망의 직업 순서 · 👥 새 캐릭터는 광고 1번', list:[
+  ['✨','희망의 직업이 한 주에 하나씩','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30% · 이번 주는 그대로예요'],
   ['👥','새 캐릭터는 광고 1번 보고','두 번째 캐릭터부터 새로 만들 때 광고 1번을 끝까지 보면 만들어져요 · 하루 광고 횟수와는 따로예요 · 볼 수 있는 광고가 없으면 그냥 만들어져요'] ] };
 const PATCH_1214_05 = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
   ['📺','광고 보상 횟수가 종류마다 따로','하루에 출석 2배 1번 · 보급 상자 6번 · 오프라인 보상 6번 · 월드 보스 도전권 6장 · 희망코인 6번 · 버튼에 남은 횟수가 보여요'],
@@ -4609,10 +4610,12 @@ const weekNo = () => Math.floor((Date.now() - WEEK0) / WEEK_MS) + 1, weekLeft = 
 const HOPE_N = 2, HOPE_B = 30;
 let hopeC = null, hopeTry = 0; try { hopeC = JSON.parse(lsGet('lumi_hope') || 'null'); } catch(e){}
 const hopeRot = () => { const ks = Object.keys(CLASSES), w = weekNo(); return [ks[w % ks.length], ks[(w + 3) % ks.length]]; };
-const hopeList = () => hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
+// 1214-07 4주차(2026-12-21 월)부터: 잘 안 키우는 4직업이 한 주에 하나씩 번갈아 → 마법사 · 음유시인 · 기사 · 네크로맨서 순서
+const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 4;
+const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[(weekNo() - HOPE_ROT_W) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
 const hopeOn = k => hopeList().includes(k || (P && P.cls));
 const hopeNames = () => hopeList().map(k => CLASSES[k].name).join(' · ');
-async function hopeLoad(){ if (!FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
+async function hopeLoad(){ if (weekNo() >= HOPE_ROT_W || !FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
   try { const l = await runQ({ from:[{ collectionId:'rank' }], where:{ fieldFilter:{ field:{ fieldPath:'ssn' }, op:'EQUAL', value:{ integerValue:String(SEASON) } } }, select:{ fields:['cls','lv','ts','nick'].map(f => ({ fieldPath:f })) }, limit:3000 });
     const best = {}; for (const r of l){ if ((r.lv || 0) < 10 || Date.now() - (r.ts || 0) > 14 * 864e5 || !CLASSES[r.cls] || BAN_U.includes(r.id)) continue; const k = (r.nick || '').trim(); if (!best[k] || r.ts > best[k].ts) best[k] = r; }
     const real = Object.values(best), ks = Object.keys(CLASSES), w = weekNo(); let c;
