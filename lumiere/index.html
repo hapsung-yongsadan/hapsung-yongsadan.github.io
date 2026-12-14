@@ -416,7 +416,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-02 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-05 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -463,7 +463,7 @@ function drawIc(g, k, x, y, sz){ const i = UI_IC[k]; if (i == null || !UI_IMG.co
 // 글자 사이에 띄어쓰기·숫자·기호를 끼워 넣어도 걸러요 (예: 시 1 발). 채팅은 ***로 가리고, 이름은 만들 수 없게 막아요.
 const BAD_W = ['시발','씨발','씨빨','씨바','시바','씨팔','시팔','쓰발','쒸발','ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅆㅃ','병신','븅신','빙신','병싄','ㅂㅅ','ㅄ','좆','좇','존나','좃나','존내','졸라','ㅈㄴ','ㅈㄹ','지랄','개새','개색','개세끼','개쌔','씹','썅','쌍년','쌍놈','니미','느금','니애미','니엄마','늬애미','애미','애비','엠창','미친년','미친놈','미친새','섹스','쎅스','창녀','걸레년','보짓','자짓','한남충','김치녀','일베','틀딱','장애새',
   'fuck','fuk','fck','shit','bitch','cunt','nigg','fag','porn','pussy','asshole','死ね','しね','シネ','殺す','ころす','ちんこ','まんこ','チンコ','マンコ','きもい','キモい','くたばれ'];
-const NAME_W = ['운영자','운영진','관리자','개발자','gm','admin','운영팀','루미에르운영'];
+const NAME_W = ['운영자','운영진','관리자','개발자','gm','admin','운영팀','루미에르운영','루미에르','lumiere'];   // 1214-03 게임 이름 「루미에르」도 운영자 캐릭터 전용
 const BAD_SEP = '[\\s\\d._\\-~!@#$%^&*()+=,?/\\\\|\'"`:;<>ㆍ·]*';
 const badRx = (ws, fl) => new RegExp(ws.map(w => [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(BAD_SEP)).join('|'), fl);
 const BAD_RE = badRx(BAD_W, 'gi'), BAD_RE1 = badRx(BAD_W, 'i'), NAME_RE1 = badRx(NAME_W, 'i');
@@ -1752,6 +1752,19 @@ function burst(x, y, n, col){ for (let i = 0; i < n; i++){ const a = Math.random
 // 1211 데미지 숫자 보기 (기기 설정 lumi_dmg · 세이브와 따로): 0 모두 · 1 치명타만 · 2 끄기
 // 끄기·치명타만이어도 내가 받는 피해·회복·글자(회피·무적·처형 등)·골드는 그대로 보여요
 let dmgMode = +(lsGet('lumi_dmg') || 0) || 0; const DMG_N = ['모두 보기', '치명타만', '끄기'];
+// 1214-03 화면 켜두기 (기기 설정 lumi_wake · 기본 끔): 웹은 Screen Wake Lock · 앱은 KeepAwake 플러그인이 있으면 그걸로 · 화면에 다시 돌아오면 다시 잡아요
+const wakeOn = () => lsGet('lumi_wake') === '1';
+const wakeKA = () => { const C = window.Capacitor; return C && C.Plugins && C.Plugins.KeepAwake; };
+const wakeOk = () => !!(wakeKA() || ('wakeLock' in navigator));
+let wakeL = null;
+async function wakeGrab(){ if (!wakeOn() || document.hidden) return false;
+  try { const K = wakeKA(); if (K){ await K.keepAwake(); return true; } if (!('wakeLock' in navigator)) return false; if (wakeL && !wakeL.released) return true;
+    wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); return true; } catch(e){ return false; } }
+async function wakeDrop(){ try { const K = wakeKA(); if (K) await K.allowSleep(); if (wakeL) await wakeL.release(); } catch(e){} wakeL = null; }
+async function wakeSet(on){ lsSet('lumi_wake', on ? '1' : '0'); if (!on){ await wakeDrop(); toast('🔆 화면 켜두기 꺼짐 · 폰 설정대로 화면이 꺼져요'); return; }
+  const ok = await wakeGrab(); toast(ok ? '🔆 화면 켜두기 켜짐 · 배터리를 더 써요' : '이 브라우저는 화면 켜두기를 지원하지 않아요 · 폰 설정에서 화면 꺼짐 시간을 늘려 주세요'); }
+addEventListener('visibilitychange', () => { if (!document.hidden) wakeGrab(); });
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if (wakeOn() && !wakeL && !wakeKA()) wakeGrab(); }, { passive:true }));
 function num(x, y, v, c, big, small, out){
   if (out && typeof v === 'number' && (dmgMode === 2 || (dmgMode === 1 && !big))) return;
   // 1208 같은 자리에 연달아 뜨는 피해 숫자는 하나로 합침 (치명타는 따로 크게) · 1211 합치는 범위·시간을 넓히고 한 번에 뜨는 개수를 줄임
@@ -2812,7 +2825,12 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-02', d:'2026-12-14', t:'📺 정식 출시는 광고 보상으로', list:[
+const PATCH = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
+  ['📺','광고 보상 횟수가 종류마다 따로','하루에 출석 2배 1번 · 보급 상자 6번 · 오프라인 보상 6번 · 월드 보스 도전권 6장 · 희망코인 6번 · 버튼에 남은 횟수가 보여요'],
+  ['💠','광고 보고 희망코인 받기','희망상점 · 보급 상자에서 광고 1번에 💠50 · 하루 최대 💠300'],
+  ['🔆','화면 켜두기','☰ 메뉴 → ⚙ 설정 → 「화면 켜두기」 · 켜 두면 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요 · 기본은 꺼짐'],
+  ['🛡','운영자 사칭 막기','「루미에르」·「운영자」·「관리자」 같은 이름은 새 캐릭터 이름으로 쓸 수 없어요 · 채팅에서 [운영자] 표시는 운영자 캐릭터에만 붙어요'] ] };
+const PATCH_1214_02 = { v:'1214-02', d:'2026-12-14', t:'📺 정식 출시는 광고 보상으로', list:[
   ['📺','광고 보상으로 운영해요','정식 출시 때는 현금 결제 없이 광고 보상으로만 운영해요 · 광고를 보면 오프라인 보상·부활·상자 등을 더 받아요'],
   ['💳','프리미엄 탭 보류','희망 상점의 💳 프리미엄(현금) 탭은 당분간 닫아 둬요 · 희망코인은 지금처럼 쿠폰·일일 퀘스트·업적으로 모아요'] ] };
 const PATCH_1214_01 = { v:'1214-01', d:'2026-12-14', t:'🏦 창고 · 제작 재료 고르기', list:[
@@ -2910,7 +2928,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -2966,7 +2984,7 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
   { g:'성장', id:'pet', em:'🥚', n:'신수', go:() => openPet() },
   { g:'성장', id:'quest', em:'📜', n:'퀘스트', go:() => openQuest(false), dot:() => P && (questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')) },
   { g:'매일', id:'att', em:'📅', n:'출석부', go:() => openAttend(), dot:() => attendReady() ? '!' : '' },
-  { g:'매일', id:'adbox', em:'🎁', n:'보급 상자', go:() => openAdBox(), dot:() => P && P.lv >= 5 && adLeft() > 0 ? '' : '' },
+  { g:'매일', id:'adbox', em:'🎁', n:'보급 상자', go:() => openAdBox(), dot:() => P && P.lv >= 5 && adLeft('box') > 0 ? '' : '' },
   { g:'도전', id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
   { g:'도전', id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
   { g:'도전', id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
@@ -3019,7 +3037,7 @@ function tickerDraw(){ const el = $('chatT'); if (!el) return; const ci = $('cha
   if (ci){ const on = FB_ON() && typeof P !== 'undefined' && P && lsGet('lumi_ticker') !== '1'; ci.style.display = on ? '' : 'none'; const seen = +(lsGet('lumi_chatSeen') || 0), n = chatVis().filter(r => !r.sys && r.ts > seen).length; $('chatN').classList.toggle('on', !!on && n > 0); $('chatN').textContent = n > 9 ? '9+' : n; }
   if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = Date.now();
   const rows = chatVis().filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
-  el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + (opMsg(r) ? '[운영자] ' : '') + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
 // 1208 서버 사용량 줄이기: 예전엔 게임을 켜 둔 모든 사람이 6초마다 채팅을 읽어서(사람당 하루 최대 14,400번) 무료 한도(하루 5만 번)를 넘겼어요
 // → 화면을 만지고 있으면 20초마다, 3분 넘게 손대지 않으면(방치) 2분마다만 새 글 확인 · 채팅 창을 열면 지금처럼 바로바로
@@ -3042,6 +3060,7 @@ function openMenu(){
     '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
     '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
+    '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 브라우저는 화면 켜두기를 지원하지 않아요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
@@ -3054,6 +3073,7 @@ function openMenu(){
   $('dmgB').onclick = () => { dmgMode = (dmgMode + 1) % 3; lsSet('lumi_dmg', String(dmgMode)); toast('🔢 데미지 숫자 · ' + DMG_N[dmgMode]); keepScroll(openMenu); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
   if ($('petHB')) $('petHB').onclick = () => { lsSet('lumi_pethide', petHide() ? '0' : '1'); toast(petHide() ? '🐉 신수 모습을 숨겼어요 · 능력은 그대로예요' : '🐉 신수가 다시 보여요'); openMenu(); };
+  $('wakeB').onclick = async () => { await wakeSet(!wakeOn()); keepScroll(openMenu); };
   $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '1' ? '0' : '1'); tickerDraw(); openMenu(); };
   $('ctrSB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); save(); keepScroll(openMenu); };
   $('abMB').onclick = () => { abSet(!(P.autoBoss ?? true)); keepScroll(openMenu); };
@@ -3643,13 +3663,14 @@ function trackQuest(){
 
 // =================== 광고 보상 자리 (출시 때 AdMob 연결 · 지금은 무료) ===================
 // window.LumiAds.show(kind) 가 Promise<boolean>을 돌려주면 진짜 광고, 없으면 시험판이라 바로 보상
-const AD_DAY = 6;   // 광고 보상 하루 최대 횟수 (종류 합계)
-function adLeft(){ const a = P.ad || (P.ad = { d:'', n:0 }); if (a.d !== today()){ a.d = today(); a.n = 0; } return AD_DAY - a.n; }
-async function watchAd(kind, give){ if (adLeft() <= 0){ toast('오늘 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
+// 1214-05 광고 보상 횟수는 종류마다 따로 (하루): 출석 2배 1 · 보급 상자 6 · 오프라인 6 · 월드 보스 도전권 6 · 희망코인 6
+const AD_LIM = { attend:1, box:6, offline:6, wb:6, coin:6 }, AD_COIN = 50;   // 코인 광고 1번에 💠50 (하루 최대 300)
+function adLeft(kind){ let a = P.ad; if (!a || a.d !== today() || a.n != null) a = P.ad = { d:today() }; return Math.max(0, (AD_LIM[kind] || 0) - (a[kind] || 0)); }
+async function watchAd(kind, give){ if (adLeft(kind) <= 0){ toast('오늘 이 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
   let ok = true; if (P.noad){ /* 광고 제거 구매: 광고 없이 바로 */ }
   else if (window.LumiAds && LumiAds.show){ try { ok = await LumiAds.show(kind); } catch(e){ ok = false; } }
   else { toast('📺 시험판이라 광고 없이 바로 드려요'); await new Promise(r => setTimeout(r, 500)); }
-  if (!ok){ toast(window.LumiAds && LumiAds.err === 'load' ? '지금 볼 수 있는 광고가 없어요 · 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 보지 못했어요'); return; } P.ad.n++; give(); save(); }
+  if (!ok){ toast(window.LumiAds && LumiAds.err === 'load' ? '지금 볼 수 있는 광고가 없어요 · 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 보지 못했어요'); return; } adLeft(kind); P.ad[kind] = (P.ad[kind] || 0) + 1; give(); save(); }
 // =================== AdMob 연결 (1208 · 앱에서만) ===================
 // 앱(1.0.11부터)에 Capacitor AdMob 플러그인이 들어 있으면 진짜 광고, 없으면(웹·예전 앱) 위처럼 시험판으로 바로 보상
 // 광고 단위는 「보상형 전면」 하나 · 보상은 게임이 상황마다 정해요(출석 2배 · 보급 상자 · 오프라인 · 월드 보스)
@@ -3668,8 +3689,11 @@ const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-
         setTimeout(() => fin(got), 120000); }); } };
     prep(); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
-const adBtn = (id, label) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft() > 0 ? '' : ' disabled') + '>📺 ' + label + ' <small style="opacity:.7">(오늘 ' + adLeft() + '번 남음)</small></button>';
-function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_DAY + '번 (출석·방치 2배와 합쳐서)</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기'));
+const adBtn = (id, label, kind) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft(kind) > 0 ? '' : ' disabled') + '>📺 ' + label + ' <small style="opacity:.7">(남은 ' + adLeft(kind) + '/' + AD_LIM[kind] + ')</small></button>';
+function adCoinRow(){ return '<div class="row" style="border-color:#5aa8ff"><div class="ic">💠</div><div class="tx">광고 보고 희망코인 받기<small>1번에 💠' + AD_COIN + ' · 하루 ' + AD_LIM.coin + '번 · 오늘 ' + adLeft('coin') + '번 남음' + (isAlt() ? '<br><span style="color:#ffd060">희망코인은 본캐릭터에서만 받아요</span>' : '') + '</small></div><button class="btn" id="adCoin" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft('coin') > 0 && !isAlt() ? '' : ' disabled') + '>📺 보기</button></div>'; }
+function adCoinBind(re){ if ($('adCoin')) $('adCoin').onclick = () => { if (isAlt()) return; watchAd('coin', () => { P.coin = (P.coin || 0) + coinR(AD_COIN); banner('💠 희망코인 +' + AD_COIN, '오늘 ' + adLeft('coin') + '번 더 받을 수 있어요'); sfx('coin'); re(); }); }; }
+function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_LIM.box + '번</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기', 'box') + adCoinRow());
+  adCoinBind(openAdBox);
   if ($('adBox')) $('adBox').onclick = () => watchAd('box', () => { P.food = (P.food || 0) + 15; P.gold += adGold(); P.scrolls = (P.scrolls || 0) + 3; const lk = Math.random() < 0.2; if (lk) P.luck = (P.luck || 0) + 1; banner('🎁 보급 상자', '먹이 15 · 골드 ' + fmt(adGold()) + ' · 주문서 3' + (lk ? ' · 🍀 행운 1' : '')); sfx('drop3'); openAdBox(); }); }
 const adGold = () => Math.round(200 + P.lv * P.lv * 4);
 
@@ -3684,7 +3708,7 @@ function openAttend(){ const A = P.att || (P.att = { d:'', n:0 }), ready = atten
   for (let i = 0; i < 28; i++){ const R = attOf(i), done = i < cur, now = i === cur && ready;
     h += '<div style="aspect-ratio:1;border-radius:6px;border:2px solid ' + (now ? '#ffd060' : done ? '#3a5a2a' : '#4a3a22') + ';background:' + (done ? 'rgba(60,120,40,.25)' : 'rgba(0,0,0,.35)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:4.4cqw;position:relative' + (now ? ';box-shadow:0 0 10px rgba(255,210,90,.6)' : '') + '">' + (done ? '✔' : R.em) + '<small style="font-size:2.2cqw;color:#a89878">' + (i + 1) + '일</small></div>'; }
   h += '</div><div class="row" style="display:block;text-align:center;margin-top:2cqw"><div style="font-size:3.6cqw">' + (ready ? '오늘 보상 · ' : '내일 보상 · ') + attOf(cur).em + ' ' + attOf(cur).n + '</div><div class="note">지금까지 ' + (A.total || 0) + '일 출석</div></div>';
-  h += ready ? '<button class="btn gold big" id="attB">📅 출석하기</button>' + adBtn('attAd', '광고 보고 2배로 출석') : '<div class="note" style="text-align:center">오늘은 출석했어요 · 내일 또 만나요!</div>';
+  h += ready ? '<button class="btn gold big" id="attB">📅 출석하기</button>' + adBtn('attAd', '광고 보고 2배로 출석', 'attend') : '<div class="note" style="text-align:center">오늘은 출석했어요 · 내일 또 만나요!</div>';
   modal('📅 출석부', h);
   const take = mul => { if (!attendReady()) return; const R = attOf(A.n % 28); attGive(R.g(P), mul); A.d = today(); A.n++; A.total = (A.total || 0) + 1; banner('📅 출석 ' + A.total + '일째', R.em + ' ' + R.n + (mul > 1 ? ' ×2' : '')); sfx('drop3'); save(); openAttend(); };
   if ($('attB')) $('attB').onclick = () => take(1); if ($('attAd')) $('attAd').onclick = () => watchAd('attend', () => take(2)); }
@@ -3740,7 +3764,7 @@ function offline(base, now){
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
-      adBtn('offAd', '광고 보고 골드·경험치 +50% (켜 둔 만큼)') + '<button class="btn gold big" id="offOk">좋아요!</button>');
+      adBtn('offAd', '광고 보고 골드·경험치 +50% (켜 둔 만큼)', 'offline') + '<button class="btn gold big" id="offOk">좋아요!</button>');
     $('offOk').onclick = () => { closeModal(); save(true); cloudSave(true); }; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { const ag = Math.round(gold * OFF_AD), ax = Math.round(xp * OFF_AD); P.gold += ag; gainXp(ax); toast('📺 골드 +' + fmt(ag) + ' · 경험치 +' + fmt(ax) + ' 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
   }, 900);
   return true;
@@ -3865,7 +3889,7 @@ let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
 function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b.prev.w === w - 1 ? b.prev : { w:w - 1, dmg:0 };
   return { tw:{ integerValue:String(w * 10000 + (P.tower.best || 0)) }, wb:{ doubleValue:w * 1e12 + Math.round(b.dmg || 0) }, wbp:{ doubleValue:pv.w * 1e12 + Math.round(pv.dmg || 0) }, sn:{ integerValue:String(seasonNo() * 1000 + (P.season.rift || 0)) } }; }
 async function pushRank(force){
-  if (!FB_ON() || !P || isAlt() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
+  if (!FB_ON() || !P || isAlt() || isOp() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
     await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
@@ -3895,7 +3919,7 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   if (chatTab === 'chat'){ const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
     $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); }; } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
-  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '><b>' + esc(clean(r.nick)) + '</b><small>' + (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   el.querySelectorAll('[data-ci]').forEach(d => d.onclick = () => chatAct(d.dataset.ci));
   if (atEnd) el.scrollTop = el.scrollHeight; }
 const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
@@ -3921,10 +3945,10 @@ function openBlocks(){ const bl = blockList();
   modal('🚫 차단 목록', bl.length ? bl.map((b, i) => '<div class="row"><div class="ic">🚫</div><div class="tx">' + esc(clean(b.n || '(이름 없음)')) + '</div><button class="btn" data-ub="' + i + '">풀기</button></div>').join('') : '<div class="note" style="text-align:center;padding:4cqw 0">차단한 사람이 없어요<br>채팅에서 이름을 누르면 차단·신고할 수 있어요</div>');
   $('modB').querySelectorAll('[data-ub]').forEach(x => x.onclick = () => { const l = blockList(); l.splice(+x.dataset.ub, 1); lsSet('lumi_block', JSON.stringify(l)); toast('차단을 풀었어요'); openBlocks(); }); }
 async function chatSend(text, sys){
-  text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false;
+  text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
   if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
-  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:{ uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()) } }) }); return r.ok; } catch(e){ return false; }
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:{ uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) } }) }); return r.ok; } catch(e){ return false; }
 }
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
 const brag = t => chatSend(P.nick + '님이 ' + t, true);
@@ -4140,7 +4164,8 @@ function premShop(){ payLoad(); let h = '<div class="note" style="margin-bottom:
   return h; }
 function openCoinShop(){
   if (coinTab === 'prem' && !CASH_ON) coinTab = 'cos';
-  if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰으로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
+  if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰 · 광고로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
+  h += adCoinRow();
   h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
@@ -4157,6 +4182,7 @@ function openCoinShop(){
   if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">무작위 뽑기 상품은 팔지 않아요 · 모든 상품은 표시된 그대로 받아요</div>';
   modal('💠 희망 상점', h); drawNpcs();
+  adCoinBind(() => keepScroll(openCoinShop));
   const B = $('modB'), pay = (p, nm) => { if ((P.coin || 0) < p) return false; P.coin -= p; sfx('coin'); if (nm) buyMark(nm, p, '💠'); return true; }, re = () => { save(); keepScroll(openCoinShop); };
   B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { coinTab = b.dataset.t; openCoinShop(); });
   B.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { premAsk = premAsk === b.dataset.pm ? null : b.dataset.pm; sfx('pick'); keepScroll(openCoinShop); });
@@ -4299,6 +4325,35 @@ function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3�
   const lv = Math.max(P.lv, 100);
   for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4, { noSkl:true }); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
+// =================== 1214-03 운영자 캐릭터 ===================
+// 운영자 쿠폰(번호는 공개 파일에 적지 않음 · sha256만): 지금 캐릭터를 「루미에르」 [운영자]로 바꾸고 레벨·장비·신수·코스튬을 모두 최고로 · 캐릭터마다 한 번
+// 운영자 캐릭터는 랭킹·월드 보스 기록에 안 올라가고, 시스템 소식(자랑)도 안 보내요 · 채팅에 [운영자] 표시
+// OP_U: 운영자 기기의 서버 아이디(uid) · 비어 있으면 「루미에르」+운영자 표시가 붙은 글에 [운영자]를 붙이고, 채우면 그 uid 글에만 붙여요
+const COUPON_OP = '2746d7d3205fbf4aee3dbf183a7fa96ca74414145149c5721d5d8b20d35e63b7', OP_NICK = '루미에르', OP_U = [];
+const isOp = () => !!(P && P.op);
+const opMsg = r => !!(r && r.op && r.nick === OP_NICK && (!OP_U.length || OP_U.includes(r.uid)));
+const opTag = r => opMsg(r) ? '<i class="ttl" style="color:#ff6a5a;margin:0 1cqw 0 0">[운영자]</i>' : '';
+function giftOp(h){ if (P.op){ toast('이미 운영자 캐릭터예요'); return; }
+  const C = CLASSES[P.cls], n = MAX_LV - P.lv;
+  if (n > 0){ P.lv = MAX_LV; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; } P.xp = 0;
+  if (P.pts > 0){ P.st[C.main] = (P.st[C.main] || 0) + Math.ceil(P.pts * 0.6); P.st.vit = (P.st.vit || 0) + Math.floor(P.pts * 0.4); P.pts = 0; }
+  if (!P.job) P.job = 'A'; P.job2 = true; P.job3 = true; while (P.cd.length < 5) P.cd.push(0); skSync(false);
+  for (const id of skAvail()){ if (!P.skl[id]) P.skl[id] = 1; const add = Math.min(10 - P.skl[id], P.sp || 0); if (add > 0){ P.skl[id] += add; P.sp -= add; } }
+  P.deck = skAvail().filter(id => P.skl[id] && !SK[id].ult).slice(0, 4);
+  const gk = sl => sl === 'weapon' ? 'ruby5' : sl === 'ring' || sl === 'amulet' ? 'diam5' : 'sapph5';
+  for (const sl of SLOTS){ let best = null; for (let k = 0; k < 6; k++){ const it = mkItem(sl, P.cls, MAX_LV, 7, { known:true }); it.unid = false; if (itemScore(it) > itemScore(best)) best = it; }
+    best.enh = ENH_P.length; best.sock = [gk(sl), gk(sl), gk(sl)]; best.lock = true; const old = P.eq[sl]; if (old) gemBack(old); P.eq[sl] = best; }
+  P.codex = P.codex || {}; for (const k of Object.keys(LEG)) P.codex[k] = P.codex[k] || 1;
+  P.mcodex = P.mcodex || {}; for (const k of Object.keys(MYTH)) P.mcodex[k] = MYTH_MAX;
+  const els = Object.keys(PET_EL); P.pets = Object.keys(SPECIES).map((sp, i) => ({ hatched:true, lv:PET_MAX, xp:0, q:3, el:SPECIES[sp].el || els[i % els.length], sp, heat:60, star:STAR_MAX, sfail:0, bfail:0, bt:BT_MAX }));
+  P.pet = P.pets[0]; P.petI = 0;
+  P.owned = P.owned || []; for (const id of Object.keys(COS)) if (!P.owned.includes(id)) P.owned.push(id);
+  P.gold = Math.max(P.gold || 0, 100000000); P.mat = P.mat || { dust:0, crys:0, ess:0 }; for (const m of ['dust','crys','ess']) P.mat[m] = Math.max(P.mat[m] || 0, 5000);
+  P.pots = P.pots || { hp:0, mp:0 }; P.pots.hp = Math.max(P.pots.hp || 0, 200); P.pots.mp = Math.max(P.pots.mp || 0, 200); P.scrolls = Math.max(P.scrolls || 0, 500);
+  P.titles = P.titles || []; if (!P.titles.includes('운영자')) P.titles.unshift('운영자');
+  P.nick = OP_NICK; P.op = 1; P.usedC.push(h); charList();
+  if (FB_ON() && !isAlt() && P.rankUid && fbAuth && P.rankUid === fbAuth.uid) (async () => { try { await fbToken(); const u = P.rankUid, r = await fbReq('/rank/' + u, { method:'DELETE' }); if (!r.ok) await fbReq('/rank/' + u, { method:'PATCH', body:JSON.stringify({ fields:{ ssn:{ integerValue:'0' }, nick:{ stringValue:'' }, lv:{ integerValue:'0' }, ts:{ integerValue:'0' } } }) }); } catch(e){} })();   // 이 캐릭터가 올렸던 랭킹 줄 지우기 (막히면 빈 기록으로 덮어씀)
+  ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; save(true); closeModal(); banner('🛡 [운영자] 루미에르', 'Lv.' + MAX_LV + ' · 태초 장비 7부위 +' + ENH_P.length + ' · 신수 ' + P.pets.length + '종 · 코스튬 모두'); flashScreen('rgba(255,220,140,.5)'); sfx('drop4'); }
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 // 1208: 쿠폰을 쓴 뒤에도 쿠폰 창을 닫지 않고 입력칸만 비워요 (여러 개 연달아 넣기 편하게)
 function cpKeep(msg){ const el = $('cpIn'); if (!el){ closeModal(); return; } el.value = ''; const m = $('cpMsg'); if (m){ m.innerHTML = '✅ ' + msg + '<br><span style="color:#a8916a;font-size:2.8cqw">다음 쿠폰도 바로 넣을 수 있어요</span>'; m.style.display = 'block'; } }
@@ -4306,7 +4361,7 @@ function openCoupon(){
   modal('🎟 쿠폰', '<div class="note" style="margin-bottom:2cqw">이벤트에서 받은 쿠폰 번호를 넣어 주세요. 쿠폰마다 한 번만 쓸 수 있어요.</div><input id="cpIn" maxlength="30" placeholder="쿠폰 번호 (띄어쓰기 상관없어요)" style="width:100%;font:inherit;font-size:4.4cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#ffe8b8;text-align:center"><button class="btn gold big" id="cpGo">사용하기</button><div id="cpMsg" class="note" style="display:none;text-align:center;margin-top:1.6cqw;color:#9aff7a;font-size:3.4cqw;line-height:1.5"></div>' + betaRow());
   betaBind();
   $('cpGo').onclick = async () => { const v = $('cpIn').value.trim().replace(/\s/g, '').normalize('NFC').toUpperCase(); if (!v) return; let h = ''; try { h = await sha256(v); } catch(e){ toast('이 기기에서는 쿠폰을 쓸 수 없어요'); return; }
-    P.usedC = P.usedC || []; if (COUPON_G[h]){ giftCoupon(h); return; }
+    P.usedC = P.usedC || []; if (COUPON_G[h]){ giftCoupon(h); return; } if (h === COUPON_OP){ giftOp(h); return; }
     if (h === COUPON_BETA){ if (P.beta){ toast('이미 받은 베타 테스터 보상이에요'); return; } P.usedC.push(h); betaGive({ nick:P.nick, lv:P.lv, cls:P.cls, cp:1 }); return; } const cp = COUPON_L[h], c = cp && typeof cp === 'object' ? cp.c : cp; if (!c){ toast('없는 쿠폰이에요'); sfx('fail'); return; } if (cp.until && Date.now() > cp.until){ toast('기간이 끝난 쿠폰이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
     P.usedC.push(h); P.coin = (P.coin || 0) + c; save(); cpKeep('💠 희망코인 +' + fmt(c) + ' 받았어요'); banner('🎟 쿠폰 사용', '💠 희망코인 +' + fmt(c)); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); };
 }
@@ -4649,7 +4704,7 @@ async function openWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w), b = P.wb
   h += '<div id="wbBar"><div class="note" style="text-align:center">전 서버 피해를 불러오는 중…</div></div>';
   h += '<div class="kv"><div>이번 주 내 피해<b>' + fmt(b.dmg) + '</b></div><div>오늘 남은 도전<b>' + tries + '번</b></div></div>';
   if (b.prev && b.prev.w === w - 1 && b.prev.dmg > 0 && !b.prev.cl) h += '<div class="row" style="border-color:#ffd060"><div class="ic">🎁</div><div class="tx">지난주 보상<small>내 피해 ' + fmt(b.prev.dmg) + ' · 순위에 따라 💠50~400 (+ 토벌 성공 시 💠100)</small></div><button class="btn gold" id="wbCl">받기</button></div>';
-  h += ok ? (tries > 0 ? '<button class="btn gold big" id="wbGo">⚔ 도전하기</button>' : '<div class="note" style="text-align:center">오늘 도전을 다 썼어요</div>' + ((b.tr.ad || 0) < 1 ? adBtn('wbAd', '광고 보고 1번 더 도전') : '')) : '<div class="note" style="text-align:center;color:#ff8a8a">Lv.' + WB_LV + '부터 도전할 수 있어요</div>';
+  h += ok ? (tries > 0 ? '<button class="btn gold big" id="wbGo">⚔ 도전하기</button>' : '<div class="note" style="text-align:center">오늘 도전을 다 썼어요</div>' + adBtn('wbAd', '광고 보고 도전권 1장 더', 'wb')) : '<div class="note" style="text-align:center;color:#ff8a8a">Lv.' + WB_LV + '부터 도전할 수 있어요</div>';
   h += '<div class="sec">🎁 주간 보상 (지난주 순위)</div><div class="note">1위 💠400 · 2~3위 💠250 · 4~10위 💠120 · 참여 💠50 · 전 서버가 체력을 다 깎으면 모두 💠100 추가</div>';
   h += '<div class="sec">🏆 이번 주 기여 순위</div><div id="wbRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
   modal('🌍 월드 보스', h);
