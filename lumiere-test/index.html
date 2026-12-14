@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-13 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-14 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2881,7 +2881,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-13', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-14', d:'2026-12-14', t:'🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🛠','초월·태초 레벨 올리기 오류 고침','레벨을 올리면 아이템 레벨·공격력·옵션 수치가 사라지던(NaN) 오류를 고쳤어요 · 이미 깨진 장비는 접속하면 자동으로 되살아나요 · 옵션 종류와 굴림 품질은 그대로 남아 있어서 원래 품질대로 다시 계산해요 · 원래 아이템 레벨은 남지 않아 캐릭터 레벨과 다른 초월 장비 중 높은 레벨(최소 100)로 맞춰요'],
   ['🔊','효과음 새로 만듦','타격 · 치명타 · 칼바람 · 활 · 마법 · 폭발 · 동전 · 아이템 · 레벨 업 등 19가지 소리를 여러 겹으로 다시 만들었어요 · 더 묵직하고 또렷해요'],
   ['🏃','영웅 동작 그림','모든 직업 영웅에 공격 3장 · 시전 2장 · 쓰러짐 3장을 새로 그렸어요 · 칠 때 몸을 젖혔다 내려치고, 마법은 두 손을 들어 빛을 모으고, 쓰러질 땐 무릎을 꿇고 넘어져요'],
   ['🌟','재련 옵션 품질 바로잡기','대장간 재련도 떨어질 때와 같은 품질로 나와요 · 태초 97~100% · 초월 95~100% · 신화 85~100% (전에는 태초·신화가 50~100%) · 전설 이하·세트는 50~100% 그대로'],
@@ -3341,6 +3342,18 @@ const lvupTargets = () => SLOTS.map(s => P.eq[s]).filter(i => i && i.rar >= 6 &&
 const lvupPool = () => P.bag.filter(i => i.rar === 4 && !i.unid && !keepIt(i)).sort((a, b) => a.ilvl - b.ilvl);
 const lvupMats = it => lvupPool().filter(m => m.ilvl > it.ilvl);
 function lvupGain(it){ let L = it.ilvl, n = 0; for (const m of lvupPool()) if (m.ilvl > L && L < LVUP_MAX){ L++; n++; } return { L, n }; }
+// 1214-14 깨진 장비 되살리기: 레벨 올리기 버그(1214-03~1214-13)로 아이템 레벨·공격력·방어력·옵션 수치가 사라진 장비
+// 옵션 종류(k)와 굴림 품질(q)은 남아 있어서 그대로 다시 계산 · 원래 아이템 레벨은 남지 않아서 캐릭터 레벨·다른 초월 장비 중 높은 쪽(최소 100)으로
+const nanBad = it => !!it && (!Number.isFinite(it.ilvl) || (it.slot === 'weapon' && !(it.dmg > 0)) || (['helm','armor','gloves','boots'].includes(it.slot) && !(it.arm > 0)) || (it.aff || []).some(a => !Number.isFinite(a.v)));
+function nanGuessLv(){ let L = Math.max(100, P.lv || 0); const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []);
+  for (const x of all) if (x && x.rar >= 6 && Number.isFinite(x.ilvl) && !nanBad(x)) L = Math.max(L, x.ilvl); return Math.min(LVUP_MAX, L); }
+function nanFix(it, L){ if (!nanBad(it)) return false; if (!Number.isFinite(it.ilvl)) it.ilvl = L; const N = it.ilvl, rar = it.rar;
+  const lm = 1 + (rar === 7 ? 0.6 : rar === 6 ? 0.45 : rar >= 3 ? 0.25 : rar * 0.08), qd = rar === 7 ? 0.985 : rar === 6 ? 0.975 : rar === 4 ? 0.925 : 0.75;
+  if (it.slot === 'weapon' && !(it.dmg > 0)){ const c = it.cls || P.cls, cm = c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'bard' ? 1.02 : 1; it.bk = lm * cm; it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
+  if (['helm','armor','gloves','boots'].includes(it.slot) && !(it.arm > 0)){ const ak = it.slot === 'armor' ? 1.6 : 0.8; it.bk = lm; it.arm = Math.round(it.bk * (2 + N * ak)); }
+  for (const a of it.aff || []){ if (Number.isFinite(a.v)) continue; const A = AFF[a.k]; if (!A || !A.v){ a.v = 1; continue; } if (!(a.q > 0)) a.q = qd; const v = A.v(N) * a.q; a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
+  it.nanFix = 1; return true; }
+function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []); for (const x of all) if (x && nanFix(x, L)) n++; return n; }
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
   if (it.dmg){ if (it.bk == null) it.bk = it.dmg / (8 + L * 3.4); it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
   if (it.arm){ if (it.bk == null) it.bk = it.arm / (2 + L * ak); it.arm = Math.round(it.bk * (2 + N * ak)); }
@@ -3354,8 +3367,8 @@ function lvupUI(){ const T = lvupTargets(), pool = lvupPool();
       '<small>' + (it.ilvl >= LVUP_MAX ? '최대 레벨이에요' : m.length ? '쓸 수 있는 신화 ' + m.length + '개 · 모두 넣으면 Lv.' + g.L + ' (신화 ' + g.n + '개)' : 'Lv.' + (it.ilvl + 1) + ' 이상 신화가 가방에 없어요' + (pool.length ? ' (가방 신화 최고 Lv.' + pool[pool.length - 1].ilvl + ')' : '')) + '</small></div>' +
       '<div style="display:flex;flex-direction:column;gap:.8cqw"><button class="btn gold" data-lu1="' + i + '"' + (m.length && it.ilvl < LVUP_MAX ? '' : ' disabled') + '>+1</button><button class="btn" data-lua="' + i + '"' + (g.n > 1 ? '' : ' disabled') + '>모두</button></div></div>'; });
   return h; }
-function lvupRun(it, all){ const L0 = it.ilvl; let n = 0; const rid = x => { const i = P.bag.indexOf(x); if (i >= 0) P.bag.splice(i, 1); };
-  for (const m of lvupPool()){ if (it.ilvl >= LVUP_MAX) break; if (m.ilvl <= it.ilvl) continue; rid(m); itemLvUp(it); n++; if (!all) break; }
+function lvupRun(it, all){ if (nanBad(it)) nanFixAll(); if (!Number.isFinite(it.ilvl)) return; const L0 = it.ilvl; let n = 0; const rid = x => { const i = P.bag.indexOf(x); if (i >= 0) P.bag.splice(i, 1); };
+  for (const m of lvupPool()){ if (!Number.isFinite(it.ilvl) || it.ilvl >= LVUP_MAX) break; if (m.ilvl <= it.ilvl) continue; rid(m); itemLvUp(it); n++; if (!all) break; }
   if (!n) return; ST = calc(); save(); sfx('lvl'); flashScreen('rgba(140,240,255,.35)');
   banner('✧ 레벨 상승 ✧', esc(itemName(it)) + ' Lv.' + L0 + ' → Lv.' + it.ilvl + ' · 신화 ' + n + '개 사용'); keepScroll(openSmith); }
 function relicBind(B, M){
@@ -4396,10 +4409,10 @@ function giftPet(h){ if (P.pets.some(q => q.sp === 'chimera' && (q.bt || 0) >= 5
   const np = { hatched:true, lv:100, xp:0, q:3, el:'abyss', sp:'chimera', heat:60, star:12, sfail:0, bfail:0, bt:5 }; P.pets.push(np); P.pet = np; P.petI = P.pets.indexOf(np);
   P.usedC.push(h); ST = calc(); save(); closeModal(); banner('🎁 운영자의 선물', '키메라 Lv.100 ★12 ◆5 가 돌아왔어요 · 지금 함께 다녀요'); sfx('hatch'); flashScreen('rgba(255,220,140,.5)'); }
 // 장착 장비를 아이템 레벨 100으로 (강화·옵션 종류·옵션 품질은 그대로, 수치만 Lv.100 기준으로)
-function itemLvUp(it, L){ if (!it || it.unid || it.ilvl >= L) return false; const o = it.ilvl;
+function itemLvTo(it, L){ if (!it || it.unid || !Number.isFinite(L) || !Number.isFinite(it.ilvl) || it.ilvl >= L) return false; const o = it.ilvl;   // 1214-14 이름 바꿈 (레벨 올리기 itemLvUp 과 이름이 겹쳐 옵션이 NaN 이 되던 버그)
   if (it.dmg) it.dmg = Math.round(it.dmg * (8 + L * 3.4) / (8 + o * 3.4)); if (it.arm){ const f = it.slot === 'armor' ? 1.6 : 0.8; it.arm = Math.round(it.arm * (2 + L * f) / (2 + o * f)); }
   for (const a of it.aff){ const A = AFF[a.k]; if (!A) continue; const v = A.v(L) * (a.q || 1); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); } it.ilvl = L; return true; }
-function giftLvUp(h){ const up = SLOTS.map(k => P.eq[k]).filter(it => itemLvUp(it, 100)); if (!up.length){ toast('올릴 장비가 없어요 · 모두 Lv.100이에요'); return; }
+function giftLvUp(h){ const up = SLOTS.map(k => P.eq[k]).filter(it => itemLvTo(it, 100)); if (!up.length){ toast('올릴 장비가 없어요 · 모두 Lv.100이에요'); return; }
   P.usedC.push(h); ST = calc(); save(); closeModal(); banner('🎁 운영자의 선물', '장착 장비 ' + up.length + '개가 아이템 레벨 100이 됐어요'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 피의 군주용 최상급 신화 3부위 (투구·신발·목걸이): 옵션 고정 · 모두 최대치
 const BLOOD3 = { helm:{ leg:'aegis', aff:['crit','hpP','str','cdr','def'] }, boots:{ leg:'frenzy', aff:['str','mspd','vit','dex','def'] }, amulet:{ leg:'vamp', aff:['atkP','critD','crit','str','hpP'] } };
@@ -4977,6 +4990,7 @@ function startGame(fresh){ allies = []; corpses = [];
   setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
+  { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
   if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else P.seenPatch = PATCH.v;
