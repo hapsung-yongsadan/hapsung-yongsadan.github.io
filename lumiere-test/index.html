@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-08 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-09 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2370,7 +2370,7 @@ function drawPlayer(){
   { const po = heroPose(C, face); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
   if (face >= 0) drawW();
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
-  if (P.beta) label('「여명의 개척자」', P.x, P.y + 46, '#ffc890', 14);
+  { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
 }
 function drawPet(){
   const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, st === 0 ? Math.floor(T*3) % 2 : Math.floor(T*7) % 4)), aw = pt.lv >= 60, s = st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0);
@@ -2509,7 +2509,10 @@ $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBa
 $('mChar').onclick = () => openChar();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
-$('mMenu').onclick = () => openMenu(); $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore();
+$('mMenu').onclick = () => openMenu();
+// 1214-09 왼쪽 위 내 캐릭터(얼굴 · 이름)를 누르면 캐릭터 창 바로 열기
+for (const id of ['face', 'nm']) { $(id).style.cursor = 'pointer'; $(id).onclick = () => { if (!P || P.dead) return; ST = calc(); openChar(); }; }
+ $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore();
   // 1211 성채로 귀환을 메뉴 밖(오른쪽 ☰ 아래)으로 · 사냥터에서만 보이고, 실수 방지로 2.5초 안에 한 번 더 눌러야 귀환
   { let arm = 0; const hb = $('mHome'), lab = t => { hb.querySelector('small').textContent = t; };
     hb.onclick = () => { if (!P || MAP.town) return;
@@ -2730,9 +2733,24 @@ function revealSeq(items, done){
 }
 
 // =================== 캐릭터 (능력치·기술) ===================
+// =================== 1214-09 칭호 고르기 (받은 칭호 중 하나를 이름 아래에 달기 · 안 달기도 가능) ===================
+const TITLE_COL = { '여명의 개척자':'#ffc890', '운영자':'#ff6a5a' };
+const titleList = () => P ? [...new Set([...(P.beta ? ['여명의 개척자'] : []), ...(P.titles || [])])] : [];
+const titleOn = () => { if (!P) return ''; if (P.tSel === undefined) return P.beta ? '여명의 개척자' : ''; return P.tSel && titleList().includes(P.tSel) ? P.tSel : ''; };
+function openTitles(back){
+  const l = titleList(), on = titleOn();
+  let h = '<div class="note" style="margin-bottom:2cqw">고른 칭호가 내 이름 아래에 「」로 보여요</div>';
+  h += '<div class="row" data-ti="-1" style="cursor:pointer' + (!on ? ';border-color:#7ac8ff' : '') + '"><div class="ic">🚫</div><div class="tx">칭호 안 달기' + (!on ? ' <b style="font-weight:400;color:#7ac8ff">✓</b>' : '') + '</div></div>';
+  if (l.length) h += l.map((t, i) => '<div class="row" data-ti="' + i + '" style="cursor:pointer' + (on === t ? ';border-color:#7ac8ff' : '') + '"><div class="ic">🎖</div><div class="tx"><span style="color:' + (TITLE_COL[t] || '#ffd060') + '">「' + esc(t) + '」</span>' + (on === t ? ' <b style="font-weight:400;color:#7ac8ff">✓ 달고 있어요</b>' : '') + '</div></div>').join('');
+  else h += '<div class="note" style="margin-top:2cqw;line-height:1.7">아직 받은 칭호가 없어요<br>· 서로 다른 직업 3개 · 7개를 Lv.30까지 → 「세 갈래의 빛」 · 「일곱 갈래의 빛」<br>· 시즌이 끝나면 내 단계 칭호</div>';
+  if (back) h += '<button class="btn" id="tiBack" style="margin-top:2cqw;width:100%">⚔ 캐릭터로 돌아가기</button>';
+  modal('🎖 칭호', h);
+  $('modB').querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const i = +b.dataset.ti; P.tSel = i < 0 ? '' : l[i]; save(); toast(P.tSel ? '「' + P.tSel + '」 칭호를 달았어요' : '칭호를 뗐어요'); openTitles(back); });
+  if ($('tiBack')) $('tiBack').onclick = openChar;
+}
 function openChar(){
   ST = calc(); const C = CLASSES[P.cls];
-  let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:4.6cqw;color:#ffd88a">' + esc(P.nick) + '</div><div class="note">' + C.name + ' · ' + jobTitle() + ' · Lv.' + P.lv + '</div>' + (P.job2 && !P.job3 && !jobReady() ? '<div class="note" style="margin-top:1cqw">3차 전직: Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 (지금 Lv.' + P.lv + ' · 균열 ' + (P.riftMax || 0) + '단계)</div>' : '') + (jobReady() ? '<button class="btn gold big" id="jobB" style="margin-top:2cqw">⚔ ' + (P.job3 ? '4차' : P.job2 ? '3차' : P.job ? '2차' : '1차') + ' 전직하기</button>' : '') + '<button class="btn big" id="skB" style="margin-top:1.6cqw">✦ 기술 · 스킬덱' + (P.sp ? ' <span style="color:#ffd060">(기술 점수 ' + P.sp + ')</span>' : '') + '</button>' +
+  let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:4.6cqw;color:#ffd88a">' + esc(P.nick) + '</div><div class="note">' + C.name + ' · ' + jobTitle() + ' · Lv.' + P.lv + '</div><button class="btn" id="tiB" style="margin-top:1.4cqw">🎖 ' + (titleOn() ? '「' + esc(titleOn()) + '」' : '칭호 없음') + ' · 바꾸기</button>' + (P.job2 && !P.job3 && !jobReady() ? '<div class="note" style="margin-top:1cqw">3차 전직: Lv.' + J3_LV + ' + 균열 ' + J3_RIFT + '단계 클리어 (지금 Lv.' + P.lv + ' · 균열 ' + (P.riftMax || 0) + '단계)</div>' : '') + (jobReady() ? '<button class="btn gold big" id="jobB" style="margin-top:2cqw">⚔ ' + (P.job3 ? '4차' : P.job2 ? '3차' : P.job ? '2차' : '1차') + ' 전직하기</button>' : '') + '<button class="btn big" id="skB" style="margin-top:1.6cqw">✦ 기술 · 스킬덱' + (P.sp ? ' <span style="color:#ffd060">(기술 점수 ' + P.sp + ')</span>' : '') + '</button>' +
     '<div style="font-size:3.4cqw;margin-top:1.6cqw">남은 능력치 <b style="font-weight:400;font-size:5.6cqw;color:#ffd060">' + P.pts + '</b> <span class="note">(레벨마다 2점 · 주력 ' + STATS[C.main].n + ')</span></div></div>';
   for (const k in STATS) h += '<div class="stat"><div class="sn">' + STATS[k].n + (k === C.main ? ' ★' : '') + '</div><div class="sv">' + P.st[k] + (ST.s[k] > P.st[k] ? ' <span class="r1">+' + (ST.s[k] - P.st[k]) + '</span>' : '') + '<small>' + STATS[k].d + '</small></div><button data-k="' + k + '"' + (P.pts > 0 ? '' : ' disabled') + '>+</button></div>';
   h += '<div class="kv"><div>공격력<b>' + ST.atk + '</b></div><div>방어력<b>' + ST.def + ' <small style="display:inline;color:#9ad8ff">(-' + Math.round(defRed(ST.def, P.lv) * 100) + '%)</small></b></div><div>최대 체력<b>' + ST.maxHp + '</b></div><div>최대 마나<b>' + ST.maxMp + '</b></div><div>공격 간격<b>' + ST.aspd.toFixed(2) + '초' + capS(ST.aspd <= CAP.aspd, '최소 0.2초') + (ST.aspdOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.aspdOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>치명타<b>' + (ST.crit*100).toFixed(1) + '%' + capS(ST.crit >= CRIT_MAX, '100%') + '</b></div><div>치명타 피해<b>×' + ST.critD.toFixed(2) + (ST.critOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘친 치명타 +' + Math.round(ST.critOver * CAP_K * 100) + '%p)</small>' : '') + '</b></div><div>회피<b>' + (ST.dodge*100).toFixed(1) + '%' + capS(ST.dodge >= CAP.dodge, '60%') + (ST.dodgeOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 이동 +' + Math.round(ST.dodgeOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>재사용 대기 감소<b>' + Math.round(ST.cdr*100) + '%' + capS(ST.cdr >= (mythOn('time') ? 0.75 : 0.6) - 1e-9, mythOn('time') ? '75%' : '60%') + (ST.cdrOver > 0.001 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.cdrOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>받는 피해 감소<b>' + Math.round(ST.dr*100) + '%' + capS(ST.dr >= (mythOn('titan') ? 0.65 : 0.6) - 1e-9, mythOn('titan') ? '65%' : '60%') + '</b></div><div>이동 속도<b>' + Math.round(ST.spd) + '</b></div><div>아이템 발견<b>+' + Math.round(ST.mf) + '%</b></div><div>골드 획득<b>+' + Math.round(ST.gold) + '%</b></div><div>경험치<b>+' + Math.round(ST.xp) + '%</b></div><div>원소 저항<b>' + Math.round(ST.res) + '%' + capS(ST.res >= CAP.res, '60%') + (ST.resOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 피해 감소 +' + Math.round(ST.resOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>저항 관통<b>' + Math.round(ST.pen) + '%' + capS(ST.pen >= (mythOn('voidE') ? 80 : 50), mythOn('voidE') ? '80%' : '50%') + '</b></div></div>' +
@@ -2744,7 +2762,7 @@ function openChar(){
   if (LT[P.cls]) h += '<div class="sec">✨ 레벨 특성</div><div class="note" style="margin-bottom:1cqw">직업 성장치: 레벨마다 ' + ltGrowTxt() + ' 저절로</div>' + ltList().map(t => '<div class="row"' + (P.lv >= t.lv ? ' style="border-color:#7ac87a"' : ' style="opacity:.45"') + '><div class="ic" style="font-size:5cqw">' + t.em + '</div><div class="tx">Lv.' + t.lv + ' 「' + t.n + '」' + (P.lv >= t.lv ? ' <span style="color:#9aff7a">✓</span>' : '') + '<br><span class="note">' + t.d + '</span></div></div>').join('');
   const JB = JOBS[P.cls]; h += '<div class="sec">✦ 전직</div>' + ['A','B'].map(k => { const J = JB[k], on = P.job === k; return '<div class="row"' + (on ? ' style="border-color:#c8963a"' : P.job ? ' style="opacity:.45"' : '') + '><div class="tx">' + J.n1 + ' → ' + J.n2 + ' <span class="note">· ' + J.role + '</span><small>' + J.d + '<br>Lv.20 1차 · Lv.45 2차' + (on ? ' · <b style="font-weight:400;color:#ffd060">' + (P.job2 ? '2차 완료' : '1차 완료') + '</b>' : '') + '</small></div></div>'; }).join('');
   if (P.lv >= MAX_LV) h = '<button class="btn gold big" id="parB" style="margin-bottom:2cqw">' + (trRank() ? '🌟 ' + TR_N[trRank()] + ' · ' : '') + '✦ 빛의 각인 Lv.' + ((P.par || {}).lv || 0) + (parFree() ? ' · 남은 점수 ' + parFree() : '') + '</button>' + h;
-  modal('⚔ 캐릭터', h); if ($('parB')) $('parB').onclick = openPar;
+  modal('⚔ 캐릭터', h); if ($('parB')) $('parB').onclick = openPar; if ($('tiB')) $('tiB').onclick = () => openTitles(true);
   $('modB').querySelectorAll('.stat button').forEach(b => b.onclick = () => { if (P.pts <= 0) return; P.st[b.dataset.k]++; P.pts--; ST = calc(); save(); keepScroll(openChar); });
   if ($('jobB')) $('jobB').onclick = openJob; $('skB').onclick = openSkills;
 }
@@ -2854,7 +2872,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-08', d:'2026-12-14', t:'✨ 레벨 특성 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+const PATCH = { v:'1214-09', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+  ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 안 달기도 돼요'],
+  ['👆','내 캐릭터 누르면 캐릭터 창','화면 왼쪽 위 내 얼굴이나 이름을 누르면 능력치 · 특성 창이 바로 열려요'],
   ['✨','레벨 특성','Lv.30 · 60 · 90에 특성을 하나씩 얻어요 · Lv.30은 모든 직업 「생명의 숨결」(초당 체력 0.5% 회복) · Lv.60은 직업 고유 효과 · Lv.90은 특수 능력치 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['📈','직업 성장치','레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 (찍는 2점과 따로) · 이미 키운 캐릭터도 지금 레벨만큼 바로 받아요'],
   ['✨','희망의 직업이 한 주에 하나씩','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30% · 이번 주는 그대로예요'],
@@ -4707,9 +4727,9 @@ async function openSeason(){ weekRoll(); const z = P.season, tr = seasonTier(z.r
   h += '<div class="kv"><div>이번 시즌 균열<b>' + (z.rift || 0) + '단계</b></div><div>지금 등급<b style="color:' + (tr ? tr.col : '#8a7a62') + '">' + (tr ? tr.n : '없음') + '</b></div></div>';
   if (seasonReady()){ const pt = seasonTier(z.prev.rift); h += '<div class="row" style="border-color:#ffd060"><div class="ic">🎁</div><div class="tx">시즌 ' + z.prev.s + ' 보상 · <span style="color:' + pt.col + '">' + pt.n + '</span><small>💠 희망코인 ' + pt.c + ' · 칭호 「시즌' + z.prev.s + ' ' + pt.n + '」</small></div><button class="btn gold" id="snCl">받기</button></div>'; }
   h += '<div class="sec">🏅 등급과 시즌 보상</div>' + SEASON_TIER.map(x => '<div class="row"' + (tr === x ? ' style="border-color:' + x.col + '"' : '') + '><div class="tx"><span style="color:' + x.col + '">' + x.n + '</span><small>균열 ' + x.r + '단계 이상</small></div><b style="font-weight:400">💠' + x.c + '</b></div>').join('');
-  if ((P.titles || []).length) h += '<div class="sec">🎖 내 칭호</div><div class="note">' + P.titles.map(esc).join(' · ') + '</div>';
+  if ((P.titles || []).length) h += '<div class="sec">🎖 내 칭호</div><div class="note">' + P.titles.map(esc).join(' · ') + '</div><button class="btn" id="snTi" style="margin-top:1cqw">🎖 칭호 고르기</button>';
   h += '<div class="sec">🏆 시즌 순위</div><div id="snRk"><div class="note" style="text-align:center">불러오는 중…</div></div>';
-  modal('🏅 시즌', h);
+  modal('🏅 시즌', h); if ($('snTi')) $('snTi').onclick = () => openTitles();
   if ($('snCl')) $('snCl').onclick = () => { const pt = seasonTier(z.prev.rift); z.prev.cl = 1; P.coin = (P.coin || 0) + coinR(pt.c); P.titles = P.titles || []; P.titles.push('시즌' + z.prev.s + ' ' + pt.n); banner('🏅 시즌 ' + z.prev.s + ' 보상', pt.n + ' · 💠 +' + pt.c); sfx('drop4'); save(); openSeason(); };
   if (!FB_ON()) { $('snRk').innerHTML = '<div class="note" style="text-align:center">서버 준비 중</div>'; return; }
   try { const S = seasonNo(), l = (await rankBy('sn')).filter(r => Math.floor((r.sn || 0) / 1000) === S && r.sn % 1000 > 0).slice(0, 20); const el = $('snRk'); if (!el) return;
