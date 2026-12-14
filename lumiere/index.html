@@ -416,7 +416,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-14 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-18 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -554,6 +554,12 @@ function palC(name, pal){ const f = ATL.f[name], c = document.createElement('can
   g.putImageData(d, 0, 0); return c; }
 function spr(name, x, y, o){
   const f = ATL.f[name]; if (!f) return; o = o || {}; const s = o.s || PX, w = f[2] * s, h = f[3] * s;
+  if (!o.rot && !o.sk && !o.sx && !o.sy && o.a == null){   // 1214-17 기울이기·투명도 없는 그림은 상태 저장 없이 바로 그림 (모습 같음)
+    const X = Math.round(x), Y = Math.round(y), ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h, src = o.hue ? hueC(name, o.hue) : null, fl = o.flash > 0.05 ? tint(name, o.fc || '#fff') : null;
+    if (o.flip){ cx.translate(X, Y); cx.scale(-1, 1); } const dx = o.flip ? -ox : X - ox, dy = o.flip ? -oy : Y - oy;
+    if (src) cx.drawImage(src, dx, dy, w, h); else cx.drawImage(IMD, f[0], f[1], f[2], f[3], dx, dy, w, h);
+    if (fl){ const ga = cx.globalAlpha; cx.globalAlpha = o.flash; cx.drawImage(fl, dx, dy, w, h); cx.globalAlpha = ga; }
+    if (o.flip){ cx.scale(-1, 1); cx.translate(-X, -Y); } return; }
   cx.save(); cx.translate(Math.round(x), Math.round(y)); if (o.flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot); if (o.sk) cx.transform(1, 0, o.sk, 1, 0, 0); if (o.sx || o.sy) cx.scale(o.sx || 1, o.sy || 1); if (o.a != null) cx.globalAlpha = o.a;
   const ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h;
   if (o.hue) cx.drawImage(hueC(name, o.hue), -ox, -oy, w, h); else cx.drawImage(IMD, f[0], f[1], f[2], f[3], -ox, -oy, w, h);
@@ -1078,8 +1084,8 @@ const LEG = {
 const MYTH = {
   wrath: { n:'신의 분노', d:'6초마다 주변 적 5명에게 벼락 (공격력 400%)' },
   star:  { n:'별의 가호', d:'치명타 확률 +12% · 치명타 피해 +60%' },
-  titan: { n:'거인의 심장', d:'최대 체력 +30% · 받는 피해 -8%' },
-  voidE: { n:'공허의 눈', d:'원소 관통 +20 (관통 최대 70)' },
+  titan: { n:'거인의 심장', d:'최대 체력 +30% · 받는 피해 -8% (피해 감소 최대 65%)' },
+  voidE: { n:'공허의 눈', d:'원소 관통 +20 (관통 최대 80)' },
   reap:  { n:'영혼 수확', d:'적을 쓰러뜨릴 때마다 공격력 +1% (최대 +30% · 8초 유지)' },
   time:  { n:'시간의 지배자', d:'재사용 대기 -15% (최대 75%)' },
   dragon:{ n:'용의 혈통', d:'신수 숨결 피해 ×2 · 신수 공격력 보너스 ×1.5' },
@@ -1422,7 +1428,7 @@ function spawnMob(boss, elite, opt){
   if (!opt.at && opt.near){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 650 && dd < 1150 && wd > 0 && wd < 26){ opt.at = q; break; } } }
   if (opt.at) f = opt.at; else do { f = src[Math.floor(Math.random() * src.length)]; tries++; } while (tries < 60 && (Math.hypot((f[0]+0.5)*TS - P.x, (f[1]+0.5)*TS - P.y) < (boss ? 700 : 650) || Math.hypot((f[0]+0.5)*TS - MAP.start.x, (f[1]+0.5)*TS - MAP.start.y) < 500));
   const x = (f[0]+0.5)*TS, y = (f[1]+0.7)*TS;
-  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : nmOn() ? NM_LV(ZONES.indexOf(Z)) + 2 : B.lv, true); riftScale(bs); nmScale(bs); mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : nmOn() ? DIF[nmOn()].n + '의 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
+  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : nmOn() ? NM_LV(ZONES.indexOf(Z)) + 2 : B.lv, true); riftScale(bs); nmScale(bs); if (nmOn() === 2 && ZONES.indexOf(Z) === 11){ bs.hp = bs.max = Math.round(bs.hp * Math.pow(1.09, -7)); bs.atk = Math.round(bs.atk * Math.pow(1.05, -7)); }   /* 1214-15 지옥 빛의 근원 보스만 균열 7단계만큼 낮춤 */ mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : nmOn() ? DIF[nmOn()].n + '의 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
     MAP.bossUp = true; banner('💀 ' + B.n, '보스가 깨어났어요 · 지도의 💀 표시'); sfx('boom'); shake = 12; return; }
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
   const pack = opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
@@ -1828,7 +1834,7 @@ function useSkill(i){
 }
 const RUNE_C = { knight:'255,210,120', wizard:'200,168,255', ranger:'160,255,150', assassin:'255,120,160', cleric:'255,240,170', necro:'154,255,200', bard:'255,224,138' };
 function castFx(S, sl, tg, id, echo){
-  const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1);
+  const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1) * (P.cls === 'knight' && P.job === 'A' ? 1.25 : 1);   // 1214-15 수호기사 기술 피해 +25%
   if (rn === 'echo' && !echo && Math.random() < 0.3) setTimeout(() => { if (P.dead) return; num(P.x, P.y - 160, '메아리!', '#c8a0ff', false, true); castFx(S, sl, tg && !tg.dead ? tg : nearestMob(P.x, P.y, ST.range + 300), id, true); }, 380);
   for (const f0 of S.fx){ const f = rn === 'wide' && f0.r && f0.a !== 'blink' ? Object.assign({}, f0, { r:f0.r * 1.35 }) : f0;
     const o = { el: f.el || baseEl(), stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse ? { v:f.curse.v * skE(sl), t:f.curse.t } : f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
@@ -2179,7 +2185,7 @@ function unstick(e, r){ r = r || 18; if (boxOk(e.x, e.y, r)) return false;
 // =================== 그리기 ===================
 let LC = document.createElement('canvas'), lx = LC.getContext('2d');
 function render(dt){
-  const sc = cv.width / W; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false;
+  const sc = cv.width / W; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false; RSC = Math.max(0.5, Math.min(4, Math.round(sc * 4) / 4));
   cx.fillStyle = '#050308'; cx.fillRect(0, 0, W, H);
   const sx = Math.round(cam.x + rnd(-shake, shake)), sy = Math.round(cam.y + rnd(-shake, shake));
   cx.save(); cx.translate(-sx, -sy);
@@ -2291,8 +2297,19 @@ function drawLight(sx, sy){
   glowAt(glow('rgba(255,180,90,.10)', 'rgba(255,180,90,0)'), P.x, P.y - 40, 300);
   cx.restore();
 }
-function shadow(x, y, r){ cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.ellipse(x, y, r, r*0.35, 0, 0, Math.PI*2); cx.fill(); }
-function label(txt, x, y, col, size){ cx.font = '400 ' + (size || 22) + 'px Galmuri11, Jua, sans-serif'; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(0,0,0,.9)'; cx.strokeText(txt, x, y); cx.fillStyle = col || '#fff'; cx.fillText(txt, x, y); }
+// 1214-17 폰 렉 줄이기: 그림자·이름표 글자를 한 번 그려 두고 다시 씀 (모습은 그대로, 폰이 매번 새로 그리던 일을 줄임)
+const SHC = new Map(), LBC = new Map(); let lbcOk = false;
+let RSC = 1; const pxs = () => RSC;   // 화면 배율 (render에서 정함)
+function shadow(x, y, r){ const sc = pxs(), k = r + '|' + sc; let c = SHC.get(k);
+  if (!c){ const w = Math.ceil(r * 2 * sc) + 4, h = Math.ceil(r * 0.7 * sc) + 4; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(w / 2, h / 2, r * sc, r * 0.35 * sc, 0, 0, Math.PI * 2); g.fill(); c._w = w / sc; c._h = h / sc; SHC.set(k, c); }
+  cx.drawImage(c, x - c._w / 2, y - c._h / 2, c._w, c._h); }
+function labelRaw(g, txt, x, y, col, size){ g.font = '400 ' + (size || 22) + 'px Galmuri11, Jua, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.9)'; g.strokeText(txt, x, y); g.fillStyle = col || '#fff'; g.fillText(txt, x, y); }
+function label(txt, x, y, col, size){
+  if (!lbcOk){ lbcOk = !document.fonts || document.fonts.status === 'loaded'; if (!lbcOk){ labelRaw(cx, txt, x, y, col, size); return; } }
+  const sz = size || 22, sc = pxs(), k = txt + '|' + (col || '#fff') + '|' + sz + '|' + sc; let c = LBC.get(k);
+  if (!c){ if (LBC.size > 400) LBC.clear(); const g0 = document.createElement('canvas').getContext('2d'); g0.font = '400 ' + sz + 'px Galmuri11, Jua, sans-serif'; const tw = Math.ceil((g0.measureText(String(txt)).width || sz) + 10), th = Math.ceil(sz * 1.5 + 10);
+    c = document.createElement('canvas'); c.width = Math.ceil(tw * sc); c.height = Math.ceil(th * sc); const g = c.getContext('2d'); g.scale(sc, sc); labelRaw(g, txt, tw / 2, sz + 5, col, sz); c._w = tw; c._h = th; c._oy = sz + 5; LBC.set(k, c); }
+  cx.drawImage(c, x - c._w / 2, y - c._oy, c._w, c._h); }
 function drawMob(m){
   shadow(m.x, m.y, m.boss ? 70 : 28);
   if (m.boss || m.elite){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
@@ -2464,7 +2481,7 @@ addEventListener('keydown', e => { if (!P) return; if (e.target && /^(INPUT|TEXT
 function lootLog(h){ let t = $('loot'); if (!t){ t = document.createElement('div'); t.id = 'loot'; ($('toast').parentNode).appendChild(t); }
   const last = t.lastElementChild; if (last && last.dataset.h === h && !last.classList.contains('out')){ last.dataset.n = (+last.dataset.n || 1) + 1; last.innerHTML = h + ' <b style="color:#ffd88a;font-weight:400">×' + last.dataset.n + '</b>'; clearTimeout(last._t); last._t = setTimeout(() => { last.classList.add('out'); setTimeout(() => last.remove(), 500); }, 3000); return; }
   const el = document.createElement('div'); el.dataset.h = h; el.innerHTML = h; t.appendChild(el); while (t.children.length > 6) t.firstChild.remove(); el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 3000); }
-function toast(h){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
+function toast(h, ms){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
 let banT = null;
 function banner(a, b){ const el = $('banner'); el.querySelector('b').textContent = a; el.querySelector('small').textContent = b || ''; el.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => el.classList.remove('on'), 2400); }
 
@@ -2762,7 +2779,7 @@ function openChar(){
     '<div style="font-size:3.4cqw;margin-top:1.6cqw">남은 능력치 <b style="font-weight:400;font-size:5.6cqw;color:#ffd060">' + P.pts + '</b> <span class="note">(레벨마다 2점 · 주력 ' + STATS[C.main].n + ')</span></div></div>';
   for (const k in STATS) h += '<div class="stat"><div class="sn">' + STATS[k].n + (k === C.main ? ' ★' : '') + '</div><div class="sv">' + P.st[k] + (ST.s[k] > P.st[k] ? ' <span class="r1">+' + (ST.s[k] - P.st[k]) + '</span>' : '') + '<small>' + STATS[k].d + '</small></div><button data-k="' + k + '"' + (P.pts > 0 ? '' : ' disabled') + '>+</button></div>';
   h += '<div class="kv"><div>공격력<b>' + ST.atk + '</b></div><div>방어력<b>' + ST.def + ' <small style="display:inline;color:#9ad8ff">(-' + Math.round(defRed(ST.def, P.lv) * 100) + '%)</small></b></div><div>최대 체력<b>' + ST.maxHp + '</b></div><div>최대 마나<b>' + ST.maxMp + '</b></div><div>공격 간격<b>' + ST.aspd.toFixed(2) + '초' + capS(ST.aspd <= CAP.aspd, '최소 0.2초') + (ST.aspdOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.aspdOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>치명타<b>' + (ST.crit*100).toFixed(1) + '%' + capS(ST.crit >= CRIT_MAX, '100%') + '</b></div><div>치명타 피해<b>×' + ST.critD.toFixed(2) + (ST.critOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘친 치명타 +' + Math.round(ST.critOver * CAP_K * 100) + '%p)</small>' : '') + '</b></div><div>회피<b>' + (ST.dodge*100).toFixed(1) + '%' + capS(ST.dodge >= CAP.dodge, '60%') + (ST.dodgeOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 이동 +' + Math.round(ST.dodgeOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>재사용 대기 감소<b>' + Math.round(ST.cdr*100) + '%' + capS(ST.cdr >= (mythOn('time') ? 0.75 : 0.6) - 1e-9, mythOn('time') ? '75%' : '60%') + (ST.cdrOver > 0.001 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 공격력 +' + Math.round(ST.cdrOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>받는 피해 감소<b>' + Math.round(ST.dr*100) + '%' + capS(ST.dr >= (mythOn('titan') ? 0.65 : 0.6) - 1e-9, mythOn('titan') ? '65%' : '60%') + '</b></div><div>이동 속도<b>' + Math.round(ST.spd) + '</b></div><div>아이템 발견<b>+' + Math.round(ST.mf) + '%</b></div><div>골드 획득<b>+' + Math.round(ST.gold) + '%</b></div><div>경험치<b>+' + Math.round(ST.xp) + '%</b></div><div>원소 저항<b>' + Math.round(ST.res) + '%' + capS(ST.res >= CAP.res, '60%') + (ST.resOver > 0 ? ' <small style="display:inline;color:#9aff7a">(넘침 → 피해 감소 +' + Math.round(ST.resOver * CAP_K * 100) + '%)</small>' : '') + '</b></div><div>저항 관통<b>' + Math.round(ST.pen) + '%' + capS(ST.pen >= (mythOn('voidE') ? 80 : 50), mythOn('voidE') ? '80%' : '50%') + '</b></div></div>' +
-    '<details class="note" style="margin:2cqw 0 0"><summary style="color:#ffd88a">📏 능력치 최대치 보기</summary><div style="margin-top:1.4cqw;line-height:1.7">넘친 능력치는 버려지지 않고 <span style="color:#9aff7a">2:1로 다른 능력</span>이 돼요<br>· 치명타 확률 <b style="font-weight:400;color:#ffd88a">100%</b> → 넘치면 치명타 피해<br>· 회피 60% → 넘치면 이동 속도<br>· 재사용 대기 감소 60% (옵션은 40%까지 · 신화 「시간」 75%) → 넘치면 공격력<br>· 원소 저항 60% → 넘치면 받는 피해 감소<br>· 공격 간격 최소 0.2초 → 더 빠르면 공격력<br>· 받는 피해 감소 60% (신화 「타이탄」 65%) · 저항 관통 50% (신화 「공허」 80%) · 방어력 물리 감소 75%<br>· 공격력 · 체력 · 방어력 · 치명타 피해 · 이동 속도는 끝이 없어요<br>· <span style="color:#ff9a8a">균열 · 탑 · 월드 보스는 치명타 추가 피해를 30% 덜 받아요</span></div></details>' +
+    '<details class="note" style="margin:2cqw 0 0"><summary style="color:#ffd88a">📏 능력치 최대치 보기</summary><div style="margin-top:1.4cqw;line-height:1.7">넘친 능력치는 버려지지 않고 <span style="color:#9aff7a">2:1로 다른 능력</span>이 돼요<br>· 치명타 확률 <b style="font-weight:400;color:#ffd88a">100%</b> → 넘치면 치명타 피해<br>· 회피 60% → 넘치면 이동 속도<br>· 재사용 대기 감소 60% (옵션은 40%까지 · 신화 각인 「시간의 지배자」 75%) → 넘치면 공격력<br>· 원소 저항 60% → 넘치면 받는 피해 감소<br>· 공격 간격 최소 0.2초 → 더 빠르면 공격력<br>· 받는 피해 감소 60% (신화 각인 「거인의 심장」 65%) · 저항 관통 50% (신화 각인 「공허의 눈」 80%) · 방어력 물리 감소 75%<br>· 공격력 · 체력 · 방어력 · 치명타 피해 · 이동 속도는 끝이 없어요<br>· <span style="color:#ff9a8a">균열 · 탑 · 월드 보스는 치명타 추가 피해를 30% 덜 받아요</span></div></details>' +
     '<details class="note" style="margin:2cqw 0"><summary style="color:#ffd88a">📐 피해 계산식 보기</summary><div style="margin-top:1.4cqw;line-height:1.6">' +
     '<b>주는 피해</b> = 공격력 × 기술 배율 × (1 − 대상 저항 + 관통) × 치명타(×' + ST.critD.toFixed(2) + ', ' + (ST.crit*100).toFixed(1) + '%)<br>· ' + (P.cls === 'necro' ? '뼈 마법은 저항 무시 · 시체 폭발은 화염 · 소환수는 내 공격력을 따라가요' : P.cls === 'wizard' ? '기본 공격은 비전(저항 무시), 기술은 화염·냉기·번개' : P.cls === 'bard' ? '기본 공격과 노래는 마법(저항 무시) · 음표가 옆 적에게도 튕겨요' : '기본 공격과 기술은 물리 · 갑옷형 몬스터는 물리 -40%') + '<br>· 원소 추가 피해 옵션은 그 원소의 저항을 따로 받아요 · 약점은 초록 숫자<br>' +
     '<b>받는 피해</b><br>· 물리: 방어력 ÷ (방어력 + 25 + 몬스터 레벨×9) 만큼 감소 → 같은 레벨 기준 ' + Math.round(defRed(ST.def, P.lv) * 100) + '%<br>· 원소: 원소 저항 + 방어 감소의 3/4 → ' + Math.round(Math.min(0.85, ST.res / 100 + defRed(ST.def, P.lv) * 0.75) * 100) + '% (저항 최대 60%)</div></details>';
@@ -2880,7 +2897,16 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-14', d:'2026-12-14', t:'🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-18', d:'2026-12-14', t:'🚀 폰 렉 줄이기 · 🔑 구글 연결 오류 안내 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🔑','구글 연결이 안 될 때 이유 표시','구글 로그인·연결이 실패하면 어느 단계에서 왜 막혔는지 짧은 코드로 보여 줘요 · 취소했을 때는 취소했다고 알려 줘요'],
+  ['🚀','폰에서 더 가볍게','몬스터 그림자·이름표·피해 숫자를 한 번 그려 두고 다시 써요 · 몬스터가 많을 때 폰이 매 화면 그리는 일이 3분의 1쯤 줄어요 · 모습은 그대로예요'],
+  ['🔒','저장 보호','저장과 저장 코드에 검사값을 붙여, 저장 글자를 고치면 알아챌 수 있게 했어요 · 예전 저장은 그대로 읽어요'],
+  ['🕒','하루 횟수·오프라인 보상은 서버 시간 기준','광고·출석·일일 임무·월드 보스 도전권·상점 한도는 한국 날짜로 바뀌어요 · 폰 시계를 돌려도 늘어나지 않아요 · 인터넷이 끊겨 있으면 자리 비운 보상은 연결된 뒤에 받아요'],
+  ['📝','능력치 최대치 안내에 신화 각인 이름','「타이탄」「공허」「시간」 대신 「거인의 심장」「공허의 눈」「시간의 지배자」로 적었어요 · 「공허의 눈」 설명의 관통 최대치를 실제 계산대로 80으로 고쳤어요'],
+  ['⚖','소환술사 · 월드 보스 소환수 피해 30%','월드 보스에서만 소환수 피해가 30%로 줄어요 · 일반 사냥·균열·탑은 그대로예요'],
+  ['⚖','뼈술사 · 월드 보스 해골 피해 2배','월드 보스에서만 해골 피해가 2배가 돼요'],
+  ['⚖','수호기사 · 기술 피해 +25%','수호기사의 모든 기술 피해가 25% 올라가요'],
+  ['⚖','지옥 빛의 근원 보스 약하게','지옥 난이도 빛의 근원 보스만 체력·공격이 균열 7단계만큼 낮아졌어요'],
   ['🛠','초월·태초 레벨 올리기 오류 고침','레벨을 올리면 아이템 레벨·공격력·옵션 수치가 사라지던(NaN) 오류를 고쳤어요 · 이미 깨진 장비는 접속하면 자동으로 되살아나요 · 옵션 종류와 굴림 품질은 그대로 남아 있어서 원래 품질대로 다시 계산해요 · 원래 아이템 레벨은 남지 않아 캐릭터 레벨과 다른 초월 장비 중 높은 레벨(최소 100)로 맞춰요'],
   ['🔊','효과음 새로 만듦','타격 · 치명타 · 칼바람 · 활 · 마법 · 폭발 · 동전 · 아이템 · 레벨 업 등 19가지 소리를 여러 겹으로 다시 만들었어요 · 더 묵직하고 또렷해요'],
   ['🏃','영웅 동작 그림','모든 직업 영웅에 공격 3장 · 시전 2장 · 쓰러짐 3장을 새로 그렸어요 · 칠 때 몸을 젖혔다 내려치고, 마법은 두 손을 들어 빛을 모으고, 쓰러질 땐 무릎을 꿇고 넘어져요'],
@@ -3077,7 +3103,7 @@ function testImport(){ if (!TEST_SRV) return; const o = testLive();
   modal('📥 본 게임 캐릭터 불러오기', '<div class="row"><div class="ic">⚔</div><div class="tx">' + esc(o.nick) + ' · ' + CLASSES[o.cls].name + ' Lv.' + o.lv + '<small>본 게임 캐릭터를 시험 주소로 복사해요 · 본 게임 저장은 읽기만 하고 바뀌지 않아요</small></div></div>' +
     '<div class="note" style="margin:2cqw 0">' + (cur ? '지금 테스트 캐릭터(' + esc(cur.nick) + ' Lv.' + cur.lv + ')는 ⚙ 설정 → 보관된 캐릭터로 옮겨져요. ' : '') + '여기서 바뀐 것(레벨·장비·재료)은 본 게임에 전혀 반영되지 않아요.</div><button class="btn gold big" id="tImpGo">복사해서 시작</button>');
   $('tImpGo').onclick = () => { const o2 = testLive(); if (!o2) return; o2.ts = Date.now(); o2.testCopy = 1; if (P) save(true); const c = lsGet(SAVE_KEY); if (c) lsSet(PREV_KEY, c);
-    const s2 = JSON.stringify(o2); lsSet(SAVE_KEY, s2); lsSet(BAK_KEY, s2); P = null; location.reload(); }; }
+    const s2 = sgStr(o2); lsSet(SAVE_KEY, s2); lsSet(BAK_KEY, s2); P = null; location.reload(); }; }
 const T_MYTH = [112, 115, 118, 120, 122, 125, 128, 130];
 function testCheat(k){ if (!TEST_SRV || !P) return;
   if (k === 'lv'){ if (P.lv >= MAX_LV){ toast('이미 Lv.' + MAX_LV + '이에요'); return; } const n = MAX_LV - P.lv; P.lv = MAX_LV; P.xp = 0; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; setTimeout(ltCheck, 800); skSync(true); toast('⚡ Lv.' + MAX_LV + ' · 능력치 ' + n * 2 + '점 · 기술 ' + n + '점'); }
@@ -3155,9 +3181,9 @@ function openMenu(){
     modal('📦 저장 코드', '<div class="note" style="margin-bottom:2cqw">아래 코드를 메모장이나 카톡 나에게 보내기에 붙여 두세요. 다른 기기에서 메뉴 → 저장 코드 → 넣기로 그대로 되살릴 수 있어요.</div><textarea id="codeT" readonly style="width:100%;height:30cqh;font-size:2.6cqw;background:#0c0806;color:#c8b890;border:2px solid #6a5232;border-radius:4px;padding:2cqw">' + code + '</textarea><button class="btn gold big" id="cpyB">📋 복사하기</button>');
     $('cpyB').onclick = async () => { const t = $('codeT'); t.select(); t.setSelectionRange(0, 1e7); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch(e){ try { ok = document.execCommand('copy'); } catch(e2){} } toast(ok ? '📋 복사했어요 · 안전한 곳에 붙여 두세요' : '코드를 길게 눌러 직접 복사해 주세요'); }; };
   $('impB').onclick = () => { modal('📦 저장 코드 넣기', '<div class="note" style="margin-bottom:2cqw">복사해 둔 저장 코드를 붙여 넣으세요. 지금 캐릭터는 보관함으로 옮겨져요.</div><textarea id="codeI" style="width:100%;height:30cqh;font-size:2.6cqw;background:#0c0806;color:#ffe8b8;border:2px solid #6a5232;border-radius:4px;padding:2cqw"></textarea><button class="btn gold big" id="impGo">되살리기</button>');
-    $('impGo').onclick = () => { let o = null; try { const v = $('codeI').value.trim().replace(/^LUMI1:/, ''); o = okSave(JSON.parse(decodeURIComponent(escape(atob(v))))); } catch(e){} if (!o){ toast('코드가 올바르지 않아요'); return; }
-      save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; location.reload(); }; };
-  if ($('prvB')) $('prvB').onclick = () => { const pv = parseSave(PREV_KEY); if (!pv) return; save(); const cur = lsGet(SAVE_KEY); lsSet(SAVE_KEY, JSON.stringify(pv)); if (cur) lsSet(PREV_KEY, cur); P = null; location.reload(); };
+    $('impGo').onclick = () => { let o = null; try { const v = $('codeI').value.trim().replace(/^LUMI1:/, ''); const s = decodeURIComponent(escape(atob(v))); o = okSave(JSON.parse(s)); if (o) sgMark(o, s, 'code'); } catch(e){} if (!o){ toast('코드가 올바르지 않아요'); return; }
+      save(); lsSet(PREV_KEY, lsGet(SAVE_KEY) || ''); lsSet(SAVE_KEY, sgStr(o)); P = null; location.reload(); }; };
+  if ($('prvB')) $('prvB').onclick = () => { const pv = parseSave(PREV_KEY); if (!pv) return; save(); const cur = lsGet(SAVE_KEY); lsSet(SAVE_KEY, sgStr(pv)); if (cur) lsSet(PREV_KEY, cur); P = null; location.reload(); };
   $('saveB').onclick = () => { saver = !saver; lsSet('lumi_saver', saver ? '1' : '0'); resize(); openMenu(); };
   
   $('blkB').onclick = openBlocks;
@@ -3180,7 +3206,7 @@ function shareTo(o){ for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON
 async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
   let o = parseSave(SLOT + code); if (!o) o = await cloudLoad(code); if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
   charList(); shareTo(o); o.ts = Date.now(); o.restAt = null;
-  lsSet(ACC_KEY, code); lsSet(SAVE_KEY, JSON.stringify(o)); lsSet(BAK_KEY, JSON.stringify(o)); lsSet(SLOT + code, JSON.stringify(o));
+  lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); lsSet(BAK_KEY, sgStr(o)); lsSet(SLOT + code, sgStr(o));
   if (gLinked()) try { await gAccSet(code); } catch(e){}
   P = null; location.reload(); }
 async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터는 ' + CHAR_MAX + '명까지 만들 수 있어요'); return; }
@@ -3864,11 +3890,20 @@ function offline(base, now){
 }
 // 1211 자동 방치 보상: 오프라인 버튼 없이, 게임을 닫았다 켜거나 다른 앱에 다녀오면 비운 시간만큼(최대 8시간) 자동으로 받음
 // 기기 시계를 앞으로 돌리는 걸 막으려고 사이트 응답의 시각(Date)과 비교해 2분 넘게 차이 나면 사이트 시각을 씀 · 연결이 안 되면 기기 시각
-let clkOff = 0;
-async function clockSync(){ try { const t0 = Date.now(), r = await fetch(location.pathname + '?tc=' + t0, { method:'HEAD', cache:'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
-  if (d) clkOff = d - (t0 + t1) / 2; } catch(e){} }
-const nowT = () => Date.now() + (Math.abs(clkOff) > 120000 ? clkOff : 0);
-async function offAuto(base){ if (!P || !base) return; await Promise.race([clockSync(), new Promise(r => setTimeout(r, 2500))]); if (!P) return; offline(base, nowT()); }
+let clkOff = 0, clkOk = false;
+// 1214-16 서버 시간: 오프라인 보상·하루 횟수(광고·출석·일일 임무·월드 보스 도전권·상점 한도)는 폰 시계 대신 서버 시간으로 계산해요
+async function clockSync(){ let ok = false; try { const t0 = Date.now(), r = await fetch(location.pathname + '?tc=' + t0, { method:'HEAD', cache:'no-store' }), t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
+  if (d && t1 - t0 < 15000){ clkOff = d - (t0 + t1) / 2; clkOk = ok = true; } } catch(e){}
+  if (ok && P){ const nd = kstDay(nowT()); if (P.dayT !== nd){ P.dayT = nd; try { dailyCheck(); } catch(e){} } offPendTry(); }
+  return ok; }
+const nowAt = t => t + (Math.abs(clkOff) > 120000 ? clkOff : 0), nowT = () => nowAt(Date.now());
+// 서버 시간을 못 받으면(인터넷 끊김) 자리 비운 보상은 미뤄 두었다가 연결되면 줘요
+function offPendTry(){ if (!P || !P.offPend || !clkOk) return; const p = P.offPend; P.offPend = null; offline(p.b, Math.min(nowAt(p.o), nowT())); save(true); }   // 시계를 앞으로 돌려 연 뒤 되돌려도 실제 지금 시각을 넘지 않아요
+async function offAuto(base){ if (!P || !base) return; const t0 = Date.now(); if (P.offPend) base = Math.min(base, P.offPend.b);
+  const ok = await Promise.race([clockSync(), new Promise(r => setTimeout(() => r(false), 4000))]); if (!P) return;
+  if (!ok || !clkOk){ P.offPend = { b:base, o:t0 }; P.restAt = null; save(true); toast('🌙 인터넷에 연결되면 자리 비운 보상을 받아요'); return; }
+  if (P.offPend) P.offPend = null; offline(base, nowAt(t0)); }
+setInterval(() => { if (P && (P.offPend || !clkOk)) clockSync(); }, 30000); addEventListener('online', () => { if (P) clockSync(); });
 let hidAt = 0;
 addEventListener('visibilitychange', () => { if (document.hidden){ if (P && $('title').classList.contains('hide')) hidAt = Date.now(); return; }
   const b = hidAt; hidAt = 0; if (!b || !P || !$('title').classList.contains('hide') || resting || (MAP && (MAP.rift || MAP.wb))) return; offAuto(b); });
@@ -3883,11 +3918,17 @@ function endRest(){ if (!resting) return; resting = false; clearInterval(restIv)
 // =================== 저장 ===================
 // 저장: 본 저장 + 1분마다 예비 저장(bak) + 새 캐릭터를 만들기 직전의 캐릭터(prev). 본 저장이 깨져도 예비에서 되살려요
 const BAK_KEY = 'lumi_save_bak_s1', PREV_KEY = 'lumi_save_prev_s1'; let bakT = 0;
-function saveStr(){ P.ts = Date.now(); const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return JSON.stringify(o); }
+// 1214-16 저장 검사값: 저장 글자를 고치면 검사값이 안 맞아 알아채요 (예전 저장은 그대로 읽고 다음 저장부터 검사값을 붙여요)
+const cyrb = (str, seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+const SG_S = '\u2726lumiere\u00b7686\u00b7s1\u2726', sgH = j => cyrb(j + SG_S, 686).toString(36) + cyrb(SG_S + j, 1214).toString(36);
+function sgChk(s){ const m = /,"_h":"([0-9a-z]+)"\}$/.exec(s || ''); if (!m) return 0; return sgH(s.slice(0, m.index) + '}') === m[1] ? 1 : -1; }   // 1 맞음 · 0 검사값 없음 · -1 안 맞음
+function sgMark(o, s, why){ const c = sgChk(s); delete o._h; if (c < 0 || (c === 0 && o.sg)){ const S = o.susp || (o.susp = { n:0 }); S.n++; S.t = Date.now(); S.why = (c < 0 ? 'sig' : 'nosig') + ':' + why; S.v = PATCH.v; } return o; }
+function saveStr(){ P.ts = clkOk ? nowT() : Math.max(P.ts || 0, Date.now()); P.sg = 1; const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return sgStr(o); }
+function sgStr(o){ const c = Object.assign({}, o); delete c._h; c.sg = 1; const j = JSON.stringify(c); return j.slice(0, -1) + ',"_h":"' + sgH(j) + '"}'; }   // 확인을 거친 저장을 다시 쓸 때도 검사값을 붙여요
 function save(bak){ if (!P) return; try { charList(); } catch(e){} let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
 const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 && o.ssn === SEASON ? o : null;
 const okOld = o => o && o.cls && o.nick && o.lv >= 1 && !o.ssn ? o : null;   // 베타 시즌 저장
-const parseSave = k => { try { const s = lsGet(k); return s ? okSave(JSON.parse(s)) : null; } catch(e){ return null; } };
+const parseSave = k => { try { const s = lsGet(k), o = s ? okSave(JSON.parse(s)) : null; return o ? sgMark(o, s, 'local') : null; } catch(e){ return null; } };
 function load(){ return parseSave(SAVE_KEY) || parseSave(BAK_KEY); }
 addEventListener('visibilitychange', () => { if (document.hidden){ save(true); cloudSave(true); } else if (P && !$('title').classList.contains('hide')) {} });
 addEventListener('pagehide', () => { save(true); cloudSave(true); });
@@ -3913,36 +3954,44 @@ const G_WEB_CLIENT = '903404904513-s0gmiocbba7sccemtrivo7ui8hj3nqpp.apps.googleu
 const isApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 function gisLoad(){ if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve(); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('gis')); document.head.appendChild(s); }); }
+// 1214-18: 구글 로그인 실패 때 어느 단계에서 왜 막혔는지 짧은 코드로 보여 줘요 (A=폰의 구글 창, F=Firebase, S=캐릭터 연결)
+function gTag(e, st){ const m = String((e && (e.message || e.code || e.errorMessage)) || e || '').replace(/\s+/g, ' ').trim(); const x = new Error(m); x.st = st; x.raw = m; return x; }
+function gWhy(e){ const m = (e && e.message) || ''; if (/준비/.test(m)) return '구글 로그인은 곧 열려요';
+  if (/업데이트/.test(m)) return '앱을 최신 버전으로 업데이트해 주세요 (코드 U)';
+  if (/cancel|취소|12501/i.test(m) && !/reauth|developer/i.test(m)) return '구글 로그인을 취소했어요';
+  const st = (e && e.st) || (/gis/.test(m) ? 'W' : 'S'), raw = ((e && e.raw) || m).slice(0, 70);
+  return '구글 로그인을 하지 못했어요 · 코드 ' + st + (raw ? ' · ' + esc(raw) : ''); }
 async function gToken(){
   if (!G_WEB_CLIENT) throw new Error('준비 중');
   if (isApp()){ const SL = window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin; if (!SL) throw new Error('앱 업데이트 필요');
-    if (!gToken.init){ await SL.initialize({ google:{ webClientId:G_WEB_CLIENT, mode:'online' } }); gToken.init = 1; }
-    const r = await SL.login({ provider:'google', options:{} }), res = (r && r.result) || r || {}; if (!res.idToken) throw new Error('취소'); return 'id_token=' + encodeURIComponent(res.idToken); }
+    if (!gToken.init){ try { await SL.initialize({ google:{ webClientId:G_WEB_CLIENT, mode:'online' } }); } catch(e){ throw gTag(e, 'A1'); } gToken.init = 1; }
+    let r; try { r = await SL.login({ provider:'google', options:{} }); } catch(e){ throw gTag(e, 'A2'); }
+    const res = (r && r.result) || r || {}; if (!res.idToken) throw gTag(new Error('no idToken'), 'A3'); return 'id_token=' + encodeURIComponent(res.idToken); }
   await gisLoad();
   return await new Promise((ok, no) => { const tc = google.accounts.oauth2.initTokenClient({ client_id:G_WEB_CLIENT, scope:'openid email profile',
     callback: r => r && r.access_token ? ok('access_token=' + encodeURIComponent(r.access_token)) : no(new Error('취소')), error_callback: () => no(new Error('취소')) }); tc.requestAccessToken({ prompt:'select_account' }); });
 }
 async function idt(m, body){ const r = await fetch(IDT + m + '?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }); const d = await r.json(); if (!r.ok) throw new Error((d.error && d.error.message) || m); return d; }
-async function gSignIn(){ const pb = await gToken(); const d = await idt('signInWithIdp', { postBody:pb + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true });
+async function gSignIn(){ const pb = await gToken(); let d; try { d = await idt('signInWithIdp', { postBody:pb + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true }); } catch(e){ throw gTag(e, 'F1'); }
   fbAuth = { uid:d.localId, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000, g:1 }; lsSet('lumi_auth2', JSON.stringify(fbAuth)); lsSet('lumi_glink', d.email || '1'); return d; }
 async function gAccGet(){ const d = await idt('lookup', { idToken:await fbToken() }), u = d.users && d.users[0], dn = (u && u.displayName) || ''; return dn.indexOf('acc:') === 0 ? dn.slice(4) : null; }
 async function gAccSet(code){ await idt('update', { idToken:await fbToken(), displayName:'acc:' + code, returnSecureToken:false }); }
 const gLinked = () => !!(fbAuth && fbAuth.g);
 // 첫 화면: 구글로 시작 → 연결된 캐릭터가 있으면 서버에서 불러오고, 없으면 (이 기기 캐릭터 연결 또는) 새 캐릭터
 async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요 · 게스트로 시작해 주세요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
-    if (code){ const o = await cloudLoad(code); if (o){ const cur = lsGet(SAVE_KEY); if (cur && accHas() && lsGet(ACC_KEY) !== code) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, code); lsSet(SAVE_KEY, JSON.stringify(o)); audioInit(); P = o; startGame(false); return; } }
+    if (code){ const o = await cloudLoad(code); if (o){ const cur = lsGet(SAVE_KEY); if (cur && accHas() && lsGet(ACC_KEY) !== code) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); audioInit(); P = o; startGame(false); return; } }
     const loc = load();
     if (loc){ modal('🔗 구글 계정 연결', '<div class="note" style="font-size:3.4cqw;line-height:1.6;text-align:center">이 기기의 <b style="font-weight:400;color:#ffd88a">' + esc(loc.nick) + ' Lv.' + loc.lv + '</b>을(를)<br>이 구글 계정에 연결할까요?</div><button class="btn gold big" id="glY">연결하고 시작</button><button class="btn big" id="glN">새 캐릭터 만들기</button>');
       $('glY').onclick = async () => { closeModal(); try { await gAccSet(accId()); } catch(e){} audioInit(); P = load(); startGame(false); setTimeout(() => cloudSave(true), 2000); toast('🔗 구글 계정에 연결했어요'); };
       $('glN').onclick = () => { closeModal(); lsSet(ACC_KEY, ''); confirmNew = true; loginDone(); toast('새 모험가를 만들어 주세요'); }; return; }
     lsSet(ACC_KEY, ''); loginDone(); toast('새 모험가를 만들어 주세요');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요 · 지금은 게스트로 시작해 주세요' : /업데이트/.test(e.message) ? '앱을 최신 버전으로 업데이트해 주세요' : '구글 로그인을 하지 못했어요'); }
+  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); }
 }
 // 설정에서: 지금 캐릭터를 구글 계정에 연결
 async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
     if (code && code !== accId()){ fbAuth = prev; lsSet('lumi_auth2', JSON.stringify(prev)); lsSet('lumi_glink', ''); toast('이 구글 계정은 이미 다른 캐릭터와 연결돼 있어요'); return; }
     await gAccSet(accId()); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(/준비/.test(e.message) ? '구글 로그인은 곧 열려요' : '구글 로그인을 하지 못했어요'); } }
+  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); } }
 function loginDone(){ $('title').classList.remove('login'); title(); }
 
 async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + '?key=' + FB_KEY, opt); }
@@ -3958,11 +4007,11 @@ async function cloudSave(force){
     const r = await fbReq('/saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
   cloudBusy = false;
 }
-async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await fbReq('/saves/' + acc); if (!r.ok) return null; const d = await r.json(); return d.fields && d.fields.data ? okSave(JSON.parse(d.fields.data.stringValue)) : null; } catch(e){ return null; } }
+async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await fbReq('/saves/' + acc); if (!r.ok) return null; const d = await r.json(); if (!(d.fields && d.fields.data)) return null; const s = d.fields.data.stringValue, o = okSave(JSON.parse(s)); return o ? sgMark(o, s, 'cloud') : null; } catch(e){ return null; } }
 // 계정 코드로 다른 기기의 캐릭터 가져오기
 async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
   toast('☁ 서버에서 찾는 중…'); const o = await cloudLoad(a); if (!o){ toast('그 계정 코드로 저장된 캐릭터가 없어요'); return; }
-  if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, a); lsSet(SAVE_KEY, JSON.stringify(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
+  if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, a); lsSet(SAVE_KEY, sgStr(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
 
 // =================== 랭킹 · 채팅 (루미에르 전용 Firebase: rank / chat) ===================
 const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠을 걷는 자','🕯 성채의 수호자'], v:r => 'Lv.' + r.lv + (r.par ? ' ✦' + r.par : '') },
@@ -4082,7 +4131,8 @@ const DAILY_POOL = [
   { k:'boss', n:1, t:'보스 1번 처치' }, { k:'salv', n:10, t:'장비 10개 분해' }, { k:'enh', n:3, t:'장비 강화 3번 시도' }, { k:'feed', n:2, t:'신수에게 먹이 2번 주기' },
 ];
 const DAILY_COIN = 3, DAILY_BONUS = 5;
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const kstDay = t => { const d = new Date(t + 9 * 3600000); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
+const today = () => clkOk ? kstDay(nowT()) : ((P && P.dayT) || kstDay(Date.now()));   // 1214-16 서버 시간(한국 날짜) · 연결 전에는 마지막으로 확인한 날짜
 function dailyCheck(){
   if (P.daily && P.daily.d === today()) return;
   const pool = DAILY_POOL.filter(q => (q.k !== 'feed' || (P.pet && P.pet.hatched)) && (q.k !== 'boss' || P.lv >= 8)), got = [], ks = new Set();
@@ -4521,7 +4571,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1), o = { noElem:true, quiet:true, el:a.el };
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1) * (MAP.wb && P.cls === 'necro' ? (P.job === 'A' ? 0.3 : P.job === 'B' ? 2 : 1) : 1), o = { noElem:true, quiet:true, el:a.el };   // 1214-15 월드 보스에서만: 소환술사 소환수 30% · 뼈술사 해골 2배
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
@@ -4945,7 +4995,7 @@ function newPlayer(cls, g, nick){
 let selCls = 'knight', selG = 'm', confirmNew = false;
 let tcDone = false;
 async function titleCloud(){ if (tcDone || !accHas()) return; tcDone = true; const cl = await cloudLoad(accId()), loc = load(); if (!cl || (loc && (loc.ts || 0) >= (cl.ts || 0) - 3000)) return;
-  $('contB').classList.remove('hide'); $('contB').innerHTML = '☁ 이어하기 · ' + esc(cl.nick) + ' (' + CLASSES[cl.cls].name + ' Lv.' + cl.lv + ') · 서버'; $('contB').onclick = () => { audioInit(); if (loc) lsSet(PREV_KEY, JSON.stringify(loc)); lsSet(SAVE_KEY, JSON.stringify(cl)); P = cl; startGame(false); }; }
+  $('contB').classList.remove('hide'); $('contB').innerHTML = '☁ 이어하기 · ' + esc(cl.nick) + ' (' + CLASSES[cl.cls].name + ' Lv.' + cl.lv + ') · 서버'; $('contB').onclick = () => { audioInit(); if (loc) lsSet(PREV_KEY, sgStr(loc)); lsSet(SAVE_KEY, sgStr(cl)); P = cl; startGame(false); }; }
 function title(){
   const sel = $('clsSel');
   sel.innerHTML = Object.entries(CLASSES).map(([k, C]) => '<div class="cl' + (k === selCls ? ' on' : '') + '" data-k="' + k + '"><canvas width="16" height="28"></canvas><b>' + C.name + '</b><small>' + C.desc + '</small>' + (hopeOn(k) ? '<small style="color:#9aff7a">✨ 이번 주 희망의 직업<br>경험치 · 아이템 발견 +30%</small>' : '') + '</div>').join('');
@@ -4955,7 +5005,7 @@ function title(){
   titleCloud();
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = (lsGet('lumi_newAlt') ? '↩ 취소하고 ' : '이어하기 · ') + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')' + (lsGet('lumi_newAlt') ? '(으)로 돌아가기' : '');
     if (lsGet('lumi_newAlt')) $('startB').textContent = '👥 새 부캐릭터로 시작'; }
-  else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, JSON.stringify(pv)); startGame(false); }; } }
+  else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, sgStr(pv)); startGame(false); }; } }
 }
 $('startB').onclick = () => {
   audioInit(); const nick = $('nick').value.trim();
@@ -4968,7 +5018,7 @@ $('startB').onclick = () => {
     lsSet('lumi_newAlt', ''); startGame(true); setTimeout(() => { cloudSave(true); if (gLinked()) gAccSet(code).catch(() => {}); }, 3000); return; }
   if (alt) lsSet('lumi_newAlt', '');
   const old = load(); if (old && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ ' + old.nick + ' Lv.' + old.lv + '이(가) 보관함으로 가요 · 다시 누르기'; return; }
-  if (old) lsSet(PREV_KEY, JSON.stringify(old));   // 덮어쓰기 전에 보관 (메뉴에서 되돌릴 수 있음)
+  if (old) lsSet(PREV_KEY, sgStr(old));   // 덮어쓰기 전에 보관 (메뉴에서 되돌릴 수 있음)
   P = newPlayer(selCls, selG, nick); startGame(true); setTimeout(() => { cloudSave(true); if (gLinked()) gAccSet(accId()).catch(() => {}); }, 3000);
 };
 $('contB').onclick = () => { audioInit(); lsSet('lumi_newAlt', ''); P = load(); if (!P) return; startGame(false); };
@@ -4992,7 +5042,7 @@ function startGame(fresh){ allies = []; corpses = [];
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
-  if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else P.seenPatch = PATCH.v;
+  if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else { P.seenPatch = PATCH.v; clockSync(); }
   setTimeout(() => payRestore(false), 6000);   // 1213-09 끝나지 않은 Google Play 결제 마저 받기
   enterTown(); mercSpawn(); ctrDraw();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
