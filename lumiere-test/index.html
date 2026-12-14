@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-19 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-20 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2906,10 +2906,11 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-19', d:'2026-12-15', t:'🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 오류 안내 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-20', d:'2026-12-15', t:'🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 다시 시도 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
   ['🧭','자동 사냥이 덜 왔다 갔다','자동 사냥 중 다음 몬스터를 고를 때 지금 자리에서 닿는 몬스터를, 그중 보고 있는 쪽을 먼저 쳐요 · 양옆에 몬스터가 있어도 좌우로 오가는 일이 줄어요'],
   ['📈','화면 속도 보기','☰ 설정에서 켜면 왼쪽 위에 화면 수(FPS)와 처리 시간이 나와요 · 렉을 잴 때 써요'],
   ['🚀','폰 렉 더 줄이기','절전 모드에서 화면 해상도를 조금 낮춰 폰이 칠할 양을 약 30% 줄였어요 · 피해 숫자가 커졌다 작아질 때 매 화면 새 글자 그림을 만들던 것을 고쳤어요 · 렉이 있으면 ☰ 설정 → 절전 모드를 켜 주세요'],
+  ['🔑','구글 연결 한 번 더 시도','폰에 남은 예전 구글 로그인 기록 때문에 연결이 막히면, 그 기록을 비우고 한 번 더 시도해요'],
   ['🔑','구글 연결이 안 될 때 이유 표시','구글 로그인·연결이 실패하면 어느 단계에서 왜 막혔는지 짧은 코드로 보여 줘요 · 취소했을 때는 취소했다고 알려 줘요'],
   ['🚀','폰에서 더 가볍게','몬스터 그림자·이름표·피해 숫자를 한 번 그려 두고 다시 써요 · 몬스터가 많을 때 폰이 매 화면 그리는 일이 3분의 1쯤 줄어요 · 모습은 그대로예요'],
   ['🔒','저장 보호','저장과 저장 코드에 검사값을 붙여, 저장 글자를 고치면 알아챌 수 있게 했어요 · 예전 저장은 그대로 읽어요'],
@@ -3982,7 +3983,11 @@ async function gToken(){
   if (!G_WEB_CLIENT) throw new Error('준비 중');
   if (isApp()){ const SL = window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin; if (!SL) throw new Error('앱 업데이트 필요');
     if (!gToken.init){ try { await SL.initialize({ google:{ webClientId:G_WEB_CLIENT, mode:'online' } }); } catch(e){ throw gTag(e, 'A1'); } gToken.init = 1; }
-    let r; try { r = await SL.login({ provider:'google', options:{} }); } catch(e){ throw gTag(e, 'A2'); }
+    let r; try { r = await SL.login({ provider:'google', options:{} }); } catch(e){
+      // 1214-20: 폰에 남은 예전 구글 로그인 기록 때문에 "재인증 실패"가 나면, 기록을 비우고 한 번만 다시 시도해요
+      if (!/reauth|16\]/i.test(String((e && (e.message || e.errorMessage)) || e))) throw gTag(e, 'A2');
+      try { await SL.logout({ provider:'google' }); } catch(_){}
+      try { r = await SL.login({ provider:'google', options:{} }); } catch(e2){ throw gTag(e2, 'A4'); } }
     const res = (r && r.result) || r || {}; if (!res.idToken) throw gTag(new Error('no idToken'), 'A3'); return 'id_token=' + encodeURIComponent(res.idToken); }
   await gisLoad();
   return await new Promise((ok, no) => { const tc = google.accounts.oauth2.initTokenClient({ client_id:G_WEB_CLIENT, scope:'openid email profile',
