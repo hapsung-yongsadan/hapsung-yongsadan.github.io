@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-12 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-13 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -497,12 +497,14 @@ function loadAssets(){
 // 직업마다 기본 모습 → 전직 A/B 모습 (강령술사는 지금 그림 유지)
 const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:{ b:'pyromancer', A:'frostwitch', B:'archmage' }, ranger:{ b:'windarcher', A:'starshot', B:'hunter' },
                assassin:{ b:'rogue', A:'nightcrow', B:'bladedancer' }, cleric:{ b:'shieldman', A:'paladin', B:'saint' },
-               bard:{ b:'bard', A:'holyblade', B:'nun' } };
+               bard:{ b:'bard', A:'holyblade', B:'nun' }, necro:{ b:'necro', A:'necro', B:'necro' } };
+// 1214-13 영웅 시트 뒤쪽에 새로 그린 동작: 공격 3장(144~) · 시전 2장(192~) · 쓰러짐 3장(224 무릎, 240·268 넘어짐 28칸)
 function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
-  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png'; }))).then(list => {
-    list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144); c.height = H + list.length * 28;
+  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png?v=1214m'; }))).then(list => {
+    list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144, ...list.map(([, im]) => im.width)); c.height = H + list.length * 28;
     const g = c.getContext('2d'); g.drawImage(IMD, 0, 0);
-    list.forEach(([id, im], k) => { const y = H + k * 28; g.drawImage(im, 0, y); for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28]; });
+    list.forEach(([id, im], k) => { const y = H + k * 28; g.drawImage(im, 0, y); for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28];
+      if (im.width >= 296){ for (let q = 0; q < 3; q++) ATL.f['hero_' + id + '_atk_f' + q] = [144 + q * 16, y, 16, 28]; for (let q = 0; q < 2; q++) ATL.f['hero_' + id + '_cast_f' + q] = [192 + q * 16, y, 16, 28]; ATL.f['hero_' + id + '_die_f0'] = [224, y, 16, 28]; ATL.f['hero_' + id + '_die_f1'] = [240, y, 28, 28]; ATL.f['hero_' + id + '_die_f2'] = [268, y, 28, 28]; } });
     IMD = c; for (const [k, h] of Object.entries(HERO)) if (ATL.f['hero_' + h.b + '_idle_anim_f0']){ CLASSES[k].spr = { m:'hero_' + h.b, f:'hero_' + h.b }; delete CLASSES[k].hue; } });
 }
 const heroSpr = p => { const h = HERO[p.cls], C = CLASSES[p.cls]; if (h && p.job && ATL && ATL.f['hero_' + h[p.job] + '_idle_anim_f0']) return 'hero_' + h[p.job]; return C.spr[p.g || 'm'] || C.spr.m; };
@@ -591,15 +593,15 @@ function tone(f, d, type, vol, slide, delay){
 function noise(d, vol, hp){ if (!AC) return; const n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random()*2-1) * (1 - i/a.length);
   n.buffer = b; const g = AC.createGain(); g.gain.value = vol || 0.12; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 800; n.connect(f).connect(g).connect(AC.destination); n.start(); }
 let sfxOn = lsGet('lumi_sfx') !== '0', sfxT = {};
-// 1211-02 효과음·배경음악: 직접 만든 소리 파일(assets/audio · 외부 음원 없음). 파일을 아직 못 불렀으면 예전 합성음으로
-const SFX_AT = {"hit":[0,0.16],"crit":[0.24,0.42],"swing":[0.74,0.24],"coin":[1.06,0.32],"pick":[1.46,0.14],"drop1":[1.68,0.5],"drop2":[2.26,0.7],"drop3":[3.04,1.5],"drop4":[4.62,2],"lvl":[6.7,1.3],"flip":[8.08,0.06],"hurt":[8.22,0.2],"magic":[8.5,0.42],"boom":[9,0.8],"hatch":[9.88,1.5],"fail":[11.46,0.55],"kill":[12.09,0.22],"land":[12.39,0.08],"bow":[12.55,0.2]};
+// 1214-13 효과음 2판(여러 겹 합성: 타격·칼바람·동전·폭발·레벨업 팡파르 등, _make_sfx2.py) · 1211-02 효과음·배경음악: 직접 만든 소리 파일(assets/audio · 외부 음원 없음). 파일을 아직 못 불렀으면 예전 합성음으로
+const SFX_AT = {"hit":[0.0,0.2],"crit":[0.28,0.6],"swing":[0.96,0.24],"coin":[1.28,0.42],"pick":[1.78,0.18],"drop1":[2.04,0.5],"drop2":[2.62,0.75],"drop3":[3.45,1.6],"drop4":[5.13,2.2],"lvl":[7.41,1.5],"flip":[8.99,0.0695],"hurt":[9.1394,0.24],"magic":[9.4594,0.6],"boom":[10.1394,1.0],"hatch":[11.2194,1.7],"fail":[12.9994,0.6],"kill":[13.6794,0.3197],"land":[14.0792,0.09],"bow":[14.2492,0.3197]};
 const SFX_V = { hit:0.32, crit:0.55, swing:0.28, coin:0.22, pick:0.32, drop1:0.45, drop2:0.55, drop3:0.7, drop4:0.8, lvl:0.65, flip:0.35, hurt:0.4, magic:0.38, boom:0.6, hatch:0.7, fail:0.5, kill:0.22, land:0.25, bow:0.32, cast:0.2 };
 const SFX_VAR = { hit:1, swing:1, kill:1, land:1, bow:1, coin:0.5, cast:1 };   // 같은 소리가 반복돼도 덜 질리게 높낮이를 조금씩
 let bgmOn = lsGet('lumi_bgm') !== '0', musG = null, sfxG = null, sfxN = 0;
 const AUD = {}, AUDP = {};
 function audBus(){ if (!AC || musG) return; musG = AC.createGain(); musG.gain.value = bgmOn ? 0.42 : 0; musG.connect(AC.destination); sfxG = AC.createGain(); sfxG.gain.value = 0.9; sfxG.connect(AC.destination); audLoad('sfx'); }
 function audLoad(k){ if (AUD[k]) return Promise.resolve(AUD[k]); if (AUDP[k]) return AUDP[k]; if (!AC) return Promise.resolve(null);
-  return AUDP[k] = fetch('assets/audio/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => AUD[k] = buf).catch(() => { AUDP[k] = null; return null; }); }
+  return AUDP[k] = fetch('assets/audio/' + k + '.mp3' + (k === 'sfx' ? '?v=1214s' : '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => AUD[k] = buf).catch(() => { AUDP[k] = null; return null; }); }
 function sfxBuf(k){ const kk = k === 'cast' ? 'magic' : k, m = SFX_AT[kk], buf = AUD.sfx; if (!m || !buf || !sfxG) return false; if (sfxN >= 14) return true;
   const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; s.playbackRate.value = (k === 'cast' ? 1.35 : k === 'hatch' ? 0.9 : 1) * (SFX_VAR[k] ? 1 + (Math.random() - 0.5) * 0.14 * SFX_VAR[k] : 1);
   g.gain.value = SFX_V[k] || 0.4; s.connect(g).connect(sfxG); sfxN++; s.onended = () => { sfxN--; }; s.start(0, m[0], m[1] + 0.06); return true; }
@@ -2335,7 +2337,9 @@ const ICC = {};
 function itemIconCanvas(it){ const k = it.icon; return ICC[k] || (ICC[k] = ICV(k, 56, 56)); }
 // 1212-08 영웅 동작: 같은 도트 그림을 기울이고 늘이고 눕혀서 공격(앞으로 숙임)·시전(몸을 펴며 떠오름, 발밑 마법진)·맞음(뒤로 젖힘)·쓰러짐(뒤로 넘어짐)·숨쉬기를 보여줘요
 let deadAt = -9;
-function heroPose(C, face){ const sa = P.swing || 0, ph = Math.sin(Math.PI * sa), caster = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard', o = { sk:0, sx:1, sy:1, dy:0, rot:0, a:1 };
+function heroPose(C, face, mo){ const sa = P.swing || 0, ph = Math.sin(Math.PI * sa), caster = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard', o = { sk:0, sx:1, sy:1, dy:0, rot:0, a:1 };
+  if (P.dead && mo){ const k = T - deadAt; o.dy = k < 0.4 ? -Math.sin(Math.PI * Math.min(1, k / 0.4)) * 6 : 0; o.a = k > 1 ? Math.max(0.55, 1 - (k - 1) * 0.6) : 1; return o; }
+  if (sa > 0.01 && mo){ if (caster){ o.dy -= 5 * ph; } else if (C.melee){ o.sk -= 0.06 * ph; } return o; }
   if (P.dead){ const k = Math.min(1, (T - deadAt) / 0.45), e = 1 - Math.pow(1 - k, 3); o.rot = -1.42 * e; o.dy = -Math.sin(Math.PI * k) * 10; o.a = T - deadAt > 1 ? Math.max(0.55, 1 - (T - deadAt - 1) * 0.6) : 1; return o; }
   if (P.hurt > 0.05) o.sk += 0.16 * P.hurt;   // 맞으면 뒤로 젖힘
   if (sa > 0.01){ if (caster){ o.sy += 0.07 * ph; o.sx -= 0.03 * ph; o.dy -= 7 * ph; }
@@ -2349,7 +2353,10 @@ function castCircle(){ const sa = P.swing || 0; if (!(sa > 0.02) || !(P.cls === 
   cx.lineWidth = 2; cx.beginPath(); cx.ellipse(P.x, P.y, r * 0.66, r * 0.24, 0, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = hexA(cc, 0.9);
   for (let q = 0; q < 6; q++){ const a = T * 2.4 + q * Math.PI / 3; cx.fillRect(Math.round(P.x + Math.cos(a) * r * 0.83) - 3, Math.round(P.y + Math.sin(a) * r * 0.3) - 3, 6, 6); } cx.restore(); }
 function drawPlayer(){
-  const C = CLASSES[P.cls], base = heroSpr(P), fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
+  const C = CLASSES[P.cls], base = heroSpr(P), mo = !!has(base + '_atk_f0'), sw0 = P.swing || 0;
+  let fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
+  if (mo){ if (P.dead){ const k = T - deadAt; fr = base + '_die_f' + (k < 0.16 ? 0 : k < 0.4 ? 1 : 2); }   // 1214-13 새 동작 그림
+    else if (P.hurt <= 0.5 && sw0 > 0.01){ const u = 1 - sw0; fr = (P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard') ? base + '_cast_f' + (u < 0.4 ? 0 : 1) : base + '_atk_f' + (u < 0.25 ? 0 : u < 0.6 ? 1 : 2); } }
   const face = P.face || 1, kx = (P.kick || 0) * face * 12;
   // 발밑 빛
   cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,190,100,.35)', 'rgba(255,190,100,0)'), P.x, P.y, 60, 22); cx.restore();
@@ -2369,7 +2376,7 @@ function drawPlayer(){
       if (caster && swingA > 0.02){ const L2 = f[3] * ws * 0.88, tx = hx + face * Math.sin(ang) * L2, ty = hy - Math.cos(ang) * L2; cx.save(); cx.globalCompositeOperation = 'lighter'; const cc = CAST_C[P.cls]; glowAt(glow(hexA(cc, 0.95), hexA(cc, 0), [0.35, hexA(cc, 0.5)]), tx, ty, 14 + swingA * 30); cx.restore(); } }
     else { const c = itemIconCanvas(wp); cx.save(); cx.translate(hx, hy); cx.rotate(face * (C.melee ? 0.45 - swingA * 2.6 : 0.1)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -13, -32, 28, 28); cx.restore(); } };
   if (face < 0) drawW();
-  { const po = heroPose(C, face); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
+  { const po = heroPose(C, face, mo); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
   if (face >= 0) drawW();
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
@@ -2874,7 +2881,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-12', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+const PATCH = { v:'1214-13', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🔊','효과음 새로 만듦','타격 · 치명타 · 칼바람 · 활 · 마법 · 폭발 · 동전 · 아이템 · 레벨 업 등 19가지 소리를 여러 겹으로 다시 만들었어요 · 더 묵직하고 또렷해요'],
+  ['🏃','영웅 동작 그림','모든 직업 영웅에 공격 3장 · 시전 2장 · 쓰러짐 3장을 새로 그렸어요 · 칠 때 몸을 젖혔다 내려치고, 마법은 두 손을 들어 빛을 모으고, 쓰러질 땐 무릎을 꿇고 넘어져요'],
   ['🌟','재련 옵션 품질 바로잡기','대장간 재련도 떨어질 때와 같은 품질로 나와요 · 태초 97~100% · 초월 95~100% · 신화 85~100% (전에는 태초·신화가 50~100%) · 전설 이하·세트는 50~100% 그대로'],
   ['📝','안내 문구 바로잡기','감정사: 전설 이상이 미확인으로 떨어져요 · 용병 강화 성공 창: 단계마다 체력·공격 +6% (2차 +8% · 3차 +10%) · 일일 퀘스트 모두 완료 보너스: 💠5 · 🍖2 · 🍀1'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 채팅과 랭킹에도 이름 앞에 보여요 · 안 달기도 돼요'],
