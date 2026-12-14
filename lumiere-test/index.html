@@ -2511,7 +2511,7 @@ $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
 $('mMenu').onclick = () => openMenu();
 // 1214-09 왼쪽 위 내 캐릭터(얼굴 · 이름)를 누르면 캐릭터 창 바로 열기
-for (const id of ['face', 'nm']) { $(id).style.cursor = 'pointer'; $(id).onclick = () => { if (!P || P.dead) return; ST = calc(); openChar(); }; }
+for (const id of ['face', 'nm']) { $(id).style.cursor = 'pointer'; $(id).style.pointerEvents = 'auto'; $(id).onclick = () => { if (!P || P.dead) return; ST = calc(); openChar(); }; }
  $('restB').onclick = () => endRest(); $('mMore').onclick = () => openMore();
   // 1211 성채로 귀환을 메뉴 밖(오른쪽 ☰ 아래)으로 · 사냥터에서만 보이고, 실수 방지로 2.5초 안에 한 번 더 눌러야 귀환
   { let arm = 0; const hb = $('mHome'), lab = t => { hb.querySelector('small').textContent = t; };
