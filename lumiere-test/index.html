@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-03 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-04 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1753,6 +1753,19 @@ function burst(x, y, n, col){ for (let i = 0; i < n; i++){ const a = Math.random
 // 1211 데미지 숫자 보기 (기기 설정 lumi_dmg · 세이브와 따로): 0 모두 · 1 치명타만 · 2 끄기
 // 끄기·치명타만이어도 내가 받는 피해·회복·글자(회피·무적·처형 등)·골드는 그대로 보여요
 let dmgMode = +(lsGet('lumi_dmg') || 0) || 0; const DMG_N = ['모두 보기', '치명타만', '끄기'];
+// 1214-03 화면 켜두기 (기기 설정 lumi_wake · 기본 끔): 웹은 Screen Wake Lock · 앱은 KeepAwake 플러그인이 있으면 그걸로 · 화면에 다시 돌아오면 다시 잡아요
+const wakeOn = () => lsGet('lumi_wake') === '1';
+const wakeKA = () => { const C = window.Capacitor; return C && C.Plugins && C.Plugins.KeepAwake; };
+const wakeOk = () => !!(wakeKA() || ('wakeLock' in navigator));
+let wakeL = null;
+async function wakeGrab(){ if (!wakeOn() || document.hidden) return false;
+  try { const K = wakeKA(); if (K){ await K.keepAwake(); return true; } if (!('wakeLock' in navigator)) return false; if (wakeL && !wakeL.released) return true;
+    wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); return true; } catch(e){ return false; } }
+async function wakeDrop(){ try { const K = wakeKA(); if (K) await K.allowSleep(); if (wakeL) await wakeL.release(); } catch(e){} wakeL = null; }
+async function wakeSet(on){ lsSet('lumi_wake', on ? '1' : '0'); if (!on){ await wakeDrop(); toast('🔆 화면 켜두기 꺼짐 · 폰 설정대로 화면이 꺼져요'); return; }
+  const ok = await wakeGrab(); toast(ok ? '🔆 화면 켜두기 켜짐 · 배터리를 더 써요' : '이 브라우저는 화면 켜두기를 지원하지 않아요 · 폰 설정에서 화면 꺼짐 시간을 늘려 주세요'); }
+addEventListener('visibilitychange', () => { if (!document.hidden) wakeGrab(); });
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if (wakeOn() && !wakeL && !wakeKA()) wakeGrab(); }, { passive:true }));
 function num(x, y, v, c, big, small, out){
   if (out && typeof v === 'number' && (dmgMode === 2 || (dmgMode === 1 && !big))) return;
   // 1208 같은 자리에 연달아 뜨는 피해 숫자는 하나로 합침 (치명타는 따로 크게) · 1211 합치는 범위·시간을 넓히고 한 번에 뜨는 개수를 줄임
@@ -2813,7 +2826,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-03', d:'2026-12-14', t:'🛡 운영자 사칭 막기', list:[
+const PATCH = { v:'1214-04', d:'2026-12-14', t:'🔆 화면 켜두기 · 운영자 사칭 막기', list:[
+  ['🔆','화면 켜두기','☰ 메뉴 → ⚙ 설정 → 「화면 켜두기」 · 켜 두면 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요 · 기본은 꺼짐'],
   ['🛡','운영자 사칭 막기','「루미에르」·「운영자」·「관리자」 같은 이름은 새 캐릭터 이름으로 쓸 수 없어요 · 채팅에서 [운영자] 표시는 운영자 캐릭터에만 붙어요'] ] };
 const PATCH_1214_02 = { v:'1214-02', d:'2026-12-14', t:'📺 정식 출시는 광고 보상으로', list:[
   ['📺','광고 보상으로 운영해요','정식 출시 때는 현금 결제 없이 광고 보상으로만 운영해요 · 광고를 보면 오프라인 보상·부활·상자 등을 더 받아요'],
@@ -3045,6 +3059,7 @@ function openMenu(){
     '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
     '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
+    '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 브라우저는 화면 켜두기를 지원하지 않아요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
@@ -3057,6 +3072,7 @@ function openMenu(){
   $('dmgB').onclick = () => { dmgMode = (dmgMode + 1) % 3; lsSet('lumi_dmg', String(dmgMode)); toast('🔢 데미지 숫자 · ' + DMG_N[dmgMode]); keepScroll(openMenu); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
   if ($('petHB')) $('petHB').onclick = () => { lsSet('lumi_pethide', petHide() ? '0' : '1'); toast(petHide() ? '🐉 신수 모습을 숨겼어요 · 능력은 그대로예요' : '🐉 신수가 다시 보여요'); openMenu(); };
+  $('wakeB').onclick = async () => { await wakeSet(!wakeOn()); keepScroll(openMenu); };
   $('tkB').onclick = () => { lsSet('lumi_ticker', lsGet('lumi_ticker') === '1' ? '0' : '1'); tickerDraw(); openMenu(); };
   $('ctrSB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); save(); keepScroll(openMenu); };
   $('abMB').onclick = () => { abSet(!(P.autoBoss ?? true)); keepScroll(openMenu); };
