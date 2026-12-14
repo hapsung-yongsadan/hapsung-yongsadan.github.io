@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-11 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-12 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1012,6 +1012,8 @@ const titleIdx = lv => lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0;
 const RAR = [ {n:'일반', w:600, aff:[0,0], col:'#e8e2d6'}, {n:'마법', w:300, aff:[1,2], col:'#6f9bff'}, {n:'희귀', w:85, aff:[3,4], col:'#ffe14a'},
               {n:'전설', w:14, aff:[4,4], col:'#ff8a1e'}, {n:'신화', w:1, aff:[5,5], col:'#ff3a5a'} ];
 const SLOTS = ['weapon','helm','armor','gloves','boots','ring','amulet'];
+// 1214-12 옵션 품질 범위 (떨어질 때 · 제작 · 재련 모두 같음): 태초 97~100% · 초월 95~100% · 신화 85~100% · 나머지 50~100%
+const affQ = r => r === 7 ? rnd(0.97, 1) : r === 6 ? rnd(0.95, 1) : r === 4 ? rnd(0.85, 1) : rnd(0.5, 1);
 const SLOTN = { weapon:'무기', helm:'투구', armor:'갑옷', gloves:'장갑', boots:'신발', ring:'반지', amulet:'목걸이' };
 // 무기 바탕: 0x72 무기 그림 (d:) / 방어구·장신구: 아이템 그림 (i:)
 const BASES = {
@@ -1127,7 +1129,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
   else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * rnd(0.9, 1.1));
   const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon'));
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
-    const roll = rar === 7 ? rnd(0.97, 1) : rar === 6 ? rnd(0.95, 1) : rar === 4 ? rnd(0.85, 1) : rnd(0.5, 1), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
+    const roll = affQ(rar), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
   if (rar === 5){ it.set = opt.set; it.name = SETS[opt.set].n + ' ' + SLOTN[slot]; }
   else if (rar >= 3){ it.leg = pick(Object.keys(LEG)); it.name = rar === 7 ? EPIC[slot].n : (rar === 6 ? '초월한 ' : '') + pick(LEG_NAMES[slot]); }
   else if (rar === 2) it.name = pick(RARE_A) + ' ' + pick(RARE_B);
@@ -2872,8 +2874,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-11', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
-  ['🌟','태초 재련 품질 바로잡기','대장간 재련에서 태초 장비 옵션이 50~100%로 나오던 것을 떨어질 때와 같은 97~100%로 고쳤어요 (초월은 95~100% 그대로)'],
+const PATCH = { v:'1214-12', d:'2026-12-14', t:'✨ 레벨 특성 · 🎖 칭호 고르기 · 희망의 직업 순서 · 새 캐릭터 광고', list:[
+  ['🌟','재련 옵션 품질 바로잡기','대장간 재련도 떨어질 때와 같은 품질로 나와요 · 태초 97~100% · 초월 95~100% · 신화 85~100% (전에는 태초·신화가 50~100%) · 전설 이하·세트는 50~100% 그대로'],
   ['📝','안내 문구 바로잡기','감정사: 전설 이상이 미확인으로 떨어져요 · 용병 강화 성공 창: 단계마다 체력·공격 +6% (2차 +8% · 3차 +10%) · 일일 퀘스트 모두 완료 보너스: 💠5 · 🍖2 · 🍀1'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 받은 칭호 중 하나를 골라 내 이름 아래에 달아요 · 채팅과 랭킹에도 이름 앞에 보여요 · 안 달기도 돼요'],
   ['🍖','신수 먹이도 개수 적어서 구매','상점에서 살 개수를 숫자로 적고 한 번에 사요 · 「최대」는 가진 골드만큼 · 1개 값은 그대로'],
@@ -3452,7 +3454,7 @@ function openSmith(){
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if ((it.aff[k].q || 0) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(it.aff[k].q * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = it.rar === 7 ? rnd(0.97, 1) : it.rar === 6 ? rnd(0.95, 1) : rnd(0.5, 1), v = A.v(it.ilvl) * roll;   // 1214-11 태초 재련도 떨어질 때처럼 97~100%
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
