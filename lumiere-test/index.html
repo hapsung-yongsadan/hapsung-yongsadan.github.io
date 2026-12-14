@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-06 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-05 · 12월 14일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2826,7 +2826,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-06', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
+const PATCH = { v:'1214-05', d:'2026-12-14', t:'📺 광고 보상 늘림 · 화면 켜두기 · 운영자 사칭 막기', list:[
   ['📺','광고 보상 횟수가 종류마다 따로','하루에 출석 2배 1번 · 보급 상자 6번 · 오프라인 보상 6번 · 월드 보스 도전권 6장 · 희망코인 6번 · 버튼에 남은 횟수가 보여요'],
   ['💠','광고 보고 희망코인 받기','희망상점 · 보급 상자에서 광고 1번에 💠50 · 하루 최대 💠300'],
   ['🔆','화면 켜두기','☰ 메뉴 → ⚙ 설정 → 「화면 켜두기」 · 켜 두면 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요 · 기본은 꺼짐'],
@@ -3667,13 +3667,8 @@ function trackQuest(){
 // 1214-05 광고 보상 횟수는 종류마다 따로 (하루): 출석 2배 1 · 보급 상자 6 · 오프라인 6 · 월드 보스 도전권 6 · 희망코인 6
 const AD_LIM = { attend:1, box:6, offline:6, wb:6, coin:6 }, AD_COIN = 50;   // 코인 광고 1번에 💠50 (하루 최대 300)
 function adLeft(kind){ let a = P.ad; if (!a || a.d !== today() || a.n != null) a = P.ad = { d:today() }; return Math.max(0, (AD_LIM[kind] || 0) - (a[kind] || 0)); }
-// 1214-06 개발자 본인 계정은 광고 없이 바로 보상 (자기 앱 광고 시청은 AdMob 무효 트래픽 위험) · 계정 코드는 해시로만 비교 · 횟수는 똑같이 셈
-const DEV_ACC = ['14f6908e38b566ebc275b319814a5e58c82d923851a50bbedfba73c1d95559e5'];
-async function devNoAd(){ if (isOp()) return true; try { const ids = [accId()]; const m = mainChar && charList().length ? mainChar() : null; if (m && m.a) ids.push(m.a);
-    for (const id of ids){ if (DEV_ACC.includes(await sha256(String(id).replace(/[^0-9A-Z]/gi, '').toUpperCase()))) return true; } } catch(e){} return false; }
 async function watchAd(kind, give){ if (adLeft(kind) <= 0){ toast('오늘 이 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
   let ok = true; if (P.noad){ /* 광고 제거 구매: 광고 없이 바로 */ }
-  else if (await devNoAd()){ toast('🛠 개발자 계정이라 광고 없이 바로 드려요'); }
   else if (window.LumiAds && LumiAds.show){ try { ok = await LumiAds.show(kind); } catch(e){ ok = false; } }
   else { toast('📺 시험판이라 광고 없이 바로 드려요'); await new Promise(r => setTimeout(r, 500)); }
   if (!ok){ toast(window.LumiAds && LumiAds.err === 'load' ? '지금 볼 수 있는 광고가 없어요 · 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 보지 못했어요'); return; } adLeft(kind); P.ad[kind] = (P.ad[kind] || 0) + 1; give(); save(); }
