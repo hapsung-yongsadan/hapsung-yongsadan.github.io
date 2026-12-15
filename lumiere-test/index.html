@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-25 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-26 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2916,8 +2916,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-25', d:'2026-12-15', t:'📱 한 캐릭터 한 기기 · 🚀 오래 켜 두면 생기던 렉 고침 · 👆 맵 밖 터치 멈춤 · 💬 채팅 고침 · 🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 다시 시도 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-26', d:'2026-12-15', t:'📺 광고 없을 땐 바로 보상 · 📱 한 캐릭터 한 기기 · 🚀 오래 켜 두면 생기던 렉 고침 · 👆 맵 밖 터치 멈춤 · 💬 채팅 고침 · 🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 다시 시도 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
   ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요'],
+  ['📺','광고가 없을 땐 바로 보상','지금 볼 수 있는 광고가 없으면 기다리지 않고 바로 보상을 드려요 · 하루 횟수는 똑같이 세요'],
   ['📺','광고 보상 횟수는 캐릭터마다','광고 보상 하루 횟수는 캐릭터마다 서버에 저장돼서 기기를 바꿔도 이어서 세요'],
   ['🪶','설정에 「가볍게」 추가','폰이 버벅이면 메뉴 → 설정에서 「가볍게」를 켜 보세요 · 화면 해상도를 낮추고 색 빛, 떠다니는 입자, 캐릭터 공격·시전 동작, 겹치는 효과음을 줄여요'],
   ['🚀','오래 켜 두면 느려지던 문제','사냥터에 못 주운 금화·장비가 계속 쌓여 화면이 점점 무거워지던 문제를 고쳤어요 · 40초 지난 금화, 90초 지난 희귀 이하 장비는 땅에서 사라져요 · 화면 밖 물건은 그리지 않아요'],
@@ -3824,6 +3825,8 @@ function trackQuest(){
 function gpuName(){ if (gpuName.v != null) return gpuName.v; let v = ''; try { const c = document.createElement('canvas'), g = c.getContext('webgl') || c.getContext('experimental-webgl'); if (g){ const x = g.getExtension('WEBGL_debug_renderer_info'); v = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); } } catch(e){} return gpuName.v = v.slice(0, 80); }
 function isEmu(){ if (!isApp()) return false; if (isEmu.v != null) return isEmu.v; const pf = String(navigator.platform || ''), ua = navigator.userAgent || '', gp = gpuName();
   return isEmu.v = /x86|i686|i386|amd64/i.test(pf) || /x86_64|i686/i.test(ua) || /SwiftShader|llvmpipe|VirtualBox|VMware|Direct3D|D3D1|NVIDIA|GeForce|Radeon|\bAMD\b|Intel|Microsoft Basic|Bluestacks|Parallels/i.test(gp); }
+// 1214-26 정식 오픈 전까지: 광고가 안 불러와지면(애드몹 승인 대기 등) 보상을 그냥 줘요 · 하루 횟수는 그대로 셈 · 정식 오픈 때 false 로
+const AD_NOFILL_FREE = true;
 const AD_LIM = { attend:1, box:6, offline:6, wb:6, coin:6 }, AD_COIN = 50;   // 코인 광고 1번에 💠50 (하루 최대 300)
 function adLeft(kind){ let a = P.ad; if (!a || a.d !== today() || a.n != null) a = P.ad = { d:today() }; return Math.max(0, (AD_LIM[kind] || 0) - (a[kind] || 0)); }
 async function watchAd(kind, give){ if (adLeft(kind) <= 0){ toast('오늘 이 광고 보상은 다 받았어요 · 내일 다시 와 주세요'); return; }
@@ -3832,6 +3835,7 @@ async function watchAd(kind, give){ if (adLeft(kind) <= 0){ toast('오늘 이 �
   let ok = true; if (P.noad){ /* 광고 제거 구매: 광고 없이 바로 */ }
   else if (window.LumiAds && LumiAds.show){ try { ok = await LumiAds.show(kind); } catch(e){ ok = false; } }
   else { toast('📺 시험판이라 광고 없이 바로 드려요'); await new Promise(r => setTimeout(r, 500)); }
+  if (!ok && AD_NOFILL_FREE && window.LumiAds && LumiAds.err === 'load'){ ok = true; toast('📺 지금은 광고가 없어 바로 드려요'); }
   if (!ok){ toast(window.LumiAds && LumiAds.err === 'load' ? '지금 볼 수 있는 광고가 없어요 · 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 보지 못했어요'); return; } adLeft(kind); P.ad[kind] = (P.ad[kind] || 0) + 1; give(); save(); cloudSave(true); }
 // 광고 횟수는 캐릭터 저장(서버) 기준 · 기기를 바꿔 들어와도 그날 받은 횟수를 이어서 셈
 let adSyncD = false;   // 이 기기에서 처음 서버에 저장하기 전에 서버의 광고 횟수를 먼저 합침
