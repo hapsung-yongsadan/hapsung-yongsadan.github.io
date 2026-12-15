@@ -58,6 +58,7 @@
   #qTrack b{font-weight:400;color:#ffd88a}
   #qTrack i{font-style:normal;color:#9aff7a;margin-left:1.4cqw}
   #qTrack.done{border-color:#7aff7a;animation:qpulse 1s ease-in-out infinite alternate}
+  body.lite #qTrack.done,body.lite .card .bk{animation:none!important}   /* 1214-28 가볍게: 계속 번쩍이는 테두리 빛 멈춤 */
   @keyframes qpulse{to{box-shadow:0 0 0 1px #000,0 0 12px rgba(120,255,120,.6)}}
   #mini{position:absolute;right:2.4cqw;top:2.4cqw;width:25cqw;height:25cqw;border:2px solid #6a5232;border-radius:6px;background:#000c;z-index:5;pointer-events:none;box-shadow:0 0 0 2px #000}
   #bossG{position:absolute;left:4.4cqw;top:27.6cqw;width:40cqw;z-index:5;pointer-events:none;display:none;text-align:left;background:rgba(10,4,4,.6);border-radius:1.4cqw;padding:.8cqw 1.6cqw} #bossG.on{display:block} #bossG b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:3cqw;color:#ffb0a0;text-shadow:0 1px 0 #000} #bossG i{display:block;height:1.3cqw;margin-top:.5cqw;background:#1a0808;border:1px solid #6a2a2a;border-radius:1cqw;overflow:hidden} #bossG u{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a1a1a,#ff4a3a)} #bossG.up b{color:#ff4a3a;animation:bgBlink .8s infinite} #bossG.up u{background:#ff2a2a} @keyframes bgBlink{50%{opacity:.45}}
@@ -2211,7 +2212,7 @@ function render(dt){
     for (let j = 0; j <= 48; j++){ const a2 = j / 48 * Math.PI * 2, rr = n.r + (j % 2 ? 1 : -1) * rnd(4, 16); const x = n.x + Math.cos(a2) * rr, y = n.y - 30 + Math.sin(a2) * rr * 0.55; j ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke();
     cx.globalAlpha = (1 - k) * 0.5; cx.strokeStyle = n.c ? 'rgba(' + n.c + ',.7)' : '#7ab8ff'; cx.lineWidth = 16; cx.beginPath(); cx.ellipse(n.x, n.y - 30, n.r, n.r * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
   // 지속 장판
-  for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); cx.restore(); }
+  for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (LITE ? 0.18 : 0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); if (!LITE){ cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); } cx.restore(); }
   // 경고 원
   for (const f of fx) if (f.k === 'warn'){ const k = f.t / f.life; cx.fillStyle = 'rgba(200,20,20,' + (0.12 + k*0.22) + ')'; cx.strokeStyle = 'rgba(255,60,60,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(f.x, f.y, f.r, f.r*0.5, 0, 0, Math.PI*2); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(255,40,40,.3)'; cx.beginPath(); cx.ellipse(f.x, f.y, f.r*k, f.r*0.5*k, 0, 0, Math.PI*2); cx.fill(); }
   // 1212-09 가시 함정 (솟았다가 들어가요)
@@ -2325,7 +2326,7 @@ function label(txt, x, y, col, size, scl){
   cx.drawImage(c, x - c._w / 2, y - c._oy, c._w, c._h); }
 function drawMob(m){
   shadow(m.x, m.y, m.boss ? 70 : 28);
-  if (m.boss || m.elite){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
+  if ((m.boss || m.elite) && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
   const fr = frameOf(m.k, m.run ? 'run' : 'idle', T + m.hx * 0.01), kx = (m.kick || 0) * m.face * 14;
   spr(fr, m.x + kx, m.y, { s:m.s, flip: m.face < 0, flash: m.fuse > 0 ? m.hit : m.hit * 0.8, fc: m.fuse > 0 ? '#ff5a2a' : m.slow > 0 ? '#8ad0ff' : '#fff', hue:m.hue });
   if (m.wind > 0) label('!', m.x, m.y - mobH(m) - 24, '#ff5a3a', 40);
@@ -2414,7 +2415,7 @@ function drawPet(){
   const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, st === 0 ? Math.floor(T*3) % 2 : Math.floor(T*7) % 4)), aw = pt.lv >= 60, s = st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0);
   const bob = st === 0 ? Math.abs(Math.sin(T*2)) * 4 : Math.sin(T*4) * 8 + 26, w = c.width * s, h = c.height * s;
   shadow(pet.x, pet.y, w * 0.3);
-  if (st >= 4){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,230,150,.5)', 'rgba(255,230,150,0)'), pet.x, pet.y - h/2 - bob, w); cx.restore(); }
+  if (st >= 4 && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,230,150,.5)', 'rgba(255,230,150,0)'), pet.x, pet.y - h/2 - bob, w); cx.restore(); }
   cx.save(); cx.translate(pet.x, pet.y - bob); if (pet.face < 0) cx.scale(-1, 1);
   if (st === 0) cx.rotate(Math.sin(T * (2 + (pt.heat || 0) / 15)) * 0.12); else { const br = Math.sin(T * 2.6); cx.scale(1 - br * 0.025, 1 + br * 0.04); }   // 숨쉬기
   cx.drawImage(c, -w/2, -h, w, h); cx.restore();
@@ -2506,25 +2507,28 @@ function banner(a, b){ const el = $('banner'); el.querySelector('b').textContent
 
 // =================== HUD ===================
 let newLoot = false, hudT = 0;
+// 1214-28 화면 위 글자는 바뀔 때만 다시 써요 (폰이 매번 글자를 새로 칠하지 않게)
+function hT(el, v){ if (el && el.__t !== v){ el.__t = v; el.textContent = v; } }
+function hH(el, v){ if (el && el.__h !== v){ el.__h = v; el.innerHTML = v; } }
 function hud(dt){
   hudT -= dt; if (hudT > 0) return; hudT = 0.1;
   const C = CLASSES[P.cls];
   const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = fsp; }
-  $('lvB').textContent = P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv; $('nm').firstChild.textContent = P.nick; $('clsN').textContent = jobTitle();
-  const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; $('xpB').querySelector('b').textContent = (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%';
-  $('goldB').innerHTML = '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : '');
-  const orb = (id, v, m) => { const el = $(id); el.querySelector('i').style.height = clamp(v/m*100, 0, 100) + '%'; el.querySelector('b').innerHTML = Math.ceil(v) + '<br>' + m; };
+  hT($('lvB'), P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv); hT($('nm').firstChild, P.nick); hT($('clsN'), jobTitle());
+  const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; hT($('xpB').querySelector('b'), (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%');
+  hH($('goldB'), '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : ''));
+  const orb = (id, v, m) => { const el = $(id); el.querySelector('i').style.height = clamp(v/m*100, 0, 100) + '%'; hH(el.querySelector('b'), Math.ceil(v) + '<br>' + m); };
   orb('hpO', P.hp, ST.maxHp); orb('mpO', P.mp, ST.maxMp);
   $('sk4').classList.toggle('hide', !ultId());
-  for (let i = 0; i < 5; i++){ const el = $('sk' + i), id = deckId(i), S = id && SK[id]; if (i === 4 && !S) continue; el.querySelector('.ski').textContent = S ? S.em : '＋'; el.querySelector('small').textContent = S ? S.n : '기술'; el.classList.toggle('lock', !S);
-    el.querySelector('.cd').style.setProperty('--p', S ? (P.cd[i] / (S.cd * (1 - ST.cdr)) * 100) + '%' : '0%'); el.querySelector('.cdt').textContent = S && P.cd[i] > 0 ? Math.ceil(P.cd[i]) : ''; }
+  for (let i = 0; i < 5; i++){ const el = $('sk' + i), id = deckId(i), S = id && SK[id]; if (i === 4 && !S) continue; hT(el.querySelector('.ski'), S ? S.em : '＋'); hT(el.querySelector('small'), S ? S.n : '기술'); el.classList.toggle('lock', !S);
+    el.querySelector('.cd').style.setProperty('--p', S ? (P.cd[i] / (S.cd * (1 - ST.cdr)) * 100) + '%' : '0%'); hT(el.querySelector('.cdt'), S && P.cd[i] > 0 ? Math.ceil(P.cd[i]) : ''); }
   const wk = P.eq.weapon ? P.eq.weapon.icon : ''; if ($('bAtk').dataset.k !== wk){ $('bAtk').dataset.k = wk; iconTo($('bAtk').querySelector('canvas'), wk || BASES[P.cls][0][1]); }
-  $('nHp').textContent = P.pots.hp; $('nMp').textContent = P.pots.mp;
-  const dot = (id, v) => { const e = $(id); e.classList.toggle('on', !!v); e.textContent = v === true ? 'N' : v || ''; };
+  hT($('nHp'), P.pots.hp); hT($('nMp'), P.pots.mp);
+  const dot = (id, v) => { const e = $(id); e.classList.toggle('on', !!v); hT(e, v === true ? 'N' : v || ''); };
   dot('dBag', P.bag.filter(i => i.unid).length || (newLoot ? true : 0)); dot('dChar', jobReady() ? '!' : P.pts || (P.sp ? 'S' : 0)); dot('dQuest', questMark() || (dailyReady() ? '!' : achReady() ? '🏆' : '')); dot('dCoin', 0); $('mPack').classList.toggle('hide', !packOn()); $('mHome').classList.toggle('hide', !!MAP.town); dot('dPet', 0); dot('dMore', moreDot() ? '!' : 0);
   bossGauge();
-  $('talkB').classList.toggle('on', !!nearNpc); if (nearNpc) $('talkB').textContent = '💬 ' + nearNpc.n;
-  const ph = $('petHud'); ph.classList.toggle('on', !!P.pet); if (P.pet){ const pt = P.pet; $('petN').textContent = pt.hatched ? '🐉 Lv.' + pt.lv : '🥚 ' + Math.floor((pt.heat || 0) / 60 * 100) + '%'; ph.querySelector('i').style.width = (pt.hatched ? pt.xp / petXpNeed(pt.lv) : (pt.heat || 0) / 60) * 100 + '%'; }
+  $('talkB').classList.toggle('on', !!nearNpc); if (nearNpc) hT($('talkB'), '💬 ' + nearNpc.n);
+  const ph = $('petHud'); ph.classList.toggle('on', !!P.pet); if (P.pet){ const pt = P.pet; hT($('petN'), pt.hatched ? '🐉 Lv.' + pt.lv : '🥚 ' + Math.floor((pt.heat || 0) / 60 * 100) + '%'); ph.querySelector('i').style.width = (pt.hatched ? pt.xp / petXpNeed(pt.lv) : (pt.heat || 0) / 60) * 100 + '%'; }
   { const pe = $('mPet'), pem = P.pet && P.pet.hatched ? '🐉' : '🥚'; if (pe.dataset.em !== pem){ pe.dataset.em = pem; pe.firstChild.replaceWith(document.createTextNode(pem)); } }   // 1212-06 도트 아이콘이 첫 칸을 차지하므로 통째로 바꿈
   trackQuest(); drawMini(); tgInfo();
 }
@@ -2920,7 +2924,7 @@ const PATCH = { v:'1214-28', d:'2026-12-15', t:'✨ 레벨 특성 · 🎖 칭호
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
-  ['🚀','렉 줄이기','오래 켜 두면 느려지던 문제를 고치고 폰에서 그리는 양을 줄였어요 · 그래도 버벅이면 ☰ 설정 → 「가볍게」'],
+  ['🚀','렉 줄이기','오래 켜 두면 느려지던 문제를 고치고 폰에서 그리는 양을 줄였어요 · 앱에서 화면이 계속 느리면 「가볍게」가 저절로 켜져요(☰ 설정에서 끌 수 있어요)'],
   ['📺','광고 보상','볼 수 있는 광고가 없으면 바로 보상을 드려요 · 하루 횟수는 캐릭터마다 세요 · 두 번째 캐릭터부터는 광고 1번 보고 만들어요'],
   ['📱','한 캐릭터는 한 기기에서','다른 기기에서 같은 캐릭터로 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」로 다시 이어해요'],
   ['✨','희망의 직업 순서','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30%'],
@@ -3187,7 +3191,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">📈</div><div class="tx">화면 속도 보기<small>' + (fpsOn ? '켜짐 · 왼쪽 위에 1초마다 화면 수(FPS)와 처리 시간을 보여요' : '꺼짐 · 렉을 잴 때 켜 보세요') + '</small></div><button class="btn" id="fpsB">' + (fpsOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·번쩍이는 테두리·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔢</div><div class="tx">데미지 숫자<small>' + DMG_N[dmgMode] + ' · ' + ['때린 숫자를 모두 보여요 (가까이 뜨는 건 합쳐요)', '치명타 숫자만 보여요', '때린 숫자를 숨겨요'][dmgMode] + '<br>내가 받는 피해 · 회복 · 골드는 늘 보여요</small></div><button class="btn" id="dmgB">' + DMG_N[(dmgMode + 1) % 3] + '</button></div>' +
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
@@ -3205,7 +3209,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
-  $('liteB').onclick = () => { LITE = !LITE; lsSet('lumi_lite', LITE ? '1' : '0'); resize(); openMenu(); };
+  $('liteB').onclick = () => { LITE = !LITE; lsSet('lumi_lite', LITE ? '1' : '0'); if (!LITE) lsSet('lumi_lite_auto', '1'); document.body.classList.toggle('lite', LITE); resize(); openMenu(); };
   $('bgmB').onclick = () => { bgmSet(!bgmOn); keepScroll(openMenu); };
   $('dmgB').onclick = () => { dmgMode = (dmgMode + 1) % 3; lsSet('lumi_dmg', String(dmgMode)); toast('🔢 데미지 숫자 · ' + DMG_N[dmgMode]); keepScroll(openMenu); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
@@ -4505,7 +4509,7 @@ function wingC(id){ if (WGC[id]) return WGC[id]; const W = WG_PX[id], c = docume
   W.m.forEach((row, y) => [...row].forEach((ch, x) => { if (W.c[ch]){ g.fillStyle = W.c[ch]; g.fillRect(x, y, 1, 1); } }));
   return WGC[id] = c; }
 function drawCosBack(){ const cs = P.cos || {};
-  if (cs.aura){ const A = COS[cs.aura]; cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y, 80 + Math.sin(T * 4) * 6, 28); glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y - 60, 60, 80); cx.restore(); }
+  if (cs.aura && !LITE){ const A = COS[cs.aura]; cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y, 80 + Math.sin(T * 4) * 6, 28); glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y - 60, 60, 80); cx.restore(); }
   if (cs.wing){ const w = wingC(cs.wing), sc = 3.6, ww = 14 * sc, wh = w.height * sc, fl = Math.sin(T * (P.run ? 12 : 4.5)) * 0.14, y0 = P.y - 50; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(P.x, y0);
     for (const sd of [-1, 1]){ cx.save(); cx.scale(sd, 1); cx.translate(-4, 0); cx.rotate(fl); cx.drawImage(w, -ww, -wh * 0.38, ww, wh); cx.restore(); } cx.restore(); }
 }
@@ -4756,7 +4760,7 @@ function mercUpdate(dt){
 }
 const mercSprK = (M, k) => { if (k && mercJob(k) && ATL && ATL.f[MJOB[k].k + '_idle_anim_f0']) return MJOB[k].k; return M.k2 && !(ATL && ATL.f[M.k + '_idle_anim_f0']) ? M.k2 : M.k; };
 function drawMerc(){ if (!merc) return; const M = MERCS[merc.t], fr = frameOf(mercSprK(M, merc.t), merc.run ? 'run' : 'idle', T + 0.3);
-  if (mercTier(merc.t) >= 2){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,210,90,.45)', 'rgba(0,0,0,0)'), merc.x, merc.y - 40, 70 + Math.sin(T * 4) * 6); cx.restore(); }
+  if (mercTier(merc.t) >= 2 && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,210,90,.45)', 'rgba(0,0,0,0)'), merc.x, merc.y - 40, 70 + Math.sin(T * 4) * 6); cx.restore(); }
   shadow(merc.x, merc.y, 24); spr(fr, merc.x + (merc.kick || 0) * merc.face * 10, merc.y, { flip: merc.face < 0, hue: mercSprK(M, merc.t).startsWith('hero_') ? 0 : M.hue, a: merc.down > 0 ? 0.35 : 1, flash: (merc.hit || 0) * 0.6, fc:'#ff3a3a' }); merc.kick = Math.max(0, (merc.kick || 0) - 0.1);
   label(mercName(merc.t).split(' ').pop() + (merc.down > 0 ? ' 💤' : ''), merc.x, merc.y + 24, '#b8ffb0', 17);
   if (merc.down <= 0){ cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(merc.x - 32, merc.y + 30, 64, 7); cx.fillStyle = '#5ad05a'; cx.fillRect(merc.x - 31, merc.y + 31, 62 * merc.hp / merc.max, 5); } }
@@ -5170,9 +5174,15 @@ function frame(now){
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
   if (resting) return;
   const t0 = fpsOn ? performance.now() : 0;
-  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); }
+  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on')) autoLite(now); else alAt = 0; }
   else { T += dt; titleBg(dt); }
 }
+// 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
+let alN = 0, alAt = 0, alBad = 0;
+function autoLite(now){ if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
+  const f = alN * 1000 / (now - alAt); alN = 0; alAt = now; alBad = f < 15 ? alBad + 1 : 0;
+  if (alBad >= 10){ LITE = true; lsSet('lumi_lite', '1'); lsSet('lumi_lite_auto', '1'); document.body.classList.add('lite'); resize(); toast('🪶 화면이 느려서 「가볍게」를 켰어요 · ☰ 설정에서 끌 수 있어요', 4000); } }
+try { document.body.classList.toggle('lite', LITE); } catch(e){}
 resize(); fpsShow();
 loadAssets().then(() => {
   ['pHp','pMp'].forEach((id, i) => iconTo($(id).querySelector('canvas'), i ? 'd:flask_big_blue' : 'd:flask_big_red'));
