@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-21 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-22 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3266,6 +3266,7 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
     // 지우기가 서버 규칙에 막히면 내용을 비운 문서로 덮어써요 (저장·랭킹에서 사라짐)
     const del = async (path, blank) => { let r = await fbReq(path, { method:'DELETE' }); if (!r.ok && blank) r = await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); if (!r.ok) fail++; };
     for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) await del('/saves/' + a, { del:{ booleanValue:true }, ts:I(Date.now()) });
+    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) try { await fbReq('/who/' + a, { method:'PATCH', body:JSON.stringify({ fields:{ del:{ booleanValue:true }, nick:S(''), em:S(''), dev:S(''), uid:S(''), ts:I(Date.now()) } }) }); } catch(e){}
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
@@ -4033,8 +4034,16 @@ async function cloudSave(force){
   if (!FB_ON() || !P || cloudBusy || P.dead) return; pushRank(); if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
   try { const s = saveStr(), body = JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:{ integerValue:String(P.lv) }, ts:{ integerValue:String(P.ts) }, data:{ stringValue:s } } });
     const r = await fbReq('/saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
-  cloudBusy = false;
+  cloudBusy = false; whoSave();
 }
+// 1214-22: 관리자 확인용 · 어떤 구글·어떤 기기에서 만든 캐릭터인지 (운영자만 읽을 수 있는 who 모음 · 바뀐 게 있을 때만 써요)
+function devId(){ let d = lsGet('lumi_dev'); if (!d){ d = ''; const r = crypto.getRandomValues(new Uint8Array(9)); for (const x of r) d += ACC_ABC[x % 32]; lsSet('lumi_dev', d); } return d; }
+async function whoSave(){ if (!FB_ON() || !P || TEST_SRV) return; try {
+  const gl = lsGet('lumi_glink') || '', em = gLinked() && gl.indexOf('@') > 0 ? gl : '', S = v => ({ stringValue:String(v) });
+  const f = { nick:P.nick, cls:P.cls, lv:P.lv, em, g:gLinked() ? 1 : 0, dev:devId(), app:isApp() ? 1 : 0, uid:(fbAuth && fbAuth.uid) || '' }, key = accId() + JSON.stringify(f);
+  if (whoSave.k === key && Date.now() - (whoSave.t || 0) < 6 * 3600e3) return;
+  const r = await fbReq('/who/' + accId(), { method:'PATCH', body:JSON.stringify({ fields:{ nick:S(f.nick), cls:S(f.cls), lv:{ integerValue:String(f.lv) }, em:S(f.em), g:{ booleanValue:!!f.g }, dev:S(f.dev), app:{ booleanValue:!!f.app }, uid:S(f.uid), ts:{ integerValue:String(Date.now()) } } }) });
+  if (r.ok){ whoSave.k = key; whoSave.t = Date.now(); } } catch(e){} }
 async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await fbReq('/saves/' + acc); if (!r.ok) return null; const d = await r.json(); if (!(d.fields && d.fields.data)) return null; const s = d.fields.data.stringValue, o = okSave(JSON.parse(s)); return o ? sgMark(o, s, 'cloud') : null; } catch(e){ return null; } }
 // 계정 코드로 다른 기기의 캐릭터 가져오기
 async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
