@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-30 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-31 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3866,9 +3866,8 @@ async function adSync(){ if (!FB_ON() || !P || TEST_SRV) return; try { const cl 
 const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-pub-2292002706504116~9417659044 는 앱(AndroidManifest)에 넣어요
 (function admobInit(){ let tries = 0; const go = async () => { const M = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AdMob;
     if (!M){ if (isApp() && ++tries < 10) setTimeout(go, 1000); return; }
-    // 1214-30 애드몹은 처음 광고 버튼을 누를 때 켜요(게임 시작 때 켜지 않음 · 앱 렉 원인 확인용)
-    let inited = false; const init = async () => { if (inited) return; inited = true; try { await M.initialize({ initializeForTesting:false }); } catch(e){} };
-    let loaded = false; const prep = async () => { await init(); try { await M.prepareRewardInterstitialAd({ adId:ADMOB_UNIT }); loaded = true; } catch(e){ loaded = false; } };
+    try { await M.initialize({ initializeForTesting:false }); } catch(e){}
+    let loaded = false; const prep = async () => { try { await M.prepareRewardInterstitialAd({ adId:ADMOB_UNIT }); loaded = true; } catch(e){ loaded = false; } };
     const once = (names, fn) => { const hs = []; names.forEach(n => { try { const h = M.addListener(n, fn); hs.push(h); } catch(e){} }); return () => hs.forEach(h => Promise.resolve(h).then(x => x && x.remove && x.remove()).catch(() => {})); };
     window.LumiAds = { err:'', async show(kind){ this.err = ''; if (!loaded){ toast('📺 광고 불러오는 중…'); await prep(); } if (!loaded){ this.err = 'load'; prep(); return false; }
       return new Promise(res => { let got = false, done = false; const fin = v => { if (done) return; done = true; off(); loaded = false; setTimeout(prep, 1500); res(v); };
@@ -3877,7 +3876,7 @@ const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-
           c = once(['onRewardedInterstitialAdFailedToShow'], () => { LumiAds.err = 'load'; fin(false); }); return () => { a(); b(); c(); }; })();
         M.showRewardInterstitialAd().then(r => { if (r && (r.amount != null || r.type)) got = true; }).catch(() => { LumiAds.err = 'load'; fin(false); });
         setTimeout(() => fin(got), 120000); }); } };
-  };
+    prep(); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 const adBtn = (id, label, kind) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft(kind) > 0 ? '' : ' disabled') + '>📺 ' + label + ' <small style="opacity:.7">(남은 ' + adLeft(kind) + '/' + AD_LIM[kind] + ')</small></button>';
 function adCoinRow(){ return '<div class="row" style="border-color:#5aa8ff"><div class="ic">💠</div><div class="tx">광고 보고 희망코인 받기<small>1번에 💠' + AD_COIN + ' · 하루 ' + AD_LIM.coin + '번 · 오늘 ' + adLeft('coin') + '번 남음' + (isAlt() ? '<br><span style="color:#ffd060">희망코인은 본캐릭터에서만 받아요</span>' : '') + '</small></div><button class="btn" id="adCoin" style="border-color:#5aa8ff;color:#bfe0ff"' + (adLeft('coin') > 0 && !isAlt() ? '' : ' disabled') + '>📺 보기</button></div>'; }
@@ -5187,10 +5186,10 @@ function frame(now){
 }
 // 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
 let alN = 0, alAt = 0, alBad = 0;
-function autoLite(now){ if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
+function autoLite(now){ return; if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
   const f = alN * 1000 / (now - alAt); alN = 0; alAt = now; alBad = f < 15 ? alBad + 1 : 0;
   if (alBad >= 10){ LITE = true; lsSet('lumi_lite', '1'); lsSet('lumi_lite_auto', '1'); document.body.classList.add('lite'); resize(); toast('🪶 화면이 느려서 「가볍게」를 켰어요 · ☰ 설정에서 끌 수 있어요', 4000); } }
-try { APP_LO = isApp(); document.body.classList.toggle('lite', LITE); document.body.classList.toggle('app', APP_LO); } catch(e){}
+try { APP_LO = false; document.body.classList.toggle('lite', LITE); } catch(e){}   // 1214-31 앱 전용 1배 해상도·빛 줄이기는 되돌림(1214-27과 같은 그리기) · 1214-28 뒤 앱이 다시 느려졌다는 근님 말
 resize(); fpsShow();
 loadAssets().then(() => {
   ['pHp','pMp'].forEach((id, i) => iconTo($(id).querySelector('canvas'), i ? 'd:flask_big_blue' : 'd:flask_big_red'));
