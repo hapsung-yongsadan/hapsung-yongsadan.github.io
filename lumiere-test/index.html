@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-32 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-33 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3195,25 +3195,30 @@ function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
     '<div class="row"><div class="ic">📖</div><div class="tx">조작<small>화면을 누르면 걸어가요 (누른 채 끌면 따라가요)<br>몬스터를 누르면 공격 · 자동 사냥은 전리품도 알아서 주워요<br>전설(주황) 이상은 미확인으로 떨어져요 → 감정!<br>가방에서 등급별 자동판매를 켤 수 있어요</small></div></div>' +
     '<div class="row"><div class="ic">🎟</div><div class="tx">쿠폰 입력<small>이벤트 쿠폰으로 희망코인을 받아요</small></div><button class="btn gold" id="cpB">입력</button></div>' +
+    '<div class="sec">⚔ 자동 사냥</div>' +
+    '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
+    '<div class="row"><div class="ic">⭕</div><div class="tx">자동 사냥 중 경고 원 피하기<small>' + (dodgeOn() ? '켜짐 · 보스의 빨간 원 안에 있으면 원 밖으로 피했다가 다시 싸워요' : '꺼짐 · 피하지 않고 제자리에서 계속 싸워요') + '</small></div><button class="btn" id="dodgeB">' + (dodgeOn() ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">🎨 그래픽</div>' +
+    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·번쩍이는 테두리·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">📈</div><div class="tx">화면 속도 보기<small>' + (fpsOn ? '켜짐 · 왼쪽 위에 1초마다 화면 수(FPS)와 처리 시간을 보여요' : '꺼짐 · 렉을 잴 때 켜 보세요') + '</small></div><button class="btn" id="fpsB">' + (fpsOn ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">⭕</div><div class="tx">자동 사냥 중 경고 원 피하기<small>' + (dodgeOn() ? '켜짐 · 보스의 빨간 원 안에 있으면 원 밖으로 피했다가 다시 싸워요' : '꺼짐 · 피하지 않고 제자리에서 계속 싸워요') + '</small></div><button class="btn" id="dodgeB">' + (dodgeOn() ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·번쩍이는 테두리·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔢</div><div class="tx">데미지 숫자<small>' + DMG_N[dmgMode] + ' · ' + ['때린 숫자를 모두 보여요 (가까이 뜨는 건 합쳐요)', '치명타 숫자만 보여요', '때린 숫자를 숨겨요'][dmgMode] + '<br>내가 받는 피해 · 회복 · 골드는 늘 보여요</small></div><button class="btn" id="dmgB">' + DMG_N[(dmgMode + 1) % 3] + '</button></div>' +
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🐉</div><div class="tx">데리고 다니는 신수<small>' + (petHide() ? '숨김 · 모습만 안 보이고 함께 싸워요' : '보임') + '</small></div><button class="btn" id="petHB">' + (petHide() ? '보이기' : '숨기기') + '</button></div>' +
-    '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
-    '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 브라우저는 화면 켜두기를 지원하지 않아요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">🔊 소리</div>' +
+    '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">💬 채팅</div>' +
+    '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
+    '<div class="row"><div class="ic">🚫</div><div class="tx">채팅 차단 목록<small>' + blockList().length + '명 차단 중 · 채팅에서 이름을 누르면 차단 · 신고</small></div><button class="btn" id="blkB">보기</button></div>' +
+    '<div class="sec">👤 계정 · 저장</div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
-    '<div class="row"><div class="ic">🚫</div><div class="tx">채팅 차단 목록<small>' + blockList().length + '명 차단 중 · 채팅에서 이름을 누르면 차단 · 신고</small></div><button class="btn" id="blkB">보기</button></div>' +
     '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
