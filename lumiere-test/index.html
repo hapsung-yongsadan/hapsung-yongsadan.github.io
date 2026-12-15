@@ -2004,6 +2004,10 @@ function update(dt){
   // 반격: 자동 사냥이 꺼져 있어도 맞으면 때린 몬스터를 공격 (내가 움직이는 중엔 안 함)
   if (hurtBy){ if ((P.counter ?? true) && !autoOn && !town && !P.dead && !hurtBy.dead && !(P.target && !P.target.dead) && !tapMove && !joyDir()) P.target = hurtBy; hurtBy = null; }
   if (!P.dead){
+    // 1214-22 터치 이동이 끝나지 않을 때(맵 밖·벽 너머를 눌렀을 때): 6초가 지나거나 1초 동안 거의 못 움직이면 멈추고 자동 사냥으로 돌아가요 (NPC에게 가는 길은 시간 제한 없음)
+    if (tapMove){ if (!tapMove.t0){ tapMove.t0 = T; tapMove.ck = T; tapMove.cx = P.x; tapMove.cy = P.y; }
+      else if ((!pendingNpc && T - tapMove.t0 > 6) || (T - tapMove.ck > 1 && Math.hypot(P.x - tapMove.cx, P.y - tapMove.cy) < 12)){ tapMove = null; pendingNpc = null; }
+      else if (T - tapMove.ck > 1){ tapMove.ck = T; tapMove.cx = P.x; tapMove.cy = P.y; } }
     const jd = joyDir(); let goal = jd ? { x:P.x + jd.x * 140, y:P.y + jd.y * 140, joy:true } : (tapMove || null);
     // 자동 사냥: 전리품 먼저 줍고, 없으면 가까운 몬스터
     if (autoOn && !jd && !tapMove && !town){
@@ -4095,10 +4099,9 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   modal(chatTab === 'sys' ? '📣 시스템 소식' : '💬 채팅', tabs + (chatTab === 'chat' ? '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div class="note" style="margin-top:1cqw;font-size:2.6cqw">다른 사람 글을 누르면 🚫 차단 · 🚨 신고할 수 있어요</div>' : '<div class="note" style="margin-top:1.6cqw">아이템 획득 · 강화 성공 · 신수 각성 같은 자랑 소식이 여기에 모여요</div>') + '<div id="chatL" class="chatL"></div>');
   $('modB').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => openChat(b.dataset.ct));
   chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
-  if (chatTab === 'chat'){ const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
-    $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); }; } }
+  if (chatTab === 'chat'){ chatBind(); } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
-  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + ' Lv.' + r.lv) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + (+r.pl > 0 ? ' ✦빛각 ' + r.pl : ' Lv.' + r.lv)) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   el.querySelectorAll('[data-ci]').forEach(d => d.onclick = () => chatAct(d.dataset.ci));
   if (atEnd) el.scrollTop = el.scrollHeight; }
 const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
@@ -4123,11 +4126,17 @@ function chatAct(id){ const r = chatRows.find(x => x.id === id); if (!r) return;
 function openBlocks(){ const bl = blockList();
   modal('🚫 차단 목록', bl.length ? bl.map((b, i) => '<div class="row"><div class="ic">🚫</div><div class="tx">' + esc(clean(b.n || '(이름 없음)')) + '</div><button class="btn" data-ub="' + i + '">풀기</button></div>').join('') : '<div class="note" style="text-align:center;padding:4cqw 0">차단한 사람이 없어요<br>채팅에서 이름을 누르면 차단·신고할 수 있어요</div>');
   $('modB').querySelectorAll('[data-ub]').forEach(x => x.onclick = () => { const l = blockList(); l.splice(+x.dataset.ub, 1); lsSet('lumi_block', JSON.stringify(l)); toast('차단을 풀었어요'); openBlocks(); }); }
+// 1214-22 채팅 입력: 보내자마자 칸을 비우고, 한글 조합 중 Enter로 마지막 글자가 다시 남는 문제를 막아요 (못 보내면 다시 채워요)
+function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
+  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 150);
+    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; toast('보내지 못했어요'); } };
+  $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
+  el.addEventListener('compositionend', () => { if (wait){ wait = false; setTimeout(go, 0); } }); }
 async function chatSend(text, sys){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
   if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
-  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), ...(P.par && P.par.lv > 0 ? { pl:I(P.par.lv) } : {}), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
     let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); return r.ok; } catch(e){ return false; }
 }
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
@@ -4146,8 +4155,7 @@ function openSocial(){
   } else {
     modal('💬 채팅', tabs + '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div id="chatL" class="chatL"></div>');
     chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
-    const go = async () => { const v = $('chatIn').value; if (await chatSend(v)){ $('chatIn').value = ''; chatPull(); } else if (v.trim()) toast('보내지 못했어요'); };
-    $('chatGo').onclick = go; $('chatIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+    chatBind();
   }
   $('modB').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { socTab = b.dataset.st; openSocial(); });
   $('modB').querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { rankTab = b.dataset.rt; openSocial(); });
@@ -4473,9 +4481,16 @@ function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('�
   if (g.gear === 'lvup') return giftLvUp(h);
   if (g.gear === 'pet') return giftPet(h);
   if (g.gear === 'beast') return giftBeast(h);
+  if (g.gear === 'end2') return giftEnd2(h);
   const sid = P.cls + (P.job === 'B' ? 'B' : 'A'), S = SETS[sid], rest = SLOTS.filter(k => !S.sl.includes(k)), need = S.sl.length + rest.length; if (P.bag.length + need > bagMax()){ toast('가방을 ' + need + '칸 비우고 다시 써 주세요'); return; }
   const lv = Math.max(P.lv, 30), got = []; for (const sl of S.sl){ const it = mkItem(sl, P.cls, lv, 5, { set:sid, known:true }); it.unid = false; got.push(it); } for (const sl of rest){ const it = mkItem(sl, P.cls, lv, 4); it.unid = false; got.push(it); }
   P.bag.push(...got); P.usedC.push(h); P.coin = (P.coin || 0) + g.coin; save(); cpKeep('🎁 운영자의 선물 · 💠 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); banner('🎁 운영자의 선물', '💠 희망코인 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
+// 1214-22 지인 테스터 선물: 사제(대천사) 태초 무기 + 태초 신발 · 아이템 레벨 130 · 전설 능력 시체 폭발 · 옵션 품질 100% · 모든 기술 +2
+function giftEnd2(h){ if (P.bag.length + 2 > bagMax()){ toast('가방을 2칸 비우고 다시 써 주세요'); return; } const L = 130;
+  for (const sl of ['weapon','boots']){ let best = null; for (let k = 0; k < 8; k++){ const it = mkItem(sl, 'cleric', L, 7, { known:true, noSkl:true }); if (itemScore(it) > itemScore(best)) best = it; }
+    best.unid = false; best.leg = 'nova'; best.skl = { id:'*', v:2 }; best.lock = true;
+    best.aff = best.aff.map(a => { const A = AFF[a.k], v = A.v(L); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); P.bag.push(best); }
+  P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '☀ 태초 무기 · 태초 신발 (사제 · Lv.130 · 시체 폭발)'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 레인저 · 짐승의 왕으로 바꾸고 장착 장비를 야생의 덫 세트(나머지 칸은 신화) 아이템 레벨 100으로 교체 · 강화 단계·보석은 그대로 옮김
 function giftBeast(h){ if (P.cls === 'ranger' && P.job === 'B'){ toast('이미 짐승의 왕 길이에요'); return; }
   const oc = CLASSES[P.cls], nc = CLASSES.ranger, st = { ...nc.base }; 
