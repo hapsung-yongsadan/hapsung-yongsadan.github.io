@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-33 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-34 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2938,7 +2938,7 @@ const PATCH = { v:'1214-28', d:'2026-12-15', t:'✨ 레벨 특성 · 🎖 칭호
   ['⚖','밸런스','수호기사 기술 피해 +25% · 월드 보스에서 소환수 피해 30%, 해골 피해 2배 · 지옥 빛의 근원 보스 약하게'],
   ['🛠','고친 것들','초월 · 태초 레벨 올리기 오류 · 맵 밖 터치 후 멈춤 · 채팅 입력창 · 자동 사냥 왔다 갔다 · 재련 옵션 품질 · 자동 사냥 중 혼자 피하며 움직이던 것(☰ 설정 「경고 원 피하기」로 다시 켤 수 있어요)'] ] };
 const PATCH_1214_26 = { v:'1214-26', d:'2026-12-15', t:'12월 14~15일 자세한 변경 목록', list:[
-  ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요'],
+  ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요 · 계정을 지우면 접속 · 기기 기록도 서버에서 지워요'],
   ['📺','광고가 없을 땐 바로 보상','지금 볼 수 있는 광고가 없으면 기다리지 않고 바로 보상을 드려요 · 하루 횟수는 똑같이 세요'],
   ['📺','광고 보상 횟수는 캐릭터마다','광고 보상 하루 횟수는 캐릭터마다 서버에 저장돼서 기기를 바꿔도 이어서 세요'],
   ['🪶','설정에 「가볍게」 추가','폰이 버벅이면 메뉴 → 설정에서 「가볍게」를 켜 보세요 · 화면 해상도를 낮추고 색 빛, 떠다니는 입자, 캐릭터 공격·시전 동작, 겹치는 효과음을 줄여요'],
@@ -3314,7 +3314,11 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
     // 지우기가 서버 규칙에 막히면 내용을 비운 문서로 덮어써요 (저장·랭킹에서 사라짐)
     const del = async (path, blank) => { let r = await fbReq(path, { method:'DELETE' }); if (!r.ok && blank) r = await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); if (!r.ok) fail++; };
     for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) await del('/saves/' + a, { del:{ booleanValue:true }, ts:I(Date.now()) });
-    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) try { await fbReq('/who/' + a, { method:'PATCH', body:JSON.stringify({ fields:{ del:{ booleanValue:true }, nick:S(''), em:S(''), dev:S(''), uid:S(uid), ts:I(Date.now()) } }) }); } catch(e){}
+    // 1214-34 접속·기기 기록(who)과 동시 접속 확인(sess)도 지워요 · 지우기가 규칙에 막히면 내용 없이 덮어써요 (이메일·기기·그래픽 정보·시간 모두 비움)
+    const wipe = async (path, blank) => { try { const r = await fbReq(path, { method:'DELETE' }); if (r.ok) return; } catch(e){} try { await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); } catch(e){} };
+    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])){
+      await wipe('/who/' + a, { del:{ booleanValue:true }, nick:S(''), cls:S(''), lv:I(0), em:S(''), g:{ booleanValue:false }, dev:S(''), app:{ booleanValue:false }, emu:{ booleanValue:false }, gpu:S(''), uid:S(uid), ts:I(0) });
+      await wipe('/sess/' + a, { s:S(''), t:I(0), u:S(uid) }); }
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
