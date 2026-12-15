@@ -4054,7 +4054,7 @@ const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
 // 1214-24 같은 캐릭터 동시 접속 막기: 접속할 때마다 sess/계정코드에 이 기기 번호를 적고, 1분마다·광고 보기 전에 확인해요 · 다른 기기가 나중에 들어오면 여기는 멈춰요 (서버 규칙에 sess가 없으면 아무것도 안 해요)
 let sessId = '', sessOff = false, sessAt = 0;
-async function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; try { const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessAt = Date.now();
+async function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; try { const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessAt = Date.now(); await fbToken();
   await fbReq('/sess/' + accId(), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:sessId }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) }); } catch(e){} }
 async function sessCheck(){ if (sessOff){ sessKick(); return false; } if (!sessId || !FB_ON() || !P || TEST_SRV) return true; sessAt = Date.now();
   try { const r = await fbReq('/sess/' + accId()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessOff = true; sessKick(); return false; } } catch(e){} return true; }
