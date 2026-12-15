@@ -417,7 +417,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-20 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-21 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4010,8 +4010,15 @@ async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 
   } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); }
 }
 // 설정에서: 지금 캐릭터를 구글 계정에 연결
-async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
-    if (code && code !== accId()){ fbAuth = prev; lsSet('lumi_auth2', JSON.stringify(prev)); lsSet('lumi_glink', ''); toast('이 구글 계정은 이미 다른 캐릭터와 연결돼 있어요'); return; }
+async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); const gd = await gSignIn(); const code = await gAccGet();
+    const back = () => { fbAuth = prev; lsSet('lumi_auth2', prev ? JSON.stringify(prev) : ''); lsSet('lumi_glink', ''); };
+    // 1214-21: 이미 다른 캐릭터에 연결된 구글이면 그 캐릭터 이름을 보여 주고, 지금 캐릭터로 옮길지 물어요
+    if (code && code !== accId()){ let o = null; try { o = await cloudLoad(code); } catch(e){}
+      const who = o ? esc(o.nick) + ' Lv.' + o.lv : '계정 코드 ' + accFmt(code), em = gd && gd.email ? esc(gd.email) : '이 구글 계정';
+      modal('🔗 이미 연결된 구글', '<div class="note" style="font-size:3.4cqw;line-height:1.6;text-align:center"><b style="font-weight:400;color:#bcd8ff">' + em + '</b>은(는)<br><b style="font-weight:400;color:#ffd88a">' + who + '</b>에 연결돼 있어요.<br><br>지금 캐릭터 <b style="font-weight:400;color:#ffd88a">' + esc(P.nick) + ' Lv.' + P.lv + '</b>(으)로 옮길까요?<br><small style="color:#aab">옮기면 원래 캐릭터는 구글 로그인으로는 못 불러오고, 계정 코드로만 불러올 수 있어요</small></div><button class="btn gold big" id="gmY">이 캐릭터로 옮기기</button><button class="btn big" id="gmN">그대로 두기</button>');
+      $('gmN').onclick = () => { back(); closeModal(); toast('그대로 뒀어요'); };
+      $('gmY').onclick = async () => { try { await gAccSet(accId()); } catch(e){ back(); closeModal(); toast(gWhy(e), 6000); return; } save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 이 캐릭터를 구글 로그인으로 불러올 수 있어요'); sfx('lvl'); };
+      return; }
     await gAccSet(accId()); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
   } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); } }
 function loginDone(){ $('title').classList.remove('login'); title(); }
