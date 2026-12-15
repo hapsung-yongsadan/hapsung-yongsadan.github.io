@@ -418,7 +418,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-31 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-35 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1575,6 +1575,7 @@ const nmClr = d => d === 3 ? (P.abClr = P.abClr || {}) : d === 2 ? (P.hlClr = P.
 const nmUnlock = (d) => d === 3 ? !!(P.hlClr && P.hlClr[ZONES[11].id]) : (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
 const nmOn = () => (MAP && MAP.nm && !MAP.rift && !MAP.wb && !MAP.town) ? MAP.nm : 0;
 const nmOk = (i, d) => { d = d || 1; return nmUnlock(d) && (i === 0 || d === 3 || !!nmClr(d)[ZONES[i - 1].id]); };
+const EP_DROP = 1 / 10000;   // 1214-35 칠흑 보스 처치마다 태초 드랍 0.01%
 const TR_P = 1 / 1000;   // 지옥에서 신화가 나올 때 초월로 바뀔 확률 (1201 측정: 풀세팅 지옥 사냥 시간당 신화 6~7개 → 초월은 약 150시간에 1개)
 const a4On = () => !!(MAP && MAP.zone && MAP.zone.a4 && !MAP.rift && !MAP.wb && !MAP.town && !MAP.nm);
 const a4Open = i => i === 12 ? nmUnlock(3) : !!(P.bossKills && P.bossKills[ZONES[i - 1].id]);
@@ -1641,6 +1642,8 @@ function killMob(m){
   if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
   for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
+  // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
+  if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
@@ -1668,6 +1671,7 @@ function dropGold(x, y, v){ drops.push({ kind:'gold', v, x, y, z:0, vz:rnd(260, 
 function dropMisc(x, y, k){ drops.push({ kind:k, x, y, z:0, vz:rnd(300, 460), vx:rnd(-90, 90), t:0 }); }
 function dropItem(x, y, it){
   drops.push({ kind:'item', it, x, y, z:0, vz:rnd(380, 560), vx:rnd(-120, 120), t:0 });
+  if (it.rar === 7){ sfx('drop4'); setTimeout(() => sfx('hatch'), 300); setTimeout(() => sfx('drop4'), 600); flashScreen('rgba(255,220,140,.85)'); shake = 24; banner('☀ 태초 아이템 ☀', '태초의 빛이 떨어졌어요 · 금빛 빛기둥을 찾아 주우세요'); return; }
   if (it.rar === 6){ sfx('drop4'); setTimeout(() => sfx('hatch'), 300); flashScreen('rgba(140,240,255,.7)'); shake = 18; banner('✧ 초월 아이템 ✧', '전설 너머의 빛 · 하늘색 빛기둥을 찾아 주우세요'); return; }
   if (it.rar >= 3){ sfx(it.rar === 4 ? 'drop4' : 'drop3'); flashScreen(it.rar === 4 ? 'rgba(255,40,80,.35)' : 'rgba(255,140,30,.3)'); shake = 10; banner(it.rar === 5 ? '◈ 세트 아이템 ◈' : it.rar === 4 ? '✦ 신화 아이템 ✦' : '✦ 전설 아이템 ✦', '빛기둥을 찾아 주우세요'); }
   else if (it.rar === 2) sfx('drop2'); else if (it.rar === 1) sfx('drop1');
@@ -1683,7 +1687,7 @@ function pickDrop(d){
   const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
-  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); }   /* 1208 신화는 너무 자주 나와서 시스템 소식에 안 올림 (초월만) */ if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
+  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); }   /* 1208 신화는 너무 자주 나와서 시스템 소식에 안 올림 (초월만) */ if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 7){ d.it.lock = true; stat('epic', 1); brag('☀ 칠흑 보스에게서 태초 장비를 주웠어요!!! ☀'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
   lootLog('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
 }
 // =================== 빛의 각인 (만렙 뒤 성장) ===================
@@ -1782,6 +1786,7 @@ function bossShyOn(){ const b = bossLose; if (!b || MAP.town || MAP.rift || MAP.
 const bossSeek = () => !!(MAP.rift || MAP.wb || ((P.autoBoss ?? true) && !bossShyOn()));   // 보스에게 먼저 찾아가는지
 const bossFight = m => !!(m && m.boss && !m.dead && m.st === 'chase' && Math.hypot(m.x - P.x, m.y - P.y) < 640);   // 보스가 먼저 다가와 싸우는 중
 const shyMob = m => !!(m && !bossSeek() && (m.boss ? !bossFight(m) : mobs.some(b => b.boss && !b.dead && b.st !== 'chase' && Math.hypot(b.x - m.x, b.y - m.y) < 560)));   // 자고 있는 보스 곁의 몬스터도 건드리지 않음
+let DODGE_ON = null; const dodgeOn = () => DODGE_ON ?? (DODGE_ON = lsGet('lumi_dodge') === '1');   // 1214-32 경고 원 피하기 설정(기본 끔)
 function dodgeGoal(){ let w = null; for (const f of fx) if (f.k === 'warn' && f.cb && f.t < f.life && Math.hypot(P.x - f.x, P.y - f.y) < f.r + 24 && (!w || f.life - f.t < w.life - w.t)) w = f; if (!w) return null;
   const inWarn = (x, y) => fx.some(f => f.k === 'warn' && f.cb && f.t < f.life && Math.hypot(x - f.x, y - f.y) < f.r + 24);
   let best = null, bs = -1e9; for (let a = 0; a < 16; a++){ const ang = a / 16 * Math.PI * 2, x = w.x + Math.cos(ang) * (w.r + 70), y = w.y + Math.sin(ang) * (w.r + 70); if (!walk(x, y)) continue;
@@ -2024,7 +2029,7 @@ function update(dt){
         else if (MAP.rift && MAP.rift.done && MAP.exit){ autoDrop = null; const n = nearestMob(P.x, P.y, 220, m => m.st === 'chase' && walkDist(m.x, m.y) >= 0); if (n) P.target = n; else if (T - (MAP.rift.doneAt || 0) > 1.8){ goal = { x:MAP.exit.x, y:MAP.exit.y + 10 }; if (!MAP.rift.exitMsg){ MAP.rift.exitMsg = 1; toast('🪜 전리품을 다 주웠어요 · 사다리로 귀환해요'); } } }
         else { autoDrop = null; P.target = autoTarget(); } } }
     if (P.target && P.target.dead) P.target = null;
-    const dg = autoOn && !jd && !tapMove && !town ? dodgeGoal() : null;   // 1212-04 경고 원 피하기
+    const dg = autoOn && !jd && !tapMove && !town && dodgeOn() ? dodgeGoal() : null;   // 1212-04 경고 원 피하기 · 1214-32 기본 끔(☰ 설정에서 켜기)
     if (P.target && !jd && !dg){
       const m = P.target, d = Math.hypot(m.x - P.x, m.y - P.y);
       if (d > ST.range + m.r * 0.5) goal = { x:m.x, y:m.y };
@@ -2934,7 +2939,8 @@ const PATCH = { v:'1214-28', d:'2026-12-15', t:'✨ 레벨 특성 · 🎖 칭호
   ['📱','한 캐릭터는 한 기기에서','다른 기기에서 같은 캐릭터로 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」로 다시 이어해요'],
   ['✨','희망의 직업 순서','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30%'],
   ['⚖','밸런스','수호기사 기술 피해 +25% · 월드 보스에서 소환수 피해 30%, 해골 피해 2배 · 지옥 빛의 근원 보스 약하게'],
-  ['🛠','고친 것들','초월 · 태초 레벨 올리기 오류 · 맵 밖 터치 후 멈춤 · 채팅 입력창 · 자동 사냥 왔다 갔다 · 재련 옵션 품질'] ] };
+  ['☀','칠흑 보스 태초 드랍','칠흑 보스를 잡을 때마다 0.01% 확률로 태초 장비가 바로 떨어져요 · 주우면 모두에게 채팅으로 알려요'],
+  ['🛠','고친 것들','초월 · 태초 레벨 올리기 오류 · 맵 밖 터치 후 멈춤 · 채팅 입력창 · 자동 사냥 왔다 갔다 · 재련 옵션 품질 · 자동 사냥 중 혼자 피하며 움직이던 것(☰ 설정 「경고 원 피하기」로 다시 켤 수 있어요) · 계정을 지우면 접속 · 기기 기록도 서버에서 지워요'] ] };
 const PATCH_1214_26 = { v:'1214-26', d:'2026-12-15', t:'12월 14~15일 자세한 변경 목록', list:[
   ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요'],
   ['📺','광고가 없을 땐 바로 보상','지금 볼 수 있는 광고가 없으면 기다리지 않고 바로 보상을 드려요 · 하루 횟수는 똑같이 세요'],
@@ -3193,27 +3199,34 @@ function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
     '<div class="row"><div class="ic">📖</div><div class="tx">조작<small>화면을 누르면 걸어가요 (누른 채 끌면 따라가요)<br>몬스터를 누르면 공격 · 자동 사냥은 전리품도 알아서 주워요<br>전설(주황) 이상은 미확인으로 떨어져요 → 감정!<br>가방에서 등급별 자동판매를 켤 수 있어요</small></div></div>' +
     '<div class="row"><div class="ic">🎟</div><div class="tx">쿠폰 입력<small>이벤트 쿠폰으로 희망코인을 받아요</small></div><button class="btn gold" id="cpB">입력</button></div>' +
+    '<div class="sec">⚔ 자동 사냥</div>' +
+    '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
+    '<div class="row"><div class="ic">⭕</div><div class="tx">자동 사냥 중 경고 원 피하기<small>' + (dodgeOn() ? '켜짐 · 보스의 빨간 원 안에 있으면 원 밖으로 피했다가 다시 싸워요' : '꺼짐 · 피하지 않고 제자리에서 계속 싸워요') + '</small></div><button class="btn" id="dodgeB">' + (dodgeOn() ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">🎨 그래픽</div>' +
+    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·번쩍이는 테두리·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">📈</div><div class="tx">화면 속도 보기<small>' + (fpsOn ? '켜짐 · 왼쪽 위에 1초마다 화면 수(FPS)와 처리 시간을 보여요' : '꺼짐 · 렉을 잴 때 켜 보세요') + '</small></div><button class="btn" id="fpsB">' + (fpsOn ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🪶</div><div class="tx">가볍게 (폰이 버벅일 때)<small>' + (LITE ? '켜짐 · 화면 해상도를 낮추고 색 빛·떠다니는 입자·캐릭터 동작·번쩍이는 테두리·겹치는 효과음을 줄여요' : '꺼짐') + '</small></div><button class="btn" id="liteB">' + (LITE ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🔢</div><div class="tx">데미지 숫자<small>' + DMG_N[dmgMode] + ' · ' + ['때린 숫자를 모두 보여요 (가까이 뜨는 건 합쳐요)', '치명타 숫자만 보여요', '때린 숫자를 숨겨요'][dmgMode] + '<br>내가 받는 피해 · 회복 · 골드는 늘 보여요</small></div><button class="btn" id="dmgB">' + DMG_N[(dmgMode + 1) % 3] + '</button></div>' +
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🐉</div><div class="tx">데리고 다니는 신수<small>' + (petHide() ? '숨김 · 모습만 안 보이고 함께 싸워요' : '보임') + '</small></div><button class="btn" id="petHB">' + (petHide() ? '보이기' : '숨기기') + '</button></div>' +
-    '<div class="row"><div class="ic">🛡</div><div class="tx">맞으면 반격<small>' + ((P.counter ?? true) ? '켜짐 · 자동 사냥이 꺼져 있어도 때린 몬스터를 공격' : '꺼짐 · 맞아도 가만히 있어요') + '</small></div><button class="btn" id="ctrSB">' + ((P.counter ?? true) ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">💀</div><div class="tx">자동 사냥 방식<small>' + ((P.autoBoss ?? true) ? '보스까지 사냥 · 보스가 나오면 찾아가 싸워요' : '몹만 사냥 · 정예까지 사냥하고, 보스는 다가와 싸울 때만 맞서요') + '</small></div><button class="btn" id="abMB">' + ((P.autoBoss ?? true) ? '몹만 사냥' : '보스까지') + '</button></div>' +
-    '<div class="row"><div class="ic">✨</div><div class="tx">스킬 자동<small>' + ((P.autoSk ?? true) ? '켜짐 · 직접 움직일 때도 스킬을 알아서 써요' : '꺼짐 · 직접 누를 때만 (자동 사냥 중엔 자동)') + '</small></div><button class="btn" id="skSB">' + ((P.autoSk ?? true) ? '끄기' : '켜기') + '</button></div>' +
-    '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 브라우저는 화면 켜두기를 지원하지 않아요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">🔊 소리</div>' +
+    '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="sec">💬 채팅</div>' +
+    '<div class="row"><div class="ic">💬</div><div class="tx">화면에 채팅 보기<small>' + (lsGet('lumi_ticker') !== '1' ? '꺼짐 · 왼쪽 💬 아이콘에 새 메시지 수만 보여요' : '켜짐 · 메인 화면에 실시간 채팅 3줄') + '</small></div><button class="btn" id="tkB">' + (lsGet('lumi_ticker') !== '1' ? '켜기' : '끄기') + '</button></div>' +
+    '<div class="row"><div class="ic">🚫</div><div class="tx">채팅 차단 목록<small>' + blockList().length + '명 차단 중 · 채팅에서 이름을 누르면 차단 · 신고</small></div><button class="btn" id="blkB">보기</button></div>' +
+    '<div class="sec">👤 계정 · 저장</div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
     '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
-    '<div class="row"><div class="ic">🚫</div><div class="tx">채팅 차단 목록<small>' + blockList().length + '명 차단 중 · 채팅에서 이름을 누르면 차단 · 신고</small></div><button class="btn" id="blkB">보기</button></div>' +
     '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
+  $('dodgeB').onclick = () => { DODGE_ON = !dodgeOn(); lsSet('lumi_dodge', DODGE_ON ? '1' : '0'); openMenu(); };
   $('liteB').onclick = () => { LITE = !LITE; lsSet('lumi_lite', LITE ? '1' : '0'); if (!LITE) lsSet('lumi_lite_auto', '1'); document.body.classList.toggle('lite', LITE); resize(); openMenu(); };
   $('bgmB').onclick = () => { bgmSet(!bgmOn); keepScroll(openMenu); };
   $('dmgB').onclick = () => { dmgMode = (dmgMode + 1) % 3; lsSet('lumi_dmg', String(dmgMode)); toast('🔢 데미지 숫자 · ' + DMG_N[dmgMode]); keepScroll(openMenu); };
@@ -3305,7 +3318,11 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
     // 지우기가 서버 규칙에 막히면 내용을 비운 문서로 덮어써요 (저장·랭킹에서 사라짐)
     const del = async (path, blank) => { let r = await fbReq(path, { method:'DELETE' }); if (!r.ok && blank) r = await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); if (!r.ok) fail++; };
     for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) await del('/saves/' + a, { del:{ booleanValue:true }, ts:I(Date.now()) });
-    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) try { await fbReq('/who/' + a, { method:'PATCH', body:JSON.stringify({ fields:{ del:{ booleanValue:true }, nick:S(''), em:S(''), dev:S(''), uid:S(uid), ts:I(Date.now()) } }) }); } catch(e){}
+    // 1214-34 접속·기기 기록(who)과 동시 접속 확인(sess)도 지워요 · 지우기가 규칙에 막히면 내용 없이 덮어써요 (이메일·기기·그래픽 정보·시간 모두 비움)
+    const wipe = async (path, blank) => { try { const r = await fbReq(path, { method:'DELETE' }); if (r.ok) return; } catch(e){} try { await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); } catch(e){} };
+    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])){
+      await wipe('/who/' + a, { del:{ booleanValue:true }, nick:S(''), cls:S(''), lv:I(0), em:S(''), g:{ booleanValue:false }, dev:S(''), app:{ booleanValue:false }, emu:{ booleanValue:false }, gpu:S(''), uid:S(uid), ts:I(0) });
+      await wipe('/sess/' + a, { s:S(''), t:I(0), u:S(uid) }); }
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
