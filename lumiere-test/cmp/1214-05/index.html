@@ -4929,5 +4929,20 @@ loadAssets().then(() => {
 </script>
 <script>(function(){var V="1214-05",n=0,tr=0,tu=0,mx=0,t0=performance.now(),el=document.createElement("div");el.style.cssText="position:fixed;left:4px;bottom:44px;z-index:99999;background:rgba(0,0,0,.8);color:#ff0;font:13px monospace;padding:3px 6px;pointer-events:none";el.textContent=V;document.body.appendChild(el);
 var R=window.render,U=window.update;if(R)window.render=function(){var a=performance.now();var r=R.apply(this,arguments);var d=performance.now()-a;tr+=d;n++;if(d>mx)mx=d;return r};if(U)window.update=function(){var a=performance.now();var r=U.apply(this,arguments);tu+=performance.now()-a;return r};
-setInterval(function(){var t=performance.now(),m="?";try{m=mobs.length}catch(e){}var s=(t-t0)/1000;el.textContent=V+" | 게임 "+(n/s).toFixed(1)+"fps | 그리기 "+(n?tr/n:0).toFixed(1)+"ms(최대 "+mx.toFixed(0)+") | 계산 "+(n?tu/n:0).toFixed(1)+"ms | 몹 "+m;n=0;tr=0;tu=0;mx=0;t0=t},2000)})();</script></body>
+setInterval(function(){var t=performance.now(),m="?";try{m=mobs.length}catch(e){}var s=(t-t0)/1000;el.textContent=V+" | 게임 "+(n/s).toFixed(1)+"fps | 그리기 "+(n?tr/n:0).toFixed(1)+"ms(최대 "+mx.toFixed(0)+") | 계산 "+(n?tu/n:0).toFixed(1)+"ms | 몹 "+m;n=0;tr=0;tu=0;mx=0;t0=t},2000)})();</script><script>(function(){var tries=0;function go(){tries++;try{if(typeof newPlayer!=="function"||typeof ZONES==="undefined"||typeof ATL==="undefined"||!ATL||!document.getElementById("title")){if(tries<60)return setTimeout(go,500);return;}P = newPlayer('knight','m','비교'); startGame(true); P.autoSell = 5; P.lv = 100; P.job='A'; P.job2=P.job3=P.job4=true; P.riftMax=30; P.abMax=10; P.bossKills={}; P.nmClr={}; P.hlClr={}; ZONES.forEach(Z=>{P.bossKills[Z.id]=1;P.nmClr[Z.id]=1;P.hlClr[Z.id]=1;});
+skSync(false); { const av = skAvail().filter(id => !SK[id].ult).sort((a,b) => SK[b].lv - SK[a].lv); P.deck = av.slice(0,4); for (const id of skAvail()) P.skl[id] = 10; }
+P.pots={hp:9999,mp:9999}; (function(){ const K = {"rar":6,"enh":15,"ilvl":110,"sock":3,"g":5,"set":4,"pet":{"lv":100,"q":3,"star":10,"bt":4},"merc":{"t":"archer","tier":2,"lv":5},"cube":["meteor","frenzy","vamp"],"mcube":["star","reap"],"mlv":5,"par":150}; const IL = K.ilvl || P.lv;
+  for (const s of SLOTS){ const it = mkItem(s, P.cls, IL, K.rar, { known:true }); it.unid = false; it.enh = K.enh; P.eq[s] = it; }
+  const sid = P.cls + (P.job || 'A'), S = SETS[sid];
+  if (K.set && S) for (const sl of S.sl.slice(0, K.set)){ const it = mkItem(sl, P.cls, IL, 5, { set:sid, known:true }); it.unid = false; it.enh = K.enh; P.eq[sl] = it; }
+  const GT = { weapon:'ruby', ring:'diam', amulet:'diam', helm:'sapph', armor:'sapph', gloves:'emer', boots:'ruby' };
+  for (const s of SLOTS){ const it = P.eq[s], n = Math.min(K.sock, SOCK_MAX(it)); it.sock = []; for (let i = 0; i < n; i++) it.sock.push(GT[s] + ((s === 'weapon' && K.gw) || K.g)); }
+  const sp = Object.keys(SPECIES).find(k => !SPECIES[k].coin);
+  P.pet = { hatched:true, lv:K.pet.lv, xp:0, q:K.pet.q, el:SPECIES[sp].el || 'fire', sp, heat:60, star:K.pet.star, bt:K.pet.bt, sfail:0, bfail:0 }; P.pets = [P.pet]; P.petI = 0;
+  P.merc = K.merc.t; P.mercUp = {}; P.mercUp[K.merc.t] = K.merc.lv; P.mercJob = {}; P.mercJob[K.merc.t] = K.merc.tier;
+  P.codex = {}; for (const k of K.cube) P.codex[k] = 1; P.cube = [K.cube[0] || null, K.cube[1] || null, K.cube[2] || null];
+  P.mcodex = {}; for (const k of Object.keys(MYTH)) P.mcodex[k] = K.mlv ? Math.max(1, K.mlv) : 0; P.mcube = [K.mcube[0] || null, K.mcube[1] || null];
+  if (K.par){ const n = K.par, pts = { atkP:Math.round(n*0.4), critD:Math.round(n*0.2), hpP:Math.round(n*0.2) }; pts.dr = n - pts.atkP - pts.critD - pts.hpP; for (const d of PAR) if (pts[d.k] && pts[d.k] > d.max) pts[d.k] = d.max; P.par = { lv:n, xp:0, pts }; }
+  ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; mercSpawn();
+})(); enterZone(5,3,3); setAuto(true);;setTimeout(function(){try{closeModal()}catch(e){}},300);setInterval(function(){try{if(P&&P.dead){P.dead=false;P.hp=ST.maxHp}}catch(e){}},1000);}catch(e){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;z-index:99999;background:#a00;color:#fff;font:13px monospace;padding:4px";d.textContent="비교 캐릭터 준비 실패: "+e.message;document.body.appendChild(d);}}setTimeout(go,2500);})();</script></body>
 </html>
