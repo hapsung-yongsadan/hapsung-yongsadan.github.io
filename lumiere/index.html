@@ -416,7 +416,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-22 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-23 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1266,7 +1266,8 @@ const EL_N = { phys:'물리', fire:'화염', frost:'냉기', shock:'번개', arc
 const AFX = { fast:{n:'신속'}, fire:{n:'화염 강화'}, frost:{n:'냉기 강화'}, vamp:{n:'흡혈'}, iron:{n:'강철 피부'}, rage:{n:'광폭'} };
 // 지도 칸: 0 = 공허, 1 = 바닥, 2 = 벽
 let MAP = null;          // { w, h, g:Uint8Array, cvs, zone, town, start, exit, deco:[], lights:[] }
-let mobs = [], shots = [], fx = [], nums = [], drops = [];
+let mobs = [], shots = [], fx = [], nums = [], drops = [], dropGcAt = 0;
+const dropOn = (d, up) => d.x > cam.x - 140 && d.x < cam.x + W + 140 && d.y > cam.y - 140 && d.y < cam.y + H + (up || 80);   // 1214-23 화면 밖 땅 물건은 그리지 않아요
 let cam = { x:0, y:0 }, shake = 0, T = 0;
 let P = null, ST = null;
 let tapMove = null, holdMove = null, autoOn = false, pendingNpc = null, nearNpc = null;
@@ -2099,6 +2100,10 @@ function update(dt){
   }
   // 떨어진 물건 튕김
   for (const d of drops){ d.t += dt; if (d.z > 0 || d.vz > 0){ d.vz -= 1500 * dt; d.z = Math.max(0, d.z + d.vz * dt); if (d.z === 0 && d.vz < 0){ if (!d.ld){ d.ld = 1; if (d.kind !== 'gold' || Math.random() < 0.3) sfx('land'); if (fx.length < 420) burst(d.x, d.y, d.kind === 'item' ? 5 : 2, '#a89878'); } d.vz = Math.abs(d.vz) > 200 ? -d.vz * 0.35 : 0; } const nx = d.x + d.vx * dt; if (walk(nx, d.y)) d.x = nx; d.vx *= 0.96; } }
+  // 1214-23 오래 켜 두면 렉: 사냥터에 못 주운 물건이 끝없이 쌓여 매 화면 다 그리던 문제 · 40초 지난 금화, 90초 지난 희귀 이하 장비는 사라지고, 땅 위 물건은 200개까지만
+  if (drops.length && T - (dropGcAt || 0) > 1){ dropGcAt = T; const old = d => d.z < 1 && ((d.kind === 'gold' && d.t > 40) || (d.t > 90 && d.kind === 'item' && d.it.rar <= 2 && !d.it.set && !d.it.lock));
+    if (drops.some(old)) drops = drops.filter(d => !old(d));
+    if (drops.length > 200){ const cut = d => d.kind !== 'item' || (d.it.rar <= 3 && !d.it.set && !d.it.lock); let n = drops.length - 200; drops = drops.filter(d => !(n > 0 && cut(d) && n--)); } }
   // 효과
   for (const f of fx){ f.t += dt; if (f.k === 'p'){ f.x += f.vx*dt; f.y += f.vy*dt; f.vy += f.ng ? 0 : 600*dt; } if (f.cb && f.t >= f.life){ const c = f.cb; f.cb = null; c(); } }
   fx = fx.filter(f => f.t < f.life);
@@ -2213,13 +2218,13 @@ function render(dt){
     for (const [ox, oy] of SPK) if ((ox * ox) / (f.r * f.r) + (oy * oy) / (f.r * f.r * 0.25) < 1) spr('floor_spikes_anim_f' + fi, f.x + ox, f.y + oy + 30, { s:3.6, hue:f.hue || 0 }); }
   // 바닥 물건
   if (corpses.length) for (const c of corpses) drawCorpse(c);
-  for (const d of drops) drawDrop(d, true);
+  for (const d of drops) if (dropOn(d, 560)) drawDrop(d, true);
   // 깊이 순서
   const L = [];
   for (const d of MAP.deco){ if (d.t === 'col' || d.t === 'f' || d.t === 'fount') L.push({ y:(d.r + (d.t === 'fount' ? 1 : 0.95))*TS, d }); }
   if (MAP.town) for (const n of NPCS) L.push({ y:n.r*TS, n });
   for (const m of mobs) L.push({ y:m.y, m }); for (const d of dying) L.push({ y:d.y, dy:d });
-  for (const d of drops) L.push({ y:d.y, dr:d });
+  for (const d of drops) if (dropOn(d)) L.push({ y:d.y, dr:d });
   if (P.pet && !petHide()) L.push({ y:pet.y, pet:true });
   if (MAP.chest) L.push({ y:MAP.chest.y, chest:true });
   L.push({ y:P.y, p:true }); if (merc) L.push({ y:merc.y, mc:true }); for (const a of allies) L.push({ y:a.y, al:a }); L.sort((a, b) => a.y - b.y);
@@ -2271,7 +2276,7 @@ function render(dt){
   drawMotes(dt, sx, sy);
   // 숫자·이름은 어둠 위에
   cx.save(); cx.translate(-sx, -sy);
-  for (const d of drops) if (d.kind === 'item' && d.it.rar >= 1 && d.z < 4){ label(itemName(d.it), d.x, d.y - 30, RAR[d.it.rar].col, 17); }
+  for (const d of drops) if (d.kind === 'item' && d.it.rar >= 1 && d.z < 4 && dropOn(d)){ label(itemName(d.it), d.x, d.y - 30, RAR[d.it.rar].col, 17); }
   for (const m of mobs) drawMobBar(m);
   for (const n of nums){ const k = n.t, pop = n.big ? 1 + Math.max(0, 0.16 - k) / 0.16 * 0.7 : 1 + Math.max(0, 0.08 - k) / 0.08 * 0.25; cx.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(n.big && typeof n.v === 'number' ? n.v + '!' : String(n.v), n.x + (n.big ? Math.sin(k * 60) * Math.max(0, 0.15 - k) * 30 : 0), n.y - (n.big ? k*50 : k*70), n.c, n.big ? 46 : n.small ? 19 : 26, pop); }   // 1214-19: 커지는 효과는 늘려 그리기로 (매 화면 새 글자 그림을 만들지 않게)
   cx.globalAlpha = 1;
@@ -2290,7 +2295,7 @@ function drawLight(sx, sy){
   hole(P.x, P.y - 40, 430 + Math.sin(T*7)*6, 1);
   for (const l of MAP.lights) hole(l.x, l.y, l.r + (l.torch ? Math.sin(T*9 + l.x)*10 : 0), 0.9);
   for (const sh of shots) hole(sh.x, sh.y, 120, 0.7);
-  for (const d of drops) if (d.kind === 'item' && d.it.rar >= 2) hole(d.x, d.y - 60, 170, 0.8);
+  for (const d of drops) if (d.kind === 'item' && d.it.rar >= 2 && dropOn(d, 260)) hole(d.x, d.y - 60, 170, 0.8);
   for (const m of mobs) if (m.boss) hole(m.x, m.y - 80, 220, 0.5);
   for (const f of fx) if (f.k === 'ring' || f.k === 'meteor' || f.k === 'bolt' || f.k === 'beam') hole(f.x, f.y, 200, 0.6 * (1 - f.t / f.life));
   lx.globalAlpha = 1; cx.imageSmoothingEnabled = true; cx.drawImage(LC, 0, 0, lw, lh, 0, 0, W, H); cx.imageSmoothingEnabled = false;
@@ -2909,7 +2914,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-22', d:'2026-12-15', t:'👆 맵 밖 터치 멈춤 · 💬 채팅 고침 · 🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 다시 시도 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-23', d:'2026-12-15', t:'🚀 오래 켜 두면 생기던 렉 고침 · 👆 맵 밖 터치 멈춤 · 💬 채팅 고침 · 🚀 폰 렉 줄이기 · 🧭 자동 사냥 덜 흔들리게 · 🔑 구글 연결 다시 시도 · 🔒 저장 보호 · ⚖ 직업 밸런스 · 🛠 레벨 올리기 오류 고침 · ✨ 레벨 특성 · 🎖 칭호 고르기 · 🔊 새 효과음 · 🏃 영웅 동작', list:[
+  ['🚀','오래 켜 두면 느려지던 문제','사냥터에 못 주운 금화·장비가 계속 쌓여 화면이 점점 무거워지던 문제를 고쳤어요 · 40초 지난 금화, 90초 지난 희귀 이하 장비는 땅에서 사라져요 · 화면 밖 물건은 그리지 않아요'],
   ['👆','맵 밖을 눌러도 자동 사냥으로','이동할 곳을 맵 밖에 잘못 눌러 계속 걷기만 하던 문제를 고쳤어요 · 6초가 지나거나 더 못 가면 멈추고 자동 사냥으로 돌아가요'],
   ['💬','채팅 보낸 뒤 입력창 비우기','채팅을 보내면 입력창이 바로 비워져요 · 한글 마지막 글자가 남던 문제도 고쳤어요'],
   ['✦','채팅에 빛의 각인 레벨','빛의 각인을 올린 캐릭터는 채팅 이름 옆에 Lv.100 대신 빛각 레벨이 보여요'],
@@ -4133,7 +4139,7 @@ function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
   const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 150);
     if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; toast('보내지 못했어요'); } };
   $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
-  el.addEventListener('compositionend', () => { if (wait){ wait = false; setTimeout(go, 0); } }); }
+  el.oncompositionend = () => { if (wait){ wait = false; setTimeout(go, 0); } }; }
 async function chatSend(text, sys){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
   if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
