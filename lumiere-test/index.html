@@ -3266,7 +3266,7 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
     // 지우기가 서버 규칙에 막히면 내용을 비운 문서로 덮어써요 (저장·랭킹에서 사라짐)
     const del = async (path, blank) => { let r = await fbReq(path, { method:'DELETE' }); if (!r.ok && blank) r = await fbReq(path, { method:'PATCH', body:JSON.stringify({ fields:blank }) }); if (!r.ok) fail++; };
     for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) await del('/saves/' + a, { del:{ booleanValue:true }, ts:I(Date.now()) });
-    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) try { await fbReq('/who/' + a, { method:'PATCH', body:JSON.stringify({ fields:{ del:{ booleanValue:true }, nick:S(''), em:S(''), dev:S(''), uid:S(''), ts:I(Date.now()) } }) }); } catch(e){}
+    for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])) try { await fbReq('/who/' + a, { method:'PATCH', body:JSON.stringify({ fields:{ del:{ booleanValue:true }, nick:S(''), em:S(''), dev:S(''), uid:S(uid), ts:I(Date.now()) } }) }); } catch(e){}
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
