@@ -418,7 +418,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-28 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-31 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -460,7 +460,9 @@ function drawIc(g, k, x, y, sz){ const i = UI_IC[k]; if (i == null || !UI_IMG.co
     bar.innerHTML = '<small>✏️ ' + esc(ph) + '</small>' + (v ? esc(v) : '<span style="color:#6a5a44">여기에 친 글자가 보여요</span>') + '<i></i>'; bar.style.display = 'block'; };
   document.addEventListener('focusin', e => { if (!ok(e.target)) return; draw(e.target); setTimeout(() => { try { e.target.scrollIntoView({ block:'center' }); } catch(x){} }, 300); });
   document.addEventListener('input', e => { if (ok(e.target) && e.target === document.activeElement) draw(e.target); });
-  document.addEventListener('focusout', () => setTimeout(() => { if (bar && !ok(document.activeElement)) bar.style.display = 'none'; }, 50)); })();
+  document.addEventListener('focusout', () => setTimeout(() => { if (bar && !ok(document.activeElement)) bar.style.display = 'none'; }, 50));
+  // 1214-29 코드로 입력칸을 비우면(채팅 보내기) 위쪽 미리보기 줄도 같이 비워요
+  window.kbRedraw = () => { const a = document.activeElement; if (bar && bar.style.display !== 'none' && ok(a)) draw(a); }; })();
 // =================== 욕설 거르기 (채팅 · 이름) 1208 ===================
 // 글자 사이에 띄어쓰기·숫자·기호를 끼워 넣어도 걸러요 (예: 시 1 발). 채팅은 ***로 가리고, 이름은 만들 수 없게 막아요.
 const BAD_W = ['시발','씨발','씨빨','씨바','시바','씨팔','시팔','쓰발','쒸발','ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅆㅃ','병신','븅신','빙신','병싄','ㅂㅅ','ㅄ','좆','좇','존나','좃나','존내','졸라','ㅈㄴ','ㅈㄹ','지랄','개새','개색','개세끼','개쌔','씹','썅','쌍년','쌍놈','니미','느금','니애미','니엄마','늬애미','애미','애비','엠창','미친년','미친놈','미친새','섹스','쎅스','창녀','걸레년','보짓','자짓','한남충','김치녀','일베','틀딱','장애새',
@@ -1434,7 +1436,8 @@ function spawnMob(boss, elite, opt){
   if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : nmOn() ? NM_LV(ZONES.indexOf(Z)) + 2 : B.lv, true); riftScale(bs); nmScale(bs); if (nmOn() === 2 && ZONES.indexOf(Z) === 11){ bs.hp = bs.max = Math.round(bs.hp * Math.pow(1.09, -7)); bs.atk = Math.round(bs.atk * Math.pow(1.05, -7)); }   /* 1214-15 지옥 빛의 근원 보스만 균열 7단계만큼 낮춤 */ mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : nmOn() ? DIF[nmOn()].n + '의 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
     MAP.bossUp = true; banner('💀 ' + B.n, '보스가 깨어났어요 · 지도의 💀 표시'); sfx('boom'); shake = 12; return; }
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
-  const pack = opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
+  // 1214-29 층에 들어갈 때 무리 14개가 한꺼번에 생겨 상한(110)을 넘던 것: 상한까지만 채워요
+  const pack = Math.min(opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), Math.max(1, (IN ? IN.cap : MOB_CAP) + 4 - mobs.length)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
   for (let k = 0; k < pack; k++){ const c = cells[Math.floor(Math.random() * cells.length)] || f, el = elite && k === 0;
     const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); }
     const zi = ZONES.indexOf(Z), af = [];
@@ -1584,7 +1587,7 @@ function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(
   setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '칠흑 보스 전리품'), 900);
   if (t > (P.abMax || 0)){ P.abMax = t; P.abT = t; setTimeout(() => { banner('🌌 칠흑 ' + t + '단계 정복', t < AB_MAX ? '칠흑 ' + (t + 1) + '단계가 열렸어요 · 던전 입구 🌌 칠흑 탭에서 단계를 올리세요' : '칠흑을 모두 정복했어요!'); flashScreen('rgba(90,200,255,.45)'); }, 2600); if (t === AB_MAX) brag('칠흑 10단계를 모두 정복했어요!'); else if (t % 5 === 0) brag('칠흑 ' + t + '단계를 정복했어요!'); } }
 function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
-  for (let k = 0, np = introOf() ? introOf().packs : 14; k < np; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : Z.a4 ? ' · 몬스터 Lv.' + (Z.lv[0] + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
+  for (let k = 0, np = introOf() ? introOf().packs : 14, cp = introOf() ? introOf().cap : MOB_CAP; k < np && mobs.length < cp; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : Z.a4 ? ' · 몬스터 Lv.' + (Z.lv[0] + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null;
   $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? (MAP.rift.tower ? '무한의 탑 ' + MAP.rift.tower + '층' : '심연의 균열 ' + MAP.rift.t + '단계') : MAP.wb ? '월드 보스' : (MAP.nm ? DIF[MAP.nm].em + ' ' : '') + MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
@@ -2926,7 +2929,7 @@ const PATCH = { v:'1214-28', d:'2026-12-15', t:'✨ 레벨 특성 · 🎖 칭호
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
-  ['🚀','렉 줄이기','앱에서는 처음부터 가볍게 그려요(해상도 · 빛 효과 줄임) · 그래도 계속 느리면 「가볍게」가 저절로 켜져요(☰ 설정에서 끌 수 있어요) · 오래 켜 두면 느려지던 문제도 고쳤어요'],
+  ['🚀','렉 줄이기','오래 켜 두면 느려지던 문제를 고쳤어요 · 앱이 버벅이면 ☰ 설정 → 「가볍게」 · 채팅을 보낸 뒤 위쪽에 글이 남던 문제도 고쳤어요'],
   ['📺','광고 보상','볼 수 있는 광고가 없으면 바로 보상을 드려요 · 하루 횟수는 캐릭터마다 세요 · 두 번째 캐릭터부터는 광고 1번 보고 만들어요'],
   ['📱','한 캐릭터는 한 기기에서','다른 기기에서 같은 캐릭터로 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」로 다시 이어해요'],
   ['✨','희망의 직업 순서','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30%'],
@@ -4183,8 +4186,9 @@ function openBlocks(){ const bl = blockList();
   $('modB').querySelectorAll('[data-ub]').forEach(x => x.onclick = () => { const l = blockList(); l.splice(+x.dataset.ub, 1); lsSet('lumi_block', JSON.stringify(l)); toast('차단을 풀었어요'); openBlocks(); }); }
 // 1214-22 채팅 입력: 보내자마자 칸을 비우고, 한글 조합 중 Enter로 마지막 글자가 다시 남는 문제를 막아요 (못 보내면 다시 채워요)
 function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
-  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 150);
-    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; toast('보내지 못했어요'); } };
+  const kr = () => { try { window.kbRedraw && kbRedraw(); } catch(e){} };
+  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150);
+    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; kr(); toast('보내지 못했어요'); } };
   $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
   el.oncompositionend = () => { if (wait){ wait = false; setTimeout(go, 0); } }; }
 async function chatSend(text, sys){
@@ -5181,10 +5185,10 @@ function frame(now){
 }
 // 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
 let alN = 0, alAt = 0, alBad = 0;
-function autoLite(now){ if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
+function autoLite(now){ return; if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
   const f = alN * 1000 / (now - alAt); alN = 0; alAt = now; alBad = f < 15 ? alBad + 1 : 0;
   if (alBad >= 10){ LITE = true; lsSet('lumi_lite', '1'); lsSet('lumi_lite_auto', '1'); document.body.classList.add('lite'); resize(); toast('🪶 화면이 느려서 「가볍게」를 켰어요 · ☰ 설정에서 끌 수 있어요', 4000); } }
-try { APP_LO = isApp(); document.body.classList.toggle('lite', LITE); document.body.classList.toggle('app', APP_LO); } catch(e){}
+try { APP_LO = false; document.body.classList.toggle('lite', LITE); } catch(e){}   // 1214-31 앱 전용 1배 해상도·빛 줄이기는 되돌림(1214-27과 같은 그리기) · 1214-28 뒤 앱이 다시 느려졌다는 근님 말
 resize(); fpsShow();
 loadAssets().then(() => {
   ['pHp','pMp'].forEach((id, i) => iconTo($(id).querySelector('canvas'), i ? 'd:flask_big_blue' : 'd:flask_big_red'));
