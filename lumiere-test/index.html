@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-28 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-29 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -461,7 +461,9 @@ function drawIc(g, k, x, y, sz){ const i = UI_IC[k]; if (i == null || !UI_IMG.co
     bar.innerHTML = '<small>✏️ ' + esc(ph) + '</small>' + (v ? esc(v) : '<span style="color:#6a5a44">여기에 친 글자가 보여요</span>') + '<i></i>'; bar.style.display = 'block'; };
   document.addEventListener('focusin', e => { if (!ok(e.target)) return; draw(e.target); setTimeout(() => { try { e.target.scrollIntoView({ block:'center' }); } catch(x){} }, 300); });
   document.addEventListener('input', e => { if (ok(e.target) && e.target === document.activeElement) draw(e.target); });
-  document.addEventListener('focusout', () => setTimeout(() => { if (bar && !ok(document.activeElement)) bar.style.display = 'none'; }, 50)); })();
+  document.addEventListener('focusout', () => setTimeout(() => { if (bar && !ok(document.activeElement)) bar.style.display = 'none'; }, 50));
+  // 1214-29 코드로 입력칸을 비우면(채팅 보내기) 위쪽 미리보기 줄도 같이 비워요
+  window.kbRedraw = () => { const a = document.activeElement; if (bar && bar.style.display !== 'none' && ok(a)) draw(a); }; })();
 // =================== 욕설 거르기 (채팅 · 이름) 1208 ===================
 // 글자 사이에 띄어쓰기·숫자·기호를 끼워 넣어도 걸러요 (예: 시 1 발). 채팅은 ***로 가리고, 이름은 만들 수 없게 막아요.
 const BAD_W = ['시발','씨발','씨빨','씨바','시바','씨팔','시팔','쓰발','쒸발','ㅅㅂ','ㅆㅂ','ㅅㅃ','ㅆㅃ','병신','븅신','빙신','병싄','ㅂㅅ','ㅄ','좆','좇','존나','좃나','존내','졸라','ㅈㄴ','ㅈㄹ','지랄','개새','개색','개세끼','개쌔','씹','썅','쌍년','쌍놈','니미','느금','니애미','니엄마','늬애미','애미','애비','엠창','미친년','미친놈','미친새','섹스','쎅스','창녀','걸레년','보짓','자짓','한남충','김치녀','일베','틀딱','장애새',
@@ -4184,8 +4186,9 @@ function openBlocks(){ const bl = blockList();
   $('modB').querySelectorAll('[data-ub]').forEach(x => x.onclick = () => { const l = blockList(); l.splice(+x.dataset.ub, 1); lsSet('lumi_block', JSON.stringify(l)); toast('차단을 풀었어요'); openBlocks(); }); }
 // 1214-22 채팅 입력: 보내자마자 칸을 비우고, 한글 조합 중 Enter로 마지막 글자가 다시 남는 문제를 막아요 (못 보내면 다시 채워요)
 function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
-  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; }, 150);
-    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; toast('보내지 못했어요'); } };
+  const kr = () => { try { window.kbRedraw && kbRedraw(); } catch(e){} };
+  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150);
+    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; kr(); toast('보내지 못했어요'); } };
   $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
   el.oncompositionend = () => { if (wait){ wait = false; setTimeout(go, 0); } }; }
 async function chatSend(text, sys){
