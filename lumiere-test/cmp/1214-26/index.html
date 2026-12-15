@@ -5171,5 +5171,7 @@ loadAssets().then(() => {
   title(); requestAnimationFrame(frame);
 });
 </script>
-<script>(function(){var V="1214-26",n=0,t0=performance.now(),last=t0,worst=0,el=document.createElement("div");el.style.cssText="position:fixed;left:4px;bottom:44px;z-index:99999;background:rgba(0,0,0,.8);color:#ff0;font:13px monospace;padding:3px 6px;pointer-events:none";el.textContent=V;document.body.appendChild(el);function f(t){n++;worst=Math.max(worst,t-last);last=t;if(t-t0>=2000){var m="?";try{m=mobs.length}catch(e){}el.textContent=V+" | "+(n*1000/(t-t0)).toFixed(1)+"fps | 최악 "+worst.toFixed(0)+"ms | 몹 "+m;n=0;t0=t;worst=0}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></body>
+<script>(function(){var V="1214-26",n=0,tr=0,tu=0,mx=0,t0=performance.now(),el=document.createElement("div");el.style.cssText="position:fixed;left:4px;bottom:44px;z-index:99999;background:rgba(0,0,0,.8);color:#ff0;font:13px monospace;padding:3px 6px;pointer-events:none";el.textContent=V;document.body.appendChild(el);
+var R=window.render,U=window.update;if(R)window.render=function(){var a=performance.now();var r=R.apply(this,arguments);var d=performance.now()-a;tr+=d;n++;if(d>mx)mx=d;return r};if(U)window.update=function(){var a=performance.now();var r=U.apply(this,arguments);tu+=performance.now()-a;return r};
+setInterval(function(){var t=performance.now(),m="?";try{m=mobs.length}catch(e){}var s=(t-t0)/1000;el.textContent=V+" | 게임 "+(n/s).toFixed(1)+"fps | 그리기 "+(n?tr/n:0).toFixed(1)+"ms(최대 "+mx.toFixed(0)+") | 계산 "+(n?tu/n:0).toFixed(1)+"ms | 몹 "+m;n=0;tr=0;tu=0;mx=0;t0=t},2000)})();</script></body>
 </html>
