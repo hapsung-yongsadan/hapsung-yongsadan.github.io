@@ -58,7 +58,8 @@
   #qTrack b{font-weight:400;color:#ffd88a}
   #qTrack i{font-style:normal;color:#9aff7a;margin-left:1.4cqw}
   #qTrack.done{border-color:#7aff7a;animation:qpulse 1s ease-in-out infinite alternate}
-  body.lite #qTrack.done,body.lite .card .bk{animation:none!important}   /* 1214-28 가볍게: 계속 번쩍이는 테두리 빛 멈춤 */
+  body.lite #qTrack.done,body.lite .card .bk,body.app #qTrack.done,body.app .card .bk{animation:none!important}
+  body.app #qTrack.done{box-shadow:0 0 0 1px #000,0 0 8px rgba(120,255,120,.5)}   /* 1214-28 가볍게: 계속 번쩍이는 테두리 빛 멈춤 */
   @keyframes qpulse{to{box-shadow:0 0 0 1px #000,0 0 12px rgba(120,255,120,.6)}}
   #mini{position:absolute;right:2.4cqw;top:2.4cqw;width:25cqw;height:25cqw;border:2px solid #6a5232;border-radius:6px;background:#000c;z-index:5;pointer-events:none;box-shadow:0 0 0 2px #000}
   #bossG{position:absolute;left:4.4cqw;top:27.6cqw;width:40cqw;z-index:5;pointer-events:none;display:none;text-align:left;background:rgba(10,4,4,.6);border-radius:1.4cqw;padding:.8cqw 1.6cqw} #bossG.on{display:block} #bossG b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:3cqw;color:#ffb0a0;text-shadow:0 1px 0 #000} #bossG i{display:block;height:1.3cqw;margin-top:.5cqw;background:#1a0808;border:1px solid #6a2a2a;border-radius:1cqw;overflow:hidden} #bossG u{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a1a1a,#ff4a3a)} #bossG.up b{color:#ff4a3a;animation:bgBlink .8s infinite} #bossG.up u{background:#ff2a2a} @keyframes bgBlink{50%{opacity:.45}}
@@ -1245,7 +1246,7 @@ function moteNew(kind, sx, sy, any){ const c = pick(MOTE_C[kind]), x = sx + rnd(
   else { m.vx = 0; m.vy = 0; m.life = rnd(0.5, 1.1); m.r = rnd(4, 8); }
   return m; }
 function drawMotes(dt, sx, sy){
-  if (!MAP || LITE) return; const mood = moodOf(), kind = mood.p, cap = (saver ? 22 : 42) * (MAP.storm > 0 && (kind === 'sand' || kind === 'snow') ? 2 : 1);
+  if (!MAP || LITE) return; const mood = moodOf(), kind = mood.p, cap = (APP_LO ? 12 : saver ? 22 : 42) * (MAP.storm > 0 && (kind === 'sand' || kind === 'snow') ? 2 : 1);
   if (motes.kind !== kind){ motes = []; motes.kind = kind; for (let i = 0; i < cap * 0.7; i++) motes.push(moteNew(kind, sx, sy, true)); }
   if (motes.length < cap && Math.random() < dt * cap * (kind === 'glint' ? 1.5 : 0.4)) motes.push(moteNew(kind, sx, sy, kind === 'glint' || kind === 'dust' || kind === 'mote' || kind === 'fly'));
   cx.save(); cx.translate(-sx, -sy);
@@ -2212,7 +2213,7 @@ function render(dt){
     for (let j = 0; j <= 48; j++){ const a2 = j / 48 * Math.PI * 2, rr = n.r + (j % 2 ? 1 : -1) * rnd(4, 16); const x = n.x + Math.cos(a2) * rr, y = n.y - 30 + Math.sin(a2) * rr * 0.55; j ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke();
     cx.globalAlpha = (1 - k) * 0.5; cx.strokeStyle = n.c ? 'rgba(' + n.c + ',.7)' : '#7ab8ff'; cx.lineWidth = 16; cx.beginPath(); cx.ellipse(n.x, n.y - 30, n.r, n.r * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
   // 지속 장판
-  for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (LITE ? 0.18 : 0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); if (!LITE){ cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); } cx.restore(); }
+  for (const z of zones){ const fade = Math.min(1, z.t / 0.6), col = z.dotc ? '120,255,80' : z.el === 'fire' ? '255,120,30' : '255,220,120'; cx.save(); cx.globalAlpha = (fxLo() ? 0.18 : 0.22 + Math.sin(T * 6) * 0.06) * fade; cx.fillStyle = 'rgba(' + col + ',1)'; cx.beginPath(); cx.ellipse(z.x, z.y, z.r, z.r * 0.5, 0, 0, Math.PI * 2); cx.fill(); if (!fxLo()){ cx.globalAlpha = 0.7 * fade; cx.strokeStyle = 'rgba(' + col + ',1)'; cx.lineWidth = 3; cx.setLineDash([12, 8]); cx.lineDashOffset = -T * 30; cx.stroke(); cx.setLineDash([]); } cx.restore(); }
   // 경고 원
   for (const f of fx) if (f.k === 'warn'){ const k = f.t / f.life; cx.fillStyle = 'rgba(200,20,20,' + (0.12 + k*0.22) + ')'; cx.strokeStyle = 'rgba(255,60,60,.9)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(f.x, f.y, f.r, f.r*0.5, 0, 0, Math.PI*2); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(255,40,40,.3)'; cx.beginPath(); cx.ellipse(f.x, f.y, f.r*k, f.r*0.5*k, 0, 0, Math.PI*2); cx.fill(); }
   // 1212-09 가시 함정 (솟았다가 들어가요)
@@ -2306,7 +2307,7 @@ function drawLight(sx, sy){
   if (LITE) return;   // 1214-25 가볍게: 화면 전체에 더하는 색 빛은 생략
   cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(-sx, -sy);
   for (const l of MAP.lights){ if (l.x < sx - 300 || l.x > sx + W + 300 || l.y < sy - 300 || l.y > sy + H + 300) continue; const r = l.r * 0.7 + (l.torch ? Math.sin(T*9 + l.x)*8 : 0); glowAt(glow(l.c + '0.18)', l.c + '0)'), l.x, l.y, r); }
-  glowAt(glow('rgba(255,180,90,.10)', 'rgba(255,180,90,0)'), P.x, P.y - 40, 300);
+  if (!APP_LO) glowAt(glow('rgba(255,180,90,.10)', 'rgba(255,180,90,0)'), P.x, P.y - 40, 300);
   cx.restore();
 }
 // 1214-17 폰 렉 줄이기: 그림자·이름표 글자를 한 번 그려 두고 다시 씀 (모습은 그대로, 폰이 매번 새로 그리던 일을 줄임)
@@ -2326,7 +2327,7 @@ function label(txt, x, y, col, size, scl){
   cx.drawImage(c, x - c._w / 2, y - c._oy, c._w, c._h); }
 function drawMob(m){
   shadow(m.x, m.y, m.boss ? 70 : 28);
-  if ((m.boss || m.elite) && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
+  if ((m.boss || m.elite) && !fxLo()){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
   const fr = frameOf(m.k, m.run ? 'run' : 'idle', T + m.hx * 0.01), kx = (m.kick || 0) * m.face * 14;
   spr(fr, m.x + kx, m.y, { s:m.s, flip: m.face < 0, flash: m.fuse > 0 ? m.hit : m.hit * 0.8, fc: m.fuse > 0 ? '#ff5a2a' : m.slow > 0 ? '#8ad0ff' : '#fff', hue:m.hue });
   if (m.wind > 0) label('!', m.x, m.y - mobH(m) - 24, '#ff5a3a', 40);
@@ -2446,7 +2447,9 @@ function fpsShow(){ const el = document.getElementById('fpsM'); if (el) el.style
 function fpsTick(now, ms){ fpsN++; fpsMs += ms; if (ms > fpsMx) fpsMx = ms; if (now - fpsAt >= 1000){ const el = document.getElementById('fpsM');
   if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '');
   fpsN = 0; fpsMs = 0; fpsMx = 0; fpsAt = now; } }   // 절전 모드 (기본 켜짐): 30프레임 · 낮은 해상도
-function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(LITE ? 0.9 : saver ? 1.25 : 2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
+let APP_LO = false;   // 1214-28 앱(안드로이드)에서는 처음부터 조금 가볍게 그려요: 해상도 1배 · 몹마다 붙는 빛 · 큰 빛 · 장판 테두리 줄임
+function fxLo(){ return LITE || APP_LO; }
+function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(LITE ? 0.8 : APP_LO ? 1 : saver ? 1.25 : 2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
 addEventListener('resize', resize);
 // 아이폰 사파리·카톡 브라우저: 아래 툴바에 가려지지 않게 실제 보이는 높이에 맞춤
 // 키보드가 올라와 있을 때는 높이를 바꾸지 않음 (채팅 칠 때 화면이 튀지 않게) · 키보드가 내려가면 제자리로
@@ -5182,7 +5185,7 @@ let alN = 0, alAt = 0, alBad = 0;
 function autoLite(now){ if (LITE || !isApp() || lsGet('lumi_lite_auto') === '1') return; alN++; if (!alAt){ alAt = now; return; } if (now - alAt < 1000) return;
   const f = alN * 1000 / (now - alAt); alN = 0; alAt = now; alBad = f < 15 ? alBad + 1 : 0;
   if (alBad >= 10){ LITE = true; lsSet('lumi_lite', '1'); lsSet('lumi_lite_auto', '1'); document.body.classList.add('lite'); resize(); toast('🪶 화면이 느려서 「가볍게」를 켰어요 · ☰ 설정에서 끌 수 있어요', 4000); } }
-try { document.body.classList.toggle('lite', LITE); } catch(e){}
+try { APP_LO = isApp(); document.body.classList.toggle('lite', LITE); document.body.classList.toggle('app', APP_LO); } catch(e){}
 resize(); fpsShow();
 loadAssets().then(() => {
   ['pHp','pMp'].forEach((id, i) => iconTo($(id).querySelector('canvas'), i ? 'd:flask_big_blue' : 'd:flask_big_red'));
