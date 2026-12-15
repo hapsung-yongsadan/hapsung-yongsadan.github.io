@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-34 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-35 · 12월 15일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1576,6 +1576,7 @@ const nmClr = d => d === 3 ? (P.abClr = P.abClr || {}) : d === 2 ? (P.hlClr = P.
 const nmUnlock = (d) => d === 3 ? !!(P.hlClr && P.hlClr[ZONES[11].id]) : (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
 const nmOn = () => (MAP && MAP.nm && !MAP.rift && !MAP.wb && !MAP.town) ? MAP.nm : 0;
 const nmOk = (i, d) => { d = d || 1; return nmUnlock(d) && (i === 0 || d === 3 || !!nmClr(d)[ZONES[i - 1].id]); };
+const EP_DROP = 1 / 10000;   // 1214-35 칠흑 보스 처치마다 태초 드랍 0.01%
 const TR_P = 1 / 1000;   // 지옥에서 신화가 나올 때 초월로 바뀔 확률 (1201 측정: 풀세팅 지옥 사냥 시간당 신화 6~7개 → 초월은 약 150시간에 1개)
 const a4On = () => !!(MAP && MAP.zone && MAP.zone.a4 && !MAP.rift && !MAP.wb && !MAP.town && !MAP.nm);
 const a4Open = i => i === 12 ? nmUnlock(3) : !!(P.bossKills && P.bossKills[ZONES[i - 1].id]);
@@ -1642,6 +1643,8 @@ function killMob(m){
   if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
   for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
+  // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
+  if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
@@ -1669,6 +1672,7 @@ function dropGold(x, y, v){ drops.push({ kind:'gold', v, x, y, z:0, vz:rnd(260, 
 function dropMisc(x, y, k){ drops.push({ kind:k, x, y, z:0, vz:rnd(300, 460), vx:rnd(-90, 90), t:0 }); }
 function dropItem(x, y, it){
   drops.push({ kind:'item', it, x, y, z:0, vz:rnd(380, 560), vx:rnd(-120, 120), t:0 });
+  if (it.rar === 7){ sfx('drop4'); setTimeout(() => sfx('hatch'), 300); setTimeout(() => sfx('drop4'), 600); flashScreen('rgba(255,220,140,.85)'); shake = 24; banner('☀ 태초 아이템 ☀', '태초의 빛이 떨어졌어요 · 금빛 빛기둥을 찾아 주우세요'); return; }
   if (it.rar === 6){ sfx('drop4'); setTimeout(() => sfx('hatch'), 300); flashScreen('rgba(140,240,255,.7)'); shake = 18; banner('✧ 초월 아이템 ✧', '전설 너머의 빛 · 하늘색 빛기둥을 찾아 주우세요'); return; }
   if (it.rar >= 3){ sfx(it.rar === 4 ? 'drop4' : 'drop3'); flashScreen(it.rar === 4 ? 'rgba(255,40,80,.35)' : 'rgba(255,140,30,.3)'); shake = 10; banner(it.rar === 5 ? '◈ 세트 아이템 ◈' : it.rar === 4 ? '✦ 신화 아이템 ✦' : '✦ 전설 아이템 ✦', '빛기둥을 찾아 주우세요'); }
   else if (it.rar === 2) sfx('drop2'); else if (it.rar === 1) sfx('drop1');
@@ -1684,7 +1688,7 @@ function pickDrop(d){
   const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
-  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); }   /* 1208 신화는 너무 자주 나와서 시스템 소식에 안 올림 (초월만) */ if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
+  P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); }   /* 1208 신화는 너무 자주 나와서 시스템 소식에 안 올림 (초월만) */ if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 7){ d.it.lock = true; stat('epic', 1); brag('☀ 칠흑 보스에게서 태초 장비를 주웠어요!!! ☀'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
   lootLog('<span class="r' + d.it.rar + '">' + esc(itemName(d.it)) + '</span>'); return true;
 }
 // =================== 빛의 각인 (만렙 뒤 성장) ===================
@@ -2936,6 +2940,7 @@ const PATCH = { v:'1214-28', d:'2026-12-15', t:'✨ 레벨 특성 · 🎖 칭호
   ['📱','한 캐릭터는 한 기기에서','다른 기기에서 같은 캐릭터로 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」로 다시 이어해요'],
   ['✨','희망의 직업 순서','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30%'],
   ['⚖','밸런스','수호기사 기술 피해 +25% · 월드 보스에서 소환수 피해 30%, 해골 피해 2배 · 지옥 빛의 근원 보스 약하게'],
+  ['☀','칠흑 보스 태초 드랍','칠흑 보스를 잡을 때마다 0.01% 확률로 태초 장비가 바로 떨어져요 · 주우면 모두에게 채팅으로 알려요'],
   ['🛠','고친 것들','초월 · 태초 레벨 올리기 오류 · 맵 밖 터치 후 멈춤 · 채팅 입력창 · 자동 사냥 왔다 갔다 · 재련 옵션 품질 · 자동 사냥 중 혼자 피하며 움직이던 것(☰ 설정 「경고 원 피하기」로 다시 켤 수 있어요) · 계정을 지우면 접속 · 기기 기록도 서버에서 지워요'] ] };
 const PATCH_1214_26 = { v:'1214-26', d:'2026-12-15', t:'12월 14~15일 자세한 변경 목록', list:[
   ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요'],
