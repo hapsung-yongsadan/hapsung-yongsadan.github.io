@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>루미에르 관리자</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#100b10;--card:#21161e;--line:rgba(200,160,255,.22);--gold:#ffd978;--vio:#c8a8ff;--txt:#f0e6f3;--sub:#ab9cb3;--ok:#9dff9a;--warn:#ffb36a;--off:#80748a}
@@ -52,7 +53,7 @@
 </div>
 <div id="clsD" class="sub" style="margin:10px 0"></div>
 <div class="bar" id="tabs">
-  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button><button data-v="rep">🚨 신고</button>
+  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button><button data-v="rep">🚨 신고</button><button data-v="who">🔐 계정·기기</button>
   <span class="r" id="upd"></span>
 </div>
 <div class="bar" id="sorts">
@@ -125,6 +126,7 @@ function render(){
     + '<table style="width:100%;margin-top:8px;font-size:12px;border-collapse:collapse"><tr style="color:var(--gold)"><td>직업</td><td>인원</td><td>평균 Lv</td><td>평균 전투력</td><td>최고 전투력</td><td>평균 균열</td></tr>' + Object.keys(CLS).map(k => { const g = act.filter(o => o.cls === k), av = f => g.length ? g.reduce((a, o) => a + (+o[f] || 0), 0) / g.length : 0;
       return '<tr style="border-top:1px solid var(--line)"><td>' + CLS[k] + '</td><td>' + g.length + '</td><td>' + (g.length ? av('lv').toFixed(1) : '-') + '</td><td>' + (g.length ? fmt(av('pow')) : '-') + '</td><td>' + (g.length ? fmt(Math.max(...g.map(o => +o.pow || 0))) : '-') + '</td><td>' + (g.length ? av('rift').toFixed(1) : '-') + '</td></tr>'; }).join('') + '</table><small>※ 같은 레벨대끼리 비교해야 정확해요 · 평균 Lv이 비슷한데 전투력·균열이 낮은 직업이 약한 직업이에요</small>';
   const L = document.getElementById('list');
+  if (view === 'who'){ whoRender(L); return; }
   if (view === 'rep'){ L.innerHTML = repErr ? '<div class="msg">' + esc(repErr) + '</div>' : (reps && reps.length ? reps.map(r => '<div class="c"><b>' + esc(r.tnick || '?') + '</b>' + uidTag(r.tuid) + ' 「' + esc(r.text || '') + '」<small>' + (WHY[r.why] || r.why || '') + ' · 신고: ' + esc(r.byNick || '?') + ' · ' + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">신고가 없어요</div>'); return; }
   if (view !== 'pl'){ const c = chats.filter(r => view === 'sys' ? r.sys : !r.sys);
     L.innerHTML = c.length ? c.map(r => '<div class="c' + (r.sys ? ' sys' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick || '?') + '</b>' + uidTag(r.uid) + ' ' + esc(r.text)) + '<small>' + (r.sys ? '' : (CLS[r.cls] || '') + ' Lv.' + (r.lv || 0) + ' · ') + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">아직 없어요</div>'; return; }
@@ -141,6 +143,44 @@ function render(){
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 document.querySelectorAll('#sorts button').forEach(b => b.onclick = () => { sortBy = b.dataset.s; document.querySelectorAll('#sorts button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 document.getElementById('q').oninput = e => { q = e.target.value.trim(); render(); };
+
+// ===== 1214-22 🔐 계정·기기: 운영자 구글로 로그인해야 읽혀요 (서버 규칙에서 운영자 번호만 읽기 허용) =====
+const GCID = '903404904513-s0gmiocbba7sccemtrivo7ui8hj3nqpp.apps.googleusercontent.com';
+let ga = null; try { ga = JSON.parse(localStorage.getItem('lumi_admin_g') || 'null'); } catch(e){}
+let who = null, whoErr = '', whoQ = '', whoBusy = false;
+async function gTok(){ if (!ga) return null; if (ga.exp > Date.now() + 60e3) return ga.token;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + K, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(ga.refresh) });
+  const d = await r.json(); if (!r.ok){ ga = null; localStorage.removeItem('lumi_admin_g'); return null; }
+  ga = Object.assign(ga, { refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000 }); localStorage.setItem('lumi_admin_g', JSON.stringify(ga)); return ga.token; }
+function gIn(){ if (!window.google || !google.accounts){ alert('구글 로그인을 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요'); return; }
+  google.accounts.oauth2.initTokenClient({ client_id:GCID, scope:'openid email profile', callback: async t => { if (!t || !t.access_token) return;
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=' + K, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ postBody:'access_token=' + encodeURIComponent(t.access_token) + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true }) });
+    const d = await r.json(); if (!r.ok){ whoErr = '구글 로그인 실패: ' + ((d.error && d.error.message) || r.status); render(); return; }
+    ga = { uid:d.localId, email:d.email, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; localStorage.setItem('lumi_admin_g', JSON.stringify(ga)); who = null; whoLoad(); } }).requestAccessToken({ prompt:'select_account' }); }
+function gOut(){ ga = null; who = null; localStorage.removeItem('lumi_admin_g'); render(); }
+async function whoLoad(){ if (whoBusy) return; whoBusy = true; whoErr = '';
+  try { const t = await gTok(); if (!t){ whoBusy = false; render(); return; } const out = []; let page = '';
+    do { const r = await fetch(D + '/who?pageSize=300&key=' + K + (page ? '&pageToken=' + page : ''), { headers:{ 'Authorization':'Bearer ' + t } }); const j = await r.json();
+      if (!r.ok){ whoErr = r.status === 403 ? '읽기 권한이 없어요. 서버 규칙에 아래 운영자 번호를 넣어야 열려요.' : '불러오지 못했어요 (' + r.status + ')'; who = null; break; }
+      for (const d of (j.documents || [])){ const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.id = d.name.split('/').pop(); if (!o.del) out.push(o); }
+      page = j.nextPageToken || ''; } while (page);
+    if (!whoErr) who = out; } catch(e){ whoErr = e.message; }
+  whoBusy = false; if (view === 'who') render(); }
+const accF = a => a ? a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8) : '';
+function whoRender(L){
+  const head = '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><small>운영자 번호(서버 규칙용): </small><code style="font-size:12px;cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(ga.uid) + '\');this.textContent=\'복사됨\'">' + esc(ga.uid) + '</code><button onclick="whoLoad()" style="margin-left:auto">새로고침</button><button onclick="gOut()">로그아웃</button>'
+    : '운영자 구글 계정으로 로그인해야 볼 수 있어요 <button onclick="gIn()" style="margin-left:auto;font-family:Jua;font-size:15px;padding:6px 14px;border-radius:9px;background:#fff;color:#222;border:0"><b style="color:#4285f4">G</b> 구글로 로그인</button>') + '</div>';
+  if (!ga){ L.innerHTML = head; return; }
+  if (whoErr){ L.innerHTML = head + '<div class="msg">' + esc(whoErr) + '</div>'; return; }
+  if (!who){ L.innerHTML = head + '<div class="msg">불러오는 중…</div>'; if (!whoBusy) whoLoad(); return; }
+  const qq = whoQ.toLowerCase(), hit = o => !qq || (o.nick || '').toLowerCase().includes(qq) || (o.em || '').toLowerCase().includes(qq) || (o.id || '').toLowerCase().includes(qq.replace(/-/g, ''));
+  const byDev = {}; for (const o of who){ const k = o.dev || '(기기 모름)'; (byDev[k] = byDev[k] || []).push(o); }
+  const grp = Object.entries(byDev).filter(([k, a]) => a.some(hit)).sort((a, b) => (b[1].length - a[1].length) || (Math.max(...b[1].map(o => +o.ts || 0)) - Math.max(...a[1].map(o => +o.ts || 0))));
+  const ems = new Set(who.map(o => o.em).filter(Boolean)).size, multi = grp.filter(([k, a]) => a.length > 1).length;
+  const row = o => '<div style="display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 0;border-top:1px solid var(--line)"><span style="font-family:Jua;font-size:16px">' + esc(o.nick || '(이름 없음)') + '</span><span><b>Lv.' + (o.lv || 0) + '</b> ' + (CLS[o.cls] || '') + '</span><span>' + (o.em ? '<span style="color:#9ec5ff">' + esc(o.em) + '</span>' : '<span style="color:var(--off)">게스트</span>') + '</span><span style="color:var(--sub)">코드 ' + accF(o.id) + '</span><span style="color:var(--sub)">' + (o.app ? '앱' : '웹') + ' · ' + ago(+o.ts || 0) + '</span></div>';
+  L.innerHTML = head + '<div class="bar"><input id="wq" placeholder="닉네임·이메일·계정 코드 찾기" style="width:260px" value="' + esc(whoQ) + '"><span class="r">캐릭터 ' + who.length + ' · 구글 ' + ems + '개 · 기기 ' + Object.keys(byDev).length + '대 · 여러 캐릭터 기기 ' + multi + '대</span></div>'
+    + (grp.length ? grp.map(([k, a]) => '<div class="p" style="display:block' + (a.length > 1 ? ';border-color:var(--warn)' : '') + '"><div style="font-size:13px;color:' + (a.length > 1 ? 'var(--warn)' : 'var(--sub)') + '">📱 기기 ' + esc(k) + (a.length > 1 ? ' · 캐릭터 ' + a.length + '개' : '') + '</div>' + a.sort((x, y) => (+y.ts || 0) - (+x.ts || 0)).map(row).join('') + '</div>').join('') : '<div class="msg">아직 기록이 없어요<br><small>게임 업데이트 뒤 접속한 캐릭터부터 쌓여요</small></div>');
+  const w = document.getElementById('wq'); if (w){ w.oninput = e => { whoQ = e.target.value.trim(); const pos = e.target.selectionStart; render(); const n = document.getElementById('wq'); n.focus(); n.setSelectionRange(pos, pos); }; } }
 load(); setInterval(load, 60000);
 </script>
 </body>
