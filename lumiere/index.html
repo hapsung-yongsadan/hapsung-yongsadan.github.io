@@ -18,7 +18,7 @@
   html,body{height:100%;background:#050308;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:'Galmuri11','Jua',system-ui,sans-serif;color:#efe6d6}
   #wrap{position:fixed;left:0;top:0;width:100%;height:var(--vh,100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;justify-content:center;align-items:center;container-type:size}
   #stage{position:relative;aspect-ratio:9/16;width:min(100cqw, calc(100cqh * 9 / 16));height:auto;overflow:hidden;background:#07050c;container-type:size}
-  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}   /* 1214-47 폰 렉: 큰 화면 캔버스는 pixelated 확대를 끄고(앱 화면에서 느린 확대 경로 의심), 게임 안 그림은 imageSmoothingEnabled=false로 그대로 또렷하게 */
   button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   input{font-family:inherit;-webkit-user-select:text;user-select:text;font-size:16px}
   .hide{display:none!important}
@@ -418,7 +418,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-46 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-48 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1725,7 +1725,7 @@ function parGain(v){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }); R.xp +
     banner('✦ 빛의 각인 Lv.' + R.lv, '각인 점수 ' + parFree() + '점 · ☰ 메뉴 → 캐릭터에서 찍어요'); if (R.lv % 10 === 0) brag('빛의 각인 ' + R.lv + '에 도달했어요!'); save(); } }
 function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = parFree();
   let h = '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5cqw;color:#bfe0ff">✦ 빛의 각인 Lv.' + R.lv + '</div><div class="note">Lv.' + MAX_LV + ' 이후 쌓이는 경험치로 끝없이 올라요 · 다음 각인까지 ' + Math.floor(R.xp / parNeed(R.lv) * 100) + '%</div>' +
-    '<div style="font-size:3.4cqw;margin-top:1.4cqw">남은 점수 <b style="font-weight:400;font-size:5.6cqw;color:#9ad8ff">' + free + '</b></div></div>';
+    '<div style="font-size:3.4cqw;margin-top:1.4cqw">남은 점수 <b style="font-weight:400;font-size:5.6cqw;color:#9ad8ff">' + free + '</b></div>' + (free < R.lv ? '<button class="btn" id="parRe" style="margin-top:1.4cqw">↺ 각인 점수 초기화 (💰' + fmt(50000 + R.lv * 2000) + ')</button>' : '') + '</div>';
   { const tr = trRank(); h += '<div class="sec">🌟 4차 초월</div>';
     if (!P.job3) h += '<div class="note">3차 전직을 마치면 빛의 각인 50에 <b style="font-weight:400;color:#bfe0ff">초월자</b>가 될 수 있어요</div>';
     else if (!tr) h += '<div class="note">빛의 각인 <b style="font-weight:400;color:#bfe0ff">50</b>에 초월자 Ⅰ이 돼요 (지금 ' + R.lv + ') · 모든 공격력 +5% · 기술 룬 2칸 · 발밑 빛의 고리</div>';
@@ -1737,12 +1737,12 @@ function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = 
           Object.entries(RUNES).map(([k, r]) => '<button class="btn' + (cur === k ? ' gold' : '') + '" style="font-size:2.9cqw;padding:1.2cqw 2cqw" data-rn="' + id + '|' + k + '">' + r.n + '</button>').join('') + (cur ? '<button class="btn red" style="font-size:2.9cqw;padding:1.2cqw 2cqw" data-rn="' + id + '|">빼기</button>' : '') + '</div></div>'; } } }
   let g0 = ''; for (const d of PAR){ if (d.g !== g0){ g0 = d.g; h += '<div class="sec">' + ({ 공격:'⚔', 생존:'🛡', 유틸:'🍀' })[d.g] + ' ' + d.g + '</div>'; } const n = R.pts[d.k] || 0;
     h += '<div class="row"><div class="tx">' + d.n + ' <b style="font-weight:400;color:#9ad8ff">+' + +(n * d.v).toFixed(1) + d.u + '</b><small>' + n + ' / ' + d.max + '점 · 1점당 +' + d.v + d.u + '</small></div><button class="btn' + (free && n < d.max ? ' gold' : '') + '" data-pk="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+1</button><button class="btn" data-p5="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+5</button></div>'; }
-  const cost = 50000 + R.lv * 2000; h += '<button class="btn" id="parRe" style="width:100%;margin-top:2cqw">점수 초기화 (💰' + fmt(cost) + ')</button>';
+  const cost = 50000 + R.lv * 2000;   /* 1214-48: 초기화 버튼을 창 맨 위(남은 점수 아래)로 옮김 · 찍은 점수가 있을 때만 */
   modal('✦ 빛의 각인', h);
   const add = (k, n) => { const d = PAR.find(q => q.k === k); const c = Math.min(n, parFree(), d.max - (R.pts[k] || 0)); if (c <= 0) return; R.pts[k] = (R.pts[k] || 0) + c; ST = calc(); save(); keepScroll(openPar); };
   $('modB').querySelectorAll('[data-rn]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.rn.split('|'); P.rune = P.rune || {}; if (k && !P.rune[id] && [0,1,2,3].map(i => P.deck[i]).filter(x => x && P.rune[x]).length >= runeSlots()){ toast('룬 칸이 가득 찼어요 · 다른 기술의 룬을 먼저 빼세요'); return; } if (k) P.rune[id] = k; else delete P.rune[id]; sfx('magic'); save(); keepScroll(openPar); });
   $('modB').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => add(b.dataset.pk, 1)); $('modB').querySelectorAll('[data-p5]').forEach(b => b.onclick = () => add(b.dataset.p5, 5));
-  $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요'); return; } P.gold -= cost; R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
+  if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } P.gold -= cost; R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
 function gainXp(v){
   if (v <= 0) return; if (P.lv >= MAX_LV){ P.xp = 0; parGain(v); return; } P.xp += v;
   while (P.lv < MAX_LV && P.xp >= xpNeed(P.lv)){
@@ -2473,11 +2473,11 @@ let saver = lsGet('lumi_saver') !== '0';
 let fpsOn = lsGet('lumi_fps') === '1', fpsN = 0, fpsMs = 0, fpsMx = 0, fpsAt = 0, fpsGap = 0;
 function fpsShow(){ const el = document.getElementById('fpsM'); if (el) el.style.display = fpsOn ? 'block' : 'none'; }
 function fpsTick(now, ms){ fpsN++; fpsMs += ms; if (ms > fpsMx) fpsMx = ms; if (now - fpsAt >= 1000){ const el = document.getElementById('fpsM');
-  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN;
+  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN + ' · 배율 ' + (window.devicePixelRatio || 1).toFixed(2) + ' · 47판';
   fpsN = 0; fpsMs = 0; fpsMx = 0; fpsAt = now; } }   // 절전 모드 (기본 켜짐): 30프레임 · 낮은 해상도
 let APP_LO = false;   // 1214-28 앱(안드로이드)에서는 처음부터 조금 가볍게 그려요: 해상도 1배 · 몹마다 붙는 빛 · 큰 빛 · 장판 테두리 줄임
 function fxLo(){ return LITE || APP_LO; }
-function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(GQ === 'hi' ? 2 : GQ === 'mid' ? 1.5 : 1, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
+function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(GQ === 'hi' ? 3 : GQ === 'mid' ? 2 : 1.25, window.devicePixelRatio || 1);   /* 1214-47: 보통은 1214-31(렉 없던 때) 기본과 같은 2배, 가볍게 1.25배, 높음은 기기 그대로(최대 3) */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
 addEventListener('resize', resize);
 // 아이폰 사파리·카톡 브라우저: 아래 툴바에 가려지지 않게 실제 보이는 높이에 맞춤
 // 키보드가 올라와 있을 때는 높이를 바꾸지 않음 (채팅 칠 때 화면이 튀지 않게) · 키보드가 내려가면 제자리로
@@ -2952,7 +2952,8 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-46', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비', list:[
+const PATCH = { v:'1214-48', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
+  ['✦','빛의 각인 점수 초기화','☰ 메뉴 → 캐릭터 → 빛의 각인 창 맨 위 「↺ 각인 점수 초기화」 · 찍은 점수를 모두 돌려받아요 · 💰5만 + 각인 레벨 × 2천'],
   ['⚖','하위 전직 상향','보스가 아닌 몬스터에게 주는 피해: 명사수 +200% · 그림자 칼날 +100% · 독술사 +150% · 수호기사 +140% · 광전사 +90% · 성가 수녀 +40% · 6개 전직 모두 보스 피해 +20%'],
   ['💀','소환술사 조정','소환수 피해 -10%'],
   ['✨','신성 추가 피해','사제 · 기사 장비(무기 · 반지 · 목걸이)에 새 옵션이 붙어요 · (신성) 기술 피해만 올려요'],
