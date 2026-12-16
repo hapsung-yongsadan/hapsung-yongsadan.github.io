@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-43 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-44 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2950,7 +2950,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-43', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-44', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
@@ -2958,7 +2958,7 @@ const PATCH = { v:'1214-43', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호
   ['📺','광고 보상','볼 수 있는 광고가 없으면 바로 보상을 드려요 · 하루 횟수는 캐릭터마다 세요 · 두 번째 캐릭터부터는 광고 1번 보고 만들어요'],
   ['📱','한 캐릭터는 한 기기에서','다른 기기에서 같은 캐릭터로 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」로 다시 이어해요'],
   ['✨','희망의 직업 순서','12월 21일(월)부터 마법사 → 음유시인 → 기사 → 네크로맨서 순서로 한 주에 한 직업씩 경험치 · 아이템 발견 +30%'],
-  ['⚖','밸런스','수호기사 기술 피해 +25% · 월드 보스에서 소환수 피해 30%, 해골 피해 2배 · 지옥 빛의 근원 보스 약하게'],
+  ['⚖','밸런스','소환술사 소환수 피해 -10% · 수호기사 기술 피해 +25% · 월드 보스에서 소환수 피해 30%, 해골 피해 2배 · 지옥 빛의 근원 보스 약하게'],
   ['☀','칠흑 보스 태초 드랍','칠흑 보스를 잡을 때마다 0.01% 확률로 태초 장비가 바로 떨어져요 · 주우면 모두에게 채팅으로 알려요'],
   ['🖼','그래픽 품질 고르기','☰ 설정 → 그래픽에서 높음 · 보통 · 가볍게를 골라요 · 기본 「보통」은 화면을 더 선명하게 올렸어요'],
   ['🔊','사냥 중 소리 깨짐','몬스터가 많을 때 효과음이 겹쳐 지지직거리던 소리를 고쳤어요'],
@@ -4741,7 +4741,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1) * (MAP.wb && P.cls === 'necro' ? (P.job === 'A' ? 0.3 : P.job === 'B' ? 2 : 1) : 1), o = { noElem:true, quiet:true, el:a.el };   // 1214-15 월드 보스에서만: 소환술사 소환수 30% · 뼈술사 해골 2배
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1) * (P.cls === 'necro' && P.job === 'A' ? 0.9 : 1) * (MAP.wb && P.cls === 'necro' ? (P.job === 'A' ? 0.3 : P.job === 'B' ? 2 : 1) : 1), o = { noElem:true, quiet:true, el:a.el };   // 1214-15 월드 보스에서만: 소환술사 소환수 30% · 뼈술사 해골 2배 · 1214-44 소환술사 소환수 피해 -10%
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
