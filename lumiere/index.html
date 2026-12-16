@@ -4586,7 +4586,7 @@ const CP_TEST_END = Date.UTC(2026, 11, 31, 15, 0);
 const COUPON_L = { '39dbfa422e7b3301417b8b92c15116f95fe88a29dc34b46d153b592b2ae57e60':{ c:10000, until:CP_TEST_END }, 'd5121ef50b9d5fd902b24169d9c20f1d26a5b890caef655b53ecb7082a40f974':{ c:10000, until:CP_TEST_END }, '792d84a87630853eb71316542f55fe5f49e28d461d41b095b6c2bf36871d49aa':{ c:10000, until:CP_TEST_END }, 'a17c7dde9670f51253fb1e8dda4770783cb50b5346f8a6d4db935bfe5ddbb986':{ c:10000, until:CP_TEST_END }, 'd970b8bcfd615bd92e2f4c1d70b5050503de9bae10bf8c202b4ed8137c47bd55':{ c:10000, until:CP_TEST_END }, '5c742bd19d65656d5125a18e020b47413495767824d885bd08d8d57ff2a4fedf':{ c:10000, until:CP_TEST_END }, '0de7d7dea15fa8789279473d023686cf590b7faa414b5686fc63509381e7567f':{ c:10000, until:CP_TEST_END }, '478681c274e3f92b21e5db5b771bfe287465db2fe7a1935347b5bb2eaab1e1ad':{ c:10000, until:CP_TEST_END }, 'd77cf5a4daabf372c9dd1490232f89555d9247d76fb313d2a3e4e23c611e4ab8':{ c:10000, until:CP_TEST_END }, 'bee389c74be60d3c16d5f6991fd3c32de8e35ecd7a549d08d32d627c62cefee9':{ c:10000, until:CP_TEST_END },
   '982af07d62ee2f7d773e74a4dd8f2eb44d9cb3d0cb618c87c75d302e23eabeb5':{ c:1000000, until:CP_TEST_END } };   // 1208 테스트용 💠1,000,000 쿠폰 1개 (그니님 요청 · 테스트 기간만)   // 새 쿠폰은 sha256 값만 넣기 · 숫자 또는 { c:코인, until:끝나는 시각 }
 // 개인 선물 쿠폰: 정해진 이름의 캐릭터만 한 번 쓸 수 있어요 (코인 + 내 길 세트 4부위 + 나머지 부위 신화, 모두 감정된 상태 · 내 레벨에 맞춰)
-const COUPON_G = { 'dedd0eafc9434cf8ec01a0d2d67c0fb1bb6dc0e8cb1a1f5f15941741ca2239dd':{ nick:'23cm', gear:'end2' }, 'ae5b59e94206892fab2e7159256b4b5d78888ae57baa331585ca490d22a52ff0':{ nick:'럭키', gear:'lucky7' }, '0cbd63bae34a9aad1991537b9ddaf79208f04b3bf332570dc163a5b3c75582c1':{ nick:'럭키', gear:'luckyNec' } };   // 1214-22 지인 테스터 선물 (대천사 태초 무기·신발)
+const COUPON_G = { '77ca09920d9b6bc631acee9228565bdd97f552ec1af951f8dae573f558d06914':{ nick:'럭키', gear:'luckyLv' }, 'dedd0eafc9434cf8ec01a0d2d67c0fb1bb6dc0e8cb1a1f5f15941741ca2239dd':{ nick:'23cm', gear:'end2' }, 'ae5b59e94206892fab2e7159256b4b5d78888ae57baa331585ca490d22a52ff0':{ nick:'럭키', gear:'lucky7' }, '0cbd63bae34a9aad1991537b9ddaf79208f04b3bf332570dc163a5b3c75582c1':{ nick:'럭키', gear:'luckyNec' } };   // 1214-22 지인 테스터 선물 (대천사 태초 무기·신발)
 const COUPON_BETA = '7f06c02a95358ba7772d83f49154c88d755a63579fc809e5a4d8c250e7e8ecd4';   // 1208 베타 테스터 보상 쿠폰 (칭호 「여명의 개척자」 + 전용 코스튬) · 기간 없음(정식 출시 초기화 뒤에도 다시 받기)
 function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('이 쿠폰은 「' + g.nick + '」 님 전용이에요'); sfx('fail'); return; } if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
   if (g.gear === 'blood3') return giftBlood3(h, g);
@@ -4596,6 +4596,7 @@ function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('�
   if (g.gear === 'end2') return giftEnd2(h);
   if (g.gear === 'lucky7') return giftLucky(h);
   if (g.gear === 'luckyNec') return giftLuckyNec(h);
+  if (g.gear === 'luckyLv') return giftLuckyLv(h);
   const sid = P.cls + (P.job === 'B' ? 'B' : 'A'), S = SETS[sid], rest = SLOTS.filter(k => !S.sl.includes(k)), need = S.sl.length + rest.length; if (P.bag.length + need > bagMax()){ toast('가방을 ' + need + '칸 비우고 다시 써 주세요'); return; }
   const lv = Math.max(P.lv, 30), got = []; for (const sl of S.sl){ const it = mkItem(sl, P.cls, lv, 5, { set:sid, known:true }); it.unid = false; got.push(it); } for (const sl of rest){ const it = mkItem(sl, P.cls, lv, 4); it.unid = false; got.push(it); }
   P.bag.push(...got); P.usedC.push(h); P.coin = (P.coin || 0) + g.coin; save(); cpKeep('🎁 운영자의 선물 · 💠 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); banner('🎁 운영자의 선물', '💠 희망코인 +' + fmt(g.coin) + ' · ◈ ' + S.n + ' 세트 + 신화 ' + rest.length + '개'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
@@ -4624,7 +4625,7 @@ function giftLucky(h){ if (P.cls !== 'ranger' || P.job !== 'B'){ toast('짐승�
 function giftLuckyNec(h){ if (P.cls !== 'necro' || (P.job !== 'A' && P.job !== 'B')){ toast('네크로맨서로 바꾸고 전직을 고른 뒤 써 주세요'); sfx('fail'); return; }
   const sid = 'necro' + P.job, S = SETS[sid], keep = sl => sl !== 'weapon' && P.eq[sl] && !P.eq[sl].unid && P.eq[sl].rar >= 6, swap = SLOTS.filter(sl => !keep(sl)), out = swap.filter(sl => P.eq[sl]).length + 1;
   if (P.bag.length + out > bagMax()){ toast('가방을 ' + out + '칸 비우고 다시 써 주세요'); return; }
-  const eqs = SLOTS.map(sl => P.eq[sl]).filter(it => it && !it.unid), L = Math.max(100, ...eqs.map(it => Number.isFinite(it.ilvl) ? it.ilvl : 0)), E = Math.max(0, ...eqs.map(it => it.enh || 0));
+  const eqs = SLOTS.map(sl => P.eq[sl]).filter(it => it && !it.unid), L = LVUP_MAX, E = Math.max(0, ...eqs.map(it => it.enh || 0));
   const full = it => { it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); it.lock = true; return it; };
   const best = (sl, rar, set) => { let b = null; for (let k = 0; k < 8; k++){ const c = mkItem(sl, 'necro', L, rar, set ? { set:sid, known:true } : { known:true }); c.unid = false; if (itemScore(c) > itemScore(b)) b = c; } return full(b); };
   let gi = 0, ns = 0, nm = 0;
@@ -4635,6 +4636,11 @@ function giftLuckyNec(h){ if (P.cls !== 'necro' || (P.job !== 'A' && P.job !== '
     it.sock = []; for (let j = 0; j < 3; j++) it.sock.push(gemKey(gi++ % 2 ? 'diam' : 'ruby', 5)); P.eq[sl] = it; }
   const sw = best('weapon', 5, true); sw.enh = E; sw.sock = []; for (let j = 0; j < 3; j++) sw.sock.push(gemKey(j % 2 ? 'diam' : 'ruby', 5)); P.bag.push(sw);
   (P.usedC = P.usedC || []).push(h); ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; save(); closeModal(); banner('🎁 운영자의 선물', '✧ 초월 무기 · ◈ ' + S.n + ' ' + ns + '부위 · 신화 ' + nm + '개 · 💎 왕실의 보석 21개 · 가방에 ' + S.n + ' 무기'); flashScreen('rgba(255,220,140,.5)'); sfx('drop4'); }
+// 럭키 네크 쿠폰 장비 보정: 장착 장비 전부와 가방의 네크 세트 무기를 아이템 레벨 최대(LVUP_MAX)로 · 옵션 품질·강화·보석은 그대로
+function giftLuckyLv(h){ if (P.cls !== 'necro'){ toast('네크로맨서 캐릭터에서 써 주세요'); sfx('fail'); return; }
+  const L = LVUP_MAX, list = SLOTS.map(sl => P.eq[sl]).concat(P.bag.filter(it => it && it.slot === 'weapon' && it.cls === 'necro' && /^necro/.test(it.set || '')));
+  const up = list.filter(it => itemLvTo(it, L)); if (!up.length){ toast('올릴 장비가 없어요 · 모두 Lv.' + L + '이에요'); return; }
+  (P.usedC = P.usedC || []).push(h); ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; save(); closeModal(); banner('🎁 운영자의 선물', '장비 ' + up.length + '개가 아이템 레벨 ' + L + '이 됐어요 · 옵션·강화·보석은 그대로'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 레인저 · 짐승의 왕으로 바꾸고 장착 장비를 야생의 덫 세트(나머지 칸은 신화) 아이템 레벨 100으로 교체 · 강화 단계·보석은 그대로 옮김
 function giftBeast(h){ if (P.cls === 'ranger' && P.job === 'B'){ toast('이미 짐승의 왕 길이에요'); return; }
   const oc = CLASSES[P.cls], nc = CLASSES.ranger, st = { ...nc.base }; 
