@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-39 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-40 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1137,6 +1137,9 @@ function rollSkl(it, cls){ if (it.rar < 3 || Math.random() >= SKL_P(it.rar)) ret
 const sklTxt = k => k.id === '*' ? '모든 기술 레벨 +' + k.v : (SK[k.id] ? SK[k.id].em + ' ' + SK[k.id].n : '알 수 없는 기술') + ' 레벨 +' + k.v;
 const gearSk = id => { if (!P || !P.eq) return 0; let n = 0; for (const s of SLOTS){ const it = P.eq[s]; if (it && !it.unid && it.skl && (it.skl.id === id || it.skl.id === '*')) n += it.skl.v; } return Math.min(SKL_GEAR_MAX, n); };
 const skLv = id => P.skl && P.skl[id] ? P.skl[id] + gearSk(id) : 0;   // 실제로 쓰는 기술 레벨 = 배운 레벨(최대 10) + 장비(최대 +5)
+// 1214-40 그니님: 제작·상점·보상은 내 직업, 드랍(사냥·보물 고블린·상자·탑·균열·오프라인·칠흑 태초)은 내 직업 50% · 나머지 6직업이 50%를 나눠요
+// 직업이 갈리는 건 무기(전용)·세트·기술 레벨 옵션뿐 · 방어구·장신구의 일반 옵션과 전설 능력은 누구나 써요
+const DROP_MINE = 0.5, dropCls = () => !P || Math.random() < DROP_MINE ? P && P.cls : pick(Object.keys(CLASSES).filter(k => k !== P.cls));
 function mkItem(slot, cls, ilvl, rar, opt){
   opt = opt || {};
   const list = slot === 'weapon' ? BASES[cls] : BASES[slot], tier = clamp(Math.floor(ilvl / 60 * list.length + rnd(-0.6, 0.6)), 0, list.length - 1), base = list[tier];
@@ -1169,7 +1172,7 @@ const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
 // 1211 「스킬레벨 +」 점수: 옵션 하나(약 30점)와 비슷하게 · 모든 기술 +1 = 50 · 특정 기술 레벨당 20, 덱에 넣은 기술이면 1.5배 · 다른 직업 기술은 0
 const sklScore = it => { const k = it.skl; if (!k || !P) return 0; if (k.id === '*') return 50; if (!sklPool(P.cls).includes(k.id)) return 0; return Math.round(k.v * 20 * ((P.deck || []).includes(k.id) ? 1.5 : 1)); };
 function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += 90; return Math.round(s); }
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
@@ -1646,11 +1649,11 @@ function killMob(m){
   if (m.elite) questElite();
   if (MAP.rift) riftKill(m);
   if (MAP.raid) raidKill(m);
-  if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
+  if (m.treasure){ stat('gob', 1); for (let k = 0; k < 12; k++) dropGold(m.x + rnd(-110, 110), m.y + rnd(-60, 60), Math.round(m.gold * rnd(0.6, 1.2) / 6)); for (let k = 0; k < 3; k++) dropItem(m.x + rnd(-90, 90), m.y + rnd(-40, 50), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 1), Math.max(1, rollRar(ST.mf + 250)))); banner('💰 보물 고블린 처치!', '전리품이 쏟아졌어요'); }
   for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
-    dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
+    dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
-  if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), P.cls, Math.min(ilCap(), m.lv + 2), 7));
+  if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
   if (P.pet && P.pet.hatched && Math.random() < 0.03) dropMisc(m.x, m.y, 'food');
@@ -2743,7 +2746,7 @@ function openBag(){
         else if (un.length){ const mk = pick(un); P.mcodex[mk] = 1; setTimeout(() => { banner('🔥 신화 각인 · ' + MYTH[mk].n, MYTH[mk].d + ' · 각인함에서 끼우세요'); flashScreen('rgba(255,40,80,.4)'); sfx('hatch'); }, known ? 300 : 1700); }
         else { const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M.ess += 3; toast('신화 능력이 모두 최대 레벨이라 전설 정수 3개가 됐어요'); } }
       save(); keepScroll(openBag); return; }
-    if (a === 'sswap'){ const M = P.mat; if (!M || M.ess < 3) return; const S = SETS[it.set], other = S.sl.filter(k => k !== it.slot); M.ess -= 3; const nw = mkItem(pick(other), P.cls, it.ilvl, 5, { set:it.set, known:true }); P.bag[bagSel] = nw; toast('◈ ' + esc(nw.name) + '(으)로 바뀌었어요'); sfx('magic'); save(); keepScroll(openBag); return; }
+    if (a === 'sswap'){ const M = P.mat; if (!M || M.ess < 3) return; const S = SETS[it.set], other = S.sl.filter(k => k !== it.slot); M.ess -= 3; const sc = CLASSES[it.set.slice(0, -1)] ? it.set.slice(0, -1) : P.cls, nw = mkItem(pick(other), sc, it.ilvl, 5, { set:it.set, known:true }); P.bag[bagSel] = nw; toast('◈ ' + esc(nw.name) + '(으)로 바뀌었어요'); sfx('magic'); save(); keepScroll(openBag); return; }
     if (a === 'legch'){ const it = typeof bagSel === 'string' ? P.eq[bagSel.slice(2)] : P.bag[bagSel]; if (!it || !it.leg || !(P.legTk > 0)) return; legChange(it); return; }
     if (a === 'uneq'){ const s = bagSel.slice(2), e = P.eq[s]; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } P.bag.push(e); P.eq[s] = null; bagSel = -1; toast(esc(itemName(e)) + ' 벗음'); ST = calc(); save(); keepScroll(openBag); return; }
     if (a === 'eq'){ const old = P.eq[it.slot]; P.eq[it.slot] = it; P.bag.splice(bagSel, 1); if (old) P.bag.push(old); toast('<span class="r' + it.rar + '">' + esc(itemName(it)) + '</span> 착용'); sfx('pick'); bagSel = -1; }
@@ -2940,7 +2943,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-39', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-40', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
@@ -3975,7 +3978,7 @@ function offline(base, now){
   const xp = Math.round(kills * m.xp * xm * xg * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * xg * (1 + ST.gold/100));
   let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
-  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), P.cls, Math.min(d === 2 ? 120 : 110, m.lv), rar); if (it.rar <= Math.min(3, P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
+  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), dropCls(), Math.min(d === 2 ? 120 : 110, m.lv), rar); if (it.rar <= Math.min(3, P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
   M.dust += dust; P.bag.push(...got); P.gold += gold + autoGold; gainXp(xp);
   if (P.pet) for (let k = 0; k < Math.min(kills, 600); k++) petGain(Math.round(m.xp * 0.35 * xm));
   P.kills = (P.kills || 0) + kills;
@@ -4892,7 +4895,7 @@ function chestWake(){ const C = MAP.chest; C.st = 1; for (let k = 0; k < 2; k++)
   banner('☠ 저주받은 상자!', '몰려오는 적을 모두 쓰러뜨리면 상자가 열려요'); sfx('boom'); shake = 12; flashScreen('rgba(160,40,255,.3)'); }
 function chestLoot(){ const C = MAP.chest; C.st = 2; stat('chest', 1); const lv = Math.max(1, P.lv);
   for (let k = 0; k < 6; k++) dropGold(C.x + rnd(-60, 60), C.y + rnd(-30, 40), Math.round((20 + lv * 8) * rnd(0.8, 1.4)));
-  for (let k = 0; k < 3; k++) dropItem(C.x + rnd(-70, 70), C.y + rnd(-30, 40), mkItem(pick(SLOTS), P.cls, lv + 1, Math.max(2, rollRar(ST.mf + FLB().mf + 300))));
+  for (let k = 0; k < 3; k++) dropItem(C.x + rnd(-70, 70), C.y + rnd(-30, 40), mkItem(pick(SLOTS), dropCls(), lv + 1, Math.max(2, rollRar(ST.mf + FLB().mf + 300))));
   if (Math.random() < 0.3) dropMisc(C.x, C.y, 'scroll'); banner('✦ 상자가 열렸어요', '저주가 풀렸어요'); sfx('drop3'); addFx({ k:'beam', x:C.x, y:C.y, life:0.7 }); }
 function drawChest(){ const C = MAP.chest; if (!C) return; const fr = C.st === 2 ? 'chest_empty_open_anim_f2' : C.st === 1 ? 'chest_mimic_open_anim_f' + (Math.floor(T * 6) % 3) : 'chest_full_open_anim_f0';
   if (C.st < 2){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(170,60,255,.5)', 'rgba(0,0,0,0)'), C.x, C.y - 20, 70 + Math.sin(T * 3) * 6, 50); cx.restore(); }
@@ -4944,7 +4947,7 @@ function towerWin(m, R){ R.done = true; R.doneAt = T; for (const o of mobs) if (
   const f = R.tower, t = P.tower, first = f > t.best; t.best = Math.max(t.best, f); t.top = Math.max(t.top || 0, f);
   for (let k = 0; k < 5; k++) dropGold(m.x + rnd(-100, 100), m.y + rnd(-50, 50), Math.round((50 + P.lv * 8) * (1 + f * 0.08)));
   if (f % 5 === 0 && first) setTimeout(() => gemDrop(1 + Math.floor(f / 20), f + '층 돌파'), 500);
-  if (f % 10 === 0 && first) dropItem(m.x, m.y + 30, mkItem(pick(SLOTS), P.cls, P.lv + 2, Math.max(2, rollRar(ST.mf + 300))));
+  if (f % 10 === 0 && first) dropItem(m.x, m.y + 30, mkItem(pick(SLOTS), dropCls(), P.lv + 2, Math.max(2, rollRar(ST.mf + 300))));
   if (first && f >= 20 && f % 10 === 0) brag('무한의 탑 ' + f + '층을 돌파했어요!');
   pushRank(true); save(); const nx = f + 1;
   banner('🗼 ' + f + '층 돌파!', (first ? '이번 주 최고 기록! · ' : '') + '3초 뒤 ' + nx + '층으로 · 멈추려면 ⚙ 설정 → 성채로 귀환'); flashScreen('rgba(255,220,140,.45)'); sfx('lvl');
@@ -5141,7 +5144,7 @@ function riftKill(m){ const R = MAP.rift; if (!R || R.done || R.fail || m.boss) 
 function riftWin(m){ const R = MAP.rift; if (R.tower) return towerWin(m, R); R.done = true; seasonRift(R.t); riftFailN = 0; riftFailT = 0; R.doneAt = T; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#b080ff'); } /* 균열이 닫히며 남은 괴물은 사라짐 (전리품 없음) */ MAP.bossUp = false; const prev = P.riftMax || 0, step = R.time > 90 ? 2 : 1; P.riftMax = Math.max(prev, R.t); if (R.t > prev){ pushRank(true); if (R.t >= 10 && R.t % 5 === 0) brag('심연의 균열 ' + R.t + '단계를 돌파했어요!'); } P.riftSel = Math.min(P.riftMax + 1, R.t + step); stat('rift', 1);
   const lv = Math.max(1, P.lv), n = 2 + Math.floor(R.t / 5);
   for (let k = 0; k < 10; k++) dropGold(m.x + rnd(-120, 120), m.y + rnd(-60, 60), Math.round((60 + lv * 10) * (1 + R.t * 0.1) * rnd(0.8, 1.3)));
-  for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), P.cls, lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
+  for (let k = 0; k < n; k++) dropItem(m.x + rnd(-120, 120), m.y + rnd(-60, 60), mkItem(pick(SLOTS), dropCls(), lv + 2, Math.max(1, rollRar(ST.mf + 200 + R.t * 10))));
   if (Math.random() < Math.min(1, 0.35 + R.t * 0.02)) dropItem(m.x, m.y + 30, setItem(lv + 2));
   if (R.t >= 20 && Math.random() < 0.3) dropItem(m.x + 40, m.y + 30, setItem(lv + 2));
   dropMisc(m.x, m.y, 'scroll'); dropMisc(m.x + 30, m.y, 'scroll'); if (Math.random() < 0.01 + R.t * 0.0005) dropMisc(m.x, m.y - 40, 'medal'); if (Math.random() < 0.02 + R.t * 0.001) dropMisc(m.x - 40, m.y + 20, 'luck'); if (Math.random() < 0.01) dropMisc(m.x + 60, m.y + 20, 'prot');
@@ -5222,14 +5225,15 @@ const SETS = {
   necroB:{ n:'뼈의 군주', sl:['weapon','gloves','ring','amulet'], b2:{ atkP:15, cdr:8 }, b4:{ sk:['boneSpear','boneSpirit','corpseExp','corpseChain','boneStorm'], mul:1, x:{ pen:15 }, d:'뼈의 창·뼈의 혼·시체 폭발·뼈의 폭풍 위력 +100% · 저항 관통 +15%' } },
   clericB:{ n:'대주교의 은총', sl:['weapon','helm','amulet','ring'], b2:{ hpP:15, cdr:8 }, b4:{ sk:['lightBolt','judgmentRay','sanctuary'], mul:1, x:{ res:15 }, d:'빛의 화살·천벌·성역 위력 +100% · 원소 저항 +15%' } },
 };
-function setItem(ilvl){ const id = P.cls + pick(['A','B']), S = SETS[id]; return mkItem(pick(S.sl), P.cls, ilvl, 5, { set:id }); }
+function setItem(ilvl){ const c = dropCls(), id = c + pick(['A','B']), S = SETS[id]; return mkItem(pick(S.sl), c, ilvl, 5, { set:id }); }
 function setBonus(A){ const cnt = {}, out = { sk:{}, dr:0, cnt }; for (const sl of SLOTS){ const it = P.eq[sl]; if (it && !it.unid && it.set) cnt[it.set] = (cnt[it.set] || 0) + 1; }
   for (const id in cnt){ const S = SETS[id]; if (!S) continue; if (cnt[id] >= 2) for (const k in S.b2) A[k] = (A[k] || 0) + S.b2[k];
     if (cnt[id] >= 4){ for (const sk of S.b4.sk) out.sk[sk] = (out.sk[sk] || 0) + S.b4.mul; for (const k in S.b4.x){ if (k === 'dr') out.dr += S.b4.x[k]; else A[k] = (A[k] || 0) + S.b4.x[k]; } } }
   for (const sl of SLOTS) if (epicOn(sl)) for (const k in EPIC[sl].x){ if (k === 'dr') out.dr += EPIC[sl].x[k]; else A[k] = (A[k] || 0) + EPIC[sl].x[k]; }
   return out; }
-function setTip(id){ const S = SETS[id], have = SLOTS.filter(k => P.eq[k] && !P.eq[k].unid && P.eq[k].set === id).length, b2 = Object.entries(S.b2).map(([k, v]) => AFF[k].n.replace('{v}', v)).join(' · ');
-  return '<div class="tl" style="color:#3aff8a">◈ ' + S.n + ' (' + have + ' / 4)</div><div class="note" style="line-height:1.6">' + S.sl.map(k => '<span style="color:' + (P.eq[k] && P.eq[k].set === id ? '#3aff8a' : '#6a7a6a') + '">' + SLOTN[k] + '</span>').join(' · ') +
+const setCls = id => CLASSES[String(id).slice(0, -1)] ? String(id).slice(0, -1) : null;
+function setTip(id){ const sc = setCls(id), S = SETS[id], have = SLOTS.filter(k => P.eq[k] && !P.eq[k].unid && P.eq[k].set === id).length, b2 = Object.entries(S.b2).map(([k, v]) => AFF[k].n.replace('{v}', v)).join(' · ');
+  return '<div class="tl" style="color:#3aff8a">◈ ' + S.n + ' (' + have + ' / 4)' + (sc && P && sc !== P.cls ? ' <span style="color:#ffb060">· ' + CLASSES[sc].name + ' 세트</span>' : '') + '</div><div class="note" style="line-height:1.6">' + S.sl.map(k => '<span style="color:' + (P.eq[k] && P.eq[k].set === id ? '#3aff8a' : '#6a7a6a') + '">' + SLOTN[k] + '</span>').join(' · ') +
     '<br><span style="color:' + (have >= 2 ? '#3aff8a' : '#7a8a7a') + '">(2세트) ' + b2 + '</span><br><span style="color:' + (have >= 4 ? '#3aff8a' : '#7a8a7a') + '">(4세트) ' + S.b4.d + '</span></div>'; }
 ach('rift10', '균열 10단계', '심연의 균열 10단계 돌파', () => (P.riftMax || 0) >= 10, 15); ach('rift25', '균열 25단계', '심연의 균열 25단계 돌파', () => (P.riftMax || 0) >= 25, 30); ach('rift50', '균열 50단계', '심연의 균열 50단계 돌파', () => (P.riftMax || 0) >= 50, 60);
 ach('set4', '세트 완성', '세트 장비 4부위를 모두 착용', () => ST && ST.setCnt && Object.values(ST.setCnt).some(v => v >= 4), 30); ach('gob', '고블린 사냥꾼', '보물 고블린 잡기', () => (P.stat.gob || 0) >= 1, 5); ach('chest', '저주 해제', '저주받은 상자 열기', () => (P.stat.chest || 0) >= 1, 5);
