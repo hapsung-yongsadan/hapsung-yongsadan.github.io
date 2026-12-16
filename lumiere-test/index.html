@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-42 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-43 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1071,7 +1071,7 @@ const AFF = {
   fire:  { n:'화염 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
   frost: { n:'냉기 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
   shock: { n:'번개 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
-  holy:  { n:'신성 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },   // 1214-42 (신성) 기술에만 붙는 추가 피해 · 사제·기사 장비에만 떠요
+  holy:  { n:'신성 추가 피해 +{v}%',    v:l => 12 + l*0.75, p:1, s:['weapon','ring','amulet'] },   // 1214-42 (신성) 기술에만 붙는 추가 피해 · 1214-43 수치 1.5배 · 사제·기사 장비에만 떠요
   cdr:   { n:'재사용 대기 -{v}%',       v:l => 4 + l*0.12, p:1, d:1, s:['helm','gloves','amulet','ring'] },
   str:   { n:'힘 +{v}',                 v:l => 2 + l*0.35, s:['weapon','armor','gloves','ring','amulet','helm','boots'] },
   dex:   { n:'민첩 +{v}',               v:l => 2 + l*0.35, s:['weapon','gloves','boots','ring','amulet','helm'] },
@@ -2950,7 +2950,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-42', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-43', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
