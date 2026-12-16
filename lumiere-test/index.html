@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-40 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-41 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -529,19 +529,22 @@ function glow(c0, c1, mid){ const k = c0 + '|' + c1 + '|' + (mid || ''); let c =
   gr.addColorStop(0, c0); if (mid) gr.addColorStop(mid[0], mid[1]); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return GLW[k] = c; }
 const glowAt = (g, x, y, rx, ry) => cx.drawImage(g, x - rx, y - (ry || rx), rx * 2, (ry || rx) * 2);
 // 맞았을 때 번쩍임: 그림 모양대로 색칠한 사본 (사각형 번쩍임 방지)
+// 1214-41 폰 렉: 색을 바꾼 작은 그림(몬스터 색·맞았을 때 번쩍임·외형)이 폰에서는 그릴 때마다 그래픽 칩으로 다시 올라가요(처리 시간엔 안 잡힘)
+// → 만들 때 한 번 ImageBitmap으로 바꿔 두면 그래픽 칩에 남아 있어요 · 바뀌기 전 잠깐은 원래 그림을 그대로 써요
+let BMN = 0; const toBM = (C, k, c) => { try { if (window.createImageBitmap) createImageBitmap(c).then(b => { if (C[k] === c){ C[k] = b; BMN++; } }).catch(() => {}); } catch(e){} return c; };
 const TNT = {};
 function tint(name, col){ const k = name + col; let c = TNT[k]; if (c) return c; const f = ATL.f[name]; c = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; const g = c.getContext('2d');
-  g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, f[2], f[3]); return TNT[k] = c; }
+  g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, f[2], f[3]); TNT[k] = c; return toBM(TNT, k, c); }
 // 같은 그림의 색만 바꿔서 새 몬스터로 (색상 회전, 미리 한 번만 계산)
 const HUEC = {};
-function hueC(name, hue){ const k = name + '@' + hue; let c = HUEC[k]; if (c) return c; if (typeof hue === 'string') return HUEC[k] = palC(name, COS_PAL[hue.slice(2)]); const f = ATL.f[name]; c = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; const g = c.getContext('2d');
+function hueC(name, hue){ const k = name + '@' + hue; let c = HUEC[k]; if (c) return c; if (typeof hue === 'string'){ HUEC[k] = palC(name, COS_PAL[hue.slice(2)]); return toBM(HUEC, k, HUEC[k]); } const f = ATL.f[name]; c = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; const g = c.getContext('2d');
   g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); const d = g.getImageData(0, 0, f[2], f[3]), a = d.data, abs = hue >= 1000, hr = (abs ? hue - 1000 : hue) / 360;
   for (let i = 0; i < a.length; i += 4){ if (!a[i+3]) continue; let r = a[i]/255, gg = a[i+1]/255, b = a[i+2]/255; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2; if (mx === mn) continue;
     const dd = mx - mn, sa = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn); let h = mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4; h /= 6;
     if (abs){ if (sa < 0.2 || (h > 0.02 && h < 0.13 && l > 0.45)) continue; h = hr; } else h = (h + hr) % 1;   // 절대 색: 채도 낮은 곳·살색은 그대로
     const q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, pp = 2 * l - q, f2 = t => { t = (t + 1) % 1; return t < 1/6 ? pp + (q - pp) * 6 * t : t < 1/2 ? q : t < 2/3 ? pp + (q - pp) * (2/3 - t) * 6 : pp; };
     a[i] = f2(h + 1/3) * 255; a[i+1] = f2(h) * 255; a[i+2] = f2(h - 1/3) * 255; }
-  g.putImageData(d, 0, 0); return HUEC[k] = c; }
+  g.putImageData(d, 0, 0); HUEC[k] = c; return toBM(HUEC, k, c); }
 // 1211-02 외형 다시 칠하기: 색만 돌리던 방식 대신, 밝기에 맞춰 외형 전용 6단계 색으로 다시 칠함 (외곽선·살색·눈빛은 그대로, 쇠붙이는 은빛을 조금 섞음)
 const COS_PAL = {
   sk_abyss:['#140824','#2e1450','#55288a','#8a56c8','#c8a0f4','#efe0ff'], sk_gold:['#3a1a04','#7a4210','#c07a20','#eab040','#ffe08a','#fff8dc'],
@@ -2464,7 +2467,7 @@ let saver = lsGet('lumi_saver') !== '0';
 let fpsOn = lsGet('lumi_fps') === '1', fpsN = 0, fpsMs = 0, fpsMx = 0, fpsAt = 0, fpsGap = 0;
 function fpsShow(){ const el = document.getElementById('fpsM'); if (el) el.style.display = fpsOn ? 'block' : 'none'; }
 function fpsTick(now, ms){ fpsN++; fpsMs += ms; if (ms > fpsMx) fpsMx = ms; if (now - fpsAt >= 1000){ const el = document.getElementById('fpsM');
-  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '');
+  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN;
   fpsN = 0; fpsMs = 0; fpsMx = 0; fpsAt = now; } }   // 절전 모드 (기본 켜짐): 30프레임 · 낮은 해상도
 let APP_LO = false;   // 1214-28 앱(안드로이드)에서는 처음부터 조금 가볍게 그려요: 해상도 1배 · 몹마다 붙는 빛 · 큰 빛 · 장판 테두리 줄임
 function fxLo(){ return LITE || APP_LO; }
@@ -2943,7 +2946,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-40', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-41', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
