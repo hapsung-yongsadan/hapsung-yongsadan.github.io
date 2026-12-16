@@ -1280,7 +1280,7 @@ let mobs = [], shots = [], fx = [], nums = [], drops = [], dropGcAt = 0;
 const dropOn = (d, up) => d.x > cam.x - 140 && d.x < cam.x + W + 140 && d.y > cam.y - 140 && d.y < cam.y + H + (up || 80);   // 1214-23 화면 밖 땅 물건은 그리지 않아요
 let cam = { x:0, y:0 }, shake = 0, T = 0;
 let P = null, ST = null;
-let tapMove = null, holdMove = null, autoOn = false, pendingNpc = null, nearNpc = null;
+let tapMove = null, holdMove = null, autoOn = false, pendingNpc = null, nearNpc = null, enterAt = 0;   // 1214-37 enterAt: 맵을 바꾼 직후 잠깐은 화면 터치를 이동으로 받지 않아요
 
 function seeded(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const cellAt = (x, y) => { const c = Math.floor(x / TS), r = Math.floor(y / TS); if (c < 0 || r < 0 || c >= MAP.w || r >= MAP.h) return 0; return MAP.g[r * MAP.w + c]; };
@@ -1596,7 +1596,7 @@ function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(
 function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14, cp = introOf() ? introOf().cap : MOB_CAP; k < np && mobs.length < cp; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : Z.a4 ? ' · 몬스터 Lv.' + (Z.lv[0] + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
-function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null; pendingNpc = null;
+function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null; pendingNpc = null; enterAt = performance.now(); try { joy = null; } catch(e){}
   $('mapN').textContent = MAP.town ? '루미에르 성채' : MAP.rift ? (MAP.rift.tower ? '무한의 탑 ' + MAP.rift.tower + '층' : '심연의 균열 ' + MAP.rift.t + '단계') : MAP.wb ? '월드 보스' : (MAP.nm ? DIF[MAP.nm].em + ' ' : '') + MAP.zone.name + ' ' + (MAP.floor || 1) + '층'; save(); }
 
 // =================== 전투 ===================
@@ -2473,7 +2473,8 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!typing()){ w
 const lp = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) / r.width * W + cam.x, y:(e.clientY - r.top) / r.height * H + cam.y }; };
 let downAt = 0;
 cv.addEventListener('pointerdown', e => {
-  audioInit(); if (!P || P.dead) return; const p = lp(e); downAt = performance.now();
+  audioInit(); if (!P || P.dead) return; if (performance.now() - enterAt < 900) return;   // 1214-37 귀환 버튼을 연달아 누르면 성채에서 버튼이 사라진 자리(오른쪽)를 바닥 터치로 받아 희망상점 쪽으로 달려가던 것
+  const p = lp(e); downAt = performance.now();
   let hit = null, hd = 1e9; for (const m of mobs){ const d = Math.hypot(m.x - p.x, (m.y - 40) - p.y); if (d < (m.boss ? 140 : 70) && d < hd){ hd = d; hit = m; } }
   if (hit){ P.target = hit; tapMove = null; holdMove = null; return; }
   if (MAP.town) for (const n of NPCS) if (Math.hypot(n.c*TS - p.x, n.r*TS - 60 - p.y) < 80){ tapMove = { x:n.c*TS, y:n.r*TS + 60 }; P.target = null; pendingNpc = n; return; }
@@ -2581,7 +2582,7 @@ for (const id of ['face', 'nm']) { $(id).style.cursor = 'pointer'; $(id).style.p
   { let arm = 0; const hb = $('mHome'), lab = t => { hb.querySelector('small').textContent = t; };
     hb.onclick = () => { if (!P || MAP.town) return;
       if (Date.now() - arm > 2500){ arm = Date.now(); hb.classList.add('arm'); lab('한 번 더'); toast('한 번 더 누르면 성채로 돌아가요'); setTimeout(() => { if (Date.now() - arm >= 2500){ hb.classList.remove('arm'); lab('귀환'); } }, 2600); return; }
-      arm = 0; hb.classList.remove('arm'); lab('귀환'); setAuto(false); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:80, r1:6, life:0.4, c:'140,200,255' }); sfx('magic'); setTimeout(() => { if (!MAP.town) enterTown(); }, 350); }; } $('chatT').onclick = () => openChat('chat'); $('chatI').onclick = () => openChat('chat');
+      arm = 0; hb.classList.remove('arm'); lab('귀환'); enterAt = performance.now(); setAuto(false); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:80, r1:6, life:0.4, c:'140,200,255' }); sfx('magic'); setTimeout(() => { if (!MAP.town) enterTown(); }, 350); }; } $('chatT').onclick = () => openChat('chat'); $('chatI').onclick = () => openChat('chat');
 $('mCoin').onclick = () => openCoinShop(); $('mPack').onclick = () => openPack();
 $('mSoc').onclick = () => openSocial();
 
@@ -2948,7 +2949,7 @@ const PATCH = { v:'1214-37', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호
   ['☀','칠흑 보스 태초 드랍','칠흑 보스를 잡을 때마다 0.01% 확률로 태초 장비가 바로 떨어져요 · 주우면 모두에게 채팅으로 알려요'],
   ['🖼','그래픽 품질 고르기','☰ 설정 → 그래픽에서 높음 · 보통 · 가볍게를 골라요 · 기본 「보통」은 화면을 더 선명하게 올렸어요'],
   ['🔊','사냥 중 소리 깨짐','몬스터가 많을 때 효과음이 겹쳐 지지직거리던 소리를 고쳤어요'],
-  ['🏰','귀환 뒤 상점으로 걷던 것','귀환하면 분수 앞에 그대로 서요 · 사냥 중 퀘스트 알림을 누르면 성채로 갈지 먼저 물어봐요'],
+  ['🏰','귀환 뒤 혼자 달려가던 것','귀환 버튼을 여러 번 눌러도 성채에서 희망상점 쪽으로 달려가지 않고 분수 앞에 서요 · 사냥 중 퀘스트 알림을 누르면 성채로 갈지 먼저 물어봐요'],
   ['🛠','고친 것들','초월 · 태초 레벨 올리기 오류 · 맵 밖 터치 후 멈춤 · 채팅 입력창 · 자동 사냥 왔다 갔다 · 재련 옵션 품질 · 자동 사냥 중 혼자 피하며 움직이던 것(☰ 설정 「경고 원 피하기」로 다시 켤 수 있어요) · 계정을 지우면 접속 · 기기 기록도 서버에서 지워요'] ] };
 const PATCH_1214_26 = { v:'1214-26', d:'2026-12-15', t:'12월 14~15일 자세한 변경 목록', list:[
   ['📱','한 캐릭터는 한 기기에서','같은 캐릭터로 다른 기기에서 들어오면 먼저 켜 둔 기기는 멈춰요 · 「이 기기에서 이어하기」를 누르면 서버에 저장된 최신 기록으로 다시 이어해요'],
