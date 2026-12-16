@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-41 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-42 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1071,6 +1071,7 @@ const AFF = {
   fire:  { n:'화염 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
   frost: { n:'냉기 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
   shock: { n:'번개 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },
+  holy:  { n:'신성 추가 피해 +{v}%',    v:l => 8 + l*0.5,  p:1, s:['weapon','ring','amulet'] },   // 1214-42 (신성) 기술에만 붙는 추가 피해 · 사제·기사 장비에만 떠요
   cdr:   { n:'재사용 대기 -{v}%',       v:l => 4 + l*0.12, p:1, d:1, s:['helm','gloves','amulet','ring'] },
   str:   { n:'힘 +{v}',                 v:l => 2 + l*0.35, s:['weapon','armor','gloves','ring','amulet','helm','boots'] },
   dex:   { n:'민첩 +{v}',               v:l => 2 + l*0.35, s:['weapon','gloves','boots','ring','amulet','helm'] },
@@ -1126,7 +1127,7 @@ const LEG_NAMES = { weapon:['종말의 칼날','심연을 가르는 자','빛의
   boots:['바람을 걷는 자','망령의 발걸음'], ring:['영겁의 고리','탐욕의 반지','피의 서약'], amulet:['잃어버린 빛','용의 심장'] };
 const RARE_A = ['피의','망자의','심연의','저주받은','핏빛','잿빛','폭풍의','서리의','잊힌','검은','타오르는','광기의'];
 const RARE_B = ['갈망','손길','송곳니','비명','맹세','심판','그림자','파멸','속삭임','분노','몰락','장막'];
-const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔혹한', aspd:'신속한', crit:'정밀한', critD:'치명적인', hp:'건장한', hpP:'거인의', def:'견고한', regen:'재생하는', mana:'현명한', mspd:'날랜', lok:'흡혈의', gold:'탐욕스러운', xp:'학자의', mf:'행운의', fire:'불타는', frost:'얼어붙은', shock:'전격의', cdr:'집중의', str:'강인한', dex:'민첩한', int:'영리한', vit:'굳건한', luk:'운 좋은' };
+const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔혹한', aspd:'신속한', crit:'정밀한', critD:'치명적인', hp:'건장한', hpP:'거인의', def:'견고한', regen:'재생하는', mana:'현명한', mspd:'날랜', lok:'흡혈의', gold:'탐욕스러운', xp:'학자의', mf:'행운의', fire:'불타는', frost:'얼어붙은', shock:'전격의', holy:'성스러운', cdr:'집중의', str:'강인한', dex:'민첩한', int:'영리한', vit:'굳건한', luk:'운 좋은' };
 let UID = Date.now() % 1e6;
 // 1211-05 전설이 첫날에 다 차는 문제: 캐릭터 Lv.10 전에는 전설·신화가 나올 확률 ×0.15, Lv.10~20 사이에 천천히 원래대로 (Lv.20부터 그대로)
 const legLvK = () => { const l = P ? P.lv : 99; return l < 10 ? 0.15 : l < 20 ? 0.15 + 0.85 * (l - 10) / 10 : 1; };
@@ -1150,7 +1151,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
   const lm = 1 + (rar === 7 ? 0.6 : rar === 6 ? 0.45 : rar >= 3 ? 0.25 : rar * 0.08);
   if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * rnd(0.9, 1.1) * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : cls === 'bard' ? 1.02 : 1));
   else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * rnd(0.9, 1.1));
-  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon'));
+  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon') && (k !== 'holy' || holyCls(cls)));
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
     const roll = affQ(rar), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
   if (rar === 5){ it.set = opt.set; it.name = SETS[opt.set].n + ' ' + SLOTN[slot]; }
@@ -1174,8 +1175,9 @@ const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
 // 1211 base=true: 강화 전 수치로 점수 (최고 장비 착용이 강화한 장비만 고르지 않게)
 // 1211 「스킬레벨 +」 점수: 옵션 하나(약 30점)와 비슷하게 · 모든 기술 +1 = 50 · 특정 기술 레벨당 20, 덱에 넣은 기술이면 1.5배 · 다른 직업 기술은 0
 const sklScore = it => { const k = it.skl; if (!k || !P) return 0; if (k.id === '*') return 50; if (!sklPool(P.cls).includes(k.id)) return 0; return Math.round(k.v * 20 * ((P.deck || []).includes(k.id) ? 1.5 : 1)); };
+const holyCls = c => c === 'cleric' || c === 'knight', holyW = () => P.cls === 'cleric' ? 1 : P.cls === 'knight' ? 0.3 : 0;   // 1214-42 신성 추가 피해: 사제는 거의 모든 공격 기술, 기사는 심판의 일격 하나
 function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30; } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; return Math.round(s); }
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30 * (a.k === 'holy' ? holyW() : 1); } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
@@ -1516,7 +1518,7 @@ function calc(){
   D.mf = s.luk * 0.8 + (A.mf || 0) + pet.mf + (D.L.greed ? 40 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.gold = (A.gold || 0) + (D.L.greed ? 100 * [0, 1, 1.4, 1.7, 1.9][Math.min(4, D.L.greed)] : 0); D.xp = A.xp || 0;
   if (hopeMine()){ D.xp += HOPE_B; D.mf += HOPE_B; }
   D.regen = (A.regen || 0); D.regenP = (B.renew > 0 ? 0.04 : 0) + (B.fortress > 0 ? 0.05 : 0) + (P.lv >= 30 ? 0.005 : 0); D.lok = A.lok || 0; D.cdr = (A.cdr || 0) / 100 + blv('haste') * 0.15; /* 1202: 옛 40% 제한 제거 → 최대치는 아래 CAP(60%, 시간의 신화 75%) */ D.cdrRaw = (A.cdr || 0) / 100 + blv('haste') * 0.15;
-  D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 }));
+  D.elem = ['fire','frost','shock'].filter(k => A[k]).map(k => ({ k, v:A[k] / 100 })); D.holy = (A.holy || 0) / 100;
   D.setSk = SB.sk; D.dr = Math.min(0.6, SB.dr / 100 + (C.dr || 0) + parV('dr') / 100 + ((j3 && j3.pas.dr) || 0) / 100 + ((j4 && j4.pas.dr) || 0) / 100 + (LKB.dr || 0) / 100); D.setCnt = SB.cnt;
   D.res = A.res || 0; D.pen = Math.min(50, A.pen || 0);
   if (mythOn('star')){ D.crit = D.crit + 0.12 * mm('star'); D.critD += 0.6 * mm('star'); }
@@ -1614,6 +1616,7 @@ function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   const el = o.el || baseEl(), r = dmgRoll(mult, m.def, o.crit, o.merc), rs = effRes(m, el); let v = Math.round(r.v * (1 - rs)), col = r.crit ? '#ffd040' : rs < 0 ? '#9dff6a' : rs >= 0.35 ? '#a8a0a0' : '#ffffff';
   if (!o.noElem) for (const e of ST.elem){ const er = effRes(m, e.k); v += Math.round(r.v * e.v * (1 - er)); if (!r.crit) col = er < 0 ? '#9dff6a' : e.k === 'fire' ? '#ffa060' : e.k === 'frost' ? '#a0e0ff' : '#fff8a0'; }
+  if (o.holy && ST.holy && !o.noElem){ v += Math.round(r.v * ST.holy); if (!r.crit) col = '#fff0b0'; }   // 1214-42 신성: 저항 없이 그대로
   if (r.crit && m.boss && MAP && (MAP.rift || MAP.wb || MAP.raid) && ST.critD > 1) v = Math.round(v * (1 + (ST.critD - 1) * (1 - BOSS_CRIT_RES)) / ST.critD);
   if (m.af.includes('iron')) v = Math.round(v * 0.6);
   if (m.curse > 0) v = Math.round(v * (1 + m.curseV));
@@ -1857,12 +1860,13 @@ function useSkill(i){
   // 1211-05 기술 시전 동작: 발밑에 직업 색 마법진이 퍼지고 빛 알갱이가 솟아요 (기본 공격은 그대로)
   if (fx.length < 400){ const rc = RUNE_C[P.cls] || '255,220,150'; addFx({ k:'ring', x:P.x, y:P.y + 4, r0:18, r1:S.ult ? 150 : 95, life:S.ult ? 0.55 : 0.4, c:rc }); burst(P.x, P.y - 30, S.ult ? 22 : 10, 'rgb(' + rc + ')'); }
 }
+for (const id in SK){ const S = SK[id]; if (S.d && S.d.includes('(신성)')) for (const f of S.fx || []) if (f.el === 'arcane') f.holy = 1; }   // 1214-42 설명에 (신성) 붙은 기술만 신성 추가 피해
 const RUNE_C = { knight:'255,210,120', wizard:'200,168,255', ranger:'160,255,150', assassin:'255,120,160', cleric:'255,240,170', necro:'154,255,200', bard:'255,224,138' };
 function castFx(S, sl, tg, id, echo){
   const rn = runeOf(id), k = skK(sl) * (1 + ((ST.setSk || {})[id] || 0)) * (rn === 'amp' ? 1.35 : 1) * (S.x4 ? 1.5 : 1) * (P.cls === 'knight' && P.job === 'A' ? 1.25 : 1);   // 1214-15 수호기사 기술 피해 +25%
   if (rn === 'echo' && !echo && Math.random() < 0.3) setTimeout(() => { if (P.dead) return; num(P.x, P.y - 160, '메아리!', '#c8a0ff', false, true); castFx(S, sl, tg && !tg.dead ? tg : nearestMob(P.x, P.y, ST.range + 300), id, true); }, 380);
   for (const f0 of S.fx){ const f = rn === 'wide' && f0.r && f0.a !== 'blink' ? Object.assign({}, f0, { r:f0.r * 1.35 }) : f0;
-    const o = { el: f.el || baseEl(), stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse ? { v:f.curse.v * skE(sl), t:f.curse.t } : f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
+    const o = { el: f.el || baseEl(), holy:f.holy, stun:f.stun, slow:f.slow, leech:(f.leech || 0) + (rn === 'leech' ? 0.03 : 0), crit:f.crit, curse:f.curse ? { v:f.curse.v * skE(sl), t:f.curse.t } : f.curse, exec:f.exec, dot: f.dot && f.a !== 'buff' ? { m:f.dot * k, t:f.dt || 4, el:f.el || baseEl() } : rn === 'burn' && f.m && f.a !== 'buff' ? { m:f.m * k * 0.4, t:3, el:'fire' } : null };
     const tx = tg ? tg.x : P.x + (P.face || 1) * 200, ty = tg ? tg.y : P.y;
     if (f.warn) addFx({ k:'warn', x:tx, y:ty, r:f.r, life:f.delay || 0.8 });
     for (let r = 0; r < (f.rep || 1); r++){ const t = (f.delay || 0) + r * (f.gap || 0.3); const go = () => { if (!P.dead) doFx(f, (f.m || 0) * k, o, tg, tx, ty, sl); }; if (t > 0) setTimeout(go, t * 1000); else go(); } }
@@ -2613,7 +2617,7 @@ function tipHTML(it, cmp){
   const delta = (a, b) => { if (b == null) return ''; const d = Math.round(a - b); return d > 0 ? ' <span class="up">▲' + d + '</span>' : d < 0 ? ' <span class="dn">▼' + (-d) + '</span>' : ''; };
   if (it.dmg) h += '<div class="tb">공격력 ' + Math.round(it.dmg * enhMul(it)) + (cmp !== undefined ? delta(it.dmg * enhMul(it), cmp && cmp.dmg ? cmp.dmg * enhMul(cmp) : 0) : '') + '</div>';
   if (it.arm) h += '<div class="tb">방어력 ' + Math.round(it.arm * enhMul(it)) + (cmp !== undefined ? delta(it.arm * enhMul(it), cmp && cmp.arm ? cmp.arm * enhMul(cmp) : 0) : '') + '</div>';
-  for (const a of it.aff){ const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; h += '<div class="ta' + (a.q > 0.95 ? ' pf' : '') + '">' + AFF[a.k].n.replace('{v}', ev) + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + (a.q > 0.95 ? ' ✦' : '') + '</div>'; }
+  for (const a of it.aff){ const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; h += '<div class="ta' + (a.q > 0.95 ? ' pf' : '') + '">' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + (a.q > 0.95 ? ' ✦' : '') + '</div>'; }
   if (it.skl){ const mine = it.skl.id === '*' || sklPool(P.cls).includes(it.skl.id); h += '<div class="ta" style="color:' + (mine ? '#9ad8ff' : '#7a6a5a') + '">✦ ' + sklTxt(it.skl) + (mine ? '' : ' (다른 직업 기술)') + '</div>'; }
   if (it.leg){ h += '<div class="tl">◆ ' + LEG[it.leg].n + '</div>' + (it.rar === 6 ? '<div class="tl" style="color:#7af4ff">✧ 초월 · 이 전설 능력이 2개 낀 것처럼 강해져요</div>' : it.rar === 7 ? '<div class="tl" style="color:#ffd98a">☀ 태초 · 전설 능력 2배 · ' + EPIC[it.slot].d + '</div>' : ''); const dup = SLOTS.some(k => P.eq[k] && P.eq[k] !== it && !P.eq[k].unid && P.eq[k].leg === it.leg) || (P.cube || []).includes(it.leg); if (dup) h += '<div class="note" style="color:#9aff7a;margin-top:.6cqw">✦ 같은 전설 능력을 겹쳐 쓰고 있어요 · 2개 ×1.4 · 3개 ×1.7 · 4개 이상 ×1.9 (범위·위력·확률)</div>'; }
   if (it.sock && it.sock.length) h += '<div style="margin-top:.8cqw">' + it.sock.map(k => k ? '<div class="ta" style="color:' + GEMS[gemOf(k).t].c + '">' + GEMS[gemOf(k).t].em + ' ' + gemTxt(k) + '</div>' : '<div class="ta" style="color:#8a7a62">◯ 빈 홈</div>').join('') + '</div>';
@@ -2946,7 +2950,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-41', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
+const PATCH = { v:'1214-42', d:'2026-12-16', t:'✨ 레벨 특성 · 🎖 칭호 · 🏃 영웅 동작', list:[
   ['✨','레벨 특성 · 직업 성장치','Lv.30 · 60 · 90에 특성을 하나씩 얻고, 레벨마다 직업에 맞는 능력치 1점이 저절로 붙어요 · ☰ 메뉴 → 캐릭터에서 확인'],
   ['🎖','칭호 고르기','☰ 메뉴 → 캐릭터 → 「🎖 바꾸기」 · 고른 칭호가 이름 아래와 채팅 · 랭킹에 보여요'],
   ['🏃','영웅 동작 · 효과음 새로','모든 직업에 공격 · 시전 · 쓰러짐 동작이 생기고, 효과음 19가지를 더 묵직하게 다시 만들었어요'],
@@ -3549,7 +3553,7 @@ function openSmith(){
         it.aff.map((a, k) => '<button class="rrO' + (k === rrSel ? ' on' : '') + (a.q > 0.95 ? ' pf' : '') + '" data-ro="' + k + '"><i></i>' + affTxt(a) + (a.q > 0.95 ? ' ✦' : '') + '</button>').join('') + (it.leg ? '<div class="tl" style="margin-top:1.4cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' +
         '<div class="wbBar">' + (rrLast && rrLast.it === it ? '<div class="rrRes">🎲 방금 결과: <s>' + rrLast.o + '</s> → <b>' + rrLast.n + '</b>' + (rrLast.pf ? ' <span style="color:#ffb0ff">✦완벽!</span>' : '') + '</div>' : '') + '<div class="note">비용 💰' + fmt(c.gold) + ' · 빛의 결정 ' + c.crys + ' <span style="color:#a89878">(보유 💰' + fmt(P.gold) + ' · 결정 ' + M.crys + ')</span></div><button class="btn gold big" data-rr="' + rrSel + '"' + (ok ? '' : ' disabled') + '>🎲 ' + affTxt(it.aff[rrSel]) + ' 다시 굴리기</button></div>'; }
     else if (it){ h += '<div class="wbCard b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + (it.dmg ? ' · 공격력 ' + Math.round(it.dmg * enhMul(it)) : '') + (it.arm ? ' · 방어력 ' + Math.round(it.arm * enhMul(it)) : '') + '</div>' +
-        (smithTab === 'enh' ? '<div style="margin-top:1cqw;font-size:3.2cqw;color:#9ad8ff;line-height:1.5">' + it.aff.map(a => { const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; return '<div>' + AFF[a.k].n.replace('{v}', ev) + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + '</div>'; }).join('') + '</div>' + (it.leg ? '<div class="tl" style="margin-top:1cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' : '');
+        (smithTab === 'enh' ? '<div style="margin-top:1cqw;font-size:3.2cqw;color:#9ad8ff;line-height:1.5">' + it.aff.map(a => { const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; return '<div>' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + '</div>'; }).join('') + '</div>' + (it.leg ? '<div class="tl" style="margin-top:1cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' : '');
       if (smithTab === 'enh'){ const c = enhCost(it); const e = it.enh || 0, dr = enhDrop(e); h += '<div class="wbBar"><div style="text-align:center;margin-bottom:1cqw"><div style="font-size:3.4cqw">+' + e + ' → +' + (e + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (c.rate >= 50 ? '#9aff7a' : c.rate >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(c.rate) + '%</b>' + (luckOn() ? ' <span style="color:#9aff7a">+10 🍀</span>' : '') + '</div><div class="note">' + (it.efail ? '실패 보정 +' + Math.min(15, it.efail) + '%p · ' : '') + (dr ? '<span style="color:#ff8a8a">실패하면 ' + dr + '% 확률로 한 단계 내려가요</span>' : '+7 도전부터는 실패하면 단계가 내려갈 수 있어요') + '<br>비용 💰' + fmt(c.gold) + ' · 가루 ' + c.dust + (c.crys ? ' · 결정 ' + c.crys : '') + (c.ess ? ' · 정수 ' + c.ess : '') + '</div></div>' + aidBar();
         h += '<button class="btn gold big" id="enhB"' + (enhOk(c, M) && e < 15 ? '' : ' disabled') + '>' + (e >= 15 ? '✦ 최대 강화 (+15)' : '⬆ +' + (e + 1) + ' 강화 도전') + '</button></div>'; }
       else if (smithTab === 'gem'){ const so = it.sock || [], mx = SOCK_MAX(it), c = sockCost(it);
@@ -3592,7 +3596,7 @@ function openSmith(){
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if ((it.aff[k].q || 0) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(it.aff[k].q * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x)); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
