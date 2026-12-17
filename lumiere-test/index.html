@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-53 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-54 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1666,7 +1666,7 @@ function killMob(m){
   for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
-  if (m.boss && nmOn() === 3 && TEST_SRV){ P.epf = (P.epf || 0) + 1; num(m.x, m.y - 90, '☀ 태초 파편 ' + P.epf + '/' + EPF_N, '#ffd060', true); }   // 1214-53 칠흑 보스마다 태초 파편 1개 (시험 주소만)
+  if (m.boss && nmOn() === 3){ P.epf = (P.epf || 0) + 1; num(m.x, m.y - 90, '☀ 태초 파편 ' + P.epf + '/' + EPF_N, '#ffd060', true); }   // 1214-53 칠흑 보스마다 태초 파편 1개
   if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
@@ -2968,7 +2968,15 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-53', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
+const PATCH = { v:'1214-54', d:'2026-12-17', t:'⚔ 레이드 「절망의 군주」 · 👥 파티 · ♾ 영원 · 📱 최신 폰 맞춤', list:[
+  ['⚔','레이드 「절망의 군주」','☰ 메뉴 → 도전 → 레이드 · Lv.90부터 · 잡몹 → 정예 → 보스방, 제한 15분 · 쉬움/어려움 · 하루 티켓 3장 + 광고 2장'],
+  ['👥','파티 레이드','혼자 또는 2~4명 · 「파티원 찾기 · 같이 하기」에서 접속한 모험가를 초대해요 · 처치 수와 보스 체력을 같이 나눠요'],
+  ['💎','희망의 정수','빨리 깰수록 좋은 등급 · S는 종류마다 1~2개, A는 1개 확정 · B 50% · C 25% · 쉬움은 절반 · 골드 · 보석은 늘 받아요'],
+  ['⚒','레이드 장비 제작','대장간 → ⚔ 레이드 탭 · 정수 4종 각 10개 · 성공 25%, 실패해도 정수 절반을 돌려받아요'],
+  ['♾','영원 합성','대장간 → ♾ 영원 탭 · 태초 + 레이드 장비 + 정수 각 10개 + 💰5억 · 성공 20% · 실패해도 장비는 남고 정수 종류마다 5개를 돌려받아요'],
+  ['☀','태초 파편','칠흑 보스를 잡을 때마다 파편 1개 · 300개 모으면 영원 탭에서 원하는 부위 태초 장비를 만들어요 · 0.01% 태초 드랍도 그대로'],
+  ['📱','최신 폰 렉 줄이기','화면이 큰 최신 폰에서 버벅이면 게임이 해상도를 알아서 맞춰요 · 설정을 바꾸지 않아도 돼요'] ] };
+const PATCH_1214_46 = { v:'1214-46', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
   ['✦','빛의 각인 점수 초기화','☰ 메뉴 → 캐릭터 → 빛의 각인 창 맨 위 「↺ 각인 점수 초기화」 · 찍은 점수를 모두 돌려받아요 · 💰5만 + 각인 레벨 × 2천'],
   ['⚖','하위 전직 상향','보스가 아닌 몬스터에게 주는 피해: 명사수 +200% · 그림자 칼날 +100% · 독술사 +150% · 수호기사 +140% · 광전사 +90% · 성가 수녀 +40% · 6개 전직 모두 보스 피해 +20%'],
   ['💀','소환술사 조정','소환수 피해 -10%'],
@@ -3125,7 +3133,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3184,7 +3192,7 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
   { g:'매일', id:'adbox', em:'🎁', n:'보급 상자', go:() => openAdBox(), dot:() => P && P.lv >= 5 && adLeft('box') > 0 ? '' : '' },
   { g:'도전', id:'tower', em:'🗼', n:'무한의 탑', go:() => typeof openTower === 'function' && openTower() },
   { g:'도전', id:'wb', em:'🌍', n:'월드 보스', go:() => typeof openWB === 'function' && openWB(), dot:() => typeof wbReady === 'function' && wbReady() ? '!' : '' },
-  { g:'도전', id:'raid', em:'⚔', n:'레이드', go:() => typeof openRaid === 'function' && openRaid(), dot:() => typeof raidReady === 'function' && raidReady() ? '!' : '', show:() => TEST_SRV },   // 1215 파티원 찾기가 붙기 전엔 시험 주소에서만
+  { g:'도전', id:'raid', em:'⚔', n:'레이드', go:() => typeof openRaid === 'function' && openRaid(), dot:() => typeof raidReady === 'function' && raidReady() ? '!' : '', show:() => true },   // 1214-54 본 게임 공개
   { g:'도전', id:'season', em:'🏅', n:'시즌', go:() => typeof openSeason === 'function' && openSeason(), dot:() => typeof seasonReady === 'function' && seasonReady() ? '!' : '' },
   { g:'함께', id:'soc', em:'🏆', n:'랭킹', go:() => { socTab = 'rank'; openSocial(); } },
   { g:'함께', id:'chat', em:'💬', n:'채팅', go:() => openChat('chat') },
@@ -3473,7 +3481,7 @@ function relicUI(){ const M = P.mat || {}, sl = relicSlot; rcSync(); const tg = 
   const tab = (k, t) => '<button class="btn' + (rcMode === k ? ' gold' : '') + '" data-rcmode="' + k + '" style="font-size:3cqw">' + t + '</button>';
   let h = '<div class="sec" style="margin-top:2.4cqw">✦ 유물 제작</div><div class="note" style="margin-bottom:1.2cqw">만들 부위를 고르고, 메인 장비와 재료를 직접 골라요 · 만들어지는 장비 레벨 = <b style="color:#ffd98a;font-weight:400">메인 장비 레벨</b> · 잠그거나 보석 박은 신화는 목록에 안 나와요</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:1cqw;margin-bottom:1.6cqw">' + SLOTS.map(k => '<button class="btn' + (k === sl ? ' gold' : '') + '" data-rs="' + k + '" style="font-size:2.8cqw;padding:1cqw 1.8cqw">' + SLOTN[k] + ' <small style="display:inline;color:#ff6a80">' + mythsOf(k).length + '</small></button>').join('') + '</div>' +
-    '<div class="acts2" style="margin-bottom:1.6cqw">' + tab('tr', '✧ 초월 ' + SLOTN[sl]) + tab('ep', '☀ ' + EPIC[sl].n) + (TEST_SRV ? tab('rd', '⚔ 레이드 ' + SLOTN[sl]) + tab('et', '♾ 영원 ' + SLOTN[sl]) : '') + '</div>';
+    '<div class="acts2" style="margin-bottom:1.6cqw">' + tab('tr', '✧ 초월 ' + SLOTN[sl]) + tab('ep', '☀ ' + EPIC[sl].n) + tab('rd', '⚔ 레이드 ' + SLOTN[sl]) + tab('et', '♾ 영원 ' + SLOTN[sl]) + '</div>';
   if (rcMode === 'rd' || rcMode === 'et') return h + raidCraftUI(sl) + lvupUI();
   if (rcMode === 'tr') h += '<div class="row"><div class="ic" style="color:#7af4ff">✧</div><div class="tx"><span style="color:#7af4ff">초월 ' + SLOTN[sl] + '</span> 제작 · <span style="color:#ffd98a">Lv.' + (rcMain ? rcMain.ilvl : '-') + '</span><small>' +
       '메인 신화 ' + (rcMain ? 1 : 0) + '/1 · <span style="color:#7aff7a">재료 신화 ' + R.my.length + '/' + N.my + '</span> · 전설 정수 ' + (M.ess || 0) + '/' + TRC_MAT.ess + ' · 빛의 결정 ' + (M.crys || 0) + '/' + TRC_MAT.crys + ' · 💰' + fmt(tg) + ' (고정)' +
@@ -5163,7 +5171,7 @@ const RAID_BP = { pat:'final', ph3:true, hue:0 };
 const essIc = (e, s) => '<svg viewBox="0 0 20 24" style="width:' + (s || 4) + 'cqw;height:' + (s || 4) * 1.2 + 'cqw;vertical-align:middle;filter:drop-shadow(0 0 .6cqw ' + e.c + ')"><polygon points="10,1 18,8 15,22 5,22 2,8" fill="' + e.d + '"/><polygon points="10,1 18,8 10,12 2,8" fill="' + e.c + '"/><polygon points="10,12 15,22 5,22" fill="' + e.c + '" opacity=".55"/><polygon points="10,3 13,8 10,10" fill="#fff" opacity=".7"/></svg>';
 const raidOn = () => !!(MAP && MAP.raid);
 function raidTk(){ const r = P.raid || (P.raid = { cl:0, best:0 }), d = today(); if (!r.tk || r.tk.d !== d) r.tk = { d, n:0, ad:0 }; return RAID_TK + r.tk.ad - r.tk.n; }
-const raidReady = () => !!(P && P.lv >= RAID_LV && TEST_SRV && raidTk() > 0);
+const raidReady = () => !!(P && P.lv >= RAID_LV && raidTk() > 0);
 function raidFar(){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 600 && dd < 1150 && wd > 0 && wd < 26) return q; } return MAP.floors[Math.floor(Math.random() * MAP.floors.length)]; }
 function raidMob(elite, at, minion){ const R = MAP.raid, Z = ZONES[11], pool = Z.mobs.filter(q => q.role !== 'summon'), st = mobStats(RAID_ML + (elite ? 1 : 0), false);
   const D = RAID_DIF[R.d]; st.hp = st.max = Math.round(st.hp * D.hk * R.pm * (minion ? 0.5 : 1)); st.atk = Math.round(st.atk * D.ak); st.xp = Math.round(st.xp * 1.5); st.gold = Math.round(st.gold * 1.5);
@@ -5228,14 +5236,14 @@ function raidTrack(el){ const R = MAP.raid, left = Math.max(0, Math.ceil(RAID_T 
   const s = R.done ? '<b style="color:#9aff7a">성공</b>' : R.fail ? '<b style="color:#ff7a7a">실패</b>' : R.stage === 1 ? '1단계 처치 <b>' + R.k + '/' + RAID_K1 + '</b>' : R.stage === 2 ? '2단계 정예 <b>' + R.e + '/' + RAID_E2 + '</b>' : '3단계 <b style="color:#ff8a8a">절망의 군주</b> ' + (R.boss ? Math.max(0, Math.ceil(R.boss.hp / R.boss.max * 100)) + '%' : '') + (R.pt ? ' · 👥 ' + (1 + (R.live || 0)) + '명' : '');
   el.innerHTML = '⚔ <b>레이드</b> · ' + s + ' · <span style="color:' + (left < 120 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span>' + (G && !R.done ? ' · <span style="color:' + G.c + '">' + G.g + '</span>' : ''); el.classList.add('on'); }
 function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = P.ess || {}, d = r.sel ? 1 : 0, D = RAID_DIF[d], bt = r[d ? 'best' : 'bestE'];
-  let h = '<div style="text-align:center"><div class="serif" style="font-size:5.4cqw;color:#b8a8ff">절망의 군주</div><div class="note">파티 2~4명 · 잡몹 → 정예 → 보스방 · 제한 ' + (RAID_T / 60) + '분 · 하루 티켓 ' + RAID_TK + '장</div></div>';
+  let h = '<div style="text-align:center"><div class="serif" style="font-size:5.4cqw;color:#b8a8ff">절망의 군주</div><div class="note">혼자 또는 파티 2~4명 · 잡몹 → 정예 → 보스방 · 제한 ' + (RAID_T / 60) + '분 · 하루 티켓 ' + RAID_TK + '장</div></div>';
   h += '<div style="display:flex;gap:2cqw;margin:2cqw 0 1cqw">' + RAID_DIF.map((x, i) => '<button class="btn' + (i === d ? ' gold' : '') + '" data-rd="' + i + '" style="flex:1">' + x.n + '</button>').join('') + '</div><div class="note" style="text-align:center">' + (d ? '최고 장비 파티용이에요' : '몬스터가 훨씬 약해요 · 정수 확률·골드 절반, 보석 2개') + '</div>';
   h += '<div class="kv"><div>오늘 남은 티켓<b>' + tk + '장</b></div><div>최고 기록 (' + D.n + ')<b>' + (bt ? Math.floor(bt / 60) + '분 ' + (bt % 60) + '초' : '없음') + '</b></div></div>';
   h += '<div class="sec">내 희망의 정수</div><div style="display:flex;justify-content:space-around;text-align:center;margin:1.5cqw 0">' + ESS.map(x => '<div>' + essIc(x, 6) + '<div style="color:' + x.c + '">' + (e[x.k] || 0) + '</div></div>').join('') + '</div><div class="note" style="text-align:center">대장간 › 📜 제작에서 정수 4종 각 ' + RDC_N + '개로 레이드 장비를, 태초와 합쳐 「영원」을 만들어요</div>';
   h += '<div class="sec">시간 등급 · 정수 (종류마다 따로)</div>' + RAID_GR.map(x => '<div class="row"><div class="tx"><span style="color:' + x.c + '">' + x.g + '</span><small>' + (x.t / 60) + '분 안</small></div><b style="font-weight:400">' + essTxt(x, D.rw) + '</b></div>').join('') + '<div class="note">골드·보석은 등급 상관없이 늘 받아요</div>';
   if (!ok) h += '<div class="note" style="text-align:center;color:#ff8a8a;margin-top:2cqw">Lv.' + RAID_LV + '부터 들어갈 수 있어요</div>';
-  else { h += TEST_SRV ? '<button class="btn gold big" id="rdPt" style="margin-top:2cqw">👥 ' + (PT ? '내 파티 보기 (' + ptMem().length + '명)' : '파티원 찾기 · 같이 하기') + '</button>' : '<button class="btn big" disabled style="margin-top:2cqw">👥 파티원 찾기 (준비 중)</button>';
-    if (TEST_SRV) h += tk > 0 ? '<button class="btn gold big" id="rdGo">🧪 혼자 시험 입장 · ' + D.n + ' (체력 ' + RAID_PM[1] + '배)</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
+  else { h += '<button class="btn gold big" id="rdPt" style="margin-top:2cqw">👥 ' + (PT ? '내 파티 보기 (' + ptMem().length + '명)' : '파티원 찾기 · 같이 하기') + '</button>';
+    h += tk > 0 ? '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
   modal('⚔ 레이드', h);
   if ($('rdPt')) $('rdPt').onclick = openParty;
   if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0) return; P.raid.tk.n++; save(); closeModal(); enterRaid(1, d); };
@@ -5246,7 +5254,7 @@ function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = 
 // 접속 목록 on/{uid} (닉·직업·레벨·전투력·칭호만 · 이메일 없음) · 초대 inv/{받는 uid}/{보낸 uid} · 파티 party/{pid} { h 파티장 · d 난이도 · st wait/go · m 파티원 · g 레이드 중 진행 }
 // 레이드 안: 잡몹·정예는 각자 폰에서 · 처치 수는 파티 합계로 단계 진행 · 보스 체력은 모두가 준 피해 합계로 같이 깎여요 · 1초마다 주고받음
 const PT_DB = 'https://lumiere-online-e0a53-default-rtdb.asia-southeast1.firebasedatabase.app', PT_KEY = 'AIzaSyAT7VjVU2eVa_Hi6IzVueVNf8ViCEjN8ic';
-const PT_MAX = 4, PT_INV = 30e3, PT_GONE = 60e3, PT_LIVE = 10 * 60e3, PT_SV = { '.sv':'timestamp' };
+const PT_MAX = 4, PT_INV = 30e3, PT_GONE = 60e3, PT_LIVE = 10 * 60e3, PT_SV = { '.sv':'timestamp' }, PT_X = TEST_SRV ? 1 : 2;   // 1214-54 시험 주소 · 본 게임 접속자 목록 따로
 let ptAuth = null; try { ptAuth = JSON.parse(lsGet('lumi_pt_auth') || 'null'); } catch(e){}
 let PT = null, ptUntil = 0, ptOnT = 0, ptMyT = 0, ptInvT = 0, ptPollT = 0, ptListT = 0, ptSyncT = 0, ptList = [], ptInvs = [], ptInvSeen = {}, ptBusy = {}, ptErrT = 0, ptLastS = 0, ptTimer = 0, ptGh = {};
 async function ptToken(){ if (ptAuth && ptAuth.token && ptAuth.exp > Date.now() + 60e3) return ptAuth.token;
@@ -5264,11 +5272,11 @@ const ptMeRow = () => ({ n:P.nick, c:P.cls, lv:P.lv, pw:myPow(), tl:titleOn() ||
 const ptHost = () => !!(PT && PT.h === ptUid());
 const ptMem = () => PT && PT.m ? Object.keys(PT.m) : [];
 const ptWinOn = () => !!document.getElementById('ptWin');
-async function ptOnline(){ ptOnT = Date.now(); try { await ptToken(); await rt('on/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { x:1, t:PT_SV })); } catch(e){ ptErr(e); } }
+async function ptOnline(){ ptOnT = Date.now(); try { await ptToken(); await rt('on/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { x:PT_X, t:PT_SV })); } catch(e){ ptErr(e); } }
 async function ptFetchList(){ const o = (await rt('on')) || {}, me = o[ptUid()]; if (me && me.t) ptMyT = me.t;
-  ptList = Object.entries(o).filter(([u, v]) => u !== ptUid() && v && v.x === 1 && ptMyT - (v.t || 0) < PT_GONE).map(([u, v]) => Object.assign({ u }, v)).sort((a, b) => b.pw - a.pw); ptListT = Date.now(); return ptList; }
+  ptList = Object.entries(o).filter(([u, v]) => u !== ptUid() && v && v.x === PT_X && ptMyT - (v.t || 0) < PT_GONE).map(([u, v]) => Object.assign({ u }, v)).sort((a, b) => b.pw - a.pw); ptListT = Date.now(); return ptList; }
 function ptStart(){ ptUntil = Date.now() + PT_LIVE; if (!ptTimer) ptTimer = setInterval(() => { ptTick().catch(() => {}); }, 1000); }
-async function ptTick(){ if (!P || !TEST_SRV) return; const now = Date.now(), live = now < ptUntil || PT;
+async function ptTick(){ if (!P) return; const now = Date.now(), live = now < ptUntil || PT;
   if (!live) return; if (PT) ptUntil = Math.max(ptUntil, now + PT_LIVE);
   if (now - ptOnT > 15e3 && !ptBusy.on){ ptBusy.on = 1; try { await ptOnline(); } finally { ptBusy.on = 0; } }
   const R = MAP && MAP.raid;
@@ -5312,7 +5320,7 @@ async function ptReady(){ if (!PT || ptHost()) return; const me = PT.m[ptUid()] 
   try { await rt('party/' + PT.id + '/m/' + ptUid() + '/r', 'PUT', me.r ? 0 : 1); me.r = me.r ? 0 : 1; keepScroll(openParty); } catch(e){ ptErr(e); } }
 function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnline().then(() => ptFetchList()).then(() => { if (ptWinOn()) keepScroll(openParty); }).catch(ptErr);
   const tk = raidTk(), D = RAID_DIF[PT ? (PT.d ? 1 : 0) : (P.raid.sel ? 1 : 0)];
-  let h = '<div id="ptWin"></div><div class="note" style="text-align:center">🟢 10분 동안 접속 목록에 보이고 초대를 받을 수 있어요 · 시험 주소끼리만 만나요</div>';
+  let h = '<div id="ptWin"></div><div class="note" style="text-align:center">🟢 10분 동안 접속 목록에 보이고 초대를 받을 수 있어요' + (TEST_SRV ? ' · 시험 주소끼리만 만나요' : '') + '</div>';
   if (PT){ const ms = ptMem(), host = ptHost();
     h += '<div class="sec">내 파티 · ' + D.n + ' · ' + ms.length + '/' + PT_MAX + '명 (보스 체력 ' + (RAID_PM[Math.max(2, ms.length)] || 1) + '배)</div>';
     h += ms.map(u => { const m = PT.m[u] || {}; return '<div class="row"><div class="tx">' + (u === PT.h ? '👑 ' : '') + esc(m.n || '?') + (u === ptUid() ? ' (나)' : '') + '<small>' + (CLASSES[m.c] ? CLASSES[m.c].name : '') + ' Lv.' + (m.lv || 0) + ' · 전투력 ' + fmt(m.pw || 0) + '</small></div><b style="font-weight:400;color:' + (u === PT.h || m.r ? '#9aff7a' : '#a8987a') + '">' + (u === PT.h ? '파티장' : m.r ? '준비 완료' : '대기') + '</b></div>'; }).join('');
