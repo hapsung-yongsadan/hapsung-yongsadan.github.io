@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-55 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-56 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2823,8 +2823,10 @@ function revealSeq(items, done){
     el.innerHTML = '<div class="acts2" style="margin-top:1.4cqw"><button class="btn ' + (badAsk ? 'red' : 'gold') + '" id="idBadB">' + (badAsk ? '정말요? 🔨 ' + bl.length + '개 분해 (' + matSum(bl) + ')' : '🔨 이번에 나온 나쁜 장비 분해 (' + bl.length + '개)') + '</button></div><div class="note" style="text-align:center;font-size:2.6cqw">착용 중인 것보다 낮은 일반~희귀만 · 전설·세트·신화·잠근 장비는 빠져요</div>';
     $('idBadB').onclick = () => { if (!badAsk){ badAsk = true; badRow(); return; } badAsk = false; const r = salvList(bl); bl.forEach(x => { const c = cardOf(x); if (c) c.classList.add('gone'); }); toast('🔨 ' + r.n + '개 분해 · ' + (matTxt(r.mt) || '')); sfx('boom'); save(); badRow(); after(); }; };
   B.querySelectorAll('.card').forEach(c => c.onclick = () => open(c));
-  $('idAll').onclick = () => { const cs = [...B.querySelectorAll('.card:not(.open)')]; cs.sort((a, b) => items[+a.dataset.i].rar - items[+b.dataset.i].rar); cs.forEach((c, k) => setTimeout(() => open(c), k * 260)); };
-  const close = () => { items.forEach(it => { if (it.unid && P.q.acc && Q().type === 'ident') P.q.c++; it.unid = false; }); M.classList.remove('on'); save(); done && done(); };
+  // 1214-56 「모두 열기」 중에 확인·✕로 닫으면 남은 카드 소리가 계속 나던 것: 예약을 지우고, 닫힌 뒤엔 열지 않아요
+  let allT = [];
+  $('idAll').onclick = () => { allT.forEach(clearTimeout); const cs = [...B.querySelectorAll('.card:not(.open)')]; cs.sort((a, b) => items[+a.dataset.i].rar - items[+b.dataset.i].rar); allT = cs.map((c, k) => setTimeout(() => { if (M.classList.contains('on') && c.isConnected) open(c); }, k * 260)); };
+  const close = () => { allT.forEach(clearTimeout); allT = []; items.forEach(it => { if (it.unid && P.q.acc && Q().type === 'ident') P.q.c++; it.unid = false; }); M.classList.remove('on'); save(); done && done(); };
   $('idOk').onclick = close; $('idX').onclick = close;
 }
 
