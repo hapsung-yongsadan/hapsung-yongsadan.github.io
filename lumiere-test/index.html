@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-56 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-57 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2970,7 +2970,11 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-54', d:'2026-12-17', t:'⚔ 레이드 「절망의 군주」 · 👥 파티 · ♾ 영원 · 📱 최신 폰 맞춤', list:[
+const PATCH = { v:'1214-57', d:'2026-12-17', t:'⚔ 레이드 어려움 강화 · 👥 파티가 더 유리하게', list:[
+  ['⚔','어려움 강화','레이드 어려움의 몬스터·보스 체력이 1.5배가 됐어요 · 쉬움은 그대로예요'],
+  ['👥','파티가 더 유리하게','어려움에 혼자 들어가면 4명 파티와 같은 체력으로 나와요 · 2~4명 파티는 전과 같아요 · 같이 하면 훨씬 빨라요'],
+  ['🔇','감정 소리 고침','감정 창에서 「모두 열기」 중에 닫으면 카드 여는 소리가 계속 나던 것을 고쳤어요'] ] };
+const PATCH_1214_54 = { v:'1214-54', d:'2026-12-17', t:'⚔ 레이드 「절망의 군주」 · 👥 파티 · ♾ 영원 · 📱 최신 폰 맞춤', list:[
   ['⚔','레이드 「절망의 군주」','☰ 메뉴 → 도전 → 레이드 · Lv.90부터 · 잡몹 → 정예 → 보스방, 제한 15분 · 쉬움/어려움 · 하루 티켓 3장 + 광고 2장'],
   ['👥','파티 레이드','혼자 또는 2~4명 · 「파티원 찾기 · 같이 하기」에서 접속한 모험가를 초대해요 · 처치 수와 보스 체력을 같이 나눠요'],
   ['💎','희망의 정수','빨리 깰수록 좋은 등급 · S는 종류마다 1~2개, A는 1개 확정 · B 50% · C 25% · 쉬움은 절반 · 골드 · 보석은 늘 받아요'],
@@ -3135,7 +3139,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -5181,8 +5185,8 @@ function wbTrack(el){ const W = MAP.wb, tt = Math.max(0, Math.ceil(W.time)), d =
 // 파티원 찾기·같이 싸우기는 실시간 DB가 준비되면 붙여요 · 지금은 시험 주소에서만 혼자 들어가 볼 수 있어요 (체력 0.6배)
 const RAID_LV = 90, RAID_ML = 100, RAID_T = 900, RAID_TK = 3, RAID_K1 = 60, RAID_E2 = 6, RAID_CAP = 25;
 // 난이도 2가지 · hk 몹 체력 · ak 공격 · bk 보스 체력 · rw 보상(정수 확률·골드) 배율 (12/16 시뮬: 어려움은 럭키급 4명이 A등급 나오게)
-const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5 }, { n:'어려움', c:'#ff8a8a', hk:4500, ak:12, bk:4500, rw:1 } ];
-const RAID_PM = { 1:0.6, 2:1, 3:1.4, 4:1.8 };   // 시작 인원별 체력 (혼자는 시험용)
+const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5, s1:0.6 }, { n:'어려움', c:'#ff8a8a', hk:6750, ak:12, bk:6750, rw:1, s1:1.8 } ];   // 1214-57 근님: 어려움 체력 1.5배 · 혼자 들어가면 4명 파티와 같은 체력(1.8배) · 쉬움 그대로
+const RAID_PM = { 1:0.6, 2:1, 3:1.4, 4:1.8 };   // 시작 인원별 체력 · 혼자는 난이도마다 RAID_DIF[d].s1
 const RAID_GR = [ { g:'S', t:360, p:10, e:1.5, c:'#ffd060' }, { g:'A', t:540, p:6, e:1, c:'#ff9ad0' }, { g:'B', t:720, p:4, e:0.5, c:'#8ac8ff' }, { g:'C', t:900, p:2, e:0.25, c:'#b8b0a0' } ];
 // 1214-52 정수 개수(종류마다): S 1~2개(평균 1.5) · A 1개 확정 · B 50% · C 25% · 쉬움은 한 개씩 50%로 남겨 절반
 const essTxt = (G, rw) => { const v = G.e * rw; return v >= 1 ? (G.e % 1 && rw === 1 ? Math.floor(G.e) + '~' + Math.ceil(G.e) + '개' : v + '개') : G.e > 1 ? '평균 ' + v + '개' : Math.round(v * 100) + '% 확률로 1개'; };
@@ -5205,7 +5209,7 @@ function raidPack(n, elite){ const f = raidFar(), cells = MAP.floors.filter(q =>
   for (let k = 0; k < n; k++) raidMob(elite && k === 0, cells[Math.floor(Math.random() * cells.length)] || f, elite && k > 0); }
 const raidAlive = () => mobs.filter(m => !m.dead && m.raid === 1 && !m.minion).length;
 function enterRaid(n, d, pt){ n = n || 1; d = d ? 1 : 0; buildDungeon(ZONES[11], 'rooms'); MAP.floor = 1; MAP.rift = null; MAP.wb = null; MAP.nm = 0; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.bossNeed = 0; MAP.evT = 1e9; MAP.chest = null; mobs = [];
-  MAP.raid = { n, d, pm:RAID_PM[n] || 1, stage:1, k:0, e:0, el:0, rt:0, die:0, done:false, fail:false, pt:!!pt, mk:0, me2:0, bd:0, ok:0, oe:0, obd:0, live:n - 1 }; ptGh = {};
+  MAP.raid = { n, d, pm:(n === 1 ? RAID_DIF[d].s1 : RAID_PM[n]) || 1, stage:1, k:0, e:0, el:0, rt:0, die:0, done:false, fail:false, pt:!!pt, mk:0, me2:0, bd:0, ok:0, oe:0, obd:0, live:n - 1 }; ptGh = {};
   for (let k = 0; k < 5; k++) raidPack(5);
   banner('⚔ 레이드 · 절망의 군주 (' + RAID_DIF[d].n + ')' + (pt ? ' · 👥 ' + n + '명' : ''), '1단계 · ' + (pt ? '파티 합계로 ' : '') + '몬스터 ' + RAID_K1 + '마리를 쓰러뜨리세요 · 제한 ' + (RAID_T / 60) + '분'); sfx('boom'); flashScreen('rgba(80,40,160,.45)'); shake = 12; afterEnter(); }
 function raidStage(s){ const R = MAP.raid; R.stage = s;
