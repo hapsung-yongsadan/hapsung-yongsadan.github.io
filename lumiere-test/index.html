@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-49 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-50 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2478,11 +2478,19 @@ let saver = lsGet('lumi_saver') !== '0';
 let fpsOn = lsGet('lumi_fps') === '1', fpsN = 0, fpsMs = 0, fpsMx = 0, fpsAt = 0, fpsGap = 0;
 function fpsShow(){ const el = document.getElementById('fpsM'); if (el) el.style.display = fpsOn ? 'block' : 'none'; }
 function fpsTick(now, ms){ fpsN++; fpsMs += ms; if (ms > fpsMx) fpsMx = ms; if (now - fpsAt >= 1000){ const el = document.getElementById('fpsM');
-  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN + ' · 배율 ' + (window.devicePixelRatio || 1).toFixed(2) + ' · 47판';
+  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN + ' · 배율 ' + (window.devicePixelRatio || 1).toFixed(2) + ' · 맞춤 ' + Math.round(resK * 100) + '% · 50판';
   fpsN = 0; fpsMs = 0; fpsMx = 0; fpsAt = now; } }   // 절전 모드 (기본 켜짐): 30프레임 · 낮은 해상도
 let APP_LO = false;   // 1214-28 앱(안드로이드)에서는 처음부터 조금 가볍게 그려요: 해상도 1배 · 몹마다 붙는 빛 · 큰 빛 · 장판 테두리 줄임
 function fxLo(){ return LITE || APP_LO; }
-function resize(){ const r = cv.getBoundingClientRect(), d = Math.min(GQ === 'hi' ? 3 : GQ === 'mid' ? 2 : 1.25, window.devicePixelRatio || 1);   /* 1214-47: 보통은 1214-31(렉 없던 때) 기본과 같은 2배, 가볍게 1.25배, 높음은 기기 그대로(최대 3) */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
+/* 1214-50 최신 고해상도·120Hz 폰(갤럭시 S23 울트라 등): 폰 설정과 상관없이 게임이 맞춰요. ① 그리는 점 수 상한(높음 240만·보통 160만·가볍게 90만) ② 실제 화면 수가 3초 넘게 목표(보통 60·절전 30)의 70% 아래면 해상도를 15%씩 낮추고(최저 1.2배), 30초 넉넉하면 한 단계씩 되돌려요 · 기기에 기억 */
+let resK = Math.min(1, Math.max(0.3, +lsGet('lumi_resk') || 1)), rsN = 0, rsAt = 0, rsBad = 0, rsGood = 0;
+function resTick(now){ rsN++; if (!rsAt){ rsAt = now; return; } if (now - rsAt < 1000) return; const f = rsN * 1000 / (now - rsAt), tg = saver ? 30 : 60; rsN = 0; rsAt = now;
+  if (f < tg * 0.7){ rsBad++; rsGood = 0; } else if (f >= tg * 0.93){ rsGood++; rsBad = 0; } else { rsBad = 0; rsGood = 0; }
+  const r = cv.getBoundingClientRect(), d0 = resBase(r), floor = Math.min(1, 1.2 / d0);
+  if (rsBad >= 3 && resK > floor + 0.001){ resK = Math.max(floor, resK * 0.85); rsBad = 0; lsSet('lumi_resk', resK.toFixed(3)); resize(); }
+  else if (rsGood >= 30 && resK < 1){ resK = Math.min(1, resK / 0.85); rsGood = 0; lsSet('lumi_resk', resK.toFixed(3)); resize(); } }
+function resBase(r){ const d = Math.min(GQ === 'hi' ? 3 : GQ === 'mid' ? 2 : 1.25, window.devicePixelRatio || 1), cap = GQ === 'hi' ? 2.4e6 : GQ === 'mid' ? 1.6e6 : 9e5, a = Math.max(1, r.width * r.height); return Math.min(d, Math.sqrt(cap / a)); }
+function resize(){ const r = cv.getBoundingClientRect(), d = Math.max(Math.min(1, window.devicePixelRatio || 1), resBase(r) * resK);   /* 1214-47: 보통은 1214-31(렉 없던 때) 기본과 같은 2배, 가볍게 1.25배, 높음은 기기 그대로(최대 3) */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
 addEventListener('resize', resize);
 // 아이폰 사파리·카톡 브라우저: 아래 툴바에 가려지지 않게 실제 보이는 높이에 맞춤
 // 키보드가 올라와 있을 때는 높이를 바꾸지 않음 (채팅 칠 때 화면이 튀지 않게) · 키보드가 내려가면 제자리로
@@ -2958,7 +2966,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-49', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
+const PATCH = { v:'1214-50', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
   ['✦','빛의 각인 점수 초기화','☰ 메뉴 → 캐릭터 → 빛의 각인 창 맨 위 「↺ 각인 점수 초기화」 · 찍은 점수를 모두 돌려받아요 · 💰5만 + 각인 레벨 × 2천'],
   ['⚖','하위 전직 상향','보스가 아닌 몬스터에게 주는 피해: 명사수 +200% · 그림자 칼날 +100% · 독술사 +150% · 수호기사 +140% · 광전사 +90% · 성가 수녀 +40% · 6개 전직 모두 보스 피해 +20%'],
   ['💀','소환술사 조정','소환수 피해 -10%'],
@@ -3269,7 +3277,7 @@ function openMenu(){
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   $('sfxB').onclick = () => { sfxOn = !sfxOn; lsSet('lumi_sfx', sfxOn ? '1' : '0'); openMenu(); };
   $('dodgeB').onclick = () => { DODGE_ON = !dodgeOn(); lsSet('lumi_dodge', DODGE_ON ? '1' : '0'); openMenu(); };
-  $('modB').querySelectorAll('[data-gq]').forEach(b => b.onclick = () => { GQ = b.dataset.gq; lsSet('lumi_gq', GQ); LITE = GQ === 'lo'; lsSet('lumi_lite', LITE ? '1' : '0'); document.body.classList.toggle('lite', LITE); resize(); toast('🖼 그래픽 품질 · ' + GQ_N[GQ]); keepScroll(openMenu); });
+  $('modB').querySelectorAll('[data-gq]').forEach(b => b.onclick = () => { GQ = b.dataset.gq; lsSet('lumi_gq', GQ); resK = 1; rsBad = rsGood = 0; lsSet('lumi_resk', '1'); LITE = GQ === 'lo'; lsSet('lumi_lite', LITE ? '1' : '0'); document.body.classList.toggle('lite', LITE); resize(); toast('🖼 그래픽 품질 · ' + GQ_N[GQ]); keepScroll(openMenu); });
   $('bgmB').onclick = () => { bgmSet(!bgmOn); keepScroll(openMenu); };
   $('dmgB').onclick = () => { dmgMode = (dmgMode + 1) % 3; lsSet('lumi_dmg', String(dmgMode)); toast('🔢 데미지 숫자 · ' + DMG_N[dmgMode]); keepScroll(openMenu); };
   if ($('fxB')) $('fxB').onclick = () => { lsSet('lumi_fxskip', fxSkip() ? '0' : '1'); openMenu(); };
@@ -5428,9 +5436,9 @@ function frame(now){
   const gap = $('mod').classList.contains('on') ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
-  if (resting) return;
+  if (resting){ rsAt = 0; return; }
   const t0 = fpsOn ? performance.now() : 0;
-  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on')) autoLite(now); else alAt = 0; }
+  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on') && !document.hidden) resTick(now); else rsAt = 0; }
   else { T += dt; titleBg(dt); }
 }
 // 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
