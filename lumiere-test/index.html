@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-52 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-53 · 12월 16일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1666,6 +1666,7 @@ function killMob(m){
   for (let k = 0; k < n; k++){ let rar = rollRar(ST.mf + FLB().mf + (MAP.rift ? MAP.rift.t * 8 : 0) + (m.boss ? 400 : m.elite ? 150 : 0) + (nmOn() === 3 ? abT() * 50 : 0)); if (m.boss && k === 0) rar = Math.max(rar, 2); if (rar === 4 && (nmOn() >= 2 || a4On()) && Math.random() < TR_P * (nmOn() === 3 ? 1 + abT() * abT() * 0.5 : 1)) rar = 6;
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
+  if (m.boss && nmOn() === 3 && TEST_SRV){ P.epf = (P.epf || 0) + 1; num(m.x, m.y - 90, '☀ 태초 파편 ' + P.epf + '/' + EPF_N, '#ffd060', true); }   // 1214-53 칠흑 보스마다 태초 파편 1개 (시험 주소만)
   if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
@@ -2967,7 +2968,7 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-52', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
+const PATCH = { v:'1214-53', d:'2026-12-16', t:'⚖ 하위 전직 상향 · ✨ 신성 추가 피해 · 🎁 드랍 장비 · ✦ 각인 초기화', list:[
   ['✦','빛의 각인 점수 초기화','☰ 메뉴 → 캐릭터 → 빛의 각인 창 맨 위 「↺ 각인 점수 초기화」 · 찍은 점수를 모두 돌려받아요 · 💰5만 + 각인 레벨 × 2천'],
   ['⚖','하위 전직 상향','보스가 아닌 몬스터에게 주는 피해: 명사수 +200% · 그림자 칼날 +100% · 독술사 +150% · 수호기사 +140% · 광전사 +90% · 성가 수녀 +40% · 6개 전직 모두 보스 피해 +20%'],
   ['💀','소환술사 조정','소환수 피해 -10%'],
@@ -3548,8 +3549,8 @@ function relicBind(B, M){
 }
 // =================== 1216 레이드 장비 제작 · 「영원」 합성 (근님 확정 · 시험 주소 먼저) ===================
 // 레이드 장비: 희망의 정수 4종 각 10개 · 부위 골라 제작 · 성공 25% · 실패하면 종류마다 5개 돌려받음 · 레벨 = 지금 착용 장비 중 가장 높은 레벨(최소 100)
-// 영원: 같은 부위 태초 + 레이드 장비 · 골드 15억 + 정수 각 10개 · 성공 20% · 실패해도 두 장비는 남음(골드는 사라지고 정수는 종류마다 5개 돌려받음, 1214-52)
-const RDC_N = 10, RDC_P = 25, ETC_N = 10, ETC_P = 20, ETC_GOLD = 1500000000, RAID_GDROP = 0.1, ETC_RET = 5, RS_N = '희망의 맹세';   // RAID_GDROP: S 등급 직접 드랍 %
+// 영원: 같은 부위 태초 + 레이드 장비 · 골드 5억(1214-53, 원래 15억) + 정수 각 10개 · 성공 20% · 실패해도 두 장비는 남음(골드는 사라지고 정수는 종류마다 5개 돌려받음, 1214-52)
+const RDC_N = 10, RDC_P = 25, ETC_N = 10, ETC_P = 20, ETC_GOLD = 500000000, EPF_N = 300, RAID_GDROP = 0.1, ETC_RET = 5, RS_N = '희망의 맹세';   // RAID_GDROP: S 등급 직접 드랍 %
 const essAll = n => ESS.every(e => ((P.ess || {})[e.k] || 0) >= n);
 const essPay = n => { for (const e of ESS) P.ess[e.k] -= n; };
 const rdLv = () => { let L = 100; for (const s of SLOTS){ const x = P.eq[s]; if (x && !x.unid && Number.isFinite(x.ilvl)) L = Math.max(L, x.ilvl); } return Math.min(LVUP_MAX, L); };
@@ -3561,8 +3562,9 @@ function raidCraftUI(sl){ const e = P.ess || {};
   const essRow = n => ESS.map(x => essIc(x, 4) + ' <span style="color:' + ((e[x.k] || 0) >= n ? x.c : '#ff7a7a') + '">' + (e[x.k] || 0) + '/' + n + '</span>').join(' &nbsp;');
   if (rcMode === 'rd') return '<div class="row" style="border-color:#6a4aaa"><div class="ic" style="color:#c8a8ff">⚔</div><div class="tx"><span class="r8">' + RAIDG[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>레이드 장비 · 태초와 같은 기본 능력 · 옵션 7개 · 전설 능력 2배 · 「' + RS_N + '」 세트<br>' + essRow(RDC_N) +
     '<br>성공 ' + RDC_P + '% · 실패하면 정수가 종류마다 ' + (RDC_N / 2) + '개씩 돌아와요 · 레벨 = 지금 착용한 장비 중 가장 높은 레벨</small></div><button class="btn gold" data-rdc="1"' + (essAll(RDC_N) ? '' : ' disabled') + '>제작</button></div>' + rsTip(true);
-  const ep = etPick(sl, 7), rd = etPick(sl, 8), ok = !!(ep && rd && essAll(ETC_N) && P.gold >= ETC_GOLD), no = t => '<span style="color:#ff7a7a">' + t + '</span>';
-  return '<div class="row" style="border-color:#aa4a9a"><div class="ic" style="color:#ffb0f0">♾</div><div class="tx"><span class="r9">영원한 ' + EPIC[sl].n + '</span><small>같은 부위 태초 + 레이드 장비를 합쳐요 · 태초 기본 능력 +25% · 태초 옵션·강화·보석·전설 능력 그대로 · 태초 고유 능력과 「' + RS_N + '」 세트 둘 다<br>' +
+  const ep = etPick(sl, 7), rd = etPick(sl, 8), ok = !!(ep && rd && essAll(ETC_N) && P.gold >= ETC_GOLD), no = t => '<span style="color:#ff7a7a">' + t + '</span>', pf = P.epf || 0;
+  return '<div class="row" style="border-color:#8a7a3a"><div class="ic" style="color:#ffd060">☀</div><div class="tx"><span class="r7">태초 만들기 · ' + EPIC[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>칠흑 보스를 잡을 때마다 태초 파편 1개 · 파편 ' + EPF_N + '개로 내 직업의 이 부위 태초를 만들어요 (100%)<br><span style="color:' + (pf >= EPF_N ? '#ffd060' : '#ff7a7a') + '">☀ 파편 ' + pf + ' / ' + EPF_N + '</span></small></div><button class="btn gold" data-epc="1"' + (pf >= EPF_N ? '' : ' disabled') + '>제작</button></div>' +
+    '<div class="row" style="border-color:#aa4a9a"><div class="ic" style="color:#ffb0f0">♾</div><div class="tx"><span class="r9">영원한 ' + EPIC[sl].n + '</span><small>같은 부위 태초 + 레이드 장비를 합쳐요 · 태초 기본 능력 +25% · 태초 옵션·강화·보석·전설 능력 그대로 · 태초 고유 능력과 「' + RS_N + '」 세트 둘 다<br>' +
     '태초: ' + (ep ? '<span class="r7">' + esc(itemName(ep)) + '</span> Lv.' + ep.ilvl : no('없음')) + '<br>레이드: ' + (rd ? '<span class="r8">' + esc(itemName(rd)) + '</span> Lv.' + rd.ilvl : no('없음')) +
     '<br>' + essRow(ETC_N) + ' · <span style="color:' + (P.gold >= ETC_GOLD ? '#ffd060' : '#ff7a7a') + '">💰' + fmt(ETC_GOLD) + '</span><br>성공 ' + ETC_P + '% · 실패해도 태초·레이드 장비는 남고 정수가 종류마다 ' + ETC_RET + '개씩 돌아와요 (골드는 사라져요) · 착용 중이면 합성한 영원 장비를 바로 착용해요</small></div><button class="btn gold" data-etc="1"' + (ok ? '' : ' disabled') + '>합성</button></div>'; }
 function eternal(ep, rd){ const it = JSON.parse(JSON.stringify(ep)), ak = it.slot === 'armor' ? 1.6 : 0.8; it.id = ++UID; it.rar = 9; it.rs = 1; it.lock = true; it.name = '영원한 ' + EPIC[it.slot].n; it.enh = Math.max(ep.enh || 0, rd.enh || 0);
@@ -3573,6 +3575,7 @@ function eternal(ep, rd){ const it = JSON.parse(JSON.stringify(ep)), ak = it.slo
   for (const x of [ep, rd]){ const i = P.bag.indexOf(x); if (i >= 0) P.bag.splice(i, 1); for (const s of SLOTS) if (P.eq[s] === x) P.eq[s] = null; }
   if (sl) P.eq[sl] = it; else P.bag.push(it); return it; }
 function raidCraftBind(B){
+  B.querySelectorAll('[data-epc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'et' || (P.epf || 0) < EPF_N) return; const sl = relicSlot; P.epf -= EPF_N; const it = mkItem(sl, P.cls, rdLv(), 7, { known:true }); it.unid = false; P.bag.push(it); stat('epCraft', 1); brag('☀ 태초 파편으로 「' + itemName(it) + '」를 만들었어요!!'); ST = calc(); save(); sfx('lvl'); toast('☀ 태초 「' + itemName(it) + '」 제작 완료 · 가방에 넣었어요'); keepScroll(openSmith); });   // 1214-53
   B.querySelectorAll('[data-rdc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'rd' || !essAll(RDC_N)) return; const sl = relicSlot; essPay(RDC_N); const R = aidRoll(RDC_P, 0); let made = null;
     if (R.ok){ made = raidGear(sl); P.bag.push(made); stat('raidG', 1); brag('⚔ 레이드 장비 「' + RAIDG[sl].n + '」를 제작했어요!!'); } else for (const e of ESS) P.ess[e.k] += RDC_N / 2;
     ST = calc(); save();
