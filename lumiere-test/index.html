@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-58 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-59 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5284,7 +5284,7 @@ function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = 
 // 접속 목록 on/{uid} (닉·직업·레벨·전투력·칭호만 · 이메일 없음) · 초대 inv/{받는 uid}/{보낸 uid} · 파티 party/{pid} { h 파티장 · d 난이도 · st wait/go · m 파티원 · g 레이드 중 진행 }
 // 레이드 안: 잡몹·정예는 각자 폰에서 · 처치 수는 파티 합계로 단계 진행 · 보스 체력은 모두가 준 피해 합계로 같이 깎여요 · 1초마다 주고받음
 const PT_DB = 'https://lumiere-online-e0a53-default-rtdb.asia-southeast1.firebasedatabase.app', PT_KEY = 'AIzaSyAT7VjVU2eVa_Hi6IzVueVNf8ViCEjN8ic';
-const PT_MAX = 4, PT_INV = 30e3, PT_GONE = 60e3, PT_LIVE = 10 * 60e3, PT_SV = { '.sv':'timestamp' }, PT_X = TEST_SRV ? 1 : 2;   // 1214-54 시험 주소 · 본 게임 접속자 목록 따로
+const PT_MAX = 4, PT_INV = 30e3, PT_GONE = 75e3, PT_LIVE = 10 * 60e3, PT_SV = { '.sv':'timestamp' }, PT_X = TEST_SRV ? 1 : 2;   // 1214-54 시험 주소 · 본 게임 접속자 목록 따로
 let ptAuth = null; try { ptAuth = JSON.parse(lsGet('lumi_pt_auth') || 'null'); } catch(e){}
 let PT = null, ptUntil = 0, ptOnT = 0, ptMyT = 0, ptInvT = 0, ptPollT = 0, ptListT = 0, ptSyncT = 0, ptList = [], ptInvs = [], ptInvSeen = {}, ptBusy = {}, ptErrT = 0, ptLastS = 0, ptTimer = 0, ptGh = {};
 async function ptToken(){ if (ptAuth && ptAuth.token && ptAuth.exp > Date.now() + 60e3) return ptAuth.token;
@@ -5302,18 +5302,19 @@ const ptMeRow = () => ({ n:P.nick, c:P.cls, lv:P.lv, pw:myPow(), tl:titleOn() ||
 const ptHost = () => !!(PT && PT.h === ptUid());
 const ptMem = () => PT && PT.m ? Object.keys(PT.m) : [];
 const ptWinOn = () => !!document.getElementById('ptWin');
-async function ptOnline(){ ptOnT = Date.now(); try { await ptToken(); await rt('on/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { x:PT_X, t:PT_SV })); } catch(e){ ptErr(e); } }
+async function ptOnline(){ ptOnT = Date.now(); try { await ptToken(); const r = await rt('on/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { x:PT_X, t:PT_SV })); if (r && r.t > 1e12) ptMyT = r.t; } catch(e){ ptErr(e); } }
 async function ptFetchList(){ const o = (await rt('on')) || {}, me = o[ptUid()]; if (me && me.t) ptMyT = me.t;
-  ptList = Object.entries(o).filter(([u, v]) => u !== ptUid() && v && v.x === PT_X && ptMyT - (v.t || 0) < PT_GONE).map(([u, v]) => Object.assign({ u }, v)).sort((a, b) => b.pw - a.pw); ptListT = Date.now(); return ptList; }
+  ptList = Object.entries(o).filter(([u, v]) => u !== ptUid() && v && v.x === PT_X && ptMyT - (v.t || 0) < PT_GONE).map(([u, v]) => Object.assign({ u }, v)).sort((a, b) => ((b.lv >= RAID_LV) - (a.lv >= RAID_LV)) || b.pw - a.pw); ptListT = Date.now(); return ptList; }
 function ptStart(){ ptUntil = Date.now() + PT_LIVE; if (!ptTimer) ptTimer = setInterval(() => { ptTick().catch(() => {}); }, 1000); }
-async function ptTick(){ if (!P) return; const now = Date.now(), live = now < ptUntil || PT;
-  if (!live) return; if (PT) ptUntil = Math.max(ptUntil, now + PT_LIVE);
-  if (now - ptOnT > 15e3 && !ptBusy.on){ ptBusy.on = 1; try { await ptOnline(); } finally { ptBusy.on = 0; } }
+addEventListener('visibilitychange', () => { if (!ptTimer) return; if (!document.hidden){ ptOnT = 0; return; }
+  if (!PT && ptAuth && ptAuth.token && ptAuth.exp > Date.now()) try { fetch(PT_DB + '/on/' + ptAuth.uid + '.json?auth=' + encodeURIComponent(ptAuth.token), { method:'DELETE', keepalive:true }).catch(() => {}); } catch(e){} });
+async function ptTick(){ if (!P || document.hidden || !$('title').classList.contains('hide')) return; const now = Date.now(), win = ptWinOn();   // 1214-59 게임 화면이 켜져 있는 동안은 늘 접속 중
+  if (now - ptOnT > (win || PT ? 15e3 : 30e3) && !ptBusy.on){ ptBusy.on = 1; try { await ptOnline(); } finally { ptBusy.on = 0; } }
   const R = MAP && MAP.raid;
   if (PT && R && R.pt){ if (now - ptSyncT >= (R.stage === 3 ? 700 : 1000) && !ptBusy.g){ ptBusy.g = 1; ptSyncT = now; try { await ptSync(); } catch(e){ ptErr(e); } finally { ptBusy.g = 0; } } return; }
-  if (!PT && now - ptInvT > 4000 && !ptBusy.inv){ ptBusy.inv = 1; ptInvT = now; try { await ptInvPoll(); } catch(e){ ptErr(e); } finally { ptBusy.inv = 0; } }
+  if (!PT && now - ptInvT > (win ? 4000 : 8000) && !ptBusy.inv){ ptBusy.inv = 1; ptInvT = now; try { await ptInvPoll(); } catch(e){ ptErr(e); } finally { ptBusy.inv = 0; } }
   if (PT && now - ptPollT > 2000 && !ptBusy.p){ ptBusy.p = 1; ptPollT = now; try { await ptPoll(); } catch(e){ ptErr(e); } finally { ptBusy.p = 0; } }
-  if (ptWinOn() && now - ptListT > 5000 && !ptBusy.l){ ptBusy.l = 1; try { const a = JSON.stringify(ptList); await ptFetchList(); if (JSON.stringify(ptList) !== a && ptWinOn()) keepScroll(openParty); } catch(e){ ptErr(e); } finally { ptBusy.l = 0; } } }
+  if (win && now - ptListT > 5000 && !ptBusy.l){ ptBusy.l = 1; try { const a = JSON.stringify(ptList); await ptFetchList(); if (JSON.stringify(ptList) !== a && ptWinOn()) keepScroll(openParty); } catch(e){ ptErr(e); } finally { ptBusy.l = 0; } } }
 async function ptInvPoll(){ const o = (await rt('inv/' + ptUid())) || {}; ptInvs = Object.entries(o).map(([f, v]) => Object.assign({ f }, v)).filter(v => v && v.p && (!ptMyT || ptMyT - (v.t || 0) < PT_INV));
   for (const v of Object.entries(o)) if (!ptInvs.some(q => q.f === v[0])) rt('inv/' + ptUid() + '/' + v[0], 'DELETE').catch(() => {});   // 지난 초대는 지워요
   const nw = ptInvs.find(v => !ptInvSeen[v.f + v.p]); if (!nw) return; ptInvSeen[nw.f + nw.p] = 1; sfx('coin');
@@ -5349,8 +5350,9 @@ async function ptGo(){ if (!ptHost()) return; const ms = ptMem(); if (ms.length 
 async function ptReady(){ if (!PT || ptHost()) return; const me = PT.m[ptUid()] || {}; if (!me.r && raidTk() <= 0){ toast('오늘 티켓이 없어요'); return; }
   try { await rt('party/' + PT.id + '/m/' + ptUid() + '/r', 'PUT', me.r ? 0 : 1); me.r = me.r ? 0 : 1; keepScroll(openParty); } catch(e){ ptErr(e); } }
 function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnline().then(() => ptFetchList()).then(() => { if (ptWinOn()) keepScroll(openParty); }).catch(ptErr);
+  else if (Date.now() - ptListT > 3000 && !ptBusy.l){ ptBusy.l = 1; ptListT = Date.now(); ptFetchList().then(() => { if (ptWinOn()) keepScroll(openParty); }).catch(ptErr).finally(() => { ptBusy.l = 0; }); }
   const tk = raidTk(), D = RAID_DIF[PT ? (PT.d ? 1 : 0) : (P.raid.sel ? 1 : 0)];
-  let h = '<div id="ptWin"></div><div class="note" style="text-align:center">🟢 10분 동안 접속 목록에 보이고 초대를 받을 수 있어요' + (TEST_SRV ? ' · 시험 주소끼리만 만나요' : '') + '</div>';
+  let h = '<div id="ptWin"></div><div class="note" style="text-align:center">🟢 게임에 들어와 있는 사람이 모두 보여요 · 초대는 어디서든 받을 수 있어요' + (TEST_SRV ? ' · 시험 주소끼리만 만나요' : '') + '</div>';
   if (PT){ const ms = ptMem(), host = ptHost();
     h += '<div class="sec">내 파티 · ' + D.n + ' · ' + ms.length + '/' + PT_MAX + '명 (보스 체력 ' + (RAID_PM[Math.max(2, ms.length)] || 1) + '배)</div>';
     h += ms.map(u => { const m = PT.m[u] || {}; return '<div class="row"><div class="tx">' + (u === PT.h ? '👑 ' : '') + esc(m.n || '?') + (u === ptUid() ? ' (나)' : '') + '<small>' + (CLASSES[m.c] ? CLASSES[m.c].name : '') + ' Lv.' + (m.lv || 0) + ' · 전투력 ' + fmt(m.pw || 0) + '</small></div><b style="font-weight:400;color:' + (u === PT.h || m.r ? '#9aff7a' : '#a8987a') + '">' + (u === PT.h ? '파티장' : m.r ? '준비 완료' : '대기') + '</b></div>'; }).join('');
@@ -5361,7 +5363,7 @@ function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnli
   else { if (ptInvs.length) h += '<div class="sec">받은 초대</div>' + ptInvs.map((v, i) => '<div class="row"><div class="tx">' + esc(v.n) + '<small>' + (CLASSES[v.c] ? CLASSES[v.c].name : '') + ' Lv.' + v.lv + ' · ' + RAID_DIF[v.d ? 1 : 0].n + '</small></div><button class="btn gold" data-ptin="' + i + '">받기</button></div>').join('');
     h += '<button class="btn gold big" id="ptNew">👑 파티 만들기 · ' + D.n + '</button><div class="note" style="text-align:center">파티장이 되어 아래 목록에서 2~4명을 모아요 · 난이도는 레이드 창에서 고른 것</div>'; }
   if (!PT || ptHost()){ h += '<div class="sec">접속 중 (' + ptList.length + '명)</div>';
-    h += ptList.length ? ptList.slice(0, 30).map(v => '<div class="row"><div class="tx">' + esc(v.n) + (v.tl ? ' <span class="note">「' + esc(v.tl) + '」</span>' : '') + '<small>' + (CLASSES[v.c] ? CLASSES[v.c].name : '') + ' Lv.' + v.lv + ' · 전투력 ' + fmt(v.pw || 0) + '</small></div>' + (PT && !PT.m[v.u] ? '<button class="btn gold" data-ptiv="' + v.u + '"' + (v.lv >= RAID_LV ? '' : ' disabled') + '>초대</button>' : PT ? '<span class="note">파티원</span>' : '') + '</div>').join('') : '<div class="note" style="text-align:center">아직 아무도 없어요 · 다른 사람도 레이드 › 파티원 찾기를 열면 보여요</div>'; }
+    h += ptList.length ? ptList.slice(0, 50).map(v => '<div class="row"><div class="tx">' + esc(v.n) + (v.tl ? ' <span class="note">「' + esc(v.tl) + '」</span>' : '') + '<small>' + (CLASSES[v.c] ? CLASSES[v.c].name : '') + ' Lv.' + v.lv + ' · 전투력 ' + fmt(v.pw || 0) + '</small></div>' + (PT && !PT.m[v.u] ? '<button class="btn gold" data-ptiv="' + v.u + '"' + (v.lv >= RAID_LV ? '' : ' disabled') + '>초대</button>' : PT ? '<span class="note">파티원</span>' : '') + '</div>').join('') : '<div class="note" style="text-align:center">지금 게임에 들어와 있는 사람이 없어요</div>'; }
   modal('👥 파티원 찾기', h);
   if ($('ptNew')) $('ptNew').onclick = ptCreate; if ($('ptGoB')) $('ptGoB').onclick = ptGo; if ($('ptRdB')) $('ptRdB').onclick = ptReady;
   if ($('ptOut')) $('ptOut').onclick = async () => { await ptLeave(); openParty(); };
@@ -5563,6 +5565,7 @@ function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !=
   $('lcR').onclick = () => done(pick(Object.keys(LEG).filter(k => k !== it.leg && k !== 'nova'))); }
 function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
+  setTimeout(() => { if (P) ptStart(); }, 4000);   // 1214-59 게임에 들어오면 파티 접속 목록에 올라가요
   setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
