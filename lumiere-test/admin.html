@@ -53,7 +53,7 @@
 </div>
 <div id="clsD" class="sub" style="margin:10px 0"></div>
 <div class="bar" id="tabs">
-  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button><button data-v="rep">🚨 신고</button><button data-v="who">🔐 계정·기기</button>
+  <button data-v="pl" class="on">👥 플레이어</button><button data-v="chat">💬 채팅</button><button data-v="sys">📣 시스템 소식</button><button data-v="rep">🚨 신고</button><button data-v="cpn">🎟 쿠폰</button><button data-v="who">🔐 계정·기기</button>
   <span class="r" id="upd"></span>
 </div>
 <div class="bar" id="sorts">
@@ -127,6 +127,7 @@ function render(){
       return '<tr style="border-top:1px solid var(--line)"><td>' + CLS[k] + '</td><td>' + g.length + '</td><td>' + (g.length ? av('lv').toFixed(1) : '-') + '</td><td>' + (g.length ? fmt(av('pow')) : '-') + '</td><td>' + (g.length ? fmt(Math.max(...g.map(o => +o.pow || 0))) : '-') + '</td><td>' + (g.length ? av('rift').toFixed(1) : '-') + '</td></tr>'; }).join('') + '</table><small>※ 같은 레벨대끼리 비교해야 정확해요 · 평균 Lv이 비슷한데 전투력·균열이 낮은 직업이 약한 직업이에요</small>';
   const L = document.getElementById('list');
   if (view === 'who'){ whoRender(L); return; }
+  if (view === 'cpn'){ if (!document.getElementById('cpnBox')) cpnRender(L); return; }   // 1분 새로고침이 입력 중인 칸을 지우지 않게
   if (view === 'rep'){ L.innerHTML = repErr ? '<div class="msg">' + esc(repErr) + '</div>' : (reps && reps.length ? reps.map(r => '<div class="c"><b>' + esc(r.tnick || '?') + '</b>' + uidTag(r.tuid) + ' 「' + esc(r.text || '') + '」<small>' + (WHY[r.why] || r.why || '') + ' · 신고: ' + esc(r.byNick || '?') + ' · ' + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">신고가 없어요</div>'); return; }
   if (view !== 'pl'){ const c = chats.filter(r => view === 'sys' ? r.sys : !r.sys);
     L.innerHTML = c.length ? c.map(r => '<div class="c' + (r.sys ? ' sys' : '') + '">' + (r.sys ? '📣 ' + esc(r.text) : '<b>' + esc(r.nick || '?') + '</b>' + uidTag(r.uid) + ' ' + esc(r.text)) + '<small>' + (r.sys ? '' : (CLS[r.cls] || '') + ' Lv.' + (r.lv || 0) + ' · ') + ago(r.ts || 0) + '</small></div>').join('') : '<div class="msg">아직 없어요</div>'; return; }
@@ -156,7 +157,7 @@ function gIn(){ if (!window.google || !google.accounts){ alert('구글 로그인
   google.accounts.oauth2.initTokenClient({ client_id:GCID, scope:'openid email profile', callback: async t => { if (!t || !t.access_token) return;
     const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=' + K, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ postBody:'access_token=' + encodeURIComponent(t.access_token) + '&providerId=google.com', requestUri:location.origin, returnSecureToken:true }) });
     const d = await r.json(); if (!r.ok){ whoErr = '구글 로그인 실패: ' + ((d.error && d.error.message) || r.status); render(); return; }
-    ga = { uid:d.localId, email:d.email, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; localStorage.setItem('lumi_admin_g', JSON.stringify(ga)); who = null; whoLoad(); } }).requestAccessToken({ prompt:'select_account' }); }
+    ga = { uid:d.localId, email:d.email, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; localStorage.setItem('lumi_admin_g', JSON.stringify(ga)); who = null; whoLoad(); if (view === 'cpn'){ cpList = null; cpErr = ''; cpnRender(document.getElementById('list')); } } }).requestAccessToken({ prompt:'select_account' }); }
 function gOut(){ ga = null; who = null; localStorage.removeItem('lumi_admin_g'); render(); }
 async function whoLoad(){ if (whoBusy) return; whoBusy = true; whoErr = '';
   try { const t = await gTok(); if (!t){ whoBusy = false; render(); return; } const out = []; let page = '';
@@ -181,6 +182,69 @@ function whoRender(L){
   L.innerHTML = head + '<div class="bar"><input id="wq" placeholder="닉네임·이메일·계정 코드 찾기" style="width:260px" value="' + esc(whoQ) + '"><span class="r">캐릭터 ' + who.length + ' · 구글 ' + ems + '개 · 기기 ' + Object.keys(byDev).length + '대 · 여러 캐릭터 기기 ' + multi + '대</span></div>'
     + (grp.length ? grp.map(([k, a]) => '<div class="p" style="display:block' + (a.length > 1 ? ';border-color:var(--warn)' : '') + '"><div style="font-size:13px;color:' + (a.length > 1 ? 'var(--warn)' : 'var(--sub)') + '">📱 기기 ' + esc(k) + (a.length > 1 ? ' · 캐릭터 ' + a.length + '개' : '') + '</div>' + a.sort((x, y) => (+y.ts || 0) - (+x.ts || 0)).map(row).join('') + '</div>').join('') : '<div class="msg">아직 기록이 없어요<br><small>게임 업데이트 뒤 접속한 캐릭터부터 쌓여요</small></div>');
   const w = document.getElementById('wq'); if (w){ w.oninput = e => { whoQ = e.target.value.trim(); const pos = e.target.selectionStart; render(); const n = document.getElementById('wq'); n.focus(); n.setSelectionRange(pos, pos); }; } }
+// ===== 1214-55 🎟 쿠폰 만들기: Firestore cpn/{번호의 sha256} · 게임은 번호를 아는 사람만 문서 하나를 읽어요 =====
+// 운영자 구글로 로그인해야 만들기·목록·중지·지우기가 돼요 (서버 규칙에서 운영자 번호만 허용)
+const CP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CP_GEAR = [['', '없음'], ['set', '내 길 세트 4부위 + 나머지 신화 (받는 캐릭터 레벨)'], ['lvup', '장착 장비 전부 아이템 레벨 100으로'], ['pet', '키메라 신수 Lv.100 ★12 ◆5'], ['end2', '사제 태초 무기 + 태초 신발 (Lv.130)'], ['blood3', '피의 군주용 최상급 신화 3부위 (투구·신발·목걸이)'], ['luckyFull', '네크로맨서 장착 7부위 Lv.130 · +15 · 왕실의 보석']];
+const cpGearN = k => (CP_GEAR.find(x => x[0] === k) || ['', k])[1];
+const cpNorm = v => String(v || '').trim().replace(/\s/g, '').normalize('NFC').toUpperCase();   // 게임 쿠폰 창과 같은 방식
+const cpRand = () => { const r = crypto.getRandomValues(new Uint8Array(8)); let o = ''; for (let i = 0; i < 8; i++){ if (i === 4) o += '-'; o += CP_ABC[r[i] % CP_ABC.length]; } return o; };
+async function cpHash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const cpRule = () => 'match /cpn/{h} {\n  allow get: if true;\n  allow list, create, update, delete: if request.auth != null && request.auth.uid == \'' + (ga ? ga.uid : '운영자번호') + '\';\n}';
+let cpList = null, cpErr = '', cpMsg = '', cpBusy = false;
+async function cpReq(path, opt){ const t = await gTok(); if (!t) throw new Error('구글 로그인이 풀렸어요 · 다시 로그인해 주세요'); opt = opt || {};
+  const r = await fetch(D + '/' + path + (path.includes('?') ? '&' : '?') + 'key=' + K, Object.assign({}, opt, { headers:Object.assign({ 'Authorization':'Bearer ' + t, 'Content-Type':'application/json' }, opt.headers || {}) }));
+  if (r.status === 403) throw new Error('NORULE'); return r; }
+async function cpLoad(){ cpErr = ''; try { const out = []; let page = '';
+    do { const r = await cpReq('cpn?pageSize=300' + (page ? '&pageToken=' + page : '')), j = await r.json(); if (!r.ok) throw new Error('목록을 못 읽었어요 (' + r.status + ')');
+      for (const d of (j.documents || [])){ const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.h = d.name.split('/').pop(); out.push(o); } page = j.nextPageToken || ''; } while (page);
+    cpList = out.sort((a, b) => (+b.ts || 0) - (+a.ts || 0)); } catch(e){ cpErr = e.message; cpList = []; }
+  if (view === 'cpn') cpnRender(document.getElementById('list')); }
+const cpDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+function cpRow(o){ const now = Date.now(), until = +o.until || 0, end = until && now > until, off = +o.off;
+  const rw = [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
+  const st = off ? ['gone', '중지'] : end ? ['gone', '기간 끝'] : ['on-now', '사용 가능'];
+  return '<div class="p" style="display:block"><div class="n">' + (o.k ? '<code style="font-size:17px;cursor:pointer" title="누르면 복사" onclick="navigator.clipboard.writeText(\'' + esc(o.k) + '\');this.style.color=\'#9dff9a\'">' + esc(o.k) + '</code>' : '(번호 모름)') + '<i class="' + st[0] + '">' + st[1] + '</i></div>'
+    + '<div class="d" style="margin-top:4px"><span>' + rw + '</span><span>대상 ' + (o.nick ? '<b>' + esc(o.nick) + '</b>' : '모든 캐릭터') + '</span><span>' + (until ? cpDay(until) + '까지' : '기간 없음') + '</span>' + (o.memo ? '<span>📝 ' + esc(o.memo) + '</span>' : '') + '<span style="color:var(--off)">' + (o.ts ? ago(+o.ts) + ' 만듦' : '') + '</span></div>'
+    + '<div style="margin-top:6px;display:flex;gap:6px"><button onclick="cpOff(\'' + o.h + '\',' + (off ? 0 : 1) + ')">' + (off ? '다시 켜기' : '중지') + '</button><button onclick="cpDel(\'' + o.h + '\')" style="color:#ff9a9a">지우기</button></div></div>'; }
+function cpnRender(L){
+  const head = '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><button onclick="cpOut()" style="margin-left:auto">로그아웃</button>'
+    : '쿠폰은 운영자 구글 계정으로 로그인해야 만들 수 있어요 <button onclick="gIn()" style="margin-left:auto;font-family:Jua;font-size:15px;padding:6px 14px;border-radius:9px;background:#fff;color:#222;border:0"><b style="color:#4285f4">G</b> 구글로 로그인</button>') + '</div>';
+  if (!ga){ L.innerHTML = '<div id="cpnBox">' + head + '</div>'; return; }
+  const inp = 'font:inherit;font-size:15px;background:#150e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%';
+  const lab = t => '<div style="font-size:12px;color:var(--sub);margin:8px 0 3px">' + t + '</div>';
+  const rule = cpErr === 'NORULE' ? '<div class="c" style="border-color:var(--warn)"><b style="color:var(--warn)">서버 규칙이 아직 없어요</b> (또는 운영자 구글이 아니에요) · 아래 글을 복사해서 Firebase → Firestore Database → 규칙의 <code>match /who</code> 줄 바로 위에 붙이고 「게시」를 눌러 주세요<pre id="cpRuleT" style="white-space:pre-wrap;font-size:12px;background:#150e14;padding:8px;border-radius:8px;margin:6px 0">' + esc(cpRule()) + '</pre><button onclick="navigator.clipboard.writeText(cpRule());this.textContent=\'복사됨\'">규칙 복사</button> <button onclick="cpList=null;cpnRender(document.getElementById(\'list\'))">다시 확인</button></div>'
+    : cpErr ? '<div class="msg">' + esc(cpErr) + '</div>' : '';
+  L.innerHTML = '<div id="cpnBox">' + head + rule
+    + '<div class="p" style="display:block"><div class="n">🎟 새 쿠폰 만들기</div>'
+    + lab('쿠폰 번호 (띄어쓰기는 빼고 대문자로 저장돼요)') + '<div style="display:flex;gap:6px"><input id="cpK" maxlength="30" style="' + inp + '" value="' + cpRand() + '"><button onclick="document.getElementById(\'cpK\').value=cpRand()">🎲</button></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + '<div>' + lab('💠 희망코인') + '<input id="cpC" type="number" min="0" step="1" value="0" style="' + inp + '"></div><div>' + lab('💰 골드') + '<input id="cpG" type="number" min="0" step="1" value="0" style="' + inp + '"></div></div>'
+    + lab('🎁 장비 선물') + '<select id="cpGear" style="' + inp + '">' + CP_GEAR.map(x => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('') + '</select>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div>' + lab('대상 캐릭터 이름 (빈칸이면 모두)') + '<input id="cpN" maxlength="20" style="' + inp + '"></div><div>' + lab('끝나는 날 (빈칸이면 기간 없음 · 그날 밤 12시까지)') + '<input id="cpU" type="date" style="' + inp + '"></div></div>'
+    + lab('메모 (운영자만 봐요)') + '<input id="cpM" maxlength="60" style="' + inp + '">'
+    + '<div style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5">캐릭터마다 한 번씩 쓸 수 있어요 · 장비 선물은 대상 캐릭터를 정하는 걸 추천해요</div>'
+    + '<button onclick="cpMake()" style="margin-top:10px;font-family:Jua;font-size:16px;padding:8px 18px;border-radius:9px;background:var(--gold);color:#222;border:0">쿠폰 만들기</button>'
+    + '<div id="cpOut" style="margin-top:8px;font-size:14px">' + cpMsg + '</div></div>'
+    + '<div class="sub" style="margin:12px 0 6px"><b style="color:var(--gold)">만든 쿠폰</b> ' + (cpList ? cpList.length + '개' : '') + ' <button onclick="cpList=null;cpLoad()" style="margin-left:6px">새로고침</button></div>'
+    + (cpList == null ? '<div class="msg">불러오는 중…</div>' : cpList.length ? cpList.map(cpRow).join('') : (cpErr ? '' : '<div class="msg">아직 만든 쿠폰이 없어요</div>')) + '</div>';
+  if (cpList == null && !cpBusy){ cpBusy = true; cpLoad().finally(() => { cpBusy = false; }); } }
+async function cpMake(){ const out = document.getElementById('cpOut'), say = (t, c) => { cpMsg = '<span style="color:' + (c || 'var(--warn)') + '">' + t + '</span>'; out.innerHTML = cpMsg; };
+  const k = cpNorm(document.getElementById('cpK').value), c = Math.max(0, Math.floor(+document.getElementById('cpC').value || 0)), g = Math.max(0, Math.floor(+document.getElementById('cpG').value || 0));
+  const gear = document.getElementById('cpGear').value, nick = document.getElementById('cpN').value.trim().normalize('NFC'), ud = document.getElementById('cpU').value, memo = document.getElementById('cpM').value.trim();
+  if (k.length < 4) return say('쿠폰 번호는 4글자 이상이어야 해요'); if (!c && !g && !gear) return say('보상을 하나 이상 넣어 주세요');
+  if (c > 100000000 || g > 1e15) return say('숫자가 너무 커요 · 한 번 더 확인해 주세요');
+  let until = 0; if (ud){ const [y, m, d] = ud.split('-').map(Number); until = Date.UTC(y, m - 1, d, 15, 0) - 1; if (until < Date.now()) return say('끝나는 날이 이미 지났어요'); }
+  const sum = [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
+  if (!confirm('이 쿠폰을 만들까요?\n\n번호: ' + k + '\n보상: ' + sum + '\n대상: ' + (nick || '모든 캐릭터') + '\n기간: ' + (until ? ud + '까지' : '없음'))) return;
+  try { const h = await cpHash(k), I = v => ({ integerValue:String(v) }), S = v => ({ stringValue:v });
+    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:{ k:S(k), c:I(c), g:I(g), gear:S(gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) } }) });
+    if (r.status === 409) return say('같은 번호의 쿠폰이 이미 있어요'); if (!r.ok) return say('만들지 못했어요 (' + r.status + ')');
+    cpMsg = '<span style="color:var(--ok)">✅ 만들었어요 · <b style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(k) + '\');this.textContent=\'복사됨\'">' + esc(k) + '</b> (누르면 복사)</span>'; cpList = null; cpnRender(document.getElementById('list'));
+  } catch(e){ if (e.message === 'NORULE'){ cpErr = 'NORULE'; cpMsg = ''; cpnRender(document.getElementById('list')); } else say(e.message); } }
+function cpOut(){ gOut(); cpList = null; cpErr = ''; cpMsg = ''; cpnRender(document.getElementById('list')); }
+async function cpOff(h, v){ try { const r = await cpReq('cpn/' + h + '?updateMask.fieldPaths=off', { method:'PATCH', body:JSON.stringify({ fields:{ off:{ integerValue:String(v) } } }) }); if (!r.ok) throw new Error('바꾸지 못했어요 (' + r.status + ')'); cpList = null; cpLoad(); } catch(e){ alert(e.message === 'NORULE' ? '서버 규칙이 아직 없어요' : e.message); } }
+async function cpDel(h){ if (!confirm('이 쿠폰을 지울까요? 이미 받은 사람의 보상은 그대로예요')) return;
+  try { const r = await cpReq('cpn/' + h, { method:'DELETE' }); if (!r.ok) throw new Error('지우지 못했어요 (' + r.status + ')'); cpList = null; cpLoad(); } catch(e){ alert(e.message === 'NORULE' ? '서버 규칙이 아직 없어요' : e.message); } }
 load(); setInterval(load, 60000);
 </script>
 </body>
