@@ -420,7 +420,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-64 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-65 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2334,7 +2334,7 @@ function render(dt){
   cx.save(); cx.translate(-sx, -sy);
   for (const d of drops) if (d.kind === 'item' && d.it.rar >= 1 && d.z < 4 && dropOn(d)){ label(itemName(d.it), d.x, d.y - 30, RAR[d.it.rar].col, 17); }
   for (const m of mobs) if (mobVis(m)) drawMobBar(m);
-  for (const n of nums){ const k = n.t, pop = n.big ? 1 + Math.max(0, 0.16 - k) / 0.16 * 0.7 : 1 + Math.max(0, 0.08 - k) / 0.08 * 0.25; cx.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; label(n.big && typeof n.v === 'number' ? n.v + '!' : String(n.v), n.x + (n.big ? Math.sin(k * 60) * Math.max(0, 0.15 - k) * 30 : 0), n.y - (n.big ? k*50 : k*70), n.c, n.big ? 46 : n.small ? 19 : 26, pop); }   // 1214-19: 커지는 효과는 늘려 그리기로 (매 화면 새 글자 그림을 만들지 않게)
+  for (const n of nums){ const k = n.t, pop = n.big ? 1 + Math.max(0, 0.16 - k) / 0.16 * 0.7 : 1 + Math.max(0, 0.08 - k) / 0.08 * 0.25; cx.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; numText(n.big && typeof n.v === 'number' ? n.v + '!' : String(n.v), n.x + (n.big ? Math.sin(k * 60) * Math.max(0, 0.15 - k) * 30 : 0), n.y - (n.big ? k*50 : k*70), n.c, n.big ? 46 : n.small ? 19 : 26, pop); }   // 1214-19: 커지는 효과는 늘려 그리기로 (매 화면 새 글자 그림을 만들지 않게)
   cx.globalAlpha = 1;
   if (tapMove && !P.target){ cx.strokeStyle = 'rgba(255,220,160,.7)'; cx.lineWidth = 3; const r = 16 + Math.sin(T*8)*4; cx.beginPath(); cx.ellipse(tapMove.x, tapMove.y, r, r*0.45, 0, 0, Math.PI*2); cx.stroke(); }
   cx.restore();
@@ -2378,6 +2378,18 @@ function label(txt, x, y, col, size, scl){
     c = document.createElement('canvas'); c.width = Math.ceil(tw * sc); c.height = Math.ceil(th * sc); const g = c.getContext('2d'); g.scale(sc, sc); labelRaw(g, txt, tw / 2, sz + 5, col, sz); c._w = tw; c._h = th; c._oy = sz + 5; LBC.set(k, c); }
   if (scl && scl !== 1){ cx.drawImage(c, x - c._w * scl / 2, y - c._oy * scl, c._w * scl, c._h * scl); return; }
   cx.drawImage(c, x - c._w / 2, y - c._oy, c._w, c._h); }
+// 1214-65 오래 사냥하면 렉: 피해 숫자마다 새 그림판을 만들어(1분에 약 2,700장) 폰 그래픽 메모리가 쌓였어요(새로고침하면 풀림)
+// → 숫자는 글자 조각(0~9·!·+ 등)을 한 번씩만 그려 두고 이어 붙여 그려요 · 모습은 같아요(테두리 먼저, 글자 나중)
+const GLS = new Map(), GLF = new Map(), NUM_RX = /^[0-9!+\-,.%x×]+$/;
+function glyphC(ch, col, sz, sc){ const k = ch + '|' + (col || '') + '|' + sz + '|' + sc, M = col ? GLF : GLS; let o = M.get(k); if (o) return o;
+  const g0 = LBG || (LBG = document.createElement('canvas').getContext('2d')), fnt = '400 ' + sz + 'px Galmuri11, Jua, sans-serif'; g0.font = fnt; const cw = g0.measureText(ch).width || sz * 0.6, w = Math.ceil(cw + 10), h = Math.ceil(sz * 1.5 + 10);
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * sc); c.height = Math.ceil(h * sc); const g = c.getContext('2d'); g.scale(sc, sc); g.font = fnt; g.textAlign = 'center'; g.lineJoin = 'round';
+  if (col){ g.fillStyle = col; g.fillText(ch, w / 2, sz + 5); } else { g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.9)'; g.strokeText(ch, w / 2, sz + 5); }
+  o = { c, cw, w, h, oy:sz + 5 }; if (M.size > 600) M.clear(); M.set(k, o); return o; }
+function numText(txt, x, y, col, size, scl){ const sz = size || 22, sc = pxs(), s = scl || 1;
+  if (!lbcOk || !NUM_RX.test(txt)){ label(txt, x, y, col, size, scl); return; }
+  const cs = [...txt]; let tw = 0; for (const ch of cs) tw += glyphC(ch, null, sz, sc).cw * s;
+  for (let pass = 0; pass < 2; pass++){ let cur = x - tw / 2; for (const ch of cs){ const o = glyphC(ch, pass ? (col || '#fff') : null, sz, sc), cw = o.cw * s; cx.drawImage(o.c, cur + cw / 2 - o.w * s / 2, y - o.oy * s, o.w * s, o.h * s); cur += cw; } } }
 function drawMob(m){
   shadow(m.x, m.y, m.boss ? 70 : 28);
   if ((m.boss || m.elite) && !fxLo()){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(m.boss ? 'rgba(200,30,60,.35)' : 'rgba(80,140,255,.3)', 'rgba(0,0,0,0)'), m.x, m.y - 40, m.boss ? 160 : 70); cx.restore(); }
@@ -4677,7 +4689,7 @@ function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){
   if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8 * mm('storm'), { el:'phys' }); sfx('swing'); } } }
 }
 function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.rainbow ? 'hsl(' + Math.floor(rnd(0, 360)) + ',95%,72%)' : A.c[1], r:rnd(2, 4) }); }
-function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360) + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round(22 + 14 * Math.sin(T * 1.6)) + ',100%,' + Math.round(74 + 6 * Math.sin(T * 2.3)) + '%)' : c.col; }
+function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360 / 12) * 12 + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round((22 + 14 * Math.sin(T * 1.6)) / 4) * 4 + ',100%,' + Math.round((74 + 6 * Math.sin(T * 2.3)) / 3) * 3 + '%)' : c.col; }   // 1214-65 색 단계를 묶어 이름 그림을 다시 써요
 
 // =================== 쿠폰 ===================
 // 1207 비공개 테스트 전용 쿠폰 10개 (각 💠10,000 · 2026-12-31 자정까지) · 번호는 공개 파일에 적지 않음(sha256만)
