@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-67 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-68 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4391,8 +4391,9 @@ function openSocial(){
 
 // 새 버전 확인: 사파리가 옛 파일을 보여줄 때가 있어서, 서버의 최신 버전과 비교해 다르면 알려줌
 const MY_VER = ((document.getElementById('ver') || {}).textContent || '').match(/\d{4}-\d+/);
-async function verCheck(){ try { const t = await (await fetch(location.pathname + '?vc=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/시험판 · (\d{4}-\d+)/);
-  if (m && MY_VER && m[1] !== MY_VER[0]){ save(); toast('🔄 새 버전이 나왔어요 · 저장 후 새로고침해요'); setTimeout(() => { save(); P = null; location.replace(location.pathname + '?v=' + m[1]); }, 1800); } } catch(e){} }
+// 1214-68 본 게임은 버전 글씨에 「시험판」이 없어 새 버전을 못 알아채던 것 → 두 주소 모두 알아채요 · 레이드·균열·월드 보스 중에는 끝난 뒤에 새로고침해요
+async function verCheck(){ try { const t = await (await fetch(location.pathname + '?vc=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/id="ver">(?:시험판 · )?(\d{4}-\d+)/);
+  if (m && MY_VER && m[1] !== MY_VER[0]){ if (MAP && (MAP.raid || MAP.rift || MAP.wb)){ setTimeout(verCheck, 60000); return; } save(); toast('🔄 새 버전이 나왔어요 · 저장 후 새로고침해요'); setTimeout(() => { save(); P = null; location.replace(location.pathname + '?v=' + m[1]); }, 1800); } } catch(e){} }
 setTimeout(verCheck, 3000); setInterval(verCheck, 10 * 60000);
 
 // =================== 기록 (업적용) ===================
