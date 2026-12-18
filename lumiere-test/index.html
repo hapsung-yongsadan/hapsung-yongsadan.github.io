@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-65 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-66 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1410,8 +1410,10 @@ function buildDungeon(zone, type){
   finishMap(R);
 }
 // 바닥·벽을 한 장의 그림으로 미리 그려둠 (16px 원본 크기)
+// 1214-66 사냥터에 들어갈 때마다 큰 바닥 그림판을 새로 만들던 것 → 한 장을 지우고 다시 써요(크기를 정하면 저절로 지워져요)
+let MAPCV = null;
 function finishMap(R){
-  const w = MAP.w, h = MAP.h, c = document.createElement('canvas'); c.width = w * 16; c.height = h * 16 + 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = MAP.w, h = MAP.h, c = MAPCV || (MAPCV = document.createElement('canvas')); c.width = w * 16; c.height = h * 16 + 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const put = (name, col, row, oy) => { const f = ATL.f[name]; if (!f) return; g.drawImage(IMD, f[0], f[1], f[2], f[3], col*16, row*16 + (oy || 0), f[2], f[3]); };
   const at = (cc, rr) => (cc < 0 || rr < 0 || cc >= w || rr >= h) ? 0 : MAP.g[rr*w + cc];
   for (let r = 0; r < h; r++) for (let cc = 0; cc < w; cc++){ const v = at(cc, r);
@@ -2493,7 +2495,7 @@ function drawPet(){
 const mini = $('mini'), mx = mini.getContext('2d'); let miniC = null, miniFor = null;
 function drawMini(){
   const s = Math.min(230 / (MAP.w), 230 / (MAP.h)), ox = (240 - MAP.w*s)/2, oy = (240 - MAP.h*s)/2;
-  if (miniFor !== MAP){ miniFor = MAP; miniC = document.createElement('canvas'); miniC.width = 240; miniC.height = 240; const g = miniC.getContext('2d');
+  if (miniFor !== MAP){ miniFor = MAP; miniC = miniC || document.createElement('canvas'); miniC.width = 240; miniC.height = 240; const g = miniC.getContext('2d');
     for (let r = 0; r < MAP.h; r++) for (let c = 0; c < MAP.w; c++){ const v = MAP.g[r*MAP.w + c]; if (!v) continue; g.fillStyle = v === 2 ? '#3a2e22' : v === 3 ? '#2a2018' : '#6a5a44'; g.fillRect(ox + c*s, oy + r*s, Math.ceil(s), Math.ceil(s)); } }
   mx.clearRect(0, 0, 240, 240); mx.drawImage(miniC, 0, 0);
   const X = x => ox + x / TS * s, Y = y => oy + y / TS * s;
@@ -2629,6 +2631,8 @@ function tgInfo(){ const el = $('tgInfo'), m0 = P.target && !P.target.dead ? P.t
 // =================== 창 공통 ===================
 function modal(t, h){ { const fc = document.getElementById('featC'); if (fc) fc.remove(); } $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
 function closeModal(){ $('mod').classList.remove('on'); }
+// 1214-66 창을 만지는 때를 기억해요(위 frame에서 그동안 게임을 쉬게) · 창이 열려 있으면 게임 화면은 절반만 다시 그려요(어둡게 가려져 차이가 거의 없어요)
+let modTouchAt = 0, modTick = false; { const f = () => { modTouchAt = performance.now(); }; for (const e of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) $('mod').addEventListener(e, f, { passive:true }); $('modB').addEventListener('scroll', f, { passive:true }); }
 $('modX').onclick = closeModal;
 function keepScroll(fn){ const b = $('modB'), s = b.scrollTop; fn(); b.scrollTop = s; }
 $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBag(); };
@@ -5626,12 +5630,14 @@ let last = performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   // 프레임 제한: 절전 30 · 보통 60 (120Hz 폰에서도) · 창이 열려 있으면 10
-  const gap = $('mod').classList.contains('on') ? 95 : saver ? 30 : 15;
+  const modOn = $('mod').classList.contains('on'), gap = modOn ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
+  // 1214-66 창(사냥터 목록 등)을 넘기거나 누르는 동안엔 뒤 게임을 잠깐 멈춰요 · 손가락 움직임을 먼저 처리해서 끊기지 않게(손을 떼면 바로 이어서 움직여요)
+  if (modOn && now - modTouchAt < 450){ last = now; return; }
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
   if (resting){ rsAt = 0; return; }
   const t0 = fpsOn ? performance.now() : 0;
-  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on') && !document.hidden) resTick(now); else rsAt = 0; }
+  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } if (!modOn || (modTick = !modTick)){ render(dt); hud(dt); } bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on') && !document.hidden) resTick(now); else rsAt = 0; }
   else { T += dt; titleBg(dt); }
 }
 // 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
