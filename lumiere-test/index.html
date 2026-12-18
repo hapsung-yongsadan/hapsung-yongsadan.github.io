@@ -2987,7 +2987,9 @@ function openPet(){
 
 // =================== 업데이트 소식 (버전이 바뀌면 접속할 때 한 번) ===================
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
-const PATCH = { v:'1214-57', d:'2026-12-17', t:'⚔ 레이드 어려움 강화 · 👥 파티가 더 유리하게', list:[
+const PATCH = { v:'1214-63', d:'2026-12-18', t:'⚔ 직업별 전투력 계산 방식 개선', list:[
+  ['⚔','직업별 전투력 계산 방식 개선',''] ] };
+const PATCH_1214_57 = { v:'1214-57', d:'2026-12-17', t:'⚔ 레이드 어려움 강화 · 👥 파티가 더 유리하게', list:[
   ['⚔','어려움 강화','레이드 어려움의 몬스터·보스 체력이 1.5배가 됐어요 · 쉬움은 그대로예요'],
   ['👥','파티가 더 유리하게','어려움에 혼자 들어가면 4명 파티와 같은 체력으로 나와요 · 2~4명 파티는 전과 같아요 · 같이 하면 훨씬 빨라요'],
   ['🔇','감정 소리 고침','감정 창에서 「모두 열기」 중에 닫으면 카드 여는 소리가 계속 나던 것을 고쳤어요'] ] };
@@ -3156,7 +3158,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 메뉴 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1214_57, PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -3201,7 +3203,7 @@ const PATCH_OLD = [ PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, 
   ['🕯', '첫 사냥 다듬기', '지하묘지 1~3층 몬스터가 점점 많아지게 · 물약이 떨어지면 성채로 안전 귀환'],
   ['🎟', '쿠폰', '베타 쿠폰은 모두 끝났어요 · 새 쿠폰은 이벤트로 나눠 드려요'] ] } ];
 const patchDate = d => { const [y, m, dd] = (d || '').split('-'); return y ? y + '년 ' + (+m) + '월 ' + (+dd) + '일' : ''; };
-const patchRows = L => L.map(r => typeof r === 'string' ? ['•', r, ''] : r).map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div></div>').join('');
+const patchRows = L => L.map(r => typeof r === 'string' ? ['•', r, ''] : r).map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + (d ? '<small>' + d + '</small>' : '') + '</div></div>').join('');
 function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">' + patchDate(PATCH.d) + ' 패치 · 시험판 ' + PATCH.v + '</div></div>' +
   patchRows(PATCH.list) + PATCH_OLD.map(o => '<details style="margin-top:2cqw"><summary class="note" style="cursor:pointer">지난 업데이트 · ' + patchDate(o.d) + ' (' + o.v + ') · ' + o.t + '</summary>' + patchRows(o.list) + '</details>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
   P.seenPatch = PATCH.v; save(); $('ptOk').onclick = closeModal; }
