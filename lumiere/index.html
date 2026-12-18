@@ -418,7 +418,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-61 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-62 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2020,6 +2020,7 @@ function mobRole(m, d, dt){
     if (w){ const v = Math.round(w.max * (w.raid ? 0.04 : 0.2));   /* 레이드 몹은 4%만 */ w.hp = Math.min(w.max, w.hp + v); num(w.x, w.y - mobH(w) - 20, '+' + v, '#7aff7a', false, true); addFx({ k:'ring', x:w.x, y:w.y - 20, r0:10, r1:90, life:0.45, c:'120,255,140' }); addFx({ k:'bolt2', x:m.x, y:m.y - 60, x2:w.x, y2:w.y - 40, life:0.3 }); } }
   return false;
 }
+let MFR = 0; const SEPG = new Map();
 let hurtBy = null, saveT = 0, potT = 0, autoDrop = null; const stuck = { t:0, x:0, y:0 };
 let calcT = 0;
 function update(dt){
@@ -2090,8 +2091,13 @@ function update(dt){
   // 보스
   if (!town && !MAP.bossUp){ MAP.bossT -= dt; if (MAP.bossT <= 0){ spawnMob(true); MAP.bossT = 1e9; } }
   // 몬스터
+  // 1214-62 렉: 화면 밖 멀리서 쉬는 몬스터는 4화면에 한 번만 계산 (그사이 흐른 시간은 모아서 한 번에 반영)
+  const DT0 = dt; MFR = (MFR + 1) & 1023;
   for (const m of mobs){
-    if (m.dead) continue; m.hit = Math.max(0, m.hit - dt*4); m.slow = Math.max(0, m.slow - dt); m.acd -= dt; m.t -= dt; m.kick = Math.max(0, (m.kick||0) - dt*5);
+    if (m.dead) continue; let dt = DT0;
+    if (m.st === 'idle' && !m.aggro && !m.boss && !m.treasure && m.role !== 'flee' && !(m.dots && m.dots.length) && !mobVis(m) && Math.abs(m.x - P.x) + Math.abs(m.y - P.y) > 900){
+      m.sdt = (m.sdt || 0) + DT0; if (m.si == null) m.si = (Math.random() * 4) | 0; if (((MFR + m.si) & 3) !== 0) continue; dt = Math.min(m.sdt, 0.25); }
+    m.sdt = 0; m.hit = Math.max(0, m.hit - dt*4); m.slow = Math.max(0, m.slow - dt); m.acd -= dt; m.t -= dt; m.kick = Math.max(0, (m.kick||0) - dt*5);
     if (m.taunt > 0) m.taunt -= dt; let TG = m.taunt > 0 ? (m.tauntBy && !m.tauntBy.dead ? m.tauntBy : merc && !(merc.down > 0) ? merc : P) : P;
     if (TG === P && allies.length && m.st === 'chase'){ let bd = Math.min(Math.abs(P.x - m.x) + Math.abs(P.y - m.y), 150); for (const a of allies){ if (a.dead) continue; const da = Math.abs(a.x - m.x) + Math.abs(a.y - m.y); if (da < bd){ bd = da; TG = a; } } }
     const enr = m.af.includes('rage') && m.hp < m.max * 0.35, d = Math.hypot(TG.x - m.x, TG.y - m.y), sp = (m.boss ? 100 : m.fast ? 170 : 115) * (m.slow > 0 ? 0.45 : 1) * (m.af.includes('fast') ? 1.5 : 1) * (enr ? 1.3 : 1);
@@ -2118,7 +2124,11 @@ function update(dt){
   }
   mobs = mobs.filter(m => !m.dead);
   // 몬스터끼리 너무 겹치지 않게 살짝 밀어냄
-  for (let i = 0; i < mobs.length; i++){ const a = mobs[i]; if (a.st !== 'chase') continue; for (let j = i + 1; j < mobs.length; j++){ const b = mobs[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx*dx + dy*dy, mn = (a.boss || b.boss) ? 90 : 46; if (d2 > 0.01 && d2 < mn*mn){ const d = Math.sqrt(d2), push = (mn - d) * 0.5; moveEnt(a, -dx/d*push*0.5, -dy/d*push*0.5, 16); moveEnt(b, dx/d*push*0.5, dy/d*push*0.5, 16); } } }
+  // 1214-62 렉: 가까운 칸(90px 격자)에 있는 몬스터끼리만 비교 (전에는 쫓아오는 몬스터마다 전부와 비교)
+  { SEPG.clear(); for (let i = 0; i < mobs.length; i++){ const m = mobs[i], k = ((m.x / 90) | 0) * 4096 + ((m.y / 90) | 0); let b = SEPG.get(k); if (!b) SEPG.set(k, b = []); b.push(i); }
+    for (let i = 0; i < mobs.length; i++){ const a = mobs[i]; if (a.st !== 'chase') continue; const cx0 = (a.x / 90) | 0, cy0 = (a.y / 90) | 0;
+      for (let gx = cx0 - 1; gx <= cx0 + 1; gx++) for (let gy = cy0 - 1; gy <= cy0 + 1; gy++){ const bk = SEPG.get(gx * 4096 + gy); if (!bk) continue;
+        for (const j of bk){ if (j <= i) continue; const b = mobs[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx*dx + dy*dy, mn = (a.boss || b.boss) ? 90 : 46; if (d2 > 0.01 && d2 < mn*mn){ const d = Math.sqrt(d2), push = (mn - d) * 0.5; moveEnt(a, -dx/d*push*0.5, -dy/d*push*0.5, 16); moveEnt(b, dx/d*push*0.5, dy/d*push*0.5, 16); } } } } }
   // 신수
   const pt = P.pet;
   if (pt){ const fx2 = P.x - (P.face||1) * 80, fy = P.y - 10, dd = Math.hypot(fx2 - pet.x, fy - pet.y); if (dd > 6){ const s = Math.min(dd, Math.max(ST.spd * 1.1, dd * 3) * dt); pet.x += (fx2 - pet.x)/dd*s; pet.y += (fy - pet.y)/dd*s; } pet.face = P.face || 1;
