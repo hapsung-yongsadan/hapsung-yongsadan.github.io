@@ -202,7 +202,7 @@ async function cpLoad(){ cpErr = ''; try { const out = []; let page = '';
   if (view === 'cpn') cpnRender(document.getElementById('list')); }
 const cpDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 function cpRow(o){ const now = Date.now(), until = +o.until || 0, end = until && now > until, off = +o.off;
-  const rw = [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
+  const rw = [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', +o.rt ? '⚔ 레이드 티켓 ' + o.rt + '장' : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
   const st = off ? ['gone', '중지'] : end ? ['gone', '기간 끝'] : ['on-now', '사용 가능'];
   return '<div class="p" style="display:block"><div class="n">' + (o.k ? '<code style="font-size:17px;cursor:pointer" title="누르면 복사" onclick="navigator.clipboard.writeText(\'' + esc(o.k) + '\');this.style.color=\'#9dff9a\'">' + esc(o.k) + '</code>' : '(번호 모름)') + '<i class="' + st[0] + '">' + st[1] + '</i></div>'
     + '<div class="d" style="margin-top:4px"><span>' + rw + '</span><span>대상 ' + (o.nick ? '<b>' + esc(o.nick) + '</b>' : '모든 캐릭터') + '</span><span>' + (until ? cpDay(until) + '까지' : '기간 없음') + '</span>' + (o.memo ? '<span>📝 ' + esc(o.memo) + '</span>' : '') + '<span style="color:var(--off)">' + (o.ts ? ago(+o.ts) + ' 만듦' : '') + '</span></div>'
@@ -219,6 +219,7 @@ function cpnRender(L){
     + '<div class="p" style="display:block"><div class="n">🎟 새 쿠폰 만들기</div>'
     + lab('쿠폰 번호 (띄어쓰기는 빼고 대문자로 저장돼요)') + '<div style="display:flex;gap:6px"><input id="cpK" maxlength="30" style="' + inp + '" value="' + cpRand() + '"><button onclick="document.getElementById(\'cpK\').value=cpRand()">🎲</button></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + '<div>' + lab('💠 희망코인') + '<input id="cpC" type="number" min="0" step="1" value="0" style="' + inp + '"></div><div>' + lab('💰 골드') + '<input id="cpG" type="number" min="0" step="1" value="0" style="' + inp + '"></div></div>'
+    + lab('⚔ 레이드 티켓 (장 · 날이 바뀌어도 남아요 · 한 사람 최대 99장)') + '<input id="cpRt" type="number" min="0" max="99" step="1" value="0" style="' + inp + '">'
     + lab('🎁 장비 선물') + '<select id="cpGear" style="' + inp + '">' + CP_GEAR.map(x => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('') + '</select>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div>' + lab('대상 캐릭터 이름 (빈칸이면 모두)') + '<input id="cpN" maxlength="20" style="' + inp + '"></div><div>' + lab('끝나는 날 (빈칸이면 기간 없음 · 그날 밤 12시까지)') + '<input id="cpU" type="date" style="' + inp + '"></div></div>'
     + lab('메모 (운영자만 봐요)') + '<input id="cpM" maxlength="60" style="' + inp + '">'
@@ -229,15 +230,15 @@ function cpnRender(L){
     + (cpList == null ? '<div class="msg">불러오는 중…</div>' : cpList.length ? cpList.map(cpRow).join('') : (cpErr ? '' : '<div class="msg">아직 만든 쿠폰이 없어요</div>')) + '</div>';
   if (cpList == null && !cpBusy){ cpBusy = true; cpLoad().finally(() => { cpBusy = false; }); } }
 async function cpMake(){ const out = document.getElementById('cpOut'), say = (t, c) => { cpMsg = '<span style="color:' + (c || 'var(--warn)') + '">' + t + '</span>'; out.innerHTML = cpMsg; };
-  const k = cpNorm(document.getElementById('cpK').value), c = Math.max(0, Math.floor(+document.getElementById('cpC').value || 0)), g = Math.max(0, Math.floor(+document.getElementById('cpG').value || 0));
+  const k = cpNorm(document.getElementById('cpK').value), c = Math.max(0, Math.floor(+document.getElementById('cpC').value || 0)), g = Math.max(0, Math.floor(+document.getElementById('cpG').value || 0)), rt = Math.max(0, Math.floor(+document.getElementById('cpRt').value || 0));
   const gear = document.getElementById('cpGear').value, nick = document.getElementById('cpN').value.trim().normalize('NFC'), ud = document.getElementById('cpU').value, memo = document.getElementById('cpM').value.trim();
-  if (k.length < 4) return say('쿠폰 번호는 4글자 이상이어야 해요'); if (!c && !g && !gear) return say('보상을 하나 이상 넣어 주세요');
+  if (k.length < 4) return say('쿠폰 번호는 4글자 이상이어야 해요'); if (!c && !g && !rt && !gear) return say('보상을 하나 이상 넣어 주세요'); if (rt > 99) return say('레이드 티켓은 99장까지 넣을 수 있어요');
   if (c > 100000000 || g > 1e15) return say('숫자가 너무 커요 · 한 번 더 확인해 주세요');
   let until = 0; if (ud){ const [y, m, d] = ud.split('-').map(Number); until = Date.UTC(y, m - 1, d, 15, 0) - 1; if (until < Date.now()) return say('끝나는 날이 이미 지났어요'); }
-  const sum = [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
+  const sum = [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', rt ? '⚔ 레이드 티켓 ' + rt + '장' : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
   if (!confirm('이 쿠폰을 만들까요?\n\n번호: ' + k + '\n보상: ' + sum + '\n대상: ' + (nick || '모든 캐릭터') + '\n기간: ' + (until ? ud + '까지' : '없음'))) return;
   try { const h = await cpHash(k), I = v => ({ integerValue:String(v) }), S = v => ({ stringValue:v });
-    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:{ k:S(k), c:I(c), g:I(g), gear:S(gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) } }) });
+    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:{ k:S(k), c:I(c), g:I(g), rt:I(rt), gear:S(gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) } }) });
     if (r.status === 409) return say('같은 번호의 쿠폰이 이미 있어요'); if (!r.ok) return say('만들지 못했어요 (' + r.status + ')');
     cpMsg = '<span style="color:var(--ok)">✅ 만들었어요 · <b style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(k) + '\');this.textContent=\'복사됨\'">' + esc(k) + '</b> (누르면 복사)</span>'; cpList = null; cpnRender(document.getElementById('list'));
   } catch(e){ if (e.message === 'NORULE'){ cpErr = 'NORULE'; cpMsg = ''; cpnRender(document.getElementById('list')); } else say(e.message); } }

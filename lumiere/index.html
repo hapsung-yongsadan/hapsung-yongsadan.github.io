@@ -420,7 +420,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-65 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1214-67 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1409,8 +1409,10 @@ function buildDungeon(zone, type){
   finishMap(R);
 }
 // 바닥·벽을 한 장의 그림으로 미리 그려둠 (16px 원본 크기)
+// 1214-66 사냥터에 들어갈 때마다 큰 바닥 그림판을 새로 만들던 것 → 한 장을 지우고 다시 써요(크기를 정하면 저절로 지워져요)
+let MAPCV = null;
 function finishMap(R){
-  const w = MAP.w, h = MAP.h, c = document.createElement('canvas'); c.width = w * 16; c.height = h * 16 + 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = MAP.w, h = MAP.h, c = MAPCV || (MAPCV = document.createElement('canvas')); c.width = w * 16; c.height = h * 16 + 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   const put = (name, col, row, oy) => { const f = ATL.f[name]; if (!f) return; g.drawImage(IMD, f[0], f[1], f[2], f[3], col*16, row*16 + (oy || 0), f[2], f[3]); };
   const at = (cc, rr) => (cc < 0 || rr < 0 || cc >= w || rr >= h) ? 0 : MAP.g[rr*w + cc];
   for (let r = 0; r < h; r++) for (let cc = 0; cc < w; cc++){ const v = at(cc, r);
@@ -2492,7 +2494,7 @@ function drawPet(){
 const mini = $('mini'), mx = mini.getContext('2d'); let miniC = null, miniFor = null;
 function drawMini(){
   const s = Math.min(230 / (MAP.w), 230 / (MAP.h)), ox = (240 - MAP.w*s)/2, oy = (240 - MAP.h*s)/2;
-  if (miniFor !== MAP){ miniFor = MAP; miniC = document.createElement('canvas'); miniC.width = 240; miniC.height = 240; const g = miniC.getContext('2d');
+  if (miniFor !== MAP){ miniFor = MAP; miniC = miniC || document.createElement('canvas'); miniC.width = 240; miniC.height = 240; const g = miniC.getContext('2d');
     for (let r = 0; r < MAP.h; r++) for (let c = 0; c < MAP.w; c++){ const v = MAP.g[r*MAP.w + c]; if (!v) continue; g.fillStyle = v === 2 ? '#3a2e22' : v === 3 ? '#2a2018' : '#6a5a44'; g.fillRect(ox + c*s, oy + r*s, Math.ceil(s), Math.ceil(s)); } }
   mx.clearRect(0, 0, 240, 240); mx.drawImage(miniC, 0, 0);
   const X = x => ox + x / TS * s, Y = y => oy + y / TS * s;
@@ -2628,6 +2630,8 @@ function tgInfo(){ const el = $('tgInfo'), m0 = P.target && !P.target.dead ? P.t
 // =================== 창 공통 ===================
 function modal(t, h){ { const fc = document.getElementById('featC'); if (fc) fc.remove(); } $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
 function closeModal(){ $('mod').classList.remove('on'); }
+// 1214-66 창을 만지는 때를 기억해요(위 frame에서 그동안 게임을 쉬게) · 창이 열려 있으면 게임 화면은 절반만 다시 그려요(어둡게 가려져 차이가 거의 없어요)
+let modTouchAt = 0, modTick = false; { const f = () => { modTouchAt = performance.now(); }; for (const e of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) $('mod').addEventListener(e, f, { passive:true }); $('modB').addEventListener('scroll', f, { passive:true }); }
 $('modX').onclick = closeModal;
 function keepScroll(fn){ const b = $('modB'), s = b.scrollTop; fn(); b.scrollTop = s; }
 $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBag(); };
@@ -4832,22 +4836,25 @@ async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new Te
 // 1208: 쿠폰을 쓴 뒤에도 쿠폰 창을 닫지 않고 입력칸만 비워요 (여러 개 연달아 넣기 편하게)
 function cpKeep(msg){ const el = $('cpIn'); if (!el){ closeModal(); return; } el.value = ''; const m = $('cpMsg'); if (m){ m.innerHTML = '✅ ' + msg + '<br><span style="color:#a8916a;font-size:2.8cqw">다음 쿠폰도 바로 넣을 수 있어요</span>'; m.style.display = 'block'; } }
 // 1214-55 관리자 페이지에서 만든 쿠폰 (Firestore cpn/{sha256}) · 문서 이름이 번호의 sha256 이라 번호를 아는 사람만 읽혀요
-// 필드: c 희망코인 · g 골드 · until 끝나는 시각(ms, 0이면 없음) · nick 대상 캐릭터(빈칸이면 모두) · gear 장비 선물 종류 · off 1이면 중지
+// 필드: c 희망코인 · g 골드 · rt 레이드 티켓(1214-67) · until 끝나는 시각(ms, 0이면 없음) · nick 대상 캐릭터(빈칸이면 모두) · gear 장비 선물 종류 · off 1이면 중지
 const CPN_URL = 'https://firestore.googleapis.com/v1/projects/lumiere-online-e0a53/databases/(default)/documents/cpn/', CPN_GEAR = ['set','lvup','pet','end2','blood3','luckyFull'];
 async function cpnGet(h){ try { const r = await fetch(CPN_URL + h + '?key=' + PT_KEY, { cache:'no-store' }); if (!r.ok) return null; const f = (await r.json()).fields || {};
     const v = x => x == null ? null : x.integerValue != null ? +x.integerValue : x.doubleValue != null ? +x.doubleValue : x.stringValue != null ? x.stringValue : x.booleanValue != null ? +x.booleanValue : null;
-    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0 }; } catch(e){ return null; } }
+    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), rt:clamp(Math.floor(v(f.rt) || 0), 0, RAID_XT_MAX), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0 }; } catch(e){ return null; } }
+// 1214-67 근님 요청 배포 쿠폰: 레이드 티켓 5장 · 캐릭터마다 한 번 · 2026-12-31 자정까지 (번호는 sha256만)
+const COUPON_RT = { '0698b76f53fde8e63882583e947cf75ebabe37f0a6df11bcf778194480760647':{ c:0, g:0, rt:5, until:CP_TEST_END, nick:'', gear:'', off:0 } };
 let cpnBusy = false;
-async function cpnUse(h){ if (cpnBusy) return; cpnBusy = true; let d; try { d = await cpnGet(h); } finally { cpnBusy = false; }
+async function cpnUse(h){ if (cpnBusy) return; cpnBusy = true; let d; try { d = COUPON_RT[h] || await cpnGet(h); } finally { cpnBusy = false; }
   if (!d || d.off){ toast('없는 쿠폰이에요'); sfx('fail'); return; }
   if (d.until && Date.now() > d.until){ toast('기간이 끝난 쿠폰이에요'); sfx('fail'); return; }
   if (d.nick && d.nick !== P.nick){ toast('이 쿠폰은 「' + d.nick + '」 님 전용이에요'); sfx('fail'); return; }
   P.usedC = P.usedC || []; if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
-  const gear = CPN_GEAR.includes(d.gear) ? d.gear : ''; let c = d.c; const g = d.g;
+  const gear = CPN_GEAR.includes(d.gear) ? d.gear : ''; let c = d.c; const g = d.g, rt = d.rt || 0;
   if (gear){ COUPON_G[h] = { nick:P.nick, gear, coin:gear === 'set' ? c : 0 }; if (gear === 'set') c = 0; try { giftCoupon(h); } finally { delete COUPON_G[h]; } if (!P.usedC.includes(h)) return; }
-  else if (!c && !g){ toast('없는 쿠폰이에요'); sfx('fail'); return; }
+  else if (!c && !g && !rt){ toast('없는 쿠폰이에요'); sfx('fail'); return; }
   else P.usedC.push(h);
-  const t = [c ? '💠 희망코인 +' + fmt(c) : '', g ? '💰 골드 +' + fmt(g) : ''].filter(Boolean).join(' · ');
+  let rtGot = 0; if (rt){ raidTk(); const r = P.raid; rtGot = Math.min(rt, RAID_XT_MAX - (r.xt || 0)); r.xt = (r.xt || 0) + Math.max(0, rtGot); }   // 1214-67 레이드 티켓 쿠폰
+  const t = [c ? '💠 희망코인 +' + fmt(c) : '', g ? '💰 골드 +' + fmt(g) : '', rt ? '⚔ 레이드 티켓 +' + Math.max(0, rtGot) + '장' + (rtGot < rt ? ' (최대 ' + RAID_XT_MAX + '장이라 ' + (rt - Math.max(0, rtGot)) + '장은 못 받았어요)' : '') : ''].filter(Boolean).join(' · ');
   P.coin = (P.coin || 0) + c; P.gold = (P.gold || 0) + g; save();
   if (!t) return; if (gear){ toast(t + ' 도 받았어요'); return; }
   cpKeep(t + ' 받았어요'); banner('🎟 쿠폰 사용', t); sfx('lvl'); flashScreen('rgba(140,200,255,.4)'); }
@@ -5232,7 +5239,10 @@ const RAID_BP = { pat:'final', ph3:true, hue:0 };
 // 희망의 정수 그림 (같은 결정 모양 · 색만 다르게)
 const essIc = (e, s) => '<svg viewBox="0 0 20 24" style="width:' + (s || 4) + 'cqw;height:' + (s || 4) * 1.2 + 'cqw;vertical-align:middle;filter:drop-shadow(0 0 .6cqw ' + e.c + ')"><polygon points="10,1 18,8 15,22 5,22 2,8" fill="' + e.d + '"/><polygon points="10,1 18,8 10,12 2,8" fill="' + e.c + '"/><polygon points="10,12 15,22 5,22" fill="' + e.c + '" opacity=".55"/><polygon points="10,3 13,8 10,10" fill="#fff" opacity=".7"/></svg>';
 const raidOn = () => !!(MAP && MAP.raid);
-function raidTk(){ const r = P.raid || (P.raid = { cl:0, best:0 }), d = today(); if (!r.tk || r.tk.d !== d) r.tk = { d, n:0, ad:0 }; return RAID_TK + r.tk.ad - r.tk.n; }
+function raidTk(){ const r = P.raid || (P.raid = { cl:0, best:0 }), d = today(); if (!r.tk || r.tk.d !== d) r.tk = { d, n:0, ad:0 }; return RAID_TK + r.tk.ad - r.tk.n + (r.xt || 0); }
+// 1214-67 쿠폰으로 받은 레이드 티켓(xt)은 날이 바뀌어도 남아요 · 오늘 티켓(하루 3장 + 광고)을 먼저 쓰고, 다 쓰면 쿠폰 티켓을 써요 · 최대 99장
+const RAID_XT_MAX = 99;
+function raidUse(){ const r = P.raid; raidTk(); if (RAID_TK + r.tk.ad - r.tk.n > 0) r.tk.n++; else r.xt = Math.max(0, (r.xt || 0) - 1); }
 const raidReady = () => !!(P && P.lv >= RAID_LV && raidTk() > 0);
 function raidFar(){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 600 && dd < 1150 && wd > 0 && wd < 26) return q; } return MAP.floors[Math.floor(Math.random() * MAP.floors.length)]; }
 function raidMob(elite, at, minion){ const R = MAP.raid, Z = ZONES[11], pool = Z.mobs.filter(q => q.role !== 'summon'), st = mobStats(RAID_ML + (elite ? 1 : 0), false);
@@ -5300,7 +5310,7 @@ function raidTrack(el){ const R = MAP.raid, left = Math.max(0, Math.ceil(RAID_T 
 function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = P.ess || {}, d = r.sel ? 1 : 0, D = RAID_DIF[d], bt = r[d ? 'best' : 'bestE'];
   let h = '<div style="text-align:center"><div class="serif" style="font-size:5.4cqw;color:#b8a8ff">절망의 군주</div><div class="note">혼자 또는 파티 2~4명 · 잡몹 → 정예 → 보스방 · 제한 ' + (RAID_T / 60) + '분 · 하루 티켓 ' + RAID_TK + '장</div></div>';
   h += '<div style="display:flex;gap:2cqw;margin:2cqw 0 1cqw">' + RAID_DIF.map((x, i) => '<button class="btn' + (i === d ? ' gold' : '') + '" data-rd="' + i + '" style="flex:1">' + x.n + '</button>').join('') + '</div><div class="note" style="text-align:center">' + (d ? '최고 장비 파티용이에요' : '몬스터가 훨씬 약해요 · 정수 확률·골드 절반, 보석 2개') + '</div>';
-  h += '<div class="kv"><div>오늘 남은 티켓<b>' + tk + '장</b></div><div>최고 기록 (' + D.n + ')<b>' + (bt ? Math.floor(bt / 60) + '분 ' + (bt % 60) + '초' : '없음') + '</b></div></div>';
+  h += '<div class="kv"><div>오늘 남은 티켓<b>' + tk + '장' + (r.xt ? ' <span style="font-size:2.8cqw;color:#b8a8ff">(쿠폰 ' + r.xt + '장 포함)</span>' : '') + '</b></div><div>최고 기록 (' + D.n + ')<b>' + (bt ? Math.floor(bt / 60) + '분 ' + (bt % 60) + '초' : '없음') + '</b></div></div>';
   h += '<div class="sec">내 희망의 정수</div><div style="display:flex;justify-content:space-around;text-align:center;margin:1.5cqw 0">' + ESS.map(x => '<div>' + essIc(x, 6) + '<div style="color:' + x.c + '">' + (e[x.k] || 0) + '</div></div>').join('') + '</div><div class="note" style="text-align:center">대장간 › 📜 제작에서 정수 4종 각 ' + RDC_N + '개로 레이드 장비를, 태초와 합쳐 「영원」을 만들어요</div>';
   h += '<div class="sec">시간 등급 · 정수 (종류마다 따로)</div>' + RAID_GR.map(x => '<div class="row"><div class="tx"><span style="color:' + x.c + '">' + x.g + '</span><small>' + (x.t / 60) + '분 안</small></div><b style="font-weight:400">' + essTxt(x, D.rw) + '</b></div>').join('') + '<div class="note">골드·보석은 등급 상관없이 늘 받아요</div>';
   if (!ok) h += '<div class="note" style="text-align:center;color:#ff8a8a;margin-top:2cqw">Lv.' + RAID_LV + '부터 들어갈 수 있어요</div>';
@@ -5308,7 +5318,7 @@ function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = 
     h += tk > 0 ? '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
   modal('⚔ 레이드', h);
   if ($('rdPt')) $('rdPt').onclick = openParty;
-  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0) return; P.raid.tk.n++; save(); closeModal(); enterRaid(1, d); };
+  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0) return; raidUse(); save(); closeModal(); enterRaid(1, d); };
   document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { P.raid.sel = +b.dataset.rd; keepScroll(openRaid); });
   if ($('rdAd')) $('rdAd').onclick = () => watchAd('raid', () => { P.raid.tk.ad = (P.raid.tk.ad || 0) + 1; openRaid(); }); }
 
@@ -5371,7 +5381,7 @@ async function ptPoll(){ const id = PT.id, p = await rt('party/' + id); if (!PT 
 // 파티장이 시작하면 모두 각자 티켓 1장을 쓰고 같은 난이도·인원으로 들어가요
 function ptGoIn(){ if (MAP.raid){ return; } if (!MAP.town){ toast('👥 파티가 출발했지만 성채에 있지 않아 못 들어갔어요'); return; }
   if (raidTk() <= 0){ toast('👥 오늘 티켓이 없어 파티에서 나와요'); ptLeave(); return; }
-  P.raid.tk.n++; save(); closeModal(); const n = Math.max(2, Math.min(PT_MAX, PT.n || ptMem().length));
+  raidUse(); save(); closeModal(); const n = Math.max(2, Math.min(PT_MAX, PT.n || ptMem().length));
   rt('party/' + PT.id + '/m/' + ptUid() + '/r', 'PUT', ptHost() ? 1 : 0).catch(() => {});
   enterRaid(n, PT.d ? 1 : 0, true); }
 async function ptGo(){ if (!ptHost()) return; const ms = ptMem(); if (ms.length < 2){ toast('2명부터 출발할 수 있어요'); return; }
@@ -5622,12 +5632,14 @@ let last = performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   // 프레임 제한: 절전 30 · 보통 60 (120Hz 폰에서도) · 창이 열려 있으면 10
-  const gap = $('mod').classList.contains('on') ? 95 : saver ? 30 : 15;
+  const modOn = $('mod').classList.contains('on'), gap = modOn ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
+  // 1214-66 창(사냥터 목록 등)을 넘기거나 누르는 동안엔 뒤 게임을 잠깐 멈춰요 · 손가락 움직임을 먼저 처리해서 끊기지 않게(손을 떼면 바로 이어서 움직여요)
+  if (modOn && now - modTouchAt < 450){ last = now; return; }
   let dt = Math.min(0.25, (now - last) / 1000); last = now;
   if (resting){ rsAt = 0; return; }
   const t0 = fpsOn ? performance.now() : 0;
-  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } render(dt); hud(dt); bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on') && !document.hidden) resTick(now); else rsAt = 0; }
+  if (P && MAP && $('title').classList.contains('hide')){ if (blessUI){ render(0); return; } T += dt; if (hitStop > 0){ hitStop -= dt; } else { let left = dt; while (left > 0.0001){ const st = Math.min(0.05, left); update(st); left -= st; } } if (!modOn || (modTick = !modTick)){ render(dt); hud(dt); } bgmTick(dt); if (fpsOn) fpsTick(now, performance.now() - t0); if (!$('mod').classList.contains('on') && !document.hidden) resTick(now); else rsAt = 0; }
   else { T += dt; titleBg(dt); }
 }
 // 1214-28 앱에서 화면이 10초 넘게 너무 느리면(초당 15장 미만) 「가볍게」를 한 번 저절로 켜요 · 직접 끄면 다시 켜지 않아요
