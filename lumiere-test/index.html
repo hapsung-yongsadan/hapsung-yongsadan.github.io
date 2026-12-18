@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-62 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-63 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4269,7 +4269,11 @@ function clsRankHtml(list){ const me = fbAuth && fbAuth.uid;
     h += '<div class="sec">' + C.name + (hopeOn(k) ? ' <span style="color:#9aff7a">✨ 희망</span>' : '') + '</div>' + (l.length ? l.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i ? '4.6' : '6') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i === 0 ? ' <i class="ttl">👑 ' + C.name + ' 대표</i>' : '') + '<small>' + (ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 · ' : '') + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">Lv.' + r.lv + '</b></div>').join('') : '<div class="note" style="padding:1cqw 0 2cqw">아직 아무도 없어요 · 지금 시작하면 바로 대표!</div>'); }
   return h; }
 const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
-const myPow = () => { ST = calc(); return Math.round(ST.atk * (1 + ST.crit * (ST.critD - 1)) / ST.aspd + ST.maxHp * 0.25 + ST.def * 2); };
+// 1214-63 근님: 전투력 2번 방식 = 공격 점수 × 직업 배율 + 생존 점수 (소환수·버프·기술 배율은 안 넣음 · 매번 바뀌지 않게)
+// 직업 배율은 Lv100 초월 +15 같은 장비로 계산해 4차 길마다 한 번 정한 값 · PW_K는 1위 숫자가 예전과 비슷하게 맞추는 전체 배수
+const PW_M = { knightA:1.175, knightB:1.07, wizardA:1.121, wizardB:1.051, rangerA:0.865, rangerB:0.798, assassinA:0.783, assassinB:0.828, clericA:1.011, clericB:0.989, necroA:1.256, necroB:1.171, bardA:1.107, bardB:1.083 }, PW_K = 6.7;
+const myPow = () => { ST = calc(); const C = CLASSES[P.cls], off = ST.atk * (1 + Math.min(1, ST.crit) * (ST.critD - 1) * 0.3) * Math.sqrt(C.aspd / ST.aspd), surv = (ST.maxHp + ST.def * 5) / (1 - Math.min(0.65, ST.dr || 0)) * (1 + Math.min(0.6, ST.dodge || 0));
+  return Math.round((off * (P.job ? PW_M[P.cls + P.job] || 1 : 1) + surv) * PW_K); };
 let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
 // 1130-41 랭킹 문서 추가 필드: tw(주차×10000+탑 층) · wb(주차×1조+월드 보스 피해) · wbp(지난주 wb) · sn(시즌×1000+시즌 균열)
 function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b.prev.w === w - 1 ? b.prev : { w:w - 1, dmg:0 };
