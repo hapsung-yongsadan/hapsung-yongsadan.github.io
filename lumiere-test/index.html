@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-68 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-69 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -529,6 +529,9 @@ const GLW = {};
 function glow(c0, c1, mid){ const k = c0 + '|' + c1 + '|' + (mid || ''); let c = GLW[k]; if (c) return c;
   c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, c0); if (mid) gr.addColorStop(mid[0], mid[1]); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return GLW[k] = c; }
+// 1214-69 폰 렉: 번개 줄기(연쇄 번개 등)를 매 화면 들쭉날쭉한 굵은 선으로 새로 그리던 것 → 폰 그래픽 칩이 선마다 모양을 새로 계산해서 무거웠어요 · 미리 그린 번개 그림 6장을 돌려 가며 늘려 그려요(모습은 거의 같음)
+const BOLT_N = 6, BOLTC = []; function boltC(i){ let c = BOLTC[i]; if (c) return c; c = document.createElement('canvas'); c.width = 160; c.height = 48; const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(1, 24); for (let j = 1; j < 7; j++) g.lineTo(j * 160 / 7, 24 + rnd(-14, 14)); g.lineTo(159, 24); g.strokeStyle = 'rgba(120,170,255,.5)'; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#e8f4ff'; g.lineWidth = 4; g.stroke(); BOLTC[i] = c; return toBM(BOLTC, i, c); }
 const glowAt = (g, x, y, rx, ry) => cx.drawImage(g, x - rx, y - (ry || rx), rx * 2, (ry || rx) * 2);
 // 맞았을 때 번쩍임: 그림 모양대로 색칠한 사본 (사각형 번쩍임 방지)
 // 1214-41 폰 렉: 색을 바꾼 작은 그림(몬스터 색·맞았을 때 번쩍임·외형)이 폰에서는 그릴 때마다 그래픽 칩으로 다시 올라가요(처리 시간엔 안 잡힘)
@@ -2317,7 +2320,7 @@ function render(dt){
   for (const f of fx){ const k = f.t / f.life;
     if (f.k === 'p'){ cx.globalAlpha = 1 - k; cx.fillStyle = f.c; cx.fillRect(f.x - f.r/2, f.y - f.r/2, f.r, f.r); continue; }
     if (f.k === 'ring'){ cx.globalAlpha = 1 - k; cx.strokeStyle = 'rgba(' + f.c + ',1)'; cx.lineWidth = 8 * (1 - k) + 1; const r = f.r0 + (f.r1 - f.r0) * Math.sqrt(k); cx.beginPath(); cx.ellipse(f.x, f.y, r, r*0.55, 0, 0, Math.PI*2); cx.stroke(); continue; }
-    if (f.k === 'bolt'){ cx.globalAlpha = 1 - k; cx.strokeStyle = '#e8f4ff'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(f.x, f.y); for (let j = 1; j < 7; j++){ const t = j/7; cx.lineTo(f.x + (f.x2 - f.x)*t + rnd(-16, 16), f.y + (f.y2 - f.y)*t + rnd(-16, 16)); } cx.lineTo(f.x2, f.y2); cx.stroke(); cx.strokeStyle = 'rgba(120,170,255,.5)'; cx.lineWidth = 12; cx.stroke(); continue; }
+    if (f.k === 'bolt'){ cx.globalAlpha = 1 - k; const dx = f.x2 - f.x, dy = f.y2 - f.y, L = Math.hypot(dx, dy); if (L < 2) continue; cx.save(); cx.translate(f.x, f.y); cx.rotate(Math.atan2(dy, dx)); cx.drawImage(boltC((Math.random() * BOLT_N) | 0), 0, -24, L, 48); cx.restore(); continue; }   // 1214-69 번개: 미리 그린 그림을 늘려 그려요
     if (f.k === 'slash'){ cx.globalAlpha = 1 - k; cx.strokeStyle = '#fff6e0'; cx.lineWidth = f.big ? 14 : 8; cx.lineCap = 'round'; const R = f.big ? 90 : 60, a0 = f.dir > 0 ? -1.3 : Math.PI + 1.3, sweep = (f.dir > 0 ? 1 : -1) * 2.2 * Math.min(1, k * 2);
       cx.beginPath(); cx.arc(f.x, f.y, R, a0, a0 + sweep, f.dir < 0); cx.stroke(); cx.strokeStyle = 'rgba(255,190,90,.5)'; cx.lineWidth = (f.big ? 26 : 16); cx.stroke(); continue; }
     if (f.k === 'beam'){ cx.globalAlpha = 1 - k; glowAt(glow('rgba(255,250,210,.95)', 'rgba(255,220,120,0)'), f.x, f.y - 220, 46 * (1 - k * 0.5), 300); glowAt(glow('rgba(255,240,180,.8)', 'rgba(255,220,120,0)'), f.x, f.y, 120, 44); continue; }
