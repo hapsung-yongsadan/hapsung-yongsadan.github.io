@@ -419,7 +419,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-60 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-61 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1670,7 +1670,7 @@ function killMob(m){
     dropItem(m.x + rnd(-60, 60), m.y + rnd(-30, 40), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + (m.boss ? 2 : 0)), rar)); }
   if (m.boss && Math.random() < trBossP()) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 2), 6));   // 1214-58 초월은 보스마다 따로 (아이템 발견 상관없음)
   // 1214-35 칠흑 보스를 잡을 때마다 0.01%로 태초 장비가 바로 떨어져요 (근님 결정 · 지옥·액트4는 제외)
-  if (m.boss && nmOn() === 3){ P.epf = (P.epf || 0) + 1; num(m.x, m.y - 90, '☀ 태초 파편 ' + P.epf + '/' + EPF_N, '#ffd060', true); }   // 1214-53 칠흑 보스마다 태초 파편 1개
+  if (EPF_ON && m.boss && nmOn() === 3){ P.epf = (P.epf || 0) + 1; num(m.x, m.y - 90, '☀ 태초 파편 ' + P.epf + '/' + EPF_N, '#ffd060', true); }   // 1214-53 칠흑 보스마다 태초 파편 1개
   if (m.boss && nmOn() === 3 && Math.random() < EP_DROP) dropItem(m.x + rnd(-40, 40), m.y + rnd(-20, 30), mkItem(pick(SLOTS), dropCls(), Math.min(ilCap(), m.lv + 2), 7));
   if (Math.random() < 0.05) dropMisc(m.x, m.y, 'hp'); if (Math.random() < 0.03) dropMisc(m.x, m.y, 'mp');
   if (Math.random() < (m.boss ? 1 : 0.02)) dropMisc(m.x, m.y, 'scroll');
@@ -3571,7 +3571,7 @@ function relicBind(B, M){
 // =================== 1216 레이드 장비 제작 · 「영원」 합성 (근님 확정 · 시험 주소 먼저) ===================
 // 레이드 장비: 희망의 정수 4종 각 10개 · 부위 골라 제작 · 성공 25% · 실패하면 종류마다 5개 돌려받음 · 레벨 = 지금 착용 장비 중 가장 높은 레벨(최소 100)
 // 영원: 같은 부위 태초 + 레이드 장비 · 골드 5억(1214-53, 원래 15억) + 정수 각 10개 · 성공 20% · 실패해도 두 장비는 남음(골드는 사라지고 정수는 종류마다 5개 돌려받음, 1214-52)
-const RDC_N = 10, RDC_P = 25, ETC_N = 10, ETC_P = 20, ETC_GOLD = 500000000, EPF_N = 300, RAID_GDROP = 0.1, ETC_RET = 5, RS_N = '희망의 맹세';   // RAID_GDROP: S 등급 직접 드랍 %
+const RDC_N = 10, RDC_P = 25, ETC_N = 10, ETC_P = 20, ETC_GOLD = 500000000, EPF_N = 300, EPF_ON = false, RAID_GDROP = 0.1, ETC_RET = 5, RS_N = '희망의 맹세';   // RAID_GDROP: S 등급 직접 드랍 %
 const essAll = n => ESS.every(e => ((P.ess || {})[e.k] || 0) >= n);
 const essPay = n => { for (const e of ESS) P.ess[e.k] -= n; };
 const rdLv = () => { let L = 100; for (const s of SLOTS){ const x = P.eq[s]; if (x && !x.unid && Number.isFinite(x.ilvl)) L = Math.max(L, x.ilvl); } return Math.min(LVUP_MAX, L); };
@@ -3584,7 +3584,7 @@ function raidCraftUI(sl){ const e = P.ess || {};
   if (rcMode === 'rd') return '<div class="row" style="border-color:#6a4aaa"><div class="ic" style="color:#c8a8ff">⚔</div><div class="tx"><span class="r8">' + RAIDG[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>레이드 장비 · 태초와 같은 기본 능력 · 옵션 7개 · 전설 능력 2배 · 「' + RS_N + '」 세트<br>' + essRow(RDC_N) +
     '<br>성공 ' + RDC_P + '% · 실패하면 정수가 종류마다 ' + (RDC_N / 2) + '개씩 돌아와요 · 레벨 = 지금 착용한 장비 중 가장 높은 레벨</small></div><button class="btn gold" data-rdc="1"' + (essAll(RDC_N) ? '' : ' disabled') + '>제작</button></div>' + rsTip(true);
   const ep = etPick(sl, 7), rd = etPick(sl, 8), ok = !!(ep && rd && essAll(ETC_N) && P.gold >= ETC_GOLD), no = t => '<span style="color:#ff7a7a">' + t + '</span>', pf = P.epf || 0;
-  return '<div class="row" style="border-color:#8a7a3a"><div class="ic" style="color:#ffd060">☀</div><div class="tx"><span class="r7">태초 만들기 · ' + EPIC[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>칠흑 보스를 잡을 때마다 태초 파편 1개 · 파편 ' + EPF_N + '개로 내 직업의 이 부위 태초를 만들어요 (100%)<br><span style="color:' + (pf >= EPF_N ? '#ffd060' : '#ff7a7a') + '">☀ 파편 ' + pf + ' / ' + EPF_N + '</span></small></div><button class="btn gold" data-epc="1"' + (pf >= EPF_N ? '' : ' disabled') + '>제작</button></div>' +
+  return (EPF_ON ? '<div class="row" style="border-color:#8a7a3a"><div class="ic" style="color:#ffd060">☀</div><div class="tx"><span class="r7">태초 만들기 · ' + EPIC[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>칠흑 보스를 잡을 때마다 태초 파편 1개 · 파편 ' + EPF_N + '개로 내 직업의 이 부위 태초를 만들어요 (100%)<br><span style="color:' + (pf >= EPF_N ? '#ffd060' : '#ff7a7a') + '">☀ 파편 ' + pf + ' / ' + EPF_N + '</span></small></div><button class="btn gold" data-epc="1"' + (pf >= EPF_N ? '' : ' disabled') + '>제작</button></div>' : '') +   // 1214-61 근님: 태초 파편 없앰 (모은 파편 숫자는 저장에 그대로 둠)
     '<div class="row" style="border-color:#aa4a9a"><div class="ic" style="color:#ffb0f0">♾</div><div class="tx"><span class="r9">영원한 ' + EPIC[sl].n + '</span><small>같은 부위 태초 + 레이드 장비를 합쳐요 · 태초 기본 능력 +25% · 태초 옵션·강화·보석·전설 능력 그대로 · 태초 고유 능력과 「' + RS_N + '」 세트 둘 다<br>' +
     '태초: ' + (ep ? '<span class="r7">' + esc(itemName(ep)) + '</span> Lv.' + ep.ilvl : no('없음')) + '<br>레이드: ' + (rd ? '<span class="r8">' + esc(itemName(rd)) + '</span> Lv.' + rd.ilvl : no('없음')) +
     '<br>' + essRow(ETC_N) + ' · <span style="color:' + (P.gold >= ETC_GOLD ? '#ffd060' : '#ff7a7a') + '">💰' + fmt(ETC_GOLD) + '</span><br>성공 ' + ETC_P + '% · 실패해도 태초·레이드 장비는 남고 정수가 종류마다 ' + ETC_RET + '개씩 돌아와요 (골드는 사라져요) · 착용 중이면 합성한 영원 장비를 바로 착용해요</small></div><button class="btn gold" data-etc="1"' + (ok ? '' : ' disabled') + '>합성</button></div>'; }
@@ -3596,7 +3596,7 @@ function eternal(ep, rd){ const it = JSON.parse(JSON.stringify(ep)), ak = it.slo
   for (const x of [ep, rd]){ const i = P.bag.indexOf(x); if (i >= 0) P.bag.splice(i, 1); for (const s of SLOTS) if (P.eq[s] === x) P.eq[s] = null; }
   if (sl) P.eq[sl] = it; else P.bag.push(it); return it; }
 function raidCraftBind(B){
-  B.querySelectorAll('[data-epc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'et' || (P.epf || 0) < EPF_N) return; const sl = relicSlot; P.epf -= EPF_N; const it = mkItem(sl, P.cls, rdLv(), 7, { known:true }); it.unid = false; P.bag.push(it); stat('epCraft', 1); brag('☀ 태초 파편으로 「' + itemName(it) + '」를 만들었어요!!'); ST = calc(); save(); sfx('lvl'); toast('☀ 태초 「' + itemName(it) + '」 제작 완료 · 가방에 넣었어요'); keepScroll(openSmith); });   // 1214-53
+  B.querySelectorAll('[data-epc]').forEach(b => b.onclick = () => { if (!EPF_ON || rollBusy || rcMode !== 'et' || (P.epf || 0) < EPF_N) return; const sl = relicSlot; P.epf -= EPF_N; const it = mkItem(sl, P.cls, rdLv(), 7, { known:true }); it.unid = false; P.bag.push(it); stat('epCraft', 1); brag('☀ 태초 파편으로 「' + itemName(it) + '」를 만들었어요!!'); ST = calc(); save(); sfx('lvl'); toast('☀ 태초 「' + itemName(it) + '」 제작 완료 · 가방에 넣었어요'); keepScroll(openSmith); });   // 1214-53
   B.querySelectorAll('[data-rdc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'rd' || !essAll(RDC_N)) return; const sl = relicSlot; essPay(RDC_N); const R = aidRoll(RDC_P, 0); let made = null;
     if (R.ok){ made = raidGear(sl); P.bag.push(made); stat('raidG', 1); brag('⚔ 레이드 장비 「' + RAIDG[sl].n + '」를 제작했어요!!'); } else for (const e of ESS) P.ess[e.k] += RDC_N / 2;
     ST = calc(); save();
@@ -5192,7 +5192,7 @@ function wbTrack(el){ const W = MAP.wb, tt = Math.max(0, Math.ceil(W.time)), d =
 // 파티원 찾기·같이 싸우기는 실시간 DB가 준비되면 붙여요 · 지금은 시험 주소에서만 혼자 들어가 볼 수 있어요 (체력 0.6배)
 const RAID_LV = 90, RAID_ML = 100, RAID_T = 900, RAID_TK = 3, RAID_K1 = 60, RAID_E2 = 6, RAID_CAP = 25;
 // 난이도 2가지 · hk 몹 체력 · ak 공격 · bk 보스 체력 · rw 보상(정수 확률·골드) 배율 (12/16 시뮬: 어려움은 럭키급 4명이 A등급 나오게)
-const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5, s1:0.6 }, { n:'어려움', c:'#ff8a8a', hk:6750, ak:12, bk:6750, rw:1, s1:1.8 } ];   // 1214-57 근님: 어려움 체력 1.5배 · 혼자 들어가면 4명 파티와 같은 체력(1.8배) · 쉬움 그대로
+const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5, s1:0.6 }, { n:'어려움', c:'#ff8a8a', hk:9450, ak:12, bk:9450, rw:1, s1:1.8 } ];   // 1214-57 근님: 어려움 체력 1.5배 · 혼자 들어가면 4명 파티와 같은 체력(1.8배) · 쉬움 그대로
 const RAID_PM = { 1:0.6, 2:1, 3:1.4, 4:1.8 };   // 시작 인원별 체력 · 혼자는 난이도마다 RAID_DIF[d].s1
 const RAID_GR = [ { g:'S', t:360, p:10, e:1.5, c:'#ffd060' }, { g:'A', t:540, p:6, e:1, c:'#ff9ad0' }, { g:'B', t:720, p:4, e:0.5, c:'#8ac8ff' }, { g:'C', t:900, p:2, e:0.25, c:'#b8b0a0' } ];
 // 1214-52 정수 개수(종류마다): S 1~2개(평균 1.5) · A 1개 확정 · B 50% · C 25% · 쉬움은 한 개씩 50%로 남겨 절반
