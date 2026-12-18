@@ -231,6 +231,8 @@
   .talk p b{font-weight:400;color:#ffd88a}
   .sec{font-family:'Galmuri11','Jua',sans-serif;font-weight:700;font-size:3.8cqw;color:#e8c27a;margin:3cqw 0 1.4cqw}
   .note{font-size:2.8cqw;color:#9a8a6a;line-height:1.5}
+  /* 1214-64 근님: 업데이트 소식 글씨·칸 작게 (이 창에서만) */
+  .ptc .row{padding:1.3cqw 1.6cqw;gap:2cqw;margin-bottom:1cqw} .ptc .row .ic{width:7.6cqw;height:7.6cqw;font-size:4.2cqw} .ptc .row .tx{font-size:3cqw} .ptc .row .tx small{font-size:2.4cqw;line-height:1.35;margin-top:.2cqw} .ptc .note{font-size:2.5cqw;line-height:1.4}
 
   /* 감정 연출 */
   #idM .box{max-height:94cqh}
@@ -419,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">시험판 · 1214-63 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">시험판 · 1214-64 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3203,9 +3205,9 @@ const PATCH_OLD = [ PATCH_1214_57, PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, 
   ['🕯', '첫 사냥 다듬기', '지하묘지 1~3층 몬스터가 점점 많아지게 · 물약이 떨어지면 성채로 안전 귀환'],
   ['🎟', '쿠폰', '베타 쿠폰은 모두 끝났어요 · 새 쿠폰은 이벤트로 나눠 드려요'] ] } ];
 const patchDate = d => { const [y, m, dd] = (d || '').split('-'); return y ? y + '년 ' + (+m) + '월 ' + (+dd) + '일' : ''; };
-const patchRows = L => L.map(r => typeof r === 'string' ? ['•', r, ''] : r).map(([em, t, d]) => '<div class="row"><div class="ic" style="font-size:6cqw">' + em + '</div><div class="tx">' + t + (d ? '<small>' + d + '</small>' : '') + '</div></div>').join('');
-function openPatch(){ modal('📢 업데이트 소식', '<div style="text-align:center;margin-bottom:2cqw"><div class="serif" style="font-size:5.4cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">' + patchDate(PATCH.d) + ' 패치 · 시험판 ' + PATCH.v + '</div></div>' +
-  patchRows(PATCH.list) + PATCH_OLD.map(o => '<details style="margin-top:2cqw"><summary class="note" style="cursor:pointer">지난 업데이트 · ' + patchDate(o.d) + ' (' + o.v + ') · ' + o.t + '</summary>' + patchRows(o.list) + '</details>').join('') + '<button class="btn gold big" id="ptOk">확인</button>');
+const patchRows = L => L.map(r => typeof r === 'string' ? ['•', r, ''] : r).map(([em, t, d]) => '<div class="row"><div class="ic">' + em + '</div><div class="tx">' + t + (d ? '<small>' + d + '</small>' : '') + '</div></div>').join('');
+function openPatch(){ modal('📢 업데이트 소식', '<div class="ptc"><div style="text-align:center;margin-bottom:1.6cqw"><div class="serif" style="font-size:4.2cqw;color:#ffd88a">' + PATCH.t + '</div><div class="note">' + patchDate(PATCH.d) + ' 패치 · 시험판 ' + PATCH.v + '</div></div>' +
+  patchRows(PATCH.list) + PATCH_OLD.map(o => '<details style="margin-top:1.4cqw"><summary class="note" style="cursor:pointer">지난 업데이트 · ' + patchDate(o.d) + ' (' + o.v + ') · ' + o.t + '</summary>' + patchRows(o.list) + '</details>').join('') + '</div><button class="btn gold big" id="ptOk">확인</button>');
   P.seenPatch = PATCH.v; save(); $('ptOk').onclick = closeModal; }
 function patchCheck(n){ if (!P || P.seenPatch === PATCH.v) return; if ($('mod').classList.contains('on')){ if ((n || 0) < 20) setTimeout(() => patchCheck((n || 0) + 1), 3000); return; } openPatch(); }
 // =================== 더보기 (첫 화면을 깔끔하게) · 실시간 채팅 ===================
