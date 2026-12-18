@@ -420,7 +420,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver">1214-69 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver">1215-02 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -433,7 +433,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
 //  화면: 720×1280 논리 좌표, 도트 그림은 4배(PX)로 확대해서 그림
 // =====================================================================
 const W = 720, H = 1280, PX = 4, TS = 16 * PX;   // 타일 한 칸 = 64
-const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+const cv = document.getElementById('cv'), cx2 = cv.getContext('2d'); let cx = cx2, GX = null;   // 1215-01 GPU 그리기: 켜지면 cx가 GPU 쪽 그리기로 바뀌어요
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
@@ -479,6 +479,219 @@ const nickBad = n => isBad(n) || NAME_RE1.test(String(n || ''));
 // 1211 시험 주소(/lumiere-test/): 본 게임과 같은 사이트라 기기 저장을 같이 쓰므로 저장 이름 앞에 lumi_test_를 붙이고, 서버(로그인·서버 저장·랭킹·채팅)는 끔
 const TEST_SRV = /\/lumiere-test\//.test(location.pathname), LS_P = TEST_SRV ? 'lumi_test_' : '';
 const lsGet = k => { try { return localStorage.getItem(LS_P + k); } catch(e){ return null; } };
+// =================== 1215-01 GPU 그리기 (WebGL) ===================
+// 지금까지 쓰던 화면 그리기 명령(cx.drawImage·fillRect·선·원)을 그대로 받아서, 그래픽 칩(GPU)에 한 번에 묶어 보내요.
+// 작은 그림(색 바꾼 몹·숫자 글자·이름표·그림자·광채)은 큰 그림 한 장(아틀라스)에 모아 두고 같이 그려요.
+// 글씨·그라데이션 원처럼 GPU 쪽에 없는 것만 위에 겹친 원래 화면(2D)에 그려요. WebGL이 안 되거나 끊기면 원래 방식으로 돌아가요.
+function gxInit(cv, c2){
+  const cvG = document.createElement('canvas'); cvG.id = 'cvG';
+  cvG.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';
+  const gl = cvG.getContext('webgl', { alpha:false, antialias:false, depth:false, stencil:false, premultipliedAlpha:true, preserveDrawingBuffer:false, powerPreference:'high-performance' });
+  if (!gl) return null;
+  const MAXU = Math.max(1, Math.min(8, gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) || 1)), MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('gx shader ' + gl.getShaderInfoLog(s)); return s; };
+  let fs = 'precision mediump float; varying vec2 vU; varying vec4 vC; varying float vT; uniform sampler2D uS[' + MAXU + ']; void main(){ vec4 c; ';
+  for (let i = 0; i < MAXU; i++) fs += (i ? 'else ' : '') + (i < MAXU - 1 ? 'if (vT < ' + i + '.5) ' : '') + 'c = texture2D(uS[' + i + '], vU); ';
+  fs += 'gl_FragColor = c * vC; }';
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 aP; attribute vec2 aU; attribute vec4 aC; attribute float aT; uniform vec2 uR; varying vec2 vU; varying vec4 vC; varying float vT; void main(){ vU = aU; vC = aC; vT = aT; gl_Position = vec4(aP.x / uR.x * 2.0 - 1.0, 1.0 - aP.y / uR.y * 2.0, 0.0, 1.0); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('gx link');
+  gl.useProgram(pr);
+  const uR = gl.getUniformLocation(pr, 'uR'); gl.uniform1iv(gl.getUniformLocation(pr, 'uS'), new Int32Array([...Array(MAXU).keys()]));
+  const QN = 4096, ST = 24, buf = new ArrayBuffer(QN * 4 * ST), F = new Float32Array(buf), U = new Uint32Array(buf);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
+  const idx = new Uint16Array(QN * 6); for (let i = 0, v = 0; i < QN * 6; i += 6, v += 4){ idx[i] = v; idx[i+1] = v + 1; idx[i+2] = v + 2; idx[i+3] = v + 1; idx[i+4] = v + 3; idx[i+5] = v + 2; }
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  const at = n => gl.getAttribLocation(pr, n), aP = at('aP'), aU = at('aU'), aC = at('aC'), aT = at('aT');
+  gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, ST, 0);
+  gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, ST, 8);
+  gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 4, gl.UNSIGNED_BYTE, true, ST, 16);
+  gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 1, gl.FLOAT, false, ST, 20);
+  gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const newTex = (filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); return t; };
+  // ---- 아틀라스: 작은 그림을 큰 그림 한 장에 모아 둠 (꽉 차면 비우고 다시 모음) ----
+  const AS = Math.min(2048, MAXT), PAD = 2, AMAX = 160;
+  let atl = null; const newAtlas = () => { const t = newTex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, AS, AS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const w = new Uint8Array(4 * 4 * 4).fill(255); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, w); return { t, x:4 + PAD, y:0, rowH:4, gen:(atl ? atl.gen + 1 : 1), filt:gl.NEAREST }; };
+  const WU = 1.5 / AS, WV = 1.5 / AS;   // 흰 점(채우기용)
+  // ---- 그림 → GPU 그림 (한 번만 올림) ----
+  let TX = new Map(), frameN = 0;
+  function texOf(src, smooth){
+    let e = TX.get(src); const w = src.width | 0, h = src.height | 0; if (!w || !h) return null;
+    const dyn = src.__gxDyn, ver = src.__gxV || 0;
+    if (e && e.a && e.gen !== atl.gen) e = null;   // 아틀라스를 비웠으면 다시 넣기
+    if (e && (dyn || e.ver !== ver || e.w !== w || e.h !== h)){ if (!e.a){ if (units.indexOf(e.t) >= 0) flush(); gl.bindTexture(gl.TEXTURE_2D, e.t); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch(er){ return null; } e.ver = ver; e.w = w; e.h = h; bound.fill(null); } else e = null; }
+    if (!e){
+      if (!dyn && w <= AMAX && h <= AMAX){
+        if (atl.x + w + PAD > AS){ atl.x = PAD; atl.y += atl.rowH + PAD; atl.rowH = 0; }
+        if (atl.y + h + PAD > AS){ flush(); gl.deleteTexture(atl.t); atl = newAtlas(); bound.fill(null); for (const [k, v] of TX) if (v.a) TX.delete(k); return texOf(src, smooth); }
+        gl.bindTexture(gl.TEXTURE_2D, atl.t); bound.fill(null);
+        try { gl.texSubImage2D(gl.TEXTURE_2D, 0, atl.x, atl.y, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch(er){ return null; }
+        e = { a:1, t:atl.t, gen:atl.gen, u0:atl.x / AS, v0:atl.y / AS, du:w / AS, dv:h / AS, w, h, ver };
+        atl.x += w + PAD; atl.rowH = Math.max(atl.rowH, h);
+      } else {
+        if (w > MAXT || h > MAXT) return null;
+        const t = newTex(gl.NEAREST); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch(er){ gl.deleteTexture(t); return null; }
+        e = { a:0, t, u0:0, v0:0, du:1, dv:1, w, h, ver, filt:gl.NEAREST }; bound.fill(null);
+      }
+      TX.set(src, e);
+    }
+    e.used = frameN; return e;
+  }
+  function sweep(){ for (const [k, v] of TX) if (frameN - v.used > 600){ if (!v.a) gl.deleteTexture(v.t); TX.delete(k); } bound.fill(null); }
+  // ---- 묶어서 보내기 ----
+  let n = 0, units = [], blend = -1, needBlend = 0; const bound = new Array(MAXU).fill(null);
+  function flush(){ if (!n) return;
+    for (let i = 0; i < units.length; i++){ if (bound[i] !== units[i]){ gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, units[i]); bound[i] = units[i]; } }
+    if (blend !== needBlend){ blend = needBlend; if (blend) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(buf, 0, n * 4 * 6));
+    gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0); n = 0; units = []; stats.dc++; }
+  function unitFor(t, add){ const b = add ? 1 : 0; if (b !== needBlend){ flush(); needBlend = b; }
+    let u = units.indexOf(t); if (u < 0){ if (units.length >= MAXU){ flush(); needBlend = b; } u = units.length; units.push(t); } if (n >= QN){ flush(); needBlend = b; units.push(t); u = 0; } return u; }
+  function setFilter(e, smooth){ if (e.a) return; const f = smooth ? gl.LINEAR : gl.NEAREST; if (e.filt === f) return; if (units.indexOf(e.t) >= 0) flush(); gl.bindTexture(gl.TEXTURE_2D, e.t); bound.fill(null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); e.filt = f; }
+  // 네 꼭짓점 (화면 픽셀 좌표) + 그림 좌표 + 색(미리 곱한 RGBA)
+  function quad(x0, y0, x1, y1, x2, y2, x3, y3, u0, v0, u1, v1, col, tu){
+    let o = n * 24; const T = tu;
+    F[o] = x0; F[o+1] = y0; F[o+2] = u0; F[o+3] = v0; U[o+4] = col; F[o+5] = T; o += 6;
+    F[o] = x1; F[o+1] = y1; F[o+2] = u1; F[o+3] = v0; U[o+4] = col; F[o+5] = T; o += 6;
+    F[o] = x2; F[o+1] = y2; F[o+2] = u0; F[o+3] = v1; U[o+4] = col; F[o+5] = T; o += 6;
+    F[o] = x3; F[o+1] = y3; F[o+2] = u1; F[o+3] = v1; U[o+4] = col; F[o+5] = T; n++; }
+  function quadC(x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2c, c3, tu){   // 꼭짓점마다 다른 색 (그라데이션)
+    let o = n * 24; const u = WU, v = WV;
+    F[o] = x0; F[o+1] = y0; F[o+2] = u; F[o+3] = v; U[o+4] = c0; F[o+5] = tu; o += 6;
+    F[o] = x1; F[o+1] = y1; F[o+2] = u; F[o+3] = v; U[o+4] = c1; F[o+5] = tu; o += 6;
+    F[o] = x2; F[o+1] = y2; F[o+2] = u; F[o+3] = v; U[o+4] = c2c; F[o+5] = tu; o += 6;
+    F[o] = x3; F[o+1] = y3; F[o+2] = u; F[o+3] = v; U[o+4] = c3; F[o+5] = tu; n++; }
+  // ---- 색 글자 → 숫자 ----
+  const CC = new Map(), pc = document.createElement('canvas').getContext('2d');
+  function parseCol(s){ let r = CC.get(s); if (r !== undefined) return r;
+    let m; s = String(s); const t = s.trim().toLowerCase();
+    if (t[0] === '#'){ let h = t.slice(1); if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join(''); const v = parseInt(h, 16); r = h.length === 8 ? [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, (v & 255) / 255] : [(v >> 16) & 255, (v >> 8) & 255, v & 255, 1]; }
+    else if ((m = t.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/))) r = [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+    else { pc.fillStyle = '#000'; pc.fillStyle = s; const v = pc.fillStyle; if (v[0] === '#'){ const q = parseInt(v.slice(1), 16); r = [(q >> 16) & 255, (q >> 8) & 255, q & 255, 1]; } else if ((m = v.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/))) r = [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]]; else r = null; }
+    if (r && (isNaN(r[0]) || isNaN(r[3]))) r = null;
+    if (CC.size > 2000) CC.clear(); CC.set(s, r); return r; }
+  const pm = (c, a) => { const A = Math.max(0, Math.min(1, c[3] * a)); return ((A * 255 + 0.5) << 24 | (Math.min(255, c[2] * A + 0.5) << 16) | (Math.min(255, c[1] * A + 0.5) << 8) | Math.min(255, c[0] * A + 0.5)) >>> 0; };
+  // ---- 2D 화면처럼 쓰는 그리기 상태 ----
+  let m = [1, 0, 0, 1, 0, 0], S = { a:1, gco:'source-over', fill:'#000', stroke:'#000', lw:1, sm:true, dash:[], doff:0 }; const stack = [];
+  let path = [], sub = null, c2used = false, W0 = 0, H0 = 0;
+  const stats = { dc:0, q:0, fb:0 };
+  const add = () => S.gco === 'lighter';
+  const wcol = () => { const A = Math.round(Math.max(0, Math.min(1, S.a)) * 255); return (A << 24 | A << 16 | A << 8 | A) >>> 0; };
+  const okG = () => S.gco === 'lighter' || S.gco === 'source-over';
+  const tp = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  function sync2(){ c2.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); c2.globalAlpha = S.a; c2.globalCompositeOperation = S.gco; c2used = true; stats.fb++; }
+  function drawImage(src, a1, a2, a3, a4, a5, a6, a7, a8){
+    let sx, sy, sw, sh, dx, dy, dw, dh; const k = arguments.length;
+    if (k === 3){ sx = 0; sy = 0; sw = src.width; sh = src.height; dx = a1; dy = a2; dw = sw; dh = sh; }
+    else if (k === 5){ sx = 0; sy = 0; sw = src.width; sh = src.height; dx = a1; dy = a2; dw = a3; dh = a4; }
+    else { sx = a1; sy = a2; sw = a3; sh = a4; dx = a5; dy = a6; dw = a7; dh = a8; }
+    if (S.a <= 0 || !src) return;
+    if (!okG() || (src.complete === false)){ if (src.complete === false) return; sync2(); c2.drawImage.apply(c2, arguments); return; }
+    const e = texOf(src, S.sm); if (!e){ sync2(); c2.drawImage.apply(c2, arguments); return; }
+    setFilter(e, S.sm);
+    const tu = unitFor(e.t, add());
+    const u0 = e.u0 + sx / e.w * e.du, v0 = e.v0 + sy / e.h * e.dv, u1 = e.u0 + (sx + sw) / e.w * e.du, v1 = e.v0 + (sy + sh) / e.h * e.dv;
+    const a = m[0], b = m[1], c = m[2], d = m[3], X = a * dx + c * dy + m[4], Y = b * dx + d * dy + m[5];
+    quad(X, Y, X + a * dw, Y + b * dw, X + c * dh, Y + d * dh, X + a * dw + c * dh, Y + b * dw + d * dh, u0, v0, u1, v1, wcol(), tu); stats.q++;
+  }
+  function rectCol(x, y, w, h, col){ const tu = unitFor(atl.t, add()); const a = m[0], b = m[1], c = m[2], d = m[3], X = a * x + c * y + m[4], Y = b * x + d * y + m[5];
+    quad(X, Y, X + a * w, Y + b * w, X + c * h, Y + d * h, X + a * w + c * h, Y + b * w + d * h, WU, WV, WU, WV, col, tu); stats.q++; }
+  function fillRect(x, y, w, h){ if (S.a <= 0) return; const f = S.fill;
+    if (typeof f === 'string' && okG()){ const c = parseCol(f); if (c){ rectCol(x, y, w, h, pm(c, S.a)); return; } }
+    if (f && f.__gx && f.t === 'L' && okG() && (f.x0 === f.x1 || f.y0 === f.y1) && f.stops.length >= 2){   // 위아래(또는 좌우) 그라데이션 막대
+      const vert = f.x0 === f.x1, p0 = vert ? f.y0 : f.x0, p1 = vert ? f.y1 : f.x1, st = f.stops.slice().sort((A, B) => A[0] - B[0]).map(s => [s[0], parseCol(s[1])]);
+      if (st.every(s => s[1])){ const lo = vert ? y : x, len = vert ? h : w, at = t => { const p = (p0 + (p1 - p0) * t - lo) / len; return Math.max(0, Math.min(1, p)); };
+        const tu = unitFor(atl.t, add());
+        const seg = (t0, t1, c0, c1) => { if (t1 <= t0) return; const A = pm(c0, S.a), B = pm(c1, S.a); let pts;
+          if (vert) pts = [tp(x, y + h * t0), tp(x + w, y + h * t0), tp(x, y + h * t1), tp(x + w, y + h * t1)], quadC(pts[0][0], pts[0][1], pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1], A, A, B, B, tu);
+          else pts = [tp(x + w * t0, y), tp(x + w * t1, y), tp(x + w * t0, y + h), tp(x + w * t1, y + h)], quadC(pts[0][0], pts[0][1], pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1], A, B, A, B, tu); };
+        const ts = st.map(s => [at(s[0]), s[1]]).sort((A, B) => A[0] - B[0]);
+        seg(0, ts[0][0], ts[0][1], ts[0][1]); for (let i = 0; i + 1 < ts.length; i++) seg(ts[i][0], ts[i+1][0], ts[i][1], ts[i+1][1]); seg(ts[ts.length - 1][0], 1, ts[ts.length - 1][1], ts[ts.length - 1][1]); stats.q++; return; } }
+    sync2(); c2.fillStyle = f && f.__gx ? f.real() : f; c2.fillRect(x, y, w, h); }
+  // ---- 선·원 ----
+  function seg(n0){ return Math.max(8, Math.min(64, Math.ceil(n0))); }
+  function pushPt(x, y){ if (!sub){ sub = { p:[], c:false }; path.push(sub); } const q = tp(x, y); sub.p.push(q[0], q[1]); }
+  function arcPts(x, y, rx, ry, rot, a0, a1, ccw){
+    let da = a1 - a0; if (!ccw && da < 0) da = da % (Math.PI * 2) + (da % (Math.PI * 2) ? Math.PI * 2 : 0); if (ccw && da > 0) da = da % (Math.PI * 2) - (da % (Math.PI * 2) ? Math.PI * 2 : 0);
+    if (Math.abs(a1 - a0) >= Math.PI * 2 - 1e-6) da = ccw ? -Math.PI * 2 : Math.PI * 2;
+    const sc = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])), N = seg(Math.abs(da) * Math.max(rx, ry) * sc / 6), cr = Math.cos(rot || 0), sr = Math.sin(rot || 0);
+    for (let i = 0; i <= N; i++){ const t = a0 + da * i / N, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry; pushPt(x + ex * cr - ey * sr, y + ex * sr + ey * cr); } }
+  function fillPath(){ if (S.a <= 0) return; const c = typeof S.fill === 'string' ? parseCol(S.fill) : null;
+    if (!c || !okG()){ replay2(true); return; } const col = pm(c, S.a), tu = unitFor(atl.t, add());
+    for (const s of path){ const p = s.p, k = p.length / 2; if (k < 3) continue; let cxp = 0, cyp = 0; for (let i = 0; i < p.length; i += 2){ cxp += p[i]; cyp += p[i+1]; } cxp /= k; cyp /= k;
+      for (let i = 0; i < k; i++){ const j = (i + 1) % k; if (n >= QN){ flush(); unitFor(atl.t, add()); } quad(cxp, cyp, p[i*2], p[i*2+1], cxp, cyp, p[j*2], p[j*2+1], WU, WV, WU, WV, col, units.indexOf(atl.t)); } } stats.q++; }
+  function strokePath(){ if (S.a <= 0 || S.lw <= 0) return; const c = typeof S.stroke === 'string' ? parseCol(S.stroke) : null;
+    if (!c || !okG()){ replay2(false); return; } const col = pm(c, S.a); unitFor(atl.t, add());
+    const hw = S.lw * Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) / 2, sc = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
+    const dash = S.dash.length ? S.dash.map(v => v * sc) : null, dsum = dash ? dash.reduce((A, B) => A + B, 0) : 0;
+    const line = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 1e-3) return; const nx = -dy / L * hw, ny = dx / L * hw, ex = dx / L * hw * 0.5, ey = dy / L * hw * 0.5;
+      if (n >= QN){ flush(); unitFor(atl.t, add()); } quad(x0 - nx - ex, y0 - ny - ey, x1 - nx + ex, y1 - ny + ey, x0 + nx - ex, y0 + ny - ey, x1 + nx + ex, y1 + ny + ey, WU, WV, WU, WV, col, units.indexOf(atl.t)); };
+    for (const s of path){ const p = s.p; const k = p.length / 2; if (k < 2) continue; const pts = s.c ? p.concat([p[0], p[1]]) : p;
+      if (!dash || dsum <= 0){ for (let i = 0; i + 3 < pts.length; i += 2) line(pts[i], pts[i+1], pts[i+2], pts[i+3]); continue; }
+      let di = 0, left = dash[0], on = true, off = ((S.doff * sc) % dsum + dsum) % dsum; while (off > 0){ if (off >= left){ off -= left; di = (di + 1) % dash.length; left = dash[di]; on = !on; } else { left -= off; off = 0; } }
+      for (let i = 0; i + 3 < pts.length; i += 2){ let x0 = pts[i], y0 = pts[i+1]; const x1 = pts[i+2], y1 = pts[i+3]; let L = Math.hypot(x1 - x0, y1 - y0); const ux = (x1 - x0) / (L || 1), uy = (y1 - y0) / (L || 1);
+        while (L > 1e-3){ const st = Math.min(left, L), xa = x0 + ux * st, ya = y0 + uy * st; if (on) line(x0, y0, xa, ya); x0 = xa; y0 = ya; L -= st; left -= st; if (left <= 1e-3){ di = (di + 1) % dash.length; left = dash[di]; on = !on; } } } }
+    stats.q++; }
+  function replay2(fill){ sync2(); c2.setTransform(1, 0, 0, 1, 0, 0); const sc = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
+    c2.beginPath(); for (const s of path){ const p = s.p; for (let i = 0; i < p.length; i += 2) i ? c2.lineTo(p[i], p[i+1]) : c2.moveTo(p[i], p[i+1]); if (s.c) c2.closePath(); }
+    if (fill){ c2.fillStyle = S.fill && S.fill.__gx ? S.fill.real() : S.fill; c2.fill(); } else { c2.strokeStyle = S.stroke && S.stroke.__gx ? S.stroke.real() : S.stroke; c2.lineWidth = S.lw * sc; c2.setLineDash(S.dash.map(v => v * sc)); c2.lineDashOffset = S.doff * sc; c2.stroke(); c2.setLineDash([]); } }
+  const grad = (t, args) => { const g = { __gx:1, t, stops:[], addColorStop(o, c){ this.stops.push([o, c]); }, real(){ const r = t === 'L' ? c2.createLinearGradient(...args) : c2.createRadialGradient(...args); for (const s of this.stops) r.addColorStop(s[0], s[1]); return r; } };
+    if (t === 'L'){ g.x0 = args[0]; g.y0 = args[1]; g.x1 = args[2]; g.y1 = args[3]; } return g; };
+  const ctx = {
+    canvas:cv, drawImage, fillRect,
+    save(){ stack.push([m.slice(), S.a, S.gco, S.fill, S.stroke, S.lw, S.sm, S.dash, S.doff]); c2.save(); },
+    restore(){ const s = stack.pop(); if (!s) return; m = s[0]; S.a = s[1]; S.gco = s[2]; S.fill = s[3]; S.stroke = s[4]; S.lw = s[5]; S.sm = s[6]; S.dash = s[7]; S.doff = s[8]; c2.restore(); },
+    setTransform(a, b, c, d, e, f){ if (typeof a === 'object' && a){ m = [a.a, a.b, a.c, a.d, a.e, a.f]; return; } m = [a, b, c, d, e, f]; },
+    resetTransform(){ m = [1, 0, 0, 1, 0, 0]; },
+    transform(a, b, c, d, e, f){ const [A, B, C, D, E, Fv] = m; m = [A * a + C * b, B * a + D * b, A * c + C * d, B * c + D * d, A * e + C * f + E, B * e + D * f + Fv]; },
+    translate(x, y){ m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; },
+    scale(x, y){ m[0] *= x; m[1] *= x; m[2] *= y; m[3] *= y; },
+    rotate(r){ const cs = Math.cos(r), sn = Math.sin(r), [A, B, C, D] = m; m[0] = A * cs + C * sn; m[1] = B * cs + D * sn; m[2] = C * cs - A * sn; m[3] = D * cs - B * sn; },
+    getTransform(){ return { a:m[0], b:m[1], c:m[2], d:m[3], e:m[4], f:m[5] }; },
+    beginPath(){ path = []; sub = null; }, moveTo(x, y){ sub = null; pushPt(x, y); }, lineTo(x, y){ pushPt(x, y); }, closePath(){ if (sub){ sub.c = true; sub = null; } },
+    arc(x, y, r, a0, a1, ccw){ arcPts(x, y, r, r, 0, a0, a1, ccw); }, ellipse(x, y, rx, ry, rot, a0, a1, ccw){ arcPts(x, y, rx, ry, rot, a0, a1, ccw); },
+    rect(x, y, w, h){ sub = null; pushPt(x, y); pushPt(x + w, y); pushPt(x + w, y + h); pushPt(x, y + h); sub.c = true; sub = null; },
+    fill(){ fillPath(); }, stroke(){ strokePath(); },
+    setLineDash(a){ S.dash = (a || []).slice(); c2.setLineDash(a || []); }, getLineDash(){ return S.dash.slice(); },
+    createLinearGradient(...a){ return grad('L', a); }, createRadialGradient(...a){ return grad('R', a); }, createPattern(...a){ return c2.createPattern(...a); },
+    fillText(...a){ sync2(); c2.fillStyle = S.fill && S.fill.__gx ? S.fill.real() : S.fill; c2.fillText(...a); },
+    strokeText(...a){ sync2(); c2.strokeStyle = S.stroke && S.stroke.__gx ? S.stroke.real() : S.stroke; c2.lineWidth = S.lw; c2.strokeText(...a); },
+    measureText(t){ return c2.measureText(t); }, clearRect(x, y, w, h){ sync2(); c2.clearRect(x, y, w, h); },
+    getImageData(...a){ return c2.getImageData(...a); }, putImageData(...a){ c2.putImageData(...a); }, clip(){ /* 쓰지 않음 */ },
+  };
+  const prop = (k, get, set) => Object.defineProperty(ctx, k, { get, set, enumerable:true });
+  prop('globalAlpha', () => S.a, v => { v = +v; if (v >= 0 && v <= 1) S.a = v; });
+  prop('globalCompositeOperation', () => S.gco, v => { S.gco = v; });
+  prop('fillStyle', () => S.fill, v => { S.fill = v; });
+  prop('strokeStyle', () => S.stroke, v => { S.stroke = v; });
+  prop('lineWidth', () => S.lw, v => { v = +v; if (v > 0) S.lw = v; });
+  prop('imageSmoothingEnabled', () => S.sm, v => { S.sm = !!v; c2.imageSmoothingEnabled = !!v; });
+  prop('lineDashOffset', () => S.doff, v => { S.doff = +v || 0; });
+  for (const k of ['font', 'textAlign', 'textBaseline', 'lineCap', 'lineJoin', 'miterLimit', 'shadowColor', 'shadowBlur', 'shadowOffsetX', 'shadowOffsetY', 'filter', 'imageSmoothingQuality']) prop(k, () => c2[k], v => { c2[k] = v; });
+  cv.parentNode.insertBefore(cvG, cv);
+  atl = newAtlas();
+  let lost = false; cvG.addEventListener('webglcontextlost', e => { lost = true; try { GX_FAIL(); } catch(er){} });
+  return {
+    ctx, gl, cvG, stats, MAXU,
+    begin(){ frameN++; stats.dc = 0; stats.q = 0; stats.fb = 0;
+      if (cvG.width !== cv.width || cvG.height !== cv.height){ cvG.width = cv.width; cvG.height = cv.height; }
+      if (W0 !== cvG.width || H0 !== cvG.height){ W0 = cvG.width; H0 = cvG.height; gl.viewport(0, 0, W0, H0); gl.uniform2f(uR, W0, H0); }
+      if (c2used){ c2.setTransform(1, 0, 0, 1, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = 'source-over'; c2.clearRect(0, 0, cv.width, cv.height); c2used = false; }
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); stack.length = 0; m = [1, 0, 0, 1, 0, 0]; S.a = 1; S.gco = 'source-over'; S.dash = []; S.doff = 0;
+      if (frameN % 300 === 0) sweep(); },
+    end(){ flush(); if (lost) GX_FAIL(); },
+    lost:() => lost,
+  };
+}
+
+const GX_WANT = lsGet('lumi_gx') !== '0' && !/[?&]gx=0/.test(location.search);
+function GX_FAIL(){ if (!GX) return; try { GX.cvG.remove(); } catch(e){} GX = null; cx = cx2; try { cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalAlpha = 1; cx2.globalCompositeOperation = 'source-over'; } catch(e){} }
+if (GX_WANT){ try { GX = gxInit(cv, cx2); if (GX) cx = GX.ctx; } catch(e){ GX = null; cx = cx2; } }
+// 1215-02 렉 원인 찾기: 앱(웹뷰)인지 크롬인지, 크롬 버전, 그래픽 칩 이름(SwiftShader 등 '소프트웨어'면 앱의 하드웨어 가속이 꺼진 것)
+const ENV_TAG = (() => { let t = ''; try { const ua = navigator.userAgent || '', wv = /; wv\)/.test(ua) || /Version\/[\d.]+ Chrome/.test(ua), cv2 = (ua.match(/Chrome\/(\d+)/) || [])[1]; t = (wv ? '앱' : '브라우저') + (cv2 ? ' 크롬' + cv2 : ''); let g = GX && GX.gl; if (!g){ const c = document.createElement('canvas'); g = c.getContext('webgl'); } if (!g) return t + ' · WebGL 없음'; const ext = g.getExtension('WEBGL_debug_renderer_info'); let r = ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); r = String(r || '').replace(/^ANGLE \(|\)$/g, '').replace(/\(.*?\)/g, '').replace(/OpenGL ES.*$/i, '').replace(/[,\s]+$/, '').replace(/\s+/g, ' ').trim().slice(0, 28); return t + ' · 칩 ' + (/swiftshader|llvmpipe|software/i.test(r) ? '소프트웨어(' + r + ')' : r); } catch(e){ return t; } })();
 const lsSet = (k, v) => { try { localStorage.setItem(LS_P + k, v); } catch(e){} };
 if (TEST_SRV){ document.title = '[테스트] ' + document.title;
   const tb = document.createElement('div'); tb.innerHTML = '🧪 테스트 서버<small>진짜 캐릭터와 따로 저장돼요 · 서버 저장·랭킹·채팅·구글 로그인은 꺼져 있어요</small>';
@@ -1431,7 +1644,7 @@ function finishMap(R){
   // 고정 장식(벽면) 미리 그림
   for (const d of MAP.deco){ if (d.t === 'banner') put('wall_banner_' + d.col, d.c, d.r); else if (d.t === 'wall') put(d.k, d.c, d.r); }
   const tnt = MAP.zone && (MAP.zone.tint || (MOOD[MAP.zone.id] || {}).tint); if (tnt){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = tnt; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
-  MAP.cvs = c;
+  c.__gxV = (c.__gxV || 0) + 1; MAP.cvs = c;
 }
 
 // =================== 몬스터 ===================
@@ -2249,10 +2462,11 @@ function unstick(e, r){ r = r || 18; if (boxOk(e.x, e.y, r)) return false;
   const c = Math.floor(e.x / TS), rr = Math.floor(e.y / TS); let best = null, bd = 1e9; for (const f of MAP.floors || []){ const d = Math.abs(f[0] - c) + Math.abs(f[1] - rr); if (d < bd){ bd = d; best = f; } } if (best){ e.x = (best[0] + 0.5) * TS; e.y = (best[1] + 0.5) * TS; return true; } return false; }
 
 // =================== 그리기 ===================
-let LC = document.createElement('canvas'), lx = LC.getContext('2d');
+let LC = document.createElement('canvas'), lx = LC.getContext('2d'); LC.__gxDyn = 1;   // 1215-01 빛 지도는 매 화면 바뀌어요
 let MV = [0, 0];
 const mobVis = m => { const e = m.boss ? 520 : 260; return m.x > MV[0] - e && m.x < MV[0] + W + e && m.y > MV[1] - 60 && m.y < MV[1] + H + e + 160; };
-function render(dt){
+function render(dt){ if (!GX){ render0(dt); return; } try { GX.begin(); render0(dt); GX.end(); } catch(e){ GX_FAIL(); render0(dt); } }
+function render0(dt){
   const sc = cv.width / W; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false; RSC = Math.max(0.5, Math.min(4, Math.round(sc * 4) / 4));
   cx.fillStyle = '#050308'; cx.fillRect(0, 0, W, H);
   const sx = Math.round(cam.x + rnd(-shake, shake)), sy = Math.round(cam.y + rnd(-shake, shake));
@@ -2515,7 +2729,7 @@ let saver = lsGet('lumi_saver') !== '0';
 let fpsOn = lsGet('lumi_fps') === '1', fpsN = 0, fpsMs = 0, fpsMx = 0, fpsAt = 0, fpsGap = 0;
 function fpsShow(){ const el = document.getElementById('fpsM'); if (el) el.style.display = fpsOn ? 'block' : 'none'; }
 function fpsTick(now, ms){ fpsN++; fpsMs += ms; if (ms > fpsMx) fpsMx = ms; if (now - fpsAt >= 1000){ const el = document.getElementById('fpsM');
-  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + ' · 41판 ' + BMN + ' · 배율 ' + (window.devicePixelRatio || 1).toFixed(2) + ' · 맞춤 ' + Math.round(resK * 100) + '% · 50판';
+  if (el && fpsOn) el.textContent = 'FPS ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' · 처리 ' + (fpsMs / Math.max(1, fpsN)).toFixed(1) + 'ms (최대 ' + fpsMx.toFixed(0) + ') · 몹 ' + (typeof mobs !== 'undefined' ? mobs.filter(m => !m.dead).length : 0) + ' · 해상도 ' + cv.width + '×' + cv.height + (saver ? ' · 절전' : '') + (GX ? ' · GPU 묶음 ' + GX.stats.dc + ' · 겹침 ' + GX.stats.fb : ' · 기존 그리기') + ' · ' + ENV_TAG + ' · 41판 ' + BMN + ' · 배율 ' + (window.devicePixelRatio || 1).toFixed(2) + ' · 맞춤 ' + Math.round(resK * 100) + '% · 50판';
   fpsN = 0; fpsMs = 0; fpsMx = 0; fpsAt = now; } }   // 절전 모드 (기본 켜짐): 30프레임 · 낮은 해상도
 let APP_LO = false;   // 1214-28 앱(안드로이드)에서는 처음부터 조금 가볍게 그려요: 해상도 1배 · 몹마다 붙는 빛 · 큰 빛 · 장판 테두리 줄임
 function fxLo(){ return LITE || APP_LO; }
@@ -3311,6 +3525,7 @@ function openMenu(){
     '<div class="sec">🎨 그래픽</div>' +
     '<div class="row"><div class="ic">🖼</div><div class="tx">그래픽 품질 · ' + GQ_N[GQ] + '<small>' + { hi:'가장 선명하고 효과를 모두 보여요 · 좋은 폰에 맞아요', mid:'선명하고 효과를 모두 보여요 · 기본', lo:'해상도를 낮추고 빛·입자·캐릭터 동작·겹치는 효과음을 줄여요 · 폰이 버벅일 때' }[GQ] + '</small><div style="display:flex;gap:1.6cqw;margin-top:1.4cqw">' + ['hi', 'mid', 'lo'].map(k => '<button class="btn' + (k === GQ ? ' gold' : '') + '" data-gq="' + k + '">' + GQ_N[k] + '</button>').join('') + '</div></div></div>' +
     '<div class="row"><div class="ic">🔋</div><div class="tx">절전 모드<small>' + (saver ? '켜짐 · 30프레임, 폰이 덜 뜨거워요' : '꺼짐 · 60프레임, 더 부드럽지만 배터리를 많이 써요 · 높음과 함께 쓰면 가장 부드러워요') + '</small></div><button class="btn" id="saveB">' + (saver ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">⚡</div><div class="tx">GPU 그리기<small>' + (GX ? '켜짐 · 그래픽 칩으로 묶어 그려요' : GX_WANT ? '이 폰에선 안 돼서 기존 방식으로 그려요' : '꺼짐 · 기존 방식으로 그려요') + '</small></div><button class="btn" id="gxB">' + (GX_WANT ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">📈</div><div class="tx">화면 속도 보기<small>' + (fpsOn ? '켜짐 · 왼쪽 위에 1초마다 화면 수(FPS)와 처리 시간을 보여요' : '꺼짐 · 렉을 잴 때 켜 보세요') + '</small></div><button class="btn" id="fpsB">' + (fpsOn ? '끄기' : '켜기') + '</button></div>' +
     (fpsOn ? '<div class="row"><div class="ic">🧪</div><div class="tx">' + (TEST_SRV ? '본 게임으로 돌아가기' : '시험 주소에서 렉 비교') + '<small>' + (TEST_SRV ? '본 게임 캐릭터는 그대로예요' : '새 그리기 방식을 미리 써 봐요 · 「📥 본 게임 캐릭터 불러오기」로 같은 캐릭터를 써요 · 본 게임 저장은 바뀌지 않아요') + '</small></div><button class="btn" id="tstB">열기</button></div>' : '') +
     '<div class="row"><div class="ic">🔢</div><div class="tx">데미지 숫자<small>' + DMG_N[dmgMode] + ' · ' + ['때린 숫자를 모두 보여요 (가까이 뜨는 건 합쳐요)', '치명타 숫자만 보여요', '때린 숫자를 숨겨요'][dmgMode] + '<br>내가 받는 피해 · 회복 · 골드는 늘 보여요</small></div><button class="btn" id="dmgB">' + DMG_N[(dmgMode + 1) % 3] + '</button></div>' +
@@ -3356,6 +3571,7 @@ function openMenu(){
   if ($('prvB')) $('prvB').onclick = () => { const pv = parseSave(PREV_KEY); if (!pv) return; save(); const cur = lsGet(SAVE_KEY); lsSet(SAVE_KEY, sgStr(pv)); if (cur) lsSet(PREV_KEY, cur); P = null; location.reload(); };
   $('saveB').onclick = () => { saver = !saver; lsSet('lumi_saver', saver ? '1' : '0'); resize(); openMenu(); };
   if ($('tstB')) $('tstB').onclick = () => { try { save(true); } catch(e){} location.href = TEST_SRV ? '/lumiere/' : '/lumiere-test/'; };   // 1214-47 앱 안에서 시험 주소로 렉 비교
+  $('gxB').onclick = () => { lsSet('lumi_gx', GX_WANT ? '0' : '1'); location.replace(location.pathname + location.search.replace(/[?&]gx=0/, '')); };
   $('fpsB').onclick = () => { fpsOn = !fpsOn; lsSet('lumi_fps', fpsOn ? '1' : '0'); fpsShow(); openMenu(); };
   
   $('blkB').onclick = openBlocks;
