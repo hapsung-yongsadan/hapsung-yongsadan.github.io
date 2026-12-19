@@ -51,6 +51,12 @@
   #goldB span{color:#c8b8ff;margin-left:2cqw}
   #qTrack{position:absolute;left:2.4cqw;top:21cqw;max-width:66cqw;z-index:6;text-align:left;font-size:2.9cqw;line-height:1.35;padding:1.4cqw 2.4cqw;border-radius:4px;background:rgba(10,6,4,.72);border:1.5px solid #6a5232;box-shadow:0 0 0 1px #000;color:#e8d8b8;display:none}
   #qTrack.on{display:block}
+  #ptHud{position:absolute;left:2.4cqw;top:28cqw;width:31cqw;z-index:6;font-size:2.5cqw;line-height:1.3;padding:1cqw 1.8cqw;border-radius:4px;background:rgba(10,6,4,.72);border:1.5px solid #4a6a8a;box-shadow:0 0 0 1px #000;color:#e8d8b8;display:none;pointer-events:none}   /* 1215-12 레이드 파티 칸 */
+  #ptHud.on{display:block}
+  #ptHud .pr{margin:.7cqw 0}
+  #ptHud small{font-size:2.2cqw;color:#a8987a}
+  #ptHud .hb{height:1cqw;background:#000a;margin-top:.3cqw;border-radius:1px}
+  #ptHud .hb i{display:block;height:100%;background:#5adf7a}
   #tgInfo{position:absolute;left:2.4cqw;top:33cqw;max-width:66cqw;z-index:6;font-size:2.7cqw;line-height:1.4;padding:1.1cqw 2.2cqw;border-radius:4px;background:rgba(10,6,4,.72);border:1.5px solid #5a2a2a;color:#e8d8b8;display:none;pointer-events:none}
   #tgInfo.on{display:block}
   #tgInfo b{font-weight:400;color:#ff9a8a}
@@ -362,6 +368,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <div id="who"><div id="nm">모험가<small id="clsN"></small></div><div id="xpB"><i></i><b></b></div><div id="goldB">💰 0</div></div>
   </div>
   <button id="qTrack"></button>
+  <div id="ptHud"></div>
   <div id="tgInfo"></div>
   <canvas id="mini" width="240" height="240"></canvas>
   <div id="mapN"></div>
@@ -422,7 +429,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-11">시험판 · 1215-11 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-12">시험판 · 1215-12 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1594,8 +1601,8 @@ function genLayout(type, w, h, R){
   return g;
 }
 function blockOk(g, w, c, r){ for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; if (g[(r+dy)*w + c+dx] !== 1) return false; } return true; }
-function buildDungeon(zone, type){
-  mobs = []; drops = []; shots = []; type = type || 'cave'; const w = 46, h = 46, R = seeded(Date.now() & 0xffffff); let g = genLayout(type, w, h, R);
+function buildDungeon(zone, type, seed){
+  mobs = []; drops = []; shots = []; type = type || 'cave'; const w = 46, h = 46, R = seeded(seed != null ? seed : (Date.now() & 0xffffff)); let g = genLayout(type, w, h, R);   // 1215-12 파티 레이드는 같은 씨앗 → 모두 같은 지도
   // 가장 큰 바닥 덩어리
   const lab = new Int32Array(w*h).fill(-1); let best = -1, bestN = 0, id = 0;
   for (let i = 0; i < w*h; i++){ if (g[i] !== 1 || lab[i] >= 0) continue; const q = [i]; lab[i] = id; let n = 0;
@@ -4234,7 +4241,7 @@ function autoTarget(){
   return best(m => walkDist(m.x, m.y) <= 30) || best();
 }
 function trackQuest(){
-  const el = $('qTrack'); if (MAP && MAP.wb){ wbTrack(el); return; } if (MAP && MAP.raid){ raidTrack(el); return; } if (MAP && MAP.rift){ riftTrack(el); return; } if (!P || P.q.i >= QUESTS.length - 1){ el.classList.remove('on'); return; }
+  ptHudDraw(); const el = $('qTrack'); if (MAP && MAP.wb){ wbTrack(el); return; } if (MAP && MAP.raid){ raidTrack(el); return; } if (MAP && MAP.rift){ riftTrack(el); return; } if (!P || P.q.i >= QUESTS.length - 1){ el.classList.remove('on'); return; }
   const q = Q(), done = P.q.acc && qDone(), st = !P.q.acc ? '세라에게 받기' : done ? '완료! 보상 받기' : qProg(), h = (autoOn && !done && P.q.acc) ? '📜 ' + st : '📜 <b>' + esc(q.t) + '</b> · ' + st + '<i>▶</i>';
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); el.classList.toggle('done', done || !P.q.acc);
 }
@@ -5528,6 +5535,9 @@ function raidTk(){ const r = P.raid || (P.raid = { cl:0, best:0 }), d = today();
 const RAID_XT_MAX = 99;
 function raidUse(){ const r = P.raid; raidTk(); if (RAID_TK + r.tk.ad - r.tk.n > 0) r.tk.n++; else r.xt = Math.max(0, (r.xt || 0) - 1); }
 const raidReady = () => !!(P && P.lv >= RAID_LV && raidTk() > 0);
+// 1215-12 파티 레이드: 보스 자리를 씨앗으로 정해 모두 같은 곳에 나와요 (시작점에서 먼 곳)
+function raidBossSpot(seed){ const r = seeded(seed ^ 0x5bd1e9), F = MAP.floors, sx = MAP.start.x, sy = MAP.start.y; let best = F[0], bd = -1;
+  for (let k = 0; k < 200; k++){ const q = F[Math.floor(r() * F.length)], dd = Math.hypot((q[0] + 0.5) * TS - sx, (q[1] + 0.5) * TS - sy); if (dd > 900 && dd < 1700) return q; if (dd > bd){ bd = dd; best = q; } } return best; }
 function raidFar(){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 600 && dd < 1150 && wd > 0 && wd < 26) return q; } return MAP.floors[Math.floor(Math.random() * MAP.floors.length)]; }
 function raidMob(elite, at, minion){ const R = MAP.raid, Z = ZONES[11], pool = Z.mobs.filter(q => q.role !== 'summon'), st = mobStats(RAID_ML + (elite ? 1 : 0), false);
   const D = RAID_DIF[R.d]; st.hp = st.max = Math.round(st.hp * D.hk * R.pm * (minion ? 0.5 : 1)); st.atk = Math.round(st.atk * D.ak); st.xp = Math.round(st.xp * 1.5); st.gold = Math.round(st.gold * 1.5);
@@ -5538,14 +5548,14 @@ function raidMob(elite, at, minion){ const R = MAP.raid, Z = ZONES[11], pool = Z
 function raidPack(n, elite){ const f = raidFar(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2); MAP.raid.gid = Math.random();
   for (let k = 0; k < n; k++) raidMob(elite && k === 0, cells[Math.floor(Math.random() * cells.length)] || f, elite && k > 0); }
 const raidAlive = () => mobs.filter(m => !m.dead && m.raid === 1 && !m.minion).length;
-function enterRaid(n, d, pt){ n = n || 1; d = d ? 1 : 0; buildDungeon(ZONES[11], 'rooms'); MAP.floor = 1; MAP.rift = null; MAP.wb = null; MAP.nm = 0; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.bossNeed = 0; MAP.evT = 1e9; MAP.chest = null; mobs = [];
-  MAP.raid = { n, d, pm:(n === 1 ? RAID_DIF[d].s1 : RAID_PM[n]) || 1, stage:1, k:0, e:0, el:0, rt:0, die:0, done:false, fail:false, pt:!!pt, mk:0, me2:0, bd:0, ok:0, oe:0, obd:0, live:n - 1 }; ptGh = {};
+function enterRaid(n, d, pt, seed){ n = n || 1; d = d ? 1 : 0; buildDungeon(ZONES[11], 'rooms', pt && seed != null ? seed : null); MAP.floor = 1; MAP.rift = null; MAP.wb = null; MAP.nm = 0; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.bossNeed = 0; MAP.evT = 1e9; MAP.chest = null; mobs = [];
+  MAP.raid = { n, d, pm:(n === 1 ? RAID_DIF[d].s1 : RAID_PM[n]) || 1, stage:1, k:0, e:0, el:0, rt:0, die:0, done:false, fail:false, pt:!!pt, seed:pt && seed != null ? seed : null, mk:0, me2:0, bd:0, ok:0, oe:0, obd:0, live:n - 1 }; ptGh = {};
   for (let k = 0; k < 5; k++) raidPack(5);
   banner('⚔ 레이드 · 절망의 군주 (' + RAID_DIF[d].n + ')' + (pt ? ' · 👥 ' + n + '명' : ''), '1단계 · ' + (pt ? '파티 합계로 ' : '') + '몬스터 ' + RAID_K1 + '마리를 쓰러뜨리세요 · 제한 ' + (RAID_T / 60) + '분'); sfx('boom'); flashScreen('rgba(80,40,160,.45)'); shake = 12; afterEnter(); }
 function raidStage(s){ const R = MAP.raid; R.stage = s;
   for (const o of mobs) if (!o.dead && o.raid && o.raid < s){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }   // 앞 단계 몹은 물러나요
   if (s === 2){ for (let k = 0; k < RAID_E2; k++) raidPack(5, true); banner('⚔ 2단계 · 정예 ' + RAID_E2 + '마리', '흩어진 정예 몬스터를 모두 쓰러뜨리세요'); sfx('magic'); flashScreen('rgba(255,140,60,.35)'); }
-  if (s === 3){ const f = raidFar(), st = mobStats(RAID_ML + 2, true), x = (f[0] + 0.5) * TS, y = (f[1] + 0.7) * TS;
+  if (s === 3){ const f = R.seed != null ? raidBossSpot(R.seed) : raidFar(), st = mobStats(RAID_ML + 2, true), x = (f[0] + 0.5) * TS, y = (f[1] + 0.7) * TS;
     const D = RAID_DIF[R.d]; st.hp = st.max = Math.round(st.hp * D.bk * R.pm); st.atk = Math.round(st.atk * D.ak * 1.1);
     const m = { ...st, boss:true, raidB:true, raid:3, n:'절망의 군주', k:'big_demon', hue:1230, res:{ fire:35, frost:35, shock:35, phys:30 }, el:'frost', sk:5, ccd:5, x, y, hx:x, hy:y, r:80, s:6.8, st:'chase', t:0, acd:2, slam:4, face:1, hit:0, slow:0, af:[], zi:11, aggro:true, rg:0 };
     mobs.push(m); R.boss = m; MAP.bossUp = true; banner('💀 절망의 군주', '보스방이 열렸어요 · 체력 75·50·25%마다 더 거세져요'); sfx('boom'); flashScreen('rgba(20,20,80,.55)'); shake = 18; } }
@@ -5668,7 +5678,9 @@ function ptGoIn(){ if (MAP.raid){ return; } if (!MAP.town){ toast('👥 파티�
   if (raidTk() <= 0){ toast('👥 오늘 티켓이 없어 파티에서 나와요'); ptLeave(); return; }
   raidUse(); save(); closeModal(); const n = Math.max(2, Math.min(PT_MAX, PT.n || ptMem().length));
   rt('party/' + PT.id + '/m/' + ptUid() + '/r', 'PUT', ptHost() ? 1 : 0).catch(() => {});
-  enterRaid(n, PT.d ? 1 : 0, true); }
+  enterRaid(n, PT.d ? 1 : 0, true, ptSeed()); }
+// 1215-12 파티 지도 씨앗: 파티 번호 + 출발 시각(서버 시간)이 같으면 모두 같은 수
+function ptSeed(){ const t = String(PT.id) + ':' + (PT.s || ptLastS || 0); let h = 2166136261; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) & 0xffffff; }
 async function ptGo(){ if (!ptHost()) return; const ms = ptMem(); if (ms.length < 2){ toast('2명부터 출발할 수 있어요'); return; }
   if (ms.some(u => u !== ptUid() && !(PT.m[u] && PT.m[u].r))){ toast('모두 준비해야 출발할 수 있어요'); return; }
   if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0){ toast('오늘 티켓을 다 썼어요'); return; }
@@ -5709,6 +5721,16 @@ async function ptSync(){ const R = MAP.raid, id = PT.id; if (!R) return;
 // 보스 체력 = 최대 − (내 피해 + 파티원 피해) · 내 폰에서 깎인 만큼을 내 피해로 셈
 function ptBoss(R){ const B = R.boss; if (!B || B.dead || R.done) return; if (R.lh == null) R.lh = B.max; const d = R.lh - B.hp; if (d > 0) R.bd = (R.bd || 0) + d;
   B.hp = Math.min(B.max, B.max - (R.bd || 0) - (R.obd || 0)); R.lh = B.hp; if (B.hp <= 0){ B.hp = 0; killMob(B); } }
+// 1215-12 레이드 중 파티 칸: 이름·직업·체력 · 쓰러짐/나감 · 어느 쪽에 얼마나 떨어져 있는지
+let ptHudS = '';
+function ptHudDraw(){ const el = $('ptHud'); if (!el) return; const R = MAP && MAP.raid; if (!R || !R.pt || !PT){ if (ptHudS){ ptHudS = ''; el.classList.remove('on'); } return; }
+  const g = PT.g || {}, AR = ['→','↘','↓','↙','←','↖','↑','↗'], rows = [{ n:P.nick, c:P.cls, h:P.hp / Math.max(1, ST.maxHp) * 100, dd:P.dead, me:1 }];
+  for (const u of ptMem()){ if (u === ptUid()) continue; const o = g[u], m = PT.m[u] || {};
+    if (!o){ rows.push({ n:m.n, c:m.c, h:0, w:'들어오는 중' }); continue; }
+    const gone = o.l || ptMyT - (o.t || 0) >= PT_GONE, q = ptGh[u] || o, dx = q.x - P.x, dy = q.y - P.y, dist = Math.round(Math.hypot(dx, dy) / TS);
+    rows.push({ n:o.n || m.n, c:o.c, h:o.h || 0, dd:o.dd, w:gone ? '나감' : o.dd ? '쓰러짐' : dist <= 6 ? '근처' : AR[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8] + ' ' + dist + '칸', red:gone || o.dd }); }
+  const s = rows.map(r => '<div class="pr">' + (r.me ? '<span style="color:#ffd88a">' : '') + esc(r.n || '?') + (r.me ? '</span>' : '') + ' <small>' + (CLASSES[r.c] ? CLASSES[r.c].name : '') + (r.w ? ' · <span style="color:' + (r.red ? '#ff8a8a' : '#9ad8ff') + '">' + r.w + '</span>' : '') + '</small><div class="hb"><i style="width:' + Math.round(Math.max(0, Math.min(100, r.h || 0))) + '%' + (r.dd ? ';background:#a44' : '') + '"></i></div></div>').join('');
+  if (s !== ptHudS){ ptHudS = s; el.innerHTML = '<div style="color:#9ad8ff">👥 파티 ' + rows.length + '명</div>' + s; } el.classList.add('on'); }
 // 파티원 모습 (반투명 · 이름 · 위치는 부드럽게 따라가요)
 function ptGhosts(){ const out = []; if (!PT || !PT.g || !MAP.raid || !MAP.raid.pt) return out;
   for (const u in PT.g){ if (u === ptUid()) continue; const o = PT.g[u]; if (o.l || !CLASSES[o.c]) continue; const q = ptGh[u] || (ptGh[u] = { x:o.x, y:o.y }); const dx = o.x - q.x, dy = o.y - q.y; q.run = Math.hypot(dx, dy) > 6; q.x += dx * 0.12; q.y += dy * 0.12; out.push({ u, o, q }); }
