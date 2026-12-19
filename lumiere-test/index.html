@@ -73,6 +73,8 @@
   #side{position:absolute;right:2.4cqw;top:33cqw;display:flex;flex-direction:column;gap:1.3cqw;z-index:6}
   .sb{width:12cqw;height:10.6cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000,inset 0 0 8px rgba(0,0,0,.8);font-size:5cqw;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
   .sb.gone{display:none !important}
+#mUpd{border-color:#5ad87a;color:#d8ffe0;animation:updG 1.2s ease-in-out infinite alternate}#mUpd small{color:#9affb0}
+@keyframes updG{to{box-shadow:0 0 0 1.5px #000,0 0 14px rgba(90,255,130,.75)}}
 .sb.arm{border-color:#ffd060;box-shadow:0 0 0 1.5px #000,0 0 10px #ffd060}.sb.arm small{color:#ffd060}
   #chatT{position:absolute;left:2.4cqw;bottom:53.5cqw;width:54cqw;z-index:5;font-size:2.4cqw;line-height:1.4;padding:0.8cqw 1.5cqw 1cqw;border-radius:8px;background:rgba(12,8,6,.8);border:1px solid rgba(200,150,58,.4);color:#e8dcc4;text-shadow:0 1px 2px #000;pointer-events:auto}
   #chatT:empty{display:none}
@@ -374,6 +376,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
   <div id="mapN"></div>
   <div id="bossG"><b></b><i><u></u></i></div>
   <div id="side">
+    <button class="sb gone" id="mUpd">🔄<small>업데이트</small></button>
     <button class="sb" id="mBag">🎒<small>가방</small><i id="dBag"></i></button>
     <button class="sb gone" id="mChar">⚔<small>캐릭터</small><i id="dChar"></i></button>
     <button class="sb gone" id="mPet">🥚<small>신수</small><i id="dPet"></i></button>
@@ -429,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-13">시험판 · 1215-13 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-14">시험판 · 1215-14 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2867,6 +2870,7 @@ $('modX').onclick = closeModal;
 function keepScroll(fn){ const b = $('modB'), s = b.scrollTop; fn(); b.scrollTop = s; }
 $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBag(); };
 $('mChar').onclick = () => openChar();
+$('mUpd').onclick = () => updAsk();
 $('mPet').onclick = () => openPet();
 $('mQuest').onclick = () => openQuest(false);
 $('mMenu').onclick = () => openMenu();
@@ -3513,8 +3517,9 @@ function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
     row('✦', '높은 레벨 신화 장비 8개', 'Lv.' + T_MYTH.join(' · ') + ' · 부위 무작위 · 초월 레벨 올리기 재료로', 'myth', '받기') +
     row('⚔', '레이드 장비·영원 시험', '희망의 정수 각 40 · 골드 30억 · 태초 무기 Lv.130 · 대장간 › 📜 제작 › ⚔ 레이드 · ♾ 영원', 'raid', '받기') +
     row('✧', '초월 무기 Lv.110', '레벨 올리기 시험용 · 대장간 › 📜 제작 맨 아래에서 올려요', 'trans', '받기') +
-    row('💡', '성장 추천 카드 보기', '쓰러졌을 때 뜨는 카드를 지금 바로 띄워요 (1215-09)', 'grow', '보기'));
-  $('modB').querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const k = b.dataset.tc; if (k === 'imp') testImport(); else if (k === 'grow'){ closeModal(); growAt = 0; if (!growList().length) toast('지금 바로 할 수 있는 성장이 없어요'); else growTip(true); } else testCheat(k); }); }
+    row('💡', '성장 추천 카드 보기', '쓰러졌을 때 뜨는 카드를 지금 바로 띄워요 (1215-09)', 'grow', '보기') +
+    row('🔄', '업데이트 버튼 미리 보기', '새 버전이 나온 것처럼 오른쪽에 「업데이트」 버튼을 띄워요 (1215-14)', 'upd', '보기'));
+  $('modB').querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const k = b.dataset.tc; if (k === 'imp') testImport(); else if (k === 'upd'){ closeModal(); NEWV = (MY_VER ? MY_VER[0] : '') + '-미리보기'; updShow(); toast('🔄 오른쪽 「업데이트」 버튼을 눌러 보세요'); } else if (k === 'grow'){ closeModal(); growAt = 0; if (!growList().length) toast('지금 바로 할 수 있는 성장이 없어요'); else growTip(true); } else testCheat(k); }); }
 const moreDot = () => MORE.some(m => (!m.show || m.show()) && m.dot && m.dot());
 function openMore(){ let lg = ''; modal('☰ 메뉴', '<div class="moreG">' + MORE.filter(m => !m.show || m.show()).map(m => { const d = m.dot && m.dot(), hd = m.g !== lg ? '<div class="moreH">' + m.g + '</div>' : ''; lg = m.g; return hd + '<button data-mo="' + m.id + '">' + m.em + '<small>' + m.n + '</small>' + (d ? '<i>' + d + '</i>' : '') + '</button>'; }).join('') + '</div>');
   $('modB').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { const m = MORE.find(x => x.id === b.dataset.mo); closeModal(); setTimeout(() => m.go(), 30); }); }
@@ -4667,7 +4672,12 @@ let NEWV = null;
 async function verCheck(){ try { const t = await (await fetch(location.pathname + '?vc=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/data-ver="(\d{4}-\d+)"/);
   if (!m || !MY_VER || m[1] === MY_VER[0]) return;
   if (!$('title').classList.contains('hide')){ location.replace(location.pathname + '?v=' + m[1]); return; }   // 아직 게임 들어가기 전이면 바로 새 버전으로
-  if (NEWV !== m[1]){ NEWV = m[1]; toast('🔄 새 버전이 있어요 · 메뉴에서 받거나 다음 접속 때 바뀌어요'); } } catch(e){} }
+  if (NEWV !== m[1]){ NEWV = m[1]; toast('🔄 새 버전이 있어요 · 오른쪽 「업데이트」를 누르면 받아요'); } updShow(); } catch(e){} }
+// 1215-13 근님: 업데이트하기를 메인 화면에 · 새 버전이 있을 때만 오른쪽 버튼 줄 맨 위에 반짝이는 「업데이트」 · 누를 때만 받아요 (저절로 새로고침 없음)
+function updShow(){ const b = $('mUpd'); if (b) b.classList.toggle('gone', !NEWV); }
+function updAsk(){ if (!NEWV) return; if (MAP && (MAP.raid || MAP.wb)){ toast('🔄 레이드·월드 보스가 끝난 뒤에 받을 수 있어요'); return; }
+  modal('🔄 새 버전이 나왔어요', '<div class="note" style="text-align:center;line-height:1.6">지금 ' + esc(MY_VER ? MY_VER[0] : '') + ' → 새 ' + esc(NEWV) + '<br>저장하고 몇 초 안에 다시 불러와요<br><small style="color:#a8916a">안 눌러도 다음 접속 때 바뀌어요</small></div><button class="btn gold" id="updGo" style="width:100%;margin-top:3cqw">지금 받기</button>');
+  const g = $('updGo'); if (g) g.onclick = verGet; }
 function verGet(){ if (!NEWV) return; try { save(); } catch(e){} P = null; location.replace(location.pathname + '?v=' + NEWV); }
 setTimeout(verCheck, 3000); setInterval(verCheck, 10 * 60000);
 
