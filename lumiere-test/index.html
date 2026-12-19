@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-07">시험판 · 1215-07 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-08">시험판 · 1215-08 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3205,10 +3205,10 @@ function openPet(){
       h += '<div class="sec">🔥 신수 돌파 ' + '◆'.repeat(bt) + '<span style="opacity:.3">' + '◆'.repeat(BT_MAX - bt) + '</span></div><div class="note" style="margin-bottom:1.2cqw">같은 종 신수를 흡수해서 돌파해요 · 1단계마다 공격력 보너스·숨결 +8% · 재료 신수는 성공·실패와 상관없이 사라지고 먹이 일부를 돌려줘요 · 재료 자질이 더 높으면 성공할 때 물려받아요</div>';
       if (bt >= BT_MAX) h += '<div class="note" style="text-align:center;color:#ffe08a">✦ 돌파를 모두 마쳤어요 ✦</div>';
       else if (!mats.length) h += '<div class="note" style="text-align:center">같은 종(' + petSp(pt).n + ') 신수를 하나 더 부화시키면 재료로 쓸 수 있어요' + (petSp(pt).coin ? ' · 희망상점에서 돌파 재료로 살 수 있어요' : '') + '</div>';
-      else { h += '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">돌파 +' + bt + ' → +' + (bt + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (btRate(pt) >= 50 ? '#9aff7a' : btRate(pt) >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(btRate(pt)) + '%</b></div>' + (pt.bfail ? '<div class="note">실패 보정 +' + pt.bfail * 5 + '%p</div>' : '') + '</div>' + aidBar(true);
+      else { h += '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">돌파 +' + bt + ' → +' + (bt + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (btRate(pt) >= 50 ? '#9aff7a' : btRate(pt) >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(btRate(pt)) + '%</b></div>' + '' + '</div>' + aidBar(true);
         h += mats.map(q => { const i = P.pets.indexOf(q); return '<div class="row"><div class="ic">' + iconPH('p:' + petKey(q, petStage(q), 0), 40, 40) + '</div><div class="tx">' + esc(petName(q)) + '<small><span style="color:' + PET_Q[q.q].c + '">' + PET_Q[q.q].n + '</span> · Lv.' + q.lv + (q.star ? ' · ★' + q.star : '') + (q.bt ? ' · ◆' + q.bt : '') + (btStrong(q, pt) ? ' · <span style="color:#ff8a6a">지금 신수보다 강해서 재료로 못 써요</span>' : ' · 먹이 ' + btRefund(q) + '개 돌려받음' + (q.q > pt.q ? ' · <span style="color:#9aff7a">자질 계승!</span>' : '')) + '</small></div>' + (btStrong(q, pt) ? '<button class="btn" data-pi="' + i + '">데리고 다니기</button>' : '<button class="btn gold" data-bt="' + i + '">흡수</button>') + '</div>'; }).join(''); } }
     const sr = pt.star || 0, sc = starCost(sr), rt = starRate(pt); h += '<div class="sec">★ 신수의 별 ' + '★'.repeat(sr) + '<span style="opacity:.3">' + '★'.repeat(STAR_MAX - sr) + '</span></div><div class="note" style="margin-bottom:1.2cqw">별 하나마다 숨결 피해 +10% · 공격력 보너스 +5% · 최대 ★' + STAR_MAX + (sr >= 10 ? ' · <span style="color:#ff9a6a">★10부터는 실패하면 35% 확률로 별이 깨져요</span>' : '') + '' + (pt.lv < PET_MAX ? ' · Lv.' + PET_MAX + '부터 올릴 수 있어요' : '') + '</div>' +
-      (sr < STAR_MAX ? '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">★' + sr + ' → ★' + (sr + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (rt >= 50 ? '#9aff7a' : rt >= 20 ? '#ffd060' : '#ff6a6a') + '">' + rt.toFixed(1).replace('.0', '') + '%</b></div><div class="note">' + ((pt.sfail || 0) ? '실패 보정 +' + ((pt.sfail || 0) * 1.5).toFixed(1).replace('.0', '') + '%p (' + pt.sfail + '번 실패) · ' : '') + (sr >= 5 ? '<span style="color:#ff8a8a">실패하면 ' + (sr >= 10 ? 35 : 25) + '% 확률로 별이 하나 깨져요</span>' : '★5부터는 실패하면 별이 깨질 수 있어요') + '</div></div>' + aidBar() + '<button class="btn big gold" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 각성 도전 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
+      (sr < STAR_MAX ? '<div class="row" style="display:block;text-align:center"><div style="font-size:3.4cqw">★' + sr + ' → ★' + (sr + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (rt >= 50 ? '#9aff7a' : rt >= 20 ? '#ffd060' : '#ff6a6a') + '">' + rt.toFixed(1).replace('.0', '') + '%</b></div><div class="note">' + (sr >= 5 ? '<span style="color:#ff8a8a">실패하면 ' + (sr >= 10 ? 35 : 25) + '% 확률로 별이 하나 깨져요</span>' : '★5부터는 실패하면 별이 깨질 수 있어요') + '</div></div>' + aidBar() + '<button class="btn big gold" id="petS"' + (pt.lv >= PET_MAX && fd >= sc ? '' : ' disabled') + '>★ 별 각성 도전 (먹이 ' + sc + ')</button>' : '<div class="note" style="text-align:center;color:#ffe08a">✦ 별이 가득 찼어요 ✦</div>');
   }
   if (P.pets.length > 1) h = '<div class="sec" style="margin-top:0">내 신수 ' + P.pets.length + '마리 · 눌러서 함께 다닐 신수 바꾸기</div><div style="display:flex;gap:2cqw;flex-wrap:wrap;margin-bottom:2cqw">' + P.pets.map((q, i) => '<div data-pi="' + i + '" style="width:15cqw;height:15cqw;border-radius:4px;border:2px solid ' + (q === pt ? '#ffd060' : '#4a3a22') + ';background:#0c0806;display:flex;align-items:center;justify-content:center">' + iconPH('p:' + petKey(q, petStage(q), 0), 44, 44) + '</div>').join('') + '</div>' + h;
   modal(pt.hatched ? '🐉 신수' : '🥚 신수', h);
@@ -3868,10 +3868,10 @@ function raidCraftBind(B){
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'♾', symOk:'♾', symNo:'💨', title:'영원 합성 중…', okT:'♾ 영원 합성 성공!<small>' + (made ? esc(made.name) : '') + '</small>', noT:'합성 실패<small>태초·레이드 장비는 그대로 · 정수가 종류마다 ' + ETC_RET + '개씩 돌아왔어요</small>', after:() => keepScroll(openSmith) }); }); }
 function salvageOf(it){ if (it.rar === 9) return { crys:300, ess:300 }; if (it.rar === 8) return { crys:150, ess:150 }; if (it.rar === 5) return { crys:3, ess:3 }; if (it.rar === 6) return { crys:40, ess:40 }; if (it.rar === 7) return { crys:150, ess:150 }; return it.rar <= 1 ? { dust: 2 + it.rar * 2 + Math.floor(it.ilvl / 6) } : it.rar === 2 ? { dust:4, crys:1 + Math.floor(it.ilvl / 15) } : { crys:2, ess:1 + (it.rar === 4 ? 2 : 0) }; }
-// 1130-35 강화: 높을수록 확률이 크게 떨어지고, +7 도전부터 실패하면 단계가 내려갈 수 있어요 (장비는 안 부서짐) · 실패할 때마다 그 장비 확률 +1%p (최대 +15)
+// 1130-35 강화: 높을수록 확률이 크게 떨어지고, +7 도전부터 실패하면 단계가 내려갈 수 있어요 (장비는 안 부서짐) · 1215-08 실패 누적 보정 없앰 (근님)
 const ENH_P = [100, 95, 90, 85, 80, 70, 60, 50, 40, 30, 22, 15, 10, 6, 3];
 const enhDrop = e => e >= 9 ? 50 : e >= 6 ? 30 : 0;
-const enhCost = it => { const e = it.enh || 0; return { gold: Math.round(50 * Math.pow(1.45, e) * (1 + it.ilvl / 10)), dust: 3 + e * 2, crys: e >= 5 ? (e - 4) * 3 : 0, ess: e >= 10 ? (e - 9) * 2 : 0, rate: Math.min(100, ENH_P[Math.min(14, e)] + Math.min(15, it.efail || 0)) }; };
+const enhCost = it => { const e = it.enh || 0; return { gold: Math.round(50 * Math.pow(1.45, e) * (1 + it.ilvl / 10)), dust: 3 + e * 2, crys: e >= 5 ? (e - 4) * 3 : 0, ess: e >= 10 ? (e - 9) * 2 : 0, rate: Math.min(100, ENH_P[Math.min(14, e)]) }; };
 const enhOk = (c, M) => P.gold >= c.gold && M.dust >= c.dust && (M.crys || 0) >= c.crys && (M.ess || 0) >= c.ess;
 const CRAFT = { luck:{ em:'🍀', n:'행운의 주문서', d:'강화·별 각성·돌파·합성 성공 확률 +10%p', ess:30, crys:50 }, prot:{ em:'🛡', n:'하락 방지 부적', d:'실패해도 단계가 내려가지 않아요', ess:50, crys:80 } };
 const craftDay = () => { const c = P.craft || (P.craft = {}); if (c.d !== today()){ P.craft = { d:today() }; } return P.craft; };
@@ -3905,7 +3905,7 @@ function openSmith(){
         '<div class="wbBar">' + (rrLast && rrLast.it === it ? '<div class="rrRes">🎲 방금 결과: <s>' + rrLast.o + '</s> → <b>' + rrLast.n + '</b>' + (rrLast.pf ? ' <span style="color:#ffb0ff">✦완벽!</span>' : '') + '</div>' : '') + '<div class="note">비용 💰' + fmt(c.gold) + ' · 빛의 결정 ' + c.crys + ' <span style="color:#a89878">(보유 💰' + fmt(P.gold) + ' · 결정 ' + M.crys + ')</span></div><button class="btn gold big" data-rr="' + rrSel + '"' + (ok ? '' : ' disabled') + '>🎲 ' + affTxt(it.aff[rrSel]) + ' 다시 굴리기</button></div>'; }
     else if (it){ h += '<div class="wbCard b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + (it.dmg ? ' · 공격력 ' + Math.round(it.dmg * enhMul(it)) : '') + (it.arm ? ' · 방어력 ' + Math.round(it.arm * enhMul(it)) : '') + '</div>' +
         (smithTab === 'enh' ? '<div style="margin-top:1cqw;font-size:3.2cqw;color:#9ad8ff;line-height:1.5">' + it.aff.map(a => { const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; return '<div>' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + '</div>'; }).join('') + '</div>' + (it.leg ? '<div class="tl" style="margin-top:1cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' : '');
-      if (smithTab === 'enh'){ const c = enhCost(it); const e = it.enh || 0, dr = enhDrop(e); h += '<div class="wbBar"><div style="text-align:center;margin-bottom:1cqw"><div style="font-size:3.4cqw">+' + e + ' → +' + (e + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (c.rate >= 50 ? '#9aff7a' : c.rate >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(c.rate) + '%</b>' + (luckOn() ? ' <span style="color:#9aff7a">+10 🍀</span>' : '') + '</div><div class="note">' + (it.efail ? '실패 보정 +' + Math.min(15, it.efail) + '%p · ' : '') + (dr ? '<span style="color:#ff8a8a">실패하면 ' + dr + '% 확률로 한 단계 내려가요</span>' : '+7 도전부터는 실패하면 단계가 내려갈 수 있어요') + '<br>비용 💰' + fmt(c.gold) + ' · 가루 ' + c.dust + (c.crys ? ' · 결정 ' + c.crys : '') + (c.ess ? ' · 정수 ' + c.ess : '') + '</div></div>' + aidBar();
+      if (smithTab === 'enh'){ const c = enhCost(it); const e = it.enh || 0, dr = enhDrop(e); h += '<div class="wbBar"><div style="text-align:center;margin-bottom:1cqw"><div style="font-size:3.4cqw">+' + e + ' → +' + (e + 1) + ' 성공 확률 <b style="font-weight:400;font-size:5cqw;color:' + (c.rate >= 50 ? '#9aff7a' : c.rate >= 20 ? '#ffd060' : '#ff6a6a') + '">' + pct(c.rate) + '%</b>' + (luckOn() ? ' <span style="color:#9aff7a">+10 🍀</span>' : '') + '</div><div class="note">' + (dr ? '<span style="color:#ff8a8a">실패하면 ' + dr + '% 확률로 한 단계 내려가요</span>' : '+7 도전부터는 실패하면 단계가 내려갈 수 있어요') + '<br>비용 💰' + fmt(c.gold) + ' · 가루 ' + c.dust + (c.crys ? ' · 결정 ' + c.crys : '') + (c.ess ? ' · 정수 ' + c.ess : '') + '</div></div>' + aidBar();
         h += '<button class="btn gold big" id="enhB"' + (enhOk(c, M) && e < 15 ? '' : ' disabled') + '>' + (e >= 15 ? '✦ 최대 강화 (+15)' : '⬆ +' + (e + 1) + ' 강화 도전') + '</button></div>'; }
       else if (smithTab === 'gem'){ const so = it.sock || [], mx = SOCK_MAX(it), c = sockCost(it);
         h += '<div class="sec">💎 홈 ' + so.length + ' / ' + mx + '</div>' + so.map((k, j) => '<div class="row"><div class="ic">' + (k ? GEMS[gemOf(k).t].em : '◯') + '</div><div class="tx">' + (k ? '<span style="color:' + GEMS[gemOf(k).t].c + '">' + gemName(k).slice(2) + '</span><small>' + gemTxt(k) + '</small>' : '<span class="note">빈 홈 · 아래 보석을 눌러 박아요</span>') + '</div>' + (k ? '<button class="btn" data-gout="' + j + '">빼기 💰' + fmt(gemOutCost()) + '</button>' : '') + '</div>').join('');
@@ -3935,7 +3935,7 @@ function openSmith(){
     if (R.ok){ it.enh = e + 1; it.efail = 0; if (it.enh >= 10) brag(itemName(it) + ' 강화에 성공했어요!'); } else { it.efail = (it.efail || 0) + 1; if (R.brk) it.enh = e - 1; } ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, brk:R.brk, saved:R.saved, lk:R.lk, big: it.enh >= 7, icon:true, sym:'⚒', symOk:'✦', symNo: R.brk ? '💢' : '⚒', title:'+' + (e + 1) + ' 강화 중…',
       okT:'<span class="r' + it.rar + '">+' + it.enh + ' 강화 성공!</span><small>' + esc(it.name) + ' · 기본 능력 +' + it.enh * 8 + '% · 옵션 +' + it.enh * 4 + '%</small>',
-      noT:(R.brk ? '단계가 내려갔어요… +' + it.enh : '강화 실패') + '<small>다음 도전 확률 +1%p (지금 ' + pct(enhCost(it).rate) + '%)</small>', after:() => keepScroll(openSmith) }); };
+      noT:(R.brk ? '단계가 내려갔어요… +' + it.enh : '강화 실패') + '<small>지금 확률 ' + pct(enhCost(it).rate) + '%</small>', after:() => keepScroll(openSmith) }); };
   if ($('sockB')) $('sockB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = sockCost(it); it.sock = it.sock || []; if (it.sock.length >= SOCK_MAX(it) || P.gold < c.gold || M.crys < c.crys) return; P.gold -= c.gold; M.crys -= c.crys;
     const R = aidRoll(SOCK_P[it.sock.length], 0); if (R.ok) it.sock.push(null); save(); rollFx({ rate:R.r, ok:R.ok, lk:R.lk, icon:true, sym:'⛏', symOk:'◯', symNo:'💥', title:'홈을 뚫는 중…', okT:'홈이 생겼어요!<small>' + esc(it.name) + ' · 홈 ' + it.sock.length + '개</small>', noT:'장비가 버텼어요<small>재료만 사라졌어요 · 장비는 그대로예요</small>', after:() => keepScroll(openSmith) }); };
   B.querySelectorAll('button[data-gin]').forEach(b => b.onclick = () => { const it = smithList[smithSel], k = b.dataset.gin, j = (it.sock || []).indexOf(null); if (j < 0 || !(P.gems[k] > 0)) return; P.gems[k]--; it.sock[j] = k; ST = calc(); sfx('magic'); toast('💎 ' + gemName(k) + ' 박음 · ' + gemTxt(k)); save(); keepScroll(openSmith); });
@@ -4024,7 +4024,7 @@ const eggCost = () => 30000 * P.pets.filter(q => !SPECIES[q.sp || 'dragon'].coin
 // =================== 신수 별 각성 (확률 · 연출) ===================
 const STAR_P = [90, 80, 70, 60, 50, 40, 30, 20, 12, 6, 4, 3, 2, 1.5, 1], STAR_MAX = 15;   // 1130-36: ★11~15
 const starCost = s => 30 + s * 20;
-const starRate = pt => Math.min(100, STAR_P[pt.star || 0] + Math.min((pt.star || 0) >= 10 ? 10 : 30, (pt.sfail || 0) * ((pt.star || 0) >= 10 ? 0.5 : 1.5)));
+const starRate = pt => Math.min(100, STAR_P[pt.star || 0]);   // 1215-08 실패 누적 보정 없앰 (근님)
 // 강화·각성 공용 연출: 게이지가 차오르며 흔들리다가 성공(금빛) / 실패(회색) / 하락(붉은 번쩍)
 let rollBusy = false;
 const pct = v => v.toFixed(1).replace('.0', '');
@@ -4052,7 +4052,7 @@ function rollFx(o){
   ov.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k === 'off'){ lsSet('lumi_fxskip', '1'); toast('연출을 껐어요 · 설정에서 다시 켤 수 있어요'); } if (!shown) reveal(); else done(); }; }
 // =================== 신수 돌파 (같은 종 흡수 · 확률) ===================
 const BT_P = [80, 60, 40, 25, 12], BT_MAX = 5;
-const btRate = pt => Math.min(100, BT_P[pt.bt || 0] + (pt.bfail || 0) * 5);
+const btRate = pt => Math.min(100, BT_P[pt.bt || 0]);   // 1215-08 실패 누적 보정 없앰 (근님)
 // 재료가 지금 신수보다 돌파·별·레벨 중 하나라도 높으면 흡수 금지 (약한 신수가 강한 신수를 먹어 버리는 사고 방지)
 const btStrong = (m, pt) => (m.bt || 0) > (pt.bt || 0) || (m.star || 0) > (pt.star || 0) || m.lv > pt.lv;
 const btRefund = q => Math.round(q.lv * 1.5 + (q.star || 0) * 30);
@@ -4064,7 +4064,7 @@ function btTry(i, ok2){ const pt = P.pet, m = P.pets[i]; if (rollBusy || !pt || 
   ST = calc(); save();
   rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: pt.bt >= 3, icon:true, sym:'🔥', symOk:'◆', symNo:'💨', title:petName(m) + '을(를) 흡수하는 중…',
     okT:'◆' + pt.bt + ' 돌파 성공!<small>' + esc(petName(pt)) + ' · 공격력·숨결 +' + pt.bt * 8 + '%' + (inh ? ' · ' + PET_Q[pt.q].n + ' 자질 계승!' : '') + ' · 먹이 +' + rf + '</small>',
-    noT:'돌파 실패<small>재료는 흩어졌어요 · 먹이 +' + rf + ' · 다음 확률 +5%p (지금 ' + pct(btRate(pt)) + '%)</small>', after:() => keepScroll(openPet) }); }
+    noT:'돌파 실패<small>재료는 흩어졌어요 · 먹이 +' + rf + ' · 지금 확률 ' + pct(btRate(pt)) + '%</small>', after:() => keepScroll(openPet) }); }
 function starTry(){ const pt = P.pet; if (!pt || rollBusy) return; const sr = pt.star || 0, c = starCost(sr); if (sr >= STAR_MAX || pt.lv < PET_MAX || (P.food || 0) < c) return;
   P.food -= c; const R = aidRoll(starRate(pt), sr >= 10 ? 35 : sr >= 5 ? 25 : 0);
   // 결과는 바로 저장 (창을 닫거나 새로고침해도 결과가 바뀌지 않게)
@@ -4072,7 +4072,7 @@ function starTry(){ const pt = P.pet; if (!pt || rollBusy) return; const sr = pt
   if (R.ok && pt.star >= 7) brag('신수 ' + petName(pt) + '의 별을 ★' + pt.star + '까지 각성했어요!');
   rollFx({ rate:R.r, ok:R.ok, brk:R.brk, saved:R.saved, lk:R.lk, big: pt.star >= 6, sym:'★', symNo: R.brk ? '✶' : '☆', title:'별의 힘을 모으는 중…',
     okT:'★' + pt.star + ' 각성 성공!<small>' + esc(petName(pt)) + ' · 숨결 +' + pt.star * 10 + '%</small>',
-    noT:(R.brk ? '별이 하나 깨졌어요… ★' + pt.star : '각성 실패') + '<small>다음 도전 성공 확률 +' + (pt.star >= 10 ? '0.5' : '1.5') + '%p (지금 ' + pct(starRate(pt)) + '%)</small>', after:() => keepScroll(openPet) }); }
+    noT:(R.brk ? '별이 하나 깨졌어요… ★' + pt.star : '각성 실패') + '<small>지금 확률 ' + pct(starRate(pt)) + '%</small>', after:() => keepScroll(openPet) }); }
 function openPetNpc(){
   let h = '<div class="talk">' + npcPH('lizard_f') + '<p><b>용 사육사 미라</b><br>';
   if (!P.pet && P.lv < 3) h += '어둠이 내린 뒤로 신수들은 모두 사라졌어요… 조금 더 강해지면(Lv.3) 다시 찾아오세요. 보여줄 게 있어요.</p></div>';
