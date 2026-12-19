@@ -422,7 +422,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-10">시험판 · 1215-10 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-11">시험판 · 1215-11 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4521,6 +4521,7 @@ setInterval(() => { if (P && !document.hidden && sessId && Date.now() - sessAt >
 addEventListener('visibilitychange', () => { if (!document.hidden && P && sessId) sessCheck(); });
 async function cloudSave(force){
   if (!FB_ON() || !P || cloudBusy || P.dead || sessOff) return; pushRank(); if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
+  if (!force && sessId && !(await sessCheck())){ cloudBusy = false; return; }   // 1215-11 근님: 서버에 저장하기 직전에도 다른 기기 접속을 확인 → 밀려난 기기가 새 기기 저장을 덮어쓰지 않게
   try { if (!adSyncD){ adSyncD = true; await adSync(); } const s = saveStr(), body = JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:{ integerValue:String(P.lv) }, ts:{ integerValue:String(P.ts) }, data:{ stringValue:s } } });
     const r = await fbReq('/saves/' + accId(), { method:'PATCH', body, keepalive: body.length < 60000 }); cloudOk = r.ok; if (r.ok) cloudWhen = Date.now(); } catch(e){ cloudOk = false; }
   cloudBusy = false; whoSave();
