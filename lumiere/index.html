@@ -85,13 +85,13 @@
   #chatT .old{opacity:.6}
   #chatT .nw{animation:chNew 1.2s ease-out}
   @keyframes chNew{0%{background:rgba(255,216,138,.35)}100%{background:transparent}}
-  #featC{position:absolute;left:4cqw;right:4cqw;top:44cqw;z-index:30;display:flex;gap:2.4cqw;align-items:center;padding:2.6cqw 3cqw;border-radius:10px;background:linear-gradient(180deg,rgba(40,28,14,.97),rgba(16,10,6,.97));border:2px solid #c8963a;box-shadow:0 0 0 2px #000,0 6px 24px rgba(0,0,0,.7);animation:featIn .35s ease-out}
-  #featC .fi{font-size:9cqw}
-  #featC .ft{flex:1;display:flex;flex-direction:column;gap:.8cqw}
-  #featC .ft b{font-weight:400;color:#ffd88a;font-size:3.8cqw}
-  #featC .ft span{font-size:3.1cqw;color:#d8ccb4;line-height:1.4}
-  #featC .fb{display:flex;flex-direction:column;gap:1.2cqw}
-  #featC .fb .btn{font-size:3cqw;padding:1.4cqw 3cqw}
+  #featC,#growC{position:absolute;left:4cqw;right:4cqw;top:44cqw;z-index:30;display:flex;gap:2.4cqw;align-items:center;padding:2.6cqw 3cqw;border-radius:10px;background:linear-gradient(180deg,rgba(40,28,14,.97),rgba(16,10,6,.97));border:2px solid #c8963a;box-shadow:0 0 0 2px #000,0 6px 24px rgba(0,0,0,.7);animation:featIn .35s ease-out}
+  #featC .fi,#growC .fi{font-size:9cqw}
+  #featC .ft,#growC .ft{flex:1;display:flex;flex-direction:column;gap:.8cqw}
+  #featC .ft b,#growC .ft b{font-weight:400;color:#ffd88a;font-size:3.8cqw}
+  #featC .ft span,#growC .ft span{font-size:3.1cqw;color:#d8ccb4;line-height:1.4}
+  #featC .fb,#growC .fb{display:flex;flex-direction:column;gap:1.2cqw}
+  #featC .fb .btn,#growC .fb .btn{font-size:3cqw;padding:1.4cqw 3cqw}
   @keyframes featIn{from{transform:translateY(-4cqw);opacity:0}to{transform:none;opacity:1}}
   .moreG{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw} .moreH{grid-column:1/-1;font-size:3cqw;color:#a8916a;margin:1.6cqw 0 -.6cqw;padding-left:.6cqw;border-left:2px solid #6a5232}
   .moreG button{position:relative;padding:3cqw 1cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;font-size:7cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw;color:#efe6d6}
@@ -339,12 +339,13 @@ px-i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgr
 #chatI{position:absolute;left:2.4cqw;bottom:47cqw;z-index:6;font-size:4.2cqw;width:10cqw;height:9cqw;border-radius:8px;background:linear-gradient(180deg,#2a2018,#120c08);border:2px solid #6a5232;box-shadow:0 0 0 1.5px #000;color:#fff}
 #chatI i{position:absolute;top:-1.2cqw;right:-1.4cqw;min-width:4.2cqw;height:4.2cqw;border-radius:99px;background:#d8202a;border:1.5px solid #ffd0a0;font-style:normal;font-size:2.3cqw;line-height:3.8cqw;padding:0 .8cqw;color:#fff;display:none}
 #chatI i.on{display:block}
-#featC{top:21cqw;left:2.4cqw;right:2.4cqw;padding:1.2cqw 2cqw;gap:1.6cqw;border-radius:8px;border-width:1.5px}
-#featC .fi{font-size:5cqw}
-#featC .ft b{font-size:2.9cqw}
-#featC .ft span{font-size:2.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56cqw;display:block}
-#featC .fb{flex-direction:row;gap:1cqw}
-#featC .fb .btn{font-size:2.6cqw;padding:1cqw 2cqw}
+#featC,#growC{top:21cqw;left:2.4cqw;right:2.4cqw;padding:1.2cqw 2cqw;gap:1.6cqw;border-radius:8px;border-width:1.5px}
+#featC .fi,#growC .fi{font-size:5cqw}
+#featC .ft b,#growC .ft b{font-size:2.9cqw}
+#featC .ft span,#growC .ft span{font-size:2.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56cqw;display:block}
+#featC .fb,#growC .fb{flex-direction:row;gap:1cqw}
+#featC .fb .btn,#growC .fb .btn{font-size:2.6cqw;padding:1cqw 2cqw}
+#growC{flex-wrap:wrap;row-gap:1.2cqw} #growC .ft span{white-space:normal;max-width:none} #growC .fb{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}   /* 1215-09 성장 추천: 줄마다 다 보이게 · 버튼은 아래 한 줄 */
 button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 </style>
 </head>
@@ -420,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-08">1215-08 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-09">1215-09 · 12월 19일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2013,7 +2014,7 @@ function die(){
   P.dead = true; deadAt = T; P.hp = 0; P.target = null; setAuto(false); allies = [];
   const lose = Math.round(P.xp * 0.05); P.xp -= lose; sfx('fail');
   banner('당신은 쓰러졌습니다', '성채에서 다시 깨어나요' + (lose ? ' · 경험치 -' + fmt(lose) : '') + (BK ? ' · 잠시 뒤 사냥터로 돌아가요' : ''));
-  setTimeout(() => { P.dead = false; ST = calc(); P.hp = ST.maxHp * 0.6; P.mp = ST.maxMp * 0.6; enterTown(); if (RD){ setAuto(true); riftAgainAt(riftRetryT(RD.t)); } if (BK) deathBack(BK); }, 2400);
+  setTimeout(() => { P.dead = false; ST = calc(); P.hp = ST.maxHp * 0.6; P.mp = ST.maxMp * 0.6; enterTown(); if (RD){ setAuto(true); riftAgainAt(riftRetryT(RD.t)); } if (BK) deathBack(BK); if (!RD) growTip(); }, 2400);
 }
 // 1211-05 쓰러짐 보호 (방치 중 같은 곳에서 계속 쓰러지는 문제): 자동 사냥 중에 쓰러지면 성채에서 잠깐 쉬었다가 같은 사냥터로 돌아가요
 // 같은 사냥터·층에서 10분 안에 3번 쓰러지면 한 층 아래로 (1층이면 앞 사냥터 3층) 옮겨요 · 기록은 세이브에 넣지 않음 (껐다 켜면 새로 셈)
@@ -2023,9 +2024,10 @@ function deathDown(b){ let { zi, fl, nm } = b; if (nm === 3){ if ((P.abT || 1) <
 function deathBack(b){ const now = Date.now(); deathLog = deathLog.filter(d => now - d.t < DB_WIN); deathLog.push(b);
   const same = deathLog.filter(d => d.zi === b.zi && d.fl === b.fl && d.nm === b.nm), dn = same.length >= DB_N ? deathDown(b) : null, to = dn || b;
   if (dn) deathLog = deathLog.filter(d => !(d.zi === b.zi && d.fl === b.fl && d.nm === b.nm));
-  setTimeout(() => { if (!P || P.dead || autoOn || resting || !MAP.town || P.where !== 'town' || $('mod').classList.contains('on') || !ZONES[to.zi]) return;   // 그 사이에 직접 움직였으면 그대로 둠
+  const go = () => { if ($('growC')) return setTimeout(go, 1000);   // 1215-09 성장 추천 카드가 떠 있는 동안은 기다려요
+    if (!P || P.dead || autoOn || resting || !MAP.town || P.where !== 'town' || $('mod').classList.contains('on') || !ZONES[to.zi]) return;   // 그 사이에 직접 움직였으면 그대로 둠
     if (to.nm && !nmOk(to.zi, to.nm)) return; enterZone(to.zi, to.fl, to.nm || 0); setAuto(true);
-    if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + (dn.abDn ? '칠흑 ' + dn.abDn + '단계로 낮췄어요' : ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요')); else toast('⚔ 다시 사냥터로 돌아왔어요'); }, DB_WAIT); }
+    if (dn) banner('🛡 쓰러짐 보호', '10분 안에 ' + DB_N + '번 쓰러져서 ' + (dn.abDn ? '칠흑 ' + dn.abDn + '단계로 낮췄어요' : ZONES[to.zi].name + ' ' + to.fl + '층으로 옮겼어요')); else toast('⚔ 다시 사냥터로 돌아왔어요'); }; setTimeout(go, DB_WAIT); }
 
 // 1212-04 자동 사냥 보스 대처: ① 빨간 경고 원 안에 서 있으면 원 밖으로 먼저 피해요
 // ② 자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 기록은 세이브에 넣지 않음
@@ -4313,11 +4315,35 @@ const FEAT = [
   { id:'par', c:() => P.lv >= MAX_LV, em:'✦', t:'빛의 각인', d:'만렙 이후 경험치는 「빛의 각인」으로 쌓여요. ☰ 메뉴 → 캐릭터에서 포인트를 찍어 보세요.', go:() => openPar() },
 ];
 let featAt = 0, featLv = null;
-function featTick(){ if (!P || P.dead || $('mod').classList.contains('on') || $('featC') || T < featAt) return; if (featLv === null) featLv = P.lv; if (P.lv === featLv && P.seen) return; featLv = P.lv;   // 1208 레벨업 직후에만 (한 번에 하나) if (!P.seen){ P.seen = {}; for (const f of FEAT) if (!['att','tower','wb'].includes(f.id) && f.c()) P.seen[f.id] = 1; }   // 이미 아는 기능은 건너뛰고 새 기능만
+function featTick(){ if (!P || P.dead || $('mod').classList.contains('on') || $('featC') || $('growC') || T < featAt) return; if (featLv === null) featLv = P.lv; if (P.lv === featLv && P.seen) return; featLv = P.lv;   // 1208 레벨업 직후에만 (한 번에 하나) if (!P.seen){ P.seen = {}; for (const f of FEAT) if (!['att','tower','wb'].includes(f.id) && f.c()) P.seen[f.id] = 1; }   // 이미 아는 기능은 건너뛰고 새 기능만
   const f = FEAT.find(x => !P.seen[x.id] && x.c()); if (!f) return; P.seen[f.id] = 1; featAt = T + 20; save();
   const el = document.createElement('div'); el.id = 'featC'; el.innerHTML = '<div class="fi">' + f.em + '</div><div class="ft"><b>새 기능 · ' + f.t + '</b><span>' + f.d + '</span></div><div class="fb">' + (f.go ? '<button class="btn gold" id="featGo">열기</button>' : '') + '<button class="btn" id="featX">✕</button></div>'; $('stage').appendChild(el); sfx('magic');
   const done = () => el.remove(); $('featX').onclick = done; if ($('featGo')) $('featGo').onclick = () => { done(); f.go(); }; setTimeout(done, 9000); }
 setInterval(() => { try { featTick(); } catch(e){} }, 2500);
+
+// =================== 1215-09 근님: 쓰러졌을 때 성장 추천 (지금 바로 할 수 있는 것 2~3개 · 누르면 그 화면으로) ===================
+// 순서: 가방에 더 좋은 장비 → 남은 능력치·기술 포인트 → 장비 강화 → 보석 끼우기 → 용병 고용·강화 → 신수 먹이·각성 · 5분에 한 번만 · 12초 뒤 사라짐
+const GROW_GAP = 5 * 60 * 1000, GROW_LIFE = 12000; let growAt = 0;
+function growList(){ const L = [], M = P.mat || { dust:0, crys:0, ess:0 }, SN = { weapon:'무기', helm:'투구', armor:'갑옷', gloves:'장갑', boots:'장화', ring:'반지', amulet:'목걸이' };
+  let nb = 0; for (const s of SLOTS){ const cur = P.eq[s], bs = itemScore(cur, true); if (P.bag.some(x => x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && itemScore(x, true) > bs)) nb++; }
+  if (nb) L.push({ em:'🎒', b:'장비 바꾸기', d:'가방에 더 좋은 장비 ' + nb + '개', go:() => openBag() });
+  if (P.pts > 0 || P.sp > 0) L.push({ em:'📊', b:P.pts > 0 ? '능력치 찍기' : '기술 배우기', d:(P.pts > 0 ? '남은 능력치 ' + P.pts : '') + (P.pts > 0 && P.sp > 0 ? ' · ' : '') + (P.sp > 0 ? '기술 포인트 ' + P.sp : ''), go:() => P.pts > 0 ? openChar() : openSkills() });
+  if (P.lv >= 15){ const eqL = SLOTS.map(s => P.eq[s]).filter(Boolean).filter(i => !i.unid); let bi = -1;
+    eqL.forEach((it, i) => { if ((it.enh || 0) < 15 && enhOk(enhCost(it), M) && (bi < 0 || (it.enh || 0) < (eqL[bi].enh || 0))) bi = i; });
+    if (bi >= 0){ const it = eqL[bi], e = it.enh || 0; L.push({ em:'⬆', b:SN[it.slot] + ' 강화', d:SN[it.slot] + ' +' + e + ' → +' + (e + 1) + ' (' + pct(enhCost(it).rate) + '%)', go:() => { smithTab = 'enh'; smithSel = bi; openSmith(); } }); }
+    const gL = SLOTS.map(s => P.eq[s]).filter(Boolean).filter(i => !i.unid && SOCK_MAX(i) > 0), gi = gL.findIndex(i => (i.sock || []).includes(null));
+    if (gi >= 0 && Object.values(P.gems || {}).some(n => n > 0)) L.push({ em:'💎', b:'보석 끼우기', d:SN[gL[gi].slot] + '에 빈 홈이 있어요', go:() => { smithTab = 'gem'; smithSel = gi; openSmith(); } }); }
+  if (!P.merc && P.gold >= mercCost()) L.push({ em:'🛡', b:'용병 고용', d:'용병단장 카엘 · 💰' + fmt(mercCost()), go:() => openMerc() });
+  else if (P.merc && mercLv(P.merc) < MERC_MAX && P.gold >= mercUpCost(P.merc)){ const lv = mercLv(P.merc); L.push({ em:'🛡', b:'용병 강화', d:mercName(P.merc) + ' +' + lv + ' → +' + (lv + 1) + ' (' + MERC_P[lv] + '%)', go:() => openMerc() }); }
+  const pt = P.pet, fd = P.food || 0;
+  if (pt){ if (pt.lv < PET_MAX && fd > 0) L.push({ em:'🥚', b:'신수 먹이', d:'먹이 ' + fmt(fd) + '개로 레벨 올리기', go:() => openPet() });
+    else if (pt.lv >= PET_MAX && (pt.star || 0) < STAR_MAX && fd >= starCost(pt.star || 0)) L.push({ em:'★', b:'신수 각성', d:'★' + (pt.star || 0) + ' → ★' + ((pt.star || 0) + 1) + ' (' + pct(starRate(pt)) + '%)', go:() => openPet() }); }
+  return L.slice(0, 3); }
+function growTip(force){ if (!P || P.dead || MAP.raid || $('growC') || (!force && Date.now() - growAt < GROW_GAP)) return; const L = growList(); if (!L.length) return; growAt = Date.now();
+  const f = $('featC'); if (f) f.remove();
+  const el = document.createElement('div'); el.id = 'growC'; el.innerHTML = '<div class="fi">💡</div><div class="ft"><b>더 강해지는 방법</b><span>' + L.map(x => x.em + ' ' + x.d).join('<br>') + '</span></div><div class="fb">' + L.map((x, i) => '<button class="btn gold" data-grow="' + i + '">' + x.b + '</button>').join('') + '<button class="btn" id="growX">✕</button></div>';
+  $('stage').appendChild(el); const done = () => el.remove(); $('growX').onclick = done;
+  el.querySelectorAll('[data-grow]').forEach(b => b.onclick = () => { done(); L[+b.dataset.grow].go(); }); setTimeout(done, GROW_LIFE); }
 
 // =================== 방치 보상 (자리 비운 동안) ===================
 // 실제 사냥 속도 기록: 사냥터(보통·악몽·지옥)에서 30초마다 분당 처치 수를 재서 평균 냄 → 오프라인 보상의 기준 (1202)
