@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-03">시험판 · 1215-03 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-04">시험판 · 1215-04 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -571,6 +571,7 @@ function gxInit(cv, c2){
     let m; s = String(s); const t = s.trim().toLowerCase();
     if (t[0] === '#'){ let h = t.slice(1); if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join(''); const v = parseInt(h, 16); r = h.length === 8 ? [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, (v & 255) / 255] : [(v >> 16) & 255, (v >> 8) & 255, v & 255, 1]; }
     else if ((m = t.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/))) r = [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+    else if ((m = t.match(/^hsla?\(\s*([\d.]+)(?:deg)?\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*([\d.]+)\s*)?\)$/))){ const H = (+m[1] % 360) / 360, Sa = +m[2] / 100, L = +m[3] / 100, q = L < 0.5 ? L * (1 + Sa) : L + Sa - L * Sa, p0 = 2 * L - q, hc = t0 => { t0 = (t0 % 1 + 1) % 1; return Math.round(255 * (t0 < 1 / 6 ? p0 + (q - p0) * 6 * t0 : t0 < 0.5 ? q : t0 < 2 / 3 ? p0 + (q - p0) * (2 / 3 - t0) * 6 : p0)); }; r = [hc(H + 1 / 3), hc(H), hc(H - 1 / 3), m[4] == null ? 1 : +m[4]]; }
     else { pc.fillStyle = '#000'; pc.fillStyle = s; const v = pc.fillStyle; if (v[0] === '#'){ const q = parseInt(v.slice(1), 16); r = [(q >> 16) & 255, (q >> 8) & 255, q & 255, 1]; } else if ((m = v.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/))) r = [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]]; else r = null; }
     if (r && (isNaN(r[0]) || isNaN(r[3]))) r = null;
     if (CC.size > 2000) CC.clear(); CC.set(s, r); return r; }
