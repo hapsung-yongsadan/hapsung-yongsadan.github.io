@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-04">시험판 · 1215-04 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-05">시험판 · 1215-05 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1366,13 +1366,15 @@ const skLv = id => P.skl && P.skl[id] ? P.skl[id] + gearSk(id) : 0;   // 실제�
 // 1214-40 그니님: 제작·상점·보상은 내 직업, 드랍(사냥·보물 고블린·상자·탑·균열·오프라인·칠흑 태초)은 내 직업 50% · 나머지 6직업이 50%를 나눠요
 // 직업이 갈리는 건 무기(전용)·세트·기술 레벨 옵션뿐 · 방어구·장신구의 일반 옵션과 전설 능력은 누구나 써요
 const DROP_MINE = 0.5, dropCls = () => !P || Math.random() < DROP_MINE ? P && P.cls : pick(Object.keys(CLASSES).filter(k => k !== P.cls));
+const baseLm = rar => 1 + (rar === 9 ? 1 : rar >= 7 ? 0.6 : rar === 6 ? 0.45 : rar === 4 ? 0.33 : rar >= 3 ? 0.25 : rar * 0.08);
+const clsDm = c => c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'necro' ? 1.0 : c === 'bard' ? 1.02 : 1;
 function mkItem(slot, cls, ilvl, rar, opt){
   opt = opt || {};
   const list = slot === 'weapon' ? BASES[cls] : BASES[slot], tier = clamp(Math.floor(ilvl / 60 * list.length + rnd(-0.6, 0.6)), 0, list.length - 1), base = list[tier];
   const it = { id: ++UID, slot, cls: slot === 'weapon' ? cls : null, ilvl, rar, bn: base[0], icon: base[1], aff: [], enh: 0 };
-  const lm = 1 + (rar === 9 ? 1 : rar >= 7 ? 0.6 : rar === 6 ? 0.45 : rar >= 3 ? 0.25 : rar * 0.08);
-  if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * rnd(0.9, 1.1) * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : cls === 'bard' ? 1.02 : 1));
-  else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * rnd(0.9, 1.1));
+  const lm = baseLm(rar), br = rar >= 6 ? rnd(0.97, 1.03) : rnd(0.9, 1.1);   // 1215-05 근님 2번: 초월 이상은 기본 수치 운 폭 ±3% (등급이 운보다 크게) · 신화는 전설보다 기본 수치 높게
+  if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * br * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : cls === 'bard' ? 1.02 : 1));
+  else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * br);
   const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon') && (k !== 'holy' || holyCls(cls)));
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
     const roll = affQ(rar), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
@@ -1399,7 +1401,7 @@ const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
 const sklScore = it => { const k = it.skl; if (!k || !P) return 0; if (k.id === '*') return 50; if (!sklPool(P.cls).includes(k.id)) return 0; return Math.round(k.v * 20 * ((P.deck || []).includes(k.id) ? 1.5 : 1)); };
 const holyCls = c => c === 'cleric' || c === 'knight', holyW = () => P.cls === 'cleric' ? 1 : P.cls === 'knight' ? 0.3 : 0;   // 1214-42 신성 추가 피해: 사제는 거의 모든 공격 기술, 기사는 심판의 일격 하나
 function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30 * (a.k === 'holy' ? holyW() : 1); } s += sklScore(it); if (it.leg) s += 60; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; if (it.rs) s += 90; return Math.round(s); }
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30 * (a.k === 'holy' ? holyW() : 1); } s += sklScore(it); if (it.leg) s += 60; if (it.rar === 7 || it.rar === 9) s += 80; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; if (it.rs) s += 90; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
@@ -3777,6 +3779,12 @@ function nanFix(it, L){ if (!nanBad(it)) return false; if (!Number.isFinite(it.i
   if (['helm','armor','gloves','boots'].includes(it.slot) && !(it.arm > 0)){ const ak = it.slot === 'armor' ? 1.6 : 0.8; it.bk = lm; it.arm = Math.round(it.bk * (2 + N * ak)); }
   for (const a of it.aff || []){ if (Number.isFinite(a.v)) continue; const A = AFF[a.k]; if (!A || !A.v){ a.v = 1; continue; } if (!(a.q > 0)) a.q = qd; const v = A.v(N) * a.q; a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
   it.nanFix = 1; return true; }
+// 1215-05 근님 2번: 이미 가진 신화 이상 장비는 새 기준 최저치보다 낮게 뜬 기본 공격력·방어력만 최저치로 올려요 (절대 내리지 않음 · 옵션·강화·보석은 그대로)
+function baseFix(it){ if (!it || it.unid || !(it.rar >= 4) || it.rar === 5 || !Number.isFinite(it.ilvl)) return false; const lo = it.rar >= 6 ? 0.97 : 0.9, lm = baseLm(it.rar), L = it.ilvl, ak = it.slot === 'armor' ? 1.6 : 0.8; let ch = false;
+  if (it.slot === 'weapon' && it.dmg > 0){ const m = Math.round((8 + L * 3.4) * lm * clsDm(it.cls) * lo); if (it.dmg < m){ it.dmg = m; if (it.bk != null) it.bk = m / (8 + L * 3.4); ch = true; } }
+  if (['helm','armor','gloves','boots'].includes(it.slot) && it.arm > 0){ const m = Math.round((2 + L * ak) * lm * lo); if (it.arm < m){ it.arm = m; if (it.bk != null) it.bk = m / (2 + L * ak); ch = true; } }
+  return ch; }
+function baseFixAll(){ if (!P) return 0; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []); for (const x of all) if (baseFix(x)) n++; return n; }
 function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []); for (const x of all) if (x && nanFix(x, L)) n++; return n; }
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
   if (it.dmg){ if (it.bk == null) it.bk = it.dmg / (8 + L * 3.4); it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
@@ -3815,7 +3823,7 @@ function relicBind(B, M){
   B.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'ep') return; rcSync(); const sl = relicSlot, mn = rcMain, RM = rcMats(), my = RM.my, trm = RM.tr, g = epcGold();
     if (!mn || trm.length !== EPC_TR - 1 || my.length !== EPC_MYTH || (P.medal || 0) < EPC_MEDAL || P.gold < g) return;
     P.medal -= EPC_MEDAL; P.gold -= g; my.forEach(rid); const R = aidRoll(EPC_P, 0); let made = null, saved = false;
-    if (R.ok){ [mn, ...trm].forEach(rid); made = mkItem(sl, P.cls, mn.ilvl, 7, { known:true }); made.lock = true; P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }   // 1214-01 레벨 = 메인 초월 레벨
+    if (R.ok){ [mn, ...trm].forEach(rid); made = mkItem(sl, P.cls, mn.ilvl, 7, { known:true }); made.lock = true; made.enh = mn.enh || 0; if (mn.sock && mn.sock.length) made.sock = mn.sock.slice(); if (mn.leg) made.leg = mn.leg; if (mn.skl) made.skl = mn.skl; /* 1215-05 근님 2번: 메인 초월의 강화·보석·전설 능력·기술은 이어받아요 */ P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }   // 1214-01 레벨 = 메인 초월 레벨
     else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(trm[0]);   // 실패: 재료 초월이 사라지고 메인은 지켜요
     rcKey = '';
     ST = calc(); save();
@@ -5415,7 +5423,10 @@ const wbBoss = w => WB_BOSS[(w - 1) % WB_BOSS.length], wbHP = w => Math.round(WB
 let WB_HP0 = 1.3e9;   // 풀템 Lv.100 한 번(60초)에 약 240만 · 활발한 서버에서 일주일에 잡을 수 있는 정도 (1211-05부터 이건 최대치)
 // 1211-05 참여자 수에 맞춘 체력: 한 사람당 1,500만 × 참여 인원(최소 3명) · 최대 WB_HP0 · 주차마다 +8%는 그대로. 사람이 적은 출시 초기에도 잡을 수 있게
 const WB_PP = 1.5e7, WB_MINP = 3; let wbN = WB_MINP;   // wbN: 마지막으로 불러온 이번 주 참여 인원 (세이브에 안 넣음)
-const wbHPn = (w, n) => Math.min(wbHP(w), Math.round(WB_PP * Math.max(WB_MINP, n || 0) * (1 + (w - 1) * 0.08)));
+const wbHPo = (w, n) => Math.min(wbHP(w), Math.round(WB_PP * Math.max(WB_MINP, n || 0) * (1 + (w - 1) * 0.08)));
+// 1215-05 근님 2번: 다음 주(4주차)부터 월드 보스 체력 상향 · 한 사람당 100억 × 참여 인원(최소 3명) · 최대 1,500억 · 주차마다 +8% (이번 주와 지난주 토벌 판정은 예전 그대로)
+const WB_W2 = 4, WB_PP2 = 1e10, WB_HP2 = 1.5e11;
+const wbHPn = (w, n) => w < WB_W2 ? wbHPo(w, n) : Math.round(Math.min(WB_HP2, WB_PP2 * Math.max(WB_MINP, n || 0)) * (1 + (w - 1) * 0.08));
 const WB_RW = [[1, 400], [3, 250], [10, 120], [9999, 50]];   // 지난주 순위 → 희망코인 (참여만 해도 50)
 const wbTries = () => { const b = P.wb, d = today(); if (!b.tr || b.tr.d !== d) b.tr = { d, n:0, ad:0 }; return WB_TRY + b.tr.ad - b.tr.n; };
 const wbReady = () => { if (!P || P.lv < WB_LV) return false; weekRoll(); return wbTries() > 0 || !!(P.wb.prev && P.wb.prev.w === weekNo() - 1 && P.wb.prev.dmg > 0 && !P.wb.prev.cl); };
@@ -5428,7 +5439,7 @@ function enterWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w);
 function wbTick(dt){ const W = MAP.wb; if (!W || W.done) return; W.time -= dt; if (W.time <= 0){ W.time = 0; wbEnd(false); } }
 function wbEnd(died){ const W = MAP.wb; if (!W || W.done) return; W.done = true; const B = W.boss, dmg = Math.min(9e11, Math.max(0, Math.round(1e15 - B.hp)));
   weekRoll(); P.wb.dmg = Math.min(9.99e11, P.wb.dmg + dmg); P.wb.best = Math.max(P.wb.best || 0, dmg);
-  const g = Math.round(P.lv * P.lv * 15 + dmg / 2e5), wh = wbHPn(weekNo(), wbN), grade = dmg >= wh * 0.02 ? 3 : dmg >= wh * 0.005 ? 2 : 1; P.gold += g; const gk = gemDrop(grade, '월드 보스');
+  const g = Math.round(P.lv * P.lv * 15 + dmg / 2e5), wh = wbHPo(weekNo(), wbN), grade = dmg >= wh * 0.02 ? 3 : dmg >= wh * 0.005 ? 2 : 1; P.gold += g; const gk = gemDrop(grade, '월드 보스');
   B.dead = true; burst(B.x, B.y - 60, 40, '#ff6a6a'); pushRank(true); save();
   setTimeout(() => { if (!died) enterTown(); MAP.wb = null; modal('🌍 월드 보스 결과', '<div style="text-align:center"><div class="serif" style="font-size:5cqw;color:#ffd88a">' + (died ? '쓰러졌지만 ' : '') + '피해 ' + fmt(dmg) + '</div><div class="note">이번 주 내 피해 합계 ' + fmt(P.wb.dmg) + '</div></div><div class="kv"><div>골드<b>💰' + fmt(g) + '</b></div><div>보석<b>' + gemName(gk) + '</b></div></div><button class="btn gold big" id="wbOk">좋아요</button>'); $('wbOk').onclick = () => { closeModal(); openWB(); }; }, died ? 2600 : 1500);
   banner('🌍 전투 종료', '피해 ' + fmt(dmg) + (died ? ' · 쓰러졌어요' : '')); }
@@ -5458,7 +5469,8 @@ function wbTrack(el){ const W = MAP.wb, tt = Math.max(0, Math.ceil(W.time)), d =
 // 파티원 찾기·같이 싸우기는 실시간 DB가 준비되면 붙여요 · 지금은 시험 주소에서만 혼자 들어가 볼 수 있어요 (체력 0.6배)
 const RAID_LV = 90, RAID_ML = 100, RAID_T = 900, RAID_TK = 3, RAID_K1 = 60, RAID_E2 = 6, RAID_CAP = 25;
 // 난이도 2가지 · hk 몹 체력 · ak 공격 · bk 보스 체력 · rw 보상(정수 확률·골드) 배율 (12/16 시뮬: 어려움은 럭키급 4명이 A등급 나오게)
-const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5, s1:0.6 }, { n:'어려움', c:'#ff8a8a', hk:9450, ak:12, bk:9450, rw:1, s1:1.8 } ];   // 1214-57 근님: 어려움 체력 1.5배 · 혼자 들어가면 4명 파티와 같은 체력(1.8배) · 쉬움 그대로
+const RAID_DIF = [ { n:'쉬움', c:'#9aff7a', hk:1500, ak:8, bk:1500, rw:0.5, s1:0.6 }, { n:'어려움', c:'#ff8a8a', hk:26460, ak:12, bk:26460, rw:1, s1:1.8 } ];   // 1214-57 근님: 어려움 체력 1.5배 · 혼자 들어가면 4명 파티와 같은 체력(1.8배) · 쉬움 그대로
+// 1215-05 근님 2번: 어려움 체력 2.8배 (최상위 혼자 6~7분 · 4명 파티 S등급 정도)
 const RAID_PM = { 1:0.6, 2:1, 3:1.4, 4:1.8 };   // 시작 인원별 체력 · 혼자는 난이도마다 RAID_DIF[d].s1
 const RAID_GR = [ { g:'S', t:360, p:10, e:1.5, c:'#ffd060' }, { g:'A', t:540, p:6, e:1, c:'#ff9ad0' }, { g:'B', t:720, p:4, e:0.5, c:'#8ac8ff' }, { g:'C', t:900, p:2, e:0.25, c:'#b8b0a0' } ];
 // 1214-52 정수 개수(종류마다): S 1~2개(평균 1.5) · A 1개 확정 · B 50% · C 25% · 쉬움은 한 개씩 50%로 남겨 절반
@@ -5841,6 +5853,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
+  if (baseFixAll()) ST = calc();   // 1215-05
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
