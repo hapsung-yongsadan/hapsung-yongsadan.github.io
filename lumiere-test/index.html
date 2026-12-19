@@ -421,7 +421,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-05">시험판 · 1215-05 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-06">시험판 · 1215-06 · 12월 17일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4033,7 +4033,7 @@ const luckOn = () => P.useLuck && (P.luck || 0) > 0, protOn = () => P.useProt &&
 function aidBar(noProt){ return '<div style="display:flex;gap:1.6cqw;margin:1.2cqw 0 1.6cqw"><button class="btn' + (luckOn() ? ' gold' : '') + '" style="flex:1;font-size:3cqw" data-aid="luck">🍀 행운 +10%p ' + (P.useLuck ? '켜짐' : '꺼짐') + '<br><small>보유 ' + (P.luck || 0) + '</small></button>' + (noProt ? '</div>' : '<button class="btn' + (protOn() ? ' gold' : '') + '" style="flex:1;font-size:3cqw" data-aid="prot">🛡 하락 방지 ' + (P.useProt ? '켜짐' : '꺼짐') + '<br><small>보유 ' + (P.prot || 0) + '</small></button></div>'); }
 function aidBind(re){ $('modB').querySelectorAll('[data-aid]').forEach(b => b.onclick = () => { const k = b.dataset.aid; if (!(P[k] > 0)){ toast((k === 'luck' ? '🍀 행운의 주문서' : '🛡 하락 방지 부적') + '가 없어요 · 희망의 상인 루나에게서 살 수 있어요'); return; } if (k === 'luck') P.useLuck = !P.useLuck; else P.useProt = !P.useProt; save(); keepScroll(re); }); }
 // 도전 한 번: 행운은 쓰고, 하락이 나오면 부적이 막아요
-function aidRoll(rate, dropP){ const lk = luckOn(); if (lk) P.luck--; const r = Math.min(100, rate + (lk ? 10 : 0)), ok = Math.random() * 100 < r; let brk = !ok && Math.random() * 100 < dropP, saved = false; if (brk && protOn()){ P.prot--; brk = false; saved = true; } return { r, ok, brk, saved, lk }; }
+function aidRoll(rate, dropP, nl){ const lk = !nl && luckOn();   /* 1215-06 근님: 용병 강화·전직은 행운 주문서 안 씀 (nl) */ if (lk) P.luck--; const r = Math.min(100, rate + (lk ? 10 : 0)), ok = Math.random() * 100 < r; let brk = !ok && Math.random() * 100 < dropP, saved = false; if (brk && protOn()){ P.prot--; brk = false; saved = true; } return { r, ok, brk, saved, lk }; }
 const fxSkip = () => lsGet('lumi_fxskip') === '1';
 const petHide = () => lsGet('lumi_pethide') === '1';   // 화면에서 신수 모습만 숨김 (능력·공격은 그대로)
 function rollFx(o){
@@ -5206,13 +5206,13 @@ function openMerc(){
   $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; P.gold -= c; P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
   $('modB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.merc = null; merc = null; save(); openMerc(); });
   $('modB').querySelectorAll('[data-mjob]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mjob; if (mercLv(k) < MERC_MAX || mercJob(k) || (P.medal || 0) < MJOB_MEDAL) return;
-    P.medal -= MJOB_MEDAL; const R = aidRoll(MJOB_P, 0); if (R.ok){ P.mercJob = P.mercJob || {}; P.mercJob[k] = 1; P.mercUp[k] = 0; } mercSpawn(); save();
+    P.medal -= MJOB_MEDAL; const R = aidRoll(MJOB_P, 0, 1); if (R.ok){ P.mercJob = P.mercJob || {}; P.mercJob[k] = 1; P.mercUp[k] = 0; } mercSpawn(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'⭐', symOk:'⭐', symNo:'💨', title:MERCS[k].n + ' 2차 전직 중…', okT:'⭐ 2차 전직 성공!<small>「' + MJOB[k].n + '」 · ' + MJOB[k].sk + '</small>', noT:'전직 실패<small>영웅의 훈장 ' + MJOB_MEDAL + '개가 사라졌어요 · 강화 단계는 그대로</small>', after:() => keepScroll(openMerc) }); });
   $('modB').querySelectorAll('[data-mjob3]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mjob3; if (mercLv(k) < MERC_MAX || mercTier(k) !== 1 || (P.medal || 0) < MJOB3_MEDAL) return;
-    P.medal -= MJOB3_MEDAL; const R = aidRoll(MJOB3_P, 0); if (R.ok){ P.mercJob[k] = 2; P.mercUp[k] = 0; } mercSpawn(); save();
+    P.medal -= MJOB3_MEDAL; const R = aidRoll(MJOB3_P, 0, 1); if (R.ok){ P.mercJob[k] = 2; P.mercUp[k] = 0; } mercSpawn(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✦', symOk:'✦', symNo:'💨', title:MJOB[k].n + ' 3차 전직 중…', okT:'✦ 3차 전직 성공!<small>「' + MJOB3[k].n + '」 · ' + MJOB3[k].sk + '</small>', noT:'전직 실패<small>영웅의 훈장 ' + MJOB3_MEDAL + '개가 사라졌어요 · 강화 단계는 그대로</small>', after:() => keepScroll(openMerc) }); });
   $('modB').querySelectorAll('[data-mup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mup, lv = mercLv(k), c = mercUpCost(k); if (lv >= MERC_MAX || P.gold < c) return;
-    P.gold -= c; const R = aidRoll(MERC_P[lv], 0); P.mercUp = P.mercUp || {}; if (R.ok) P.mercUp[k] = lv + 1; mercSpawn(); save();
+    P.gold -= c; const R = aidRoll(MERC_P[lv], 0, 1); P.mercUp = P.mercUp || {}; if (R.ok) P.mercUp[k] = lv + 1; mercSpawn(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:mercName(k) + ' +' + (lv + 1) + ' 강화 중…', okT:'🛡 +' + (lv + 1) + ' 강화 성공!<small>체력·공격 +' + ((lv + 1) * [6, 8, 10][mercTier(k)]) + '%</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
 }
 function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def, lv || P.lv)))); merc.hp -= d; merc.hit = 1; num(merc.x + rnd(-12, 12), merc.y - 130, d, '#ffb0b0', false, true);
