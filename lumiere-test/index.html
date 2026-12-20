@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-20">시험판 · 1215-20 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-22">시험판 · 1215-22 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1843,7 +1843,14 @@ function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.raid || MAP.town |
 const nmXpK = (zi, d) => { const t = 11, h = i => mobStats(NM_LV(i, d), false).hp * riftK(NM_T(i, d)).hp * (ZONES[i].rule === 'abyss' ? 1.1 : 1), x = i => mobStats(NM_LV(i, d), false).xp; return Math.min(1, (h(zi) / h(t)) / (x(zi) / x(t))); };
 const a4XpK = zi => { const A = ZONES.filter(Z => Z.a4), L = A[A.length - 1], Z = ZONES[zi], h = Q => mobStats(Q.lv[0], false).hp * riftK(Q.rt).hp, x = Q => mobStats(Q.lv[0], false).xp; return (Z && Z.a4) ? Math.min(1, (h(Z) / h(L)) / (x(Z) / x(L))) : 1; };
 const abXpK = zi => nmXpK(zi, 3);
-function nmScale(st){ const d = nmOn(); if (!d){ if (a4On()){ const k = riftK(MAP.zone.rt); st.hp = st.max = Math.round(st.hp * k.hp * 9); st.atk = Math.round(st.atk * k.atk * 1.6); st.xp = Math.round(st.xp * 2.5 * a4XpK(ZONES.indexOf(MAP.zone))); st.gold = Math.round(st.gold * 2.5); return; } normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg * (d === 3 ? nmXpK(ZONES.indexOf(MAP.zone), d) : 1)); st.gold = Math.round(st.gold * DIF[d].xg); }
+// 1215-21 근님 A안: 악몽 → 지옥 → 액트4 → 칠흑 1~10단계를 한 줄로 · 한 마리 경험치 = 몹 체력^α (체력 2배마다 약 +23%)
+//   양 끝(악몽 첫 사냥터, 칠흑 10단계 빛의 근원)은 그대로 · 지옥→액트4·칠흑, 칠흑 단계 넘어갈 때 줄던 곳이 이어지고, 느려지는 사냥터는 없어요
+const xcRef = (i, d, t) => { if (d === 'a4'){ const Z = ZONES[i], s = mobStats(Z.lv[0], false); return [s.hp * riftK(Z.rt).hp * 9, s.xp * 2.5]; }
+  const lv = d === 3 ? 119 + t + Math.round(i * 5 / 11) : 90 + 10 * d + Math.round(i * 10 / 11), s = mobStats(lv, false), hx = d === 3 ? 9 * Math.pow(2, t - 1) : DIF[d].hx, xg = d === 3 ? +(2.25 * Math.pow(1.3, t - 1)).toFixed(1) : DIF[d].xg;
+  return [s.hp * riftK(NM_T(i, d)).hp * hx * (ZONES[i].rule === 'abyss' ? 1.1 : 1), s.xp * xg]; };
+let XC = null; const xcK = (i, d, t) => { if (!ZONES[i]) return 1; if (!XC){ const [h0, x0] = xcRef(0, 1), [h1, x1] = xcRef(11, 3, AB_MAX); XC = { h0, x0, a:Math.log(x1 / x0) / Math.log(h1 / h0) }; }
+  const [h, x] = xcRef(i, d, clamp(t || 1, 1, AB_MAX)); return Math.max(1, XC.x0 * Math.pow(h / XC.h0, XC.a) / x); };
+function nmScale(st){ const d = nmOn(); if (!d){ if (a4On()){ const k = riftK(MAP.zone.rt); st.hp = st.max = Math.round(st.hp * k.hp * 9); st.atk = Math.round(st.atk * k.atk * 1.6); st.xp = Math.round(st.xp * 2.5 * xcK(ZONES.indexOf(MAP.zone), 'a4')); st.gold = Math.round(st.gold * 2.5); return; } normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg * xcK(ZONES.indexOf(MAP.zone), d, abT())); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { if (ZONES[i].a4) return a4Open(i); const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
 function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(3); C[MAP.zone.id] = Math.max(C[MAP.zone.id] || 0, t);
   setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '칠흑 보스 전리품'), 900);
@@ -4401,7 +4408,7 @@ function offline(base, now){
   const live = P.kRate != null && P.kRateKey === P.lastHunt + ':' + d + (d === 3 ? ':' + abT() : '') ? P.kRate : null, kpm = live != null ? clamp(live, 1, 3000) * OFF_K : clamp(dps / m.hp * 60 * 0.3, 1, 30) * 0.6, kills = Math.floor(kpm * away / 60);
   if (kills <= 0) return;
   const gap = P.lv - m.lv, xm = d ? 1 : gap > 6 ? 0.2 : gap > 3 ? 0.6 : 1, xg = d ? (d === 3 && live == null ? 2.25 : DIF[d].xg) : 1;   // 칠흑은 실제로 사냥해 본 단계만 그 보상으로
-  const xk = d === 3 ? nmXpK(P.lastHunt, d) : !d && Z.a4 ? a4XpK(P.lastHunt) : 1;   // 1215-18 오프라인도 뒤 사냥터 우대 그대로
+  const xk = d ? xcK(P.lastHunt, d, d === 3 && live == null ? 1 : abT()) : Z.a4 ? xcK(P.lastHunt, 'a4') : 1;   // 1215-21 오프라인도 한 줄 경험치 그대로
   const xp = Math.round(kills * m.xp * xm * xg * xk * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * xg * (1 + ST.gold/100));
   let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
@@ -4459,7 +4466,7 @@ function sgChk(s){ const m = /,"_h":"([0-9a-z]+)"\}$/.exec(s || ''); if (!m) ret
 function sgMark(o, s, why){ const c = sgChk(s); delete o._h; if (c < 0 || (c === 0 && o.sg)){ const S = o.susp || (o.susp = { n:0 }); S.n++; S.t = Date.now(); S.why = (c < 0 ? 'sig' : 'nosig') + ':' + why; S.v = PATCH.v; } return o; }
 function saveStr(){ P.ts = clkOk ? nowT() : Math.max(P.ts || 0, Date.now()); P.sg = 1; const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return sgStr(o); }
 function sgStr(o){ const c = Object.assign({}, o); delete c._h; c.sg = 1; const j = JSON.stringify(c); return j.slice(0, -1) + ',"_h":"' + sgH(j) + '"}'; }   // 확인을 거친 저장을 다시 쓸 때도 검사값을 붙여요
-function save(bak){ if (!P) return; try { charList(); } catch(e){} let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
+function save(bak){ if (!P) return; try { charList(); } catch(e){} try { const r = xpmRate(); if (r != null) P.xpm = { r:+r.toFixed(3), k:XPM.key, t:Date.now() }; } catch(e){}   /* 1215-21 관리자 화면에서 유저별 분당 경험치 보기 */ let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
 const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 && o.ssn === SEASON ? o : null;
 const okOld = o => o && o.cls && o.nick && o.lv >= 1 && !o.ssn ? o : null;   // 베타 시즌 저장
 const parseSave = k => { try { const s = lsGet(k), o = s ? okSave(JSON.parse(s)) : null; return o ? sgMark(o, s, 'local') : null; } catch(e){ return null; } };
@@ -5426,8 +5433,9 @@ const HOPE_N = 2, HOPE_B = 30;
 let hopeC = null, hopeTry = 0; try { hopeC = JSON.parse(lsGet('lumi_hope') || 'null'); } catch(e){}
 const hopeRot = () => { const ks = Object.keys(CLASSES), w = weekNo(); return [ks[w % ks.length], ks[(w + 3) % ks.length]]; };
 // 1214-07 4주차(2026-12-21 월)부터: 잘 안 키우는 4직업이 한 주에 하나씩 번갈아 → 마법사 · 음유시인 · 기사 · 네크로맨서 순서
-const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 4;
-const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[(weekNo() - HOPE_ROT_W) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
+// 1215-22 근님: 월요일 대신 오늘(12/20 일)부터 시작 · 3주차 남은 하루는 마법사, 4주차(12/21)도 그대로 마법사 → 순서와 바뀌는 날은 원래대로
+const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 3;
+const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[Math.max(0, weekNo() - 4) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
 const hopeOn = k => hopeList().includes(k || (P && P.cls));
 const hopeNames = () => hopeList().map(k => CLASSES[k].name).join(' · ');
 async function hopeLoad(){ if (weekNo() >= HOPE_ROT_W || !FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
@@ -5953,7 +5961,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
   setTimeout(() => { if (P) ptStart(); }, 4000);   // 1214-59 게임에 들어오면 파티 접속 목록에 올라가요
   setTimeout(() => { if (P) ltCheck(); }, 7000);
-  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
+  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (baseFixAll()) ST = calc();   // 1215-05
   { const n = trFixAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('🛠 태초 장비 정리', '기존 태초 장비에 내 직업이 쓰지 않는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)가 붙어 있으면, 같은 수치의 내 주 능력치로 바꿔 드렸어요 (' + n + '줄)'), 3200); } }

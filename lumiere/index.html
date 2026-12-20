@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-15">1215-15 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-22">1215-22 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5394,8 +5394,9 @@ const HOPE_N = 2, HOPE_B = 30;
 let hopeC = null, hopeTry = 0; try { hopeC = JSON.parse(lsGet('lumi_hope') || 'null'); } catch(e){}
 const hopeRot = () => { const ks = Object.keys(CLASSES), w = weekNo(); return [ks[w % ks.length], ks[(w + 3) % ks.length]]; };
 // 1214-07 4주차(2026-12-21 월)부터: 잘 안 키우는 4직업이 한 주에 하나씩 번갈아 → 마법사 · 음유시인 · 기사 · 네크로맨서 순서
-const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 4;
-const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[(weekNo() - HOPE_ROT_W) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
+// 1215-22 근님: 월요일 대신 오늘(12/20 일)부터 시작 · 3주차 남은 하루는 마법사, 4주차(12/21)도 그대로 마법사 → 순서와 바뀌는 날은 원래대로
+const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 3;
+const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[Math.max(0, weekNo() - 4) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
 const hopeOn = k => hopeList().includes(k || (P && P.cls));
 const hopeNames = () => hopeList().map(k => CLASSES[k].name).join(' · ');
 async function hopeLoad(){ if (weekNo() >= HOPE_ROT_W || !FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
@@ -5918,7 +5919,7 @@ function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !=
 function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
   setTimeout(() => { if (P) ltCheck(); }, 7000);
-  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
+  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (baseFixAll()) ST = calc();   // 1215-05
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
