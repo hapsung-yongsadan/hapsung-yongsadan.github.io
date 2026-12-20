@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-17">시험판 · 1215-17 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-18">시험판 · 1215-18 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1836,7 +1836,10 @@ const a4Open = i => i === 12 ? nmUnlock(3) : !!(P.bossKills && P.bossKills[ZONES
 const ilCap = () => a4On() || nmOn() === 3 ? 130 : nmOn() === 2 ? 120 : 110;
 // 1201 보통 난이도 상향: Lv.10까지는 그대로, Lv.60부터 체력 ×1.35·공격 ×1.25 (사이는 비례) · 균열·악몽·지옥에는 안 붙음
 function normScale(st){ if (!MAP || MAP.rift || MAP.wb || MAP.raid || MAP.town || nmOn()) return; const t = clamp((st.lv - 10) / 50, 0, 1); st.hp = st.max = Math.round(st.hp * (1 + 0.35 * t)); st.atk = Math.round(st.atk * (1 + 0.25 * t)); }
-function nmScale(st){ const d = nmOn(); if (!d){ if (a4On()){ const k = riftK(MAP.zone.rt); st.hp = st.max = Math.round(st.hp * k.hp * 9); st.atk = Math.round(st.atk * k.atk * 1.6); st.xp = Math.round(st.xp * 2.5); st.gold = Math.round(st.gold * 2.5); return; } normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg); st.gold = Math.round(st.gold * DIF[d].xg); }
+// 1215-18 근님: 뒤 사냥터가 당연히 경험치를 더 줘야 함 · 칠흑은 모든 사냥터 몹 경험치가 같고 체력만 뒤로 갈수록 커서 앞 사냥터가 1.8배 빨랐음
+//   → 칠흑 경험치를 몹 체력에 맞춰요(빛의 근원 = 그대로, 앞으로 갈수록 체력이 낮은 만큼 경험치도 낮게)
+const abXpK = zi => { const t = 11, h = i => mobStats(NM_LV(i, 3), false).hp * riftK(NM_T(i, 3)).hp * (ZONES[i].rule === 'abyss' ? 1.1 : 1), x = i => mobStats(NM_LV(i, 3), false).xp; return Math.min(1, (h(zi) / h(t)) / (x(zi) / x(t))); };
+function nmScale(st){ const d = nmOn(); if (!d){ if (a4On()){ const k = riftK(MAP.zone.rt); st.hp = st.max = Math.round(st.hp * k.hp * 9); st.atk = Math.round(st.atk * k.atk * 1.6); st.xp = Math.round(st.xp * 2.5); st.gold = Math.round(st.gold * 2.5); return; } normScale(st); return; } const k = riftK(NM_T(ZONES.indexOf(MAP.zone), d)); st.hp = st.max = Math.round(st.hp * k.hp * DIF[d].hx); st.atk = Math.round(st.atk * k.atk * DIF[d].ax); st.xp = Math.round(st.xp * DIF[d].xg * (d === 3 ? abXpK(ZONES.indexOf(MAP.zone)) : 1)); st.gold = Math.round(st.gold * DIF[d].xg); }
 const floorOk = (i, fl) => { if (ZONES[i].a4) return a4Open(i); const Z = ZONES[i], zok = i === 0 || P.lv >= Z.lv[0] - 2 || (P.bossKills && P.bossKills[ZONES[i-1].id]); return zok && (fl === 1 || P.lv >= Z.lv[0] + (fl - 1) * 3 || (P.bossKills && P.bossKills[Z.id])); };
 function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(3); C[MAP.zone.id] = Math.max(C[MAP.zone.id] || 0, t);
   setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '칠흑 보스 전리품'), 900);
