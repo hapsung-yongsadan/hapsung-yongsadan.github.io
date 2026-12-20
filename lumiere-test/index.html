@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-15">시험판 · 1215-15 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-16">시험판 · 1215-16 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5298,7 +5298,7 @@ function mercUpdate(dt){
       if (merc.t === 'tank' || M.melee){ addFx({ k:'slash', x:t.x - merc.face * 8, y:t.y - 40, life:0.18, dir:merc.face }); hitMob(t, M.atkM * mercAK(merc.t) * (merc.t === 'rogue' && (t.elite || t.boss) ? (mercM10('rogue') ? 1.8 : 1.5) : 1), { noElem:true, merc:true }); }
       else { const tgs = merc.t === 'archer' && mercJob('archer') ? [t, ...mobs.filter(q => q !== t && !q.dead && Math.hypot(q.x - merc.x, q.y - merc.y) < M.range + 60).slice(0, (mercTier('archer') >= 2 ? 4 : 2) + (mercM10('archer') ? 1 : 0))] : merc.t === 'archer' && mercM10('archer') ? [t, ...mobs.filter(q => q !== t && !q.dead && Math.hypot(q.x - merc.x, q.y - merc.y) < M.range + 60).slice(0, 1)] : [t];
         tgs.forEach((q, i) => shoot(Object.assign({ x:merc.x + merc.face * 24, y:merc.y - 70, tg:q, sp: merc.t === 'archer' ? 1400 : 800, kind: merc.t === 'archer' ? 'arrow' : 'orb', mult:M.atkM * mercAK(merc.t) * (i ? 0.5 : 1), o:{ noElem:true, merc:true } }, M.aoe ? { aoe:M.aoe * (mercM10(merc.t) ? 1.3 : 1) } : {}))); }
-      if (merc.t === 'rogue' && mercJob('rogue') && !t.dead && !t.boss && t.hp < t.max * (mercTier('rogue') >= 2 ? 0.4 : 0.3)){ num(t.x, t.y - 120, '처형!', '#ff4a6a'); hitMob(t, 999, { noElem:true, merc:true }); } } }
+      if (merc.t === 'rogue' && mercJob('rogue') && !t.dead && !t.boss && t.hp < t.max * (mercTier('rogue') >= 2 ? 0.4 : 0.3)){ num(t.x, t.y - 120, '처형!', '#ff4a6a'); t.hp = 0; killMob(t); } /* 1215-16: 999배 한 방 → 진짜 처형(보스 제외) · 후반 몹·레이드 몹은 999배로도 안 죽었어요 */ } }
   merc.sk2 = (merc.sk2 || 0) - dt;
   if (merc.t === 'tank' && mercJob('tank') && merc.sk2 <= 0 && t){ merc.sk2 = 10 / (1 + 0.03 * mercLv('tank')); P.buff.guard = Math.max(P.buff.guard || 0, mercTier('tank') >= 2 ? 5 : 3); num(P.x, P.y - 170, '🛡 수호!', '#ffd060'); }
   if (merc.t === 'mage' && mercJob('mage') && merc.sk2 <= 0 && t){ const t3 = mercTier('mage') >= 2, rr = (t3 ? 390 : 260) * (mercM10('mage') ? 1.3 : 1); merc.sk2 = (t3 ? 10 : 15) / (1 + 0.02 * mercLv('mage')); addFx({ k:'ring', x:t.x, y:t.y - 20, r0:20, r1:rr, life:0.6, c:'255,120,60' }); flashScreen('rgba(255,120,40,.15)'); for (const q of mobs) if (!q.dead && Math.hypot(q.x - t.x, q.y - t.y) < rr) hitMob(q, M.atkM * mercAK('mage') * 4, { noElem:true, merc:true }); }
