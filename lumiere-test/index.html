@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-19">시험판 · 1215-19 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-20">시험판 · 1215-20 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1764,7 +1764,8 @@ function calc(){
   if (mythOn('time')){ D.cdr += 0.15 * mm('time'); D.cdrRaw += 0.15 * mm('time'); }
   if (mythOn('reap') && P.reap > 0) D.atk = Math.round(D.atk * (1 + P.reap / 100));
   // 능력치 한도 · 넘친 만큼은 2:1로 다른 능력으로 바뀌어요
-  D.critOver = Math.max(0, D.crit - CRIT_MAX); if (D.critOver > 0){ D.crit = CRIT_MAX; D.critD += D.critOver * CAP_K; }
+  D.critOver = Math.max(0, D.crit - CRIT_MAX); if (D.critOver > 0){ D.crit = CRIT_MAX; D.critD += D.critOver * CAP_K;
+    { const pc = Math.min(D.critOver, parV('crit') / 100); D.critP = pc; if (pc > 0) D.critD += pc * (10 - CAP_K); } }   // 1215-20 근님: 치명타 100%면 각인 「치명타 확률」 1점 = 치명타 피해 +1% (넘침 2:1 대신)
   D.dodgeOver = Math.max(0, D.dodge - CAP.dodge); if (D.dodgeOver > 0){ D.dodge = CAP.dodge; D.spd *= 1 + D.dodgeOver * CAP_K; }
   { const cap = mythOn('time') ? 0.75 : CAP.cdr; D.cdr = Math.min(cap, D.cdr); D.cdrOver = Math.max(0, D.cdrRaw - D.cdr); if (D.cdrOver > 0) D.atk = Math.round(D.atk * (1 + D.cdrOver * CAP_K)); }
   D.resOver = Math.max(0, D.res - CAP.res) / 100; if (D.resOver > 0){ D.res = CAP.res; D.dr = Math.min(mythOn('titan') ? 0.65 : CAP.dr, D.dr + D.resOver * CAP_K); }
@@ -1810,7 +1811,7 @@ function hatch(){
 const pet = { x:0, y:0, cd:1, face:1, t:0 }, PET_RNG = 380;   // 1214-01 신수 사거리 (자석 범위 480 안쪽이라 신수가 잡은 전리품도 끌어와요)
 
 // =================== 맵 들어가기 ===================
-function enterTown(){ if (MAP && MAP.raid) raidLeave(); if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb = null; } buildTown(); P.where = 'town'; placeAt(MAP.start); banner('루미에르 성채', '마지막 빛이 남은 곳 · 분수 근처에서 빠르게 회복돼요'); afterEnter(); }
+function enterTown(){ xpmReset('town'); if (MAP && MAP.raid) raidLeave(); if (MAP && MAP.wb){ if (!MAP.wb.done) wbEnd(false); MAP.wb = null; } buildTown(); P.where = 'town'; placeAt(MAP.start); banner('루미에르 성채', '마지막 빛이 남은 곳 · 분수 근처에서 빠르게 회복돼요'); afterEnter(); }
 // 층: 2층은 몬스터 +2레벨·체력 +15%·경험치 +30%·아이템 발견 +35 · 3층은 그 두 배에 보스
 const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp:1 + f * 0.15, xp:1 + f * 0.3, mf:f * 35, el:f * 0.08 }; };
 // =================== 악몽 난이도 (2회차) ===================
@@ -1847,7 +1848,7 @@ const floorOk = (i, fl) => { if (ZONES[i].a4) return a4Open(i); const Z = ZONES[
 function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(3); C[MAP.zone.id] = Math.max(C[MAP.zone.id] || 0, t);
   setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '칠흑 보스 전리품'), 900);
   if (t > (P.abMax || 0)){ P.abMax = t; P.abT = t; setTimeout(() => { banner('🌌 칠흑 ' + t + '단계 정복', t < AB_MAX ? '칠흑 ' + (t + 1) + '단계가 열렸어요 · 던전 입구 🌌 칠흑 탭에서 단계를 올리세요' : '칠흑을 모두 정복했어요!'); flashScreen('rgba(90,200,255,.45)'); }, 2600); if (t === AB_MAX) brag('칠흑 10단계를 모두 정복했어요!'); else if (t % 5 === 0) brag('칠흑 ' + t + '단계를 정복했어요!'); } }
-function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
+function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; xpmReset('z' + i + '_' + MAP.nm + '_' + (MAP.nm === 3 ? MAP.abT : 0)); P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14, cp = introOf() ? introOf().cap : MOB_CAP; k < np && mobs.length < cp; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : Z.a4 ? ' · 몬스터 Lv.' + (Z.lv[0] + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null; pendingNpc = null; enterAt = performance.now(); try { joy = null; } catch(e){}
@@ -1990,15 +1991,20 @@ function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = 
         h += '<div class="row" style="display:block"><div class="tx">' + SK[id].em + ' ' + SK[id].n + ' <span style="color:' + (cur ? RUNES[cur].c : '#8a7a62') + '">· ' + (cur ? RUNES[cur].n + ' 룬' : '룬 없음') + '</span></div><div style="display:flex;flex-wrap:wrap;gap:1.2cqw;margin-top:1.2cqw">' +
           Object.entries(RUNES).map(([k, r]) => '<button class="btn' + (cur === k ? ' gold' : '') + '" style="font-size:2.9cqw;padding:1.2cqw 2cqw" data-rn="' + id + '|' + k + '">' + r.n + '</button>').join('') + (cur ? '<button class="btn red" style="font-size:2.9cqw;padding:1.2cqw 2cqw" data-rn="' + id + '|">빼기</button>' : '') + '</div></div>'; } } }
   let g0 = ''; for (const d of PAR){ if (d.g !== g0){ g0 = d.g; h += '<div class="sec">' + ({ 공격:'⚔', 생존:'🛡', 유틸:'🍀' })[d.g] + ' ' + d.g + '</div>'; } const n = R.pts[d.k] || 0;
-    h += '<div class="row"><div class="tx">' + d.n + ' <b style="font-weight:400;color:#9ad8ff">+' + +(n * d.v).toFixed(1) + d.u + '</b><small>' + n + ' / ' + d.max + '점 · 1점당 +' + d.v + d.u + '</small></div><button class="btn' + (free && n < d.max ? ' gold' : '') + '" data-pk="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+1</button><button class="btn" data-p5="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+5</button></div>'; }
+    h += '<div class="row"><div class="tx">' + d.n + ' <b style="font-weight:400;color:#9ad8ff">+' + +(n * d.v).toFixed(1) + d.u + '</b><small>' + n + ' / ' + d.max + '점 · 1점당 +' + d.v + d.u + (d.k === 'crit' ? (ST && ST.crit >= CRIT_MAX ? '<br><span style="color:#9aff7a">치명타 100%라 1점당 치명타 피해 +1%로 바뀌어요</span>' : ' · 치명타 100%가 되면 1점당 치명타 피해 +1%') : '') + '</small></div><button class="btn' + (free && n < d.max ? ' gold' : '') + '" data-pk="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+1</button><button class="btn" data-p5="' + d.k + '"' + (free && n < d.max ? '' : ' disabled') + '>+5</button></div>'; }
   const cost = 50000 + R.lv * 2000;   /* 1214-48: 초기화 버튼을 창 맨 위(남은 점수 아래)로 옮김 · 찍은 점수가 있을 때만 */
   modal('✦ 빛의 각인', h);
   const add = (k, n) => { const d = PAR.find(q => q.k === k); const c = Math.min(n, parFree(), d.max - (R.pts[k] || 0)); if (c <= 0) return; R.pts[k] = (R.pts[k] || 0) + c; ST = calc(); save(); keepScroll(openPar); };
   $('modB').querySelectorAll('[data-rn]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.rn.split('|'); P.rune = P.rune || {}; if (k && !P.rune[id] && [0,1,2,3].map(i => P.deck[i]).filter(x => x && P.rune[x]).length >= runeSlots()){ toast('룬 칸이 가득 찼어요 · 다른 기술의 룬을 먼저 빼세요'); return; } if (k) P.rune[id] = k; else delete P.rune[id]; sfx('magic'); save(); keepScroll(openPar); });
   $('modB').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => add(b.dataset.pk, 1)); $('modB').querySelectorAll('[data-p5]').forEach(b => b.onclick = () => add(b.dataset.p5, 5));
   if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } P.gold -= cost; R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
+// 1215-20 근님: 분당 경험치 보기 · 최근 5분 평균(10초 칸 30개) · 사냥터·난이도·단계를 바꾸면 새로 재요 · 1분 지나면 보여요
+const XPM = { key:'', t0:0, b:new Array(30).fill(0), bi:-1 };
+function xpmAdd(p){ const n = Math.floor(Date.now() / 10000); if (XPM.bi !== n){ if (XPM.bi < 0 || n - XPM.bi >= 30) XPM.b.fill(0); else for (let i = XPM.bi + 1; i <= n; i++) XPM.b[i % 30] = 0; XPM.bi = n; } XPM.b[n % 30] += p; }
+function xpmReset(k){ if (XPM.key === k) return; XPM.key = k; XPM.t0 = Date.now(); XPM.b.fill(0); XPM.bi = -1; }
+function xpmRate(){ if (!XPM.t0 || XPM.key === 'town') return null; const el = Math.min(300000, Date.now() - XPM.t0); if (el < 60000) return null; xpmAdd(0); let t = 0; for (const x of XPM.b) t += x; return t / (el / 60000); }
 function gainXp(v){
-  if (v <= 0) return; if (P.lv >= MAX_LV){ P.xp = 0; parGain(v); return; } P.xp += v;
+  if (v <= 0) return; { const pr = P.lv >= MAX_LV, nd = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv); if (nd > 0) xpmAdd(v / nd * 100); } if (P.lv >= MAX_LV){ P.xp = 0; parGain(v); return; } P.xp += v;
   while (P.lv < MAX_LV && P.xp >= xpNeed(P.lv)){
     P.xp -= xpNeed(P.lv); const t0 = P.lv >= 10 ? 1 : 0; P.lv++; P.pts += 2; P.sp = (P.sp || 0) + 1; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp;
     addFx({ k:'ring', x:P.x, y:P.y - 40, r0:10, r1:200, life:0.6, c:'255,210,120' }); burst(P.x, P.y - 70, 34, '#ffd88a'); sfx('lvl');
@@ -2837,7 +2843,7 @@ function hud(dt){
   const C = CLASSES[P.cls];
   const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = fsp; }
   hT($('lvB'), P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv); hT($('nm').firstChild, P.nick); hT($('clsN'), jobTitle());
-  const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; hT($('xpB').querySelector('b'), (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%');
+  const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; { const r = xpmRate(); hT($('xpB').querySelector('b'), (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%' + (r != null ? ' · 분당 ' + (r >= 10 ? r.toFixed(0) : r.toFixed(2)) + '%' : '')); }
   hH($('goldB'), '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : ''));
   const orb = (id, v, m) => { const el = $(id); el.querySelector('i').style.height = clamp(v/m*100, 0, 100) + '%'; hH(el.querySelector('b'), Math.ceil(v) + '<br>' + m); };
   orb('hpO', P.hp, ST.maxHp); orb('mpO', P.mp, ST.maxMp);
@@ -3815,6 +3821,13 @@ function baseFix(it){ if (!it || it.unid || !(it.rar >= 4) || it.rar === 5 || !N
   if (it.slot === 'weapon' && it.dmg > 0){ const m = Math.round((8 + L * 3.4) * lm * clsDm(it.cls) * lo); if (it.dmg < m){ it.dmg = m; if (it.bk != null) it.bk = m / (8 + L * 3.4); ch = true; } }
   if (['helm','armor','gloves','boots'].includes(it.slot) && it.arm > 0){ const m = Math.round((2 + L * ak) * lm * lo); if (it.arm < m){ it.arm = m; if (it.bk != null) it.bk = m / (2 + L * ak); ch = true; } }
   return ch; }
+// 1215-20 근님: 태초 장비에 직업이 안 쓰는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)는 같은 수치의 주 능력치로 한 번만 바꿔 줘요
+//   주 능력치가 이미 있으면 체력으로, 그것도 있으면 주 능력치 줄에 더해요(수치·품질 그대로라 장비가 약해지지 않아요)
+function trFixAll(){ if (!P || P.trFix) return 0; const C = CLASSES[P.cls]; if (!C) return 0; const bad = C.main === 'int' ? 'str' : 'int', to = C.main; let n = 0;
+  for (const it of SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || [])){ if (!it || it.rar !== 7 || !it.aff) continue;
+    for (const a of it.aff.slice()){ if (a.k !== bad) continue; const has = k => it.aff.find(b => b !== a && b.k === k);
+      if (!has(to)) a.k = to; else if (!has('vit')) a.k = 'vit'; else { const m = has(to); m.v += a.v; if (m.q != null && a.q != null) m.q += a.q; it.aff.splice(it.aff.indexOf(a), 1); } n++; } }
+  P.trFix = 1; return n; }
 function baseFixAll(){ if (!P) return 0; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []); for (const x of all) if (baseFix(x)) n++; return n; }
 function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []); for (const x of all) if (x && nanFix(x, L)) n++; return n; }
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
@@ -5438,7 +5451,7 @@ const rankRow = (i, r, v, me) => '<div class="row"' + (me ? ' style="border-colo
 const TOWER_LV = 40, TOWER_T = 90;
 const TOWER_RW = [[60, 300], [50, 220], [40, 150], [30, 100], [20, 60], [10, 30]];   // 지난주 최고 층 → 희망코인
 const towerRw = f => { for (const [n, c] of TOWER_RW) if (f >= n) return c; return 0; };
-function enterTower(f){ weekRoll(); const zi = Math.floor((f - 1) / 5) % 6, Z = ZONES[zi];
+function enterTower(f){ xpmReset('tw' + f); weekRoll(); const zi = Math.floor((f - 1) / 5) % 6, Z = ZONES[zi];
   buildDungeon(Z, 'rooms'); MAP.floor = 1; MAP.rift = { t:f, tower:f, time:TOWER_T, prog:0, guard:false, done:false, fail:false }; P.where = -1;
   placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null;
   for (let k = 0; k < 14; k++) spawnMob(false, Math.random() < 0.3);
@@ -5501,7 +5514,7 @@ const wbHPn = (w, n) => w < WB_W2 ? wbHPo(w, n) : Math.round(Math.min(WB_HP2, WB
 const WB_RW = [[1, 400], [3, 250], [10, 120], [9999, 50]];   // 지난주 순위 → 희망코인 (참여만 해도 50)
 const wbTries = () => { const b = P.wb, d = today(); if (!b.tr || b.tr.d !== d) b.tr = { d, n:0, ad:0 }; return WB_TRY + b.tr.ad - b.tr.n; };
 const wbReady = () => { if (!P || P.lv < WB_LV) return false; weekRoll(); return wbTries() > 0 || !!(P.wb.prev && P.wb.prev.w === weekNo() - 1 && P.wb.prev.dmg > 0 && !P.wb.prev.cl); };
-function enterWB(){ weekRoll(); const w = weekNo(), B = wbBoss(w);
+function enterWB(){ xpmReset('wb'); weekRoll(); const w = weekNo(), B = wbBoss(w);
   buildDungeon(ZONES[11], 'rooms'); MAP.floor = 1; MAP.rift = null; MAP.wb = { time:WB_T, done:false }; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null; mobs = [];
   const st = mobStats(P.lv + 5, true), f = cellNear(P.x, P.y, 220, 360) || [Math.floor(P.x / TS), Math.floor(P.y / TS) + 3];
   const x = (f[0] + 0.5) * TS, y = (f[1] + 0.7) * TS, m = { ...st, hp:1e15, max:1e15, boss:true, wb:true, n:B.n, k:B.k, hue:B.hue, res:{}, el:'shock', sk:5, ccd:5, x, y, hx:x, hy:y, r:80, s:6.5, st:'chase', t:0, acd:2, slam:4, face:1, hit:0, slow:0, af:[], zi:11, aggro:true };
@@ -5573,7 +5586,7 @@ function raidMob(elite, at, minion){ const R = MAP.raid, Z = ZONES[11], pool = Z
 function raidPack(n, elite){ const f = raidFar(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2); MAP.raid.gid = Math.random();
   for (let k = 0; k < n; k++) raidMob(elite && k === 0, cells[Math.floor(Math.random() * cells.length)] || f, elite && k > 0); }
 const raidAlive = () => mobs.filter(m => !m.dead && m.raid === 1 && !m.minion).length;
-function enterRaid(n, d, pt, seed){ n = n || 1; d = raidD(d); buildDungeon(ZONES[11], 'rooms', pt && seed != null ? seed : null); MAP.floor = 1; MAP.rift = null; MAP.wb = null; MAP.nm = 0; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.bossNeed = 0; MAP.evT = 1e9; MAP.chest = null; mobs = [];
+function enterRaid(n, d, pt, seed){ xpmReset('raid'); n = n || 1; d = raidD(d); buildDungeon(ZONES[11], 'rooms', pt && seed != null ? seed : null); MAP.floor = 1; MAP.rift = null; MAP.wb = null; MAP.nm = 0; P.where = -1; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.bossNeed = 0; MAP.evT = 1e9; MAP.chest = null; mobs = [];
   MAP.raid = { n, d, pm:(n === 1 ? RAID_DIF[d].s1 : RAID_PM[n]) || 1, stage:1, k:0, e:0, el:0, rt:0, die:0, done:false, fail:false, pt:!!pt, seed:pt && seed != null ? seed : null, mk:0, me2:0, bd:0, ok:0, oe:0, obd:0, live:n - 1 }; ptGh = {};
   for (let k = 0; k < 5; k++) raidPack(5);
   banner('⚔ 레이드 · 절망의 군주 (' + RAID_DIF[d].n + ')' + (pt ? ' · 👥 ' + n + '명' : ''), '1단계 · ' + (pt ? '파티 합계로 ' : '') + '몬스터 ' + RAID_K1 + '마리를 쓰러뜨리세요 · 제한 ' + (RAID_T / 60) + '분'); sfx('boom'); flashScreen('rgba(80,40,160,.45)'); shake = 12; afterEnter(); }
@@ -5773,7 +5786,7 @@ function riftRetryT(t){ if (riftFailT === t) riftFailN++; else { riftFailT = t; 
 function riftAgainAt(t){ if (P.bag.length >= bagMax()){ setAuto(false); banner('🔁 자동 재입장 멈춤', '가방이 가득 찼어요 · 정리하고 다시 시작하세요'); return; }
   riftAgain = { t, at: T + 3 }; banner('🔁 균열 ' + t + '단계 재입장', '3초 뒤 다시 들어가요 · 자동 사냥을 끄면 멈춰요'); }
 function riftAgainTick(){ if (!riftAgain) return; if (!MAP.town || !autoOn || !P.riftAuto || P.dead){ riftAgain = null; return; } if (T >= riftAgain.at){ const t = riftAgain.t; riftAgain = null; P.riftSel = t; enterRift(t); setAuto(true); } }
-function enterRift(t){ const zi = Math.floor(Math.random() * 6), Z = ZONES[zi], type = pick(['cave','rooms','hazard','bridges']);
+function enterRift(t){ xpmReset('rift' + t); const zi = Math.floor(Math.random() * 6), Z = ZONES[zi], type = pick(['cave','rooms','hazard','bridges']);
   buildDungeon(Z, type); MAP.floor = 1; MAP.rift = { t, time:RIFT_T, prog:0, guard:false, done:false, fail:false }; P.where = -1;
   placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossUp = false; MAP.evT = 1e9; MAP.chest = null;
   for (let k = 0; k < 16; k++) spawnMob(false, Math.random() < 0.35);
@@ -5943,6 +5956,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== String(weekNo())){ lsSet('lumi_hopeSeen', String(weekNo())); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   if (baseFixAll()) ST = calc();   // 1215-05
+  { const n = trFixAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('🛠 태초 장비 정리', '기존 태초 장비에 내 직업이 쓰지 않는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)가 붙어 있으면, 같은 수치의 내 주 능력치로 바꿔 드렸어요 (' + n + '줄)'), 3200); } }
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
