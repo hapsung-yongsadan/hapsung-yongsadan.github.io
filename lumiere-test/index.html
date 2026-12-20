@@ -4609,7 +4609,7 @@ function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b
 async function pushRank(force){
   if (!FB_ON() || !P || isAlt() || isOp() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...(P.xpm && Date.now() - P.xpm.t < 3600e3 ? { xpm:{ doubleValue:P.xpm.r }, xpmK:{ stringValue:P.xpm.k } } : {}), ...rankExtra() } }) });   /* 1215-22 관리자 화면 분당 경험치(최근 1시간 안에 잰 값만) */
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
     if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
 }
