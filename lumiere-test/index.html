@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-22">시험판 · 1215-22 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-23">시험판 · 1215-23 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1266,7 +1266,9 @@ const SLOTS = ['weapon','helm','armor','gloves','boots','ring','amulet'];
 // 1216 레이드 장비(등급 8) 이름 · 영원(등급 9)은 「영원한 + 태초 이름」
 const RAIDG = { weapon:{ n:'절망을 가르는 무구' }, helm:{ n:'희망의 관' }, armor:{ n:'맹세의 갑주' }, gloves:{ n:'맞잡은 손' }, boots:{ n:'함께 걷는 걸음' }, ring:{ n:'네 빛의 고리' }, amulet:{ n:'희망의 심장' } };
 // 1214-12 옵션 품질 범위 (떨어질 때 · 제작 · 재련 모두 같음): 태초 97~100% · 초월 95~100% · 신화 85~100% · 나머지 50~100%
-const affQ = r => r === 9 ? rnd(0.98, 1) : r >= 7 ? rnd(0.97, 1) : r === 6 ? rnd(0.95, 1) : r === 4 ? rnd(0.85, 1) : rnd(0.5, 1);
+// 1215-23 근님 1안: 태초·영원 옵션은 한 줄 121~125% (q에 1.25배가 들어가요 · 품질 표시는 q / QM)
+const QM = r => r === 7 || r === 9 ? 1.25 : 1, qOf = (a, it) => (a.q || 0) / QM(it && it.rar);
+const affQ = r => r === 9 ? rnd(0.98, 1) * 1.25 : r === 7 ? rnd(0.97, 1) * 1.25 : r === 8 ? rnd(0.97, 1) : r === 6 ? rnd(0.95, 1) : r === 4 ? rnd(0.85, 1) : rnd(0.5, 1);
 const SLOTN = { weapon:'무기', helm:'투구', armor:'갑옷', gloves:'장갑', boots:'신발', ring:'반지', amulet:'목걸이' };
 // 무기 바탕: 0x72 무기 그림 (d:) / 방어구·장신구: 아이템 그림 (i:)
 const BASES = {
@@ -1377,7 +1379,7 @@ const skLv = id => P.skl && P.skl[id] ? P.skl[id] + gearSk(id) : 0;   // 실제�
 // 1214-40 그니님: 제작·상점·보상은 내 직업, 드랍(사냥·보물 고블린·상자·탑·균열·오프라인·칠흑 태초)은 내 직업 50% · 나머지 6직업이 50%를 나눠요
 // 직업이 갈리는 건 무기(전용)·세트·기술 레벨 옵션뿐 · 방어구·장신구의 일반 옵션과 전설 능력은 누구나 써요
 const DROP_MINE = 0.5, dropCls = () => !P || Math.random() < DROP_MINE ? P && P.cls : pick(Object.keys(CLASSES).filter(k => k !== P.cls));
-const baseLm = rar => 1 + (rar === 9 ? 1 : rar >= 7 ? 0.6 : rar === 6 ? 0.45 : rar === 4 ? 0.33 : rar >= 3 ? 0.25 : rar * 0.08);
+const baseLm = rar => 1 + (rar === 9 ? 1.175 : rar === 7 ? 0.74 : rar === 8 ? 0.6 : rar === 6 ? 0.45 : rar === 4 ? 0.33 : rar >= 3 ? 0.25 : rar * 0.08);
 const clsDm = c => c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'necro' ? 1.0 : c === 'bard' ? 1.02 : 1;
 function mkItem(slot, cls, ilvl, rar, opt){
   opt = opt || {};
@@ -1386,7 +1388,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
   const lm = baseLm(rar), br = rar >= 6 ? rnd(0.97, 1.03) : rnd(0.9, 1.1);   // 1215-05 근님 2번: 초월 이상은 기본 수치 운 폭 ±3% (등급이 운보다 크게) · 신화는 전설보다 기본 수치 높게
   if (slot === 'weapon') it.dmg = Math.round((8 + ilvl * 3.4) * lm * br * (cls === 'wizard' ? 1.05 : cls === 'ranger' ? 0.95 : cls === 'assassin' ? 0.88 : cls === 'cleric' ? 1.08 : cls === 'necro' ? 1.0 : cls === 'bard' ? 1.02 : 1));
   else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * br);
-  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon') && (k !== 'holy' || holyCls(cls)));
+  const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon') && (k !== 'holy' || holyCls(cls)) && !((rar === 7 || rar === 9) && CLASSES[cls] && k === (CLASSES[cls].main === 'int' ? 'str' : 'int')));   // 1215-23 근님: 새 태초엔 직업이 안 쓰는 능력치 안 붙음
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
     const roll = affQ(rar), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
   if (rar === 5){ it.set = opt.set; it.name = SETS[opt.set].n + ' ' + SLOTN[slot]; }
@@ -2925,7 +2927,7 @@ function tipHTML(it, cmp){
   const delta = (a, b) => { if (b == null) return ''; const d = Math.round(a - b); return d > 0 ? ' <span class="up">▲' + d + '</span>' : d < 0 ? ' <span class="dn">▼' + (-d) + '</span>' : ''; };
   if (it.dmg) h += '<div class="tb">공격력 ' + Math.round(it.dmg * enhMul(it)) + (cmp !== undefined ? delta(it.dmg * enhMul(it), cmp && cmp.dmg ? cmp.dmg * enhMul(cmp) : 0) : '') + '</div>';
   if (it.arm) h += '<div class="tb">방어력 ' + Math.round(it.arm * enhMul(it)) + (cmp !== undefined ? delta(it.arm * enhMul(it), cmp && cmp.arm ? cmp.arm * enhMul(cmp) : 0) : '') + '</div>';
-  for (const a of it.aff){ const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; h += '<div class="ta' + (a.q > 0.95 ? ' pf' : '') + '">' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + (a.q > 0.95 ? ' ✦' : '') + '</div>'; }
+  for (const a of it.aff){ const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; h += '<div class="ta' + (qOf(a, it) > 0.95 ? ' pf' : '') + '">' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + (a.q > 0.95 ? ' ✦' : '') + '</div>'; }
   if (it.skl){ const mine = it.skl.id === '*' || sklPool(P.cls).includes(it.skl.id); h += '<div class="ta" style="color:' + (mine ? '#9ad8ff' : '#7a6a5a') + '">✦ ' + sklTxt(it.skl) + (mine ? '' : ' (다른 직업 기술)') + '</div>'; }
   if (it.leg){ h += '<div class="tl">◆ ' + LEG[it.leg].n + '</div>' + (it.rar === 6 ? '<div class="tl" style="color:#7af4ff">✧ 초월 · 이 전설 능력이 2개 낀 것처럼 강해져요</div>' : it.rar === 7 ? '<div class="tl" style="color:#ffd98a">☀ 태초 · 전설 능력 2배 · ' + EPIC[it.slot].d + '</div>' : it.rar === 8 ? '<div class="tl" style="color:#c8a8ff">⚔ 레이드 · 전설 능력 2배</div>' : it.rar === 9 ? '<div class="tl" style="color:#ffb0f0">♾ 영원 · 태초 기본 능력 +25% · 전설 능력 2배 · ' + EPIC[it.slot].d + '</div>' : ''); const dup = SLOTS.some(k => P.eq[k] && P.eq[k] !== it && !P.eq[k].unid && P.eq[k].leg === it.leg) || (P.cube || []).includes(it.leg); if (dup) h += '<div class="note" style="color:#9aff7a;margin-top:.6cqw">✦ 같은 전설 능력을 겹쳐 쓰고 있어요 · 2개 ×1.4 · 3개 ×1.7 · 4개 이상 ×1.9 (범위·위력·확률)</div>'; }
   if (it.sock && it.sock.length) h += '<div style="margin-top:.8cqw">' + it.sock.map(k => k ? '<div class="ta" style="color:' + GEMS[gemOf(k).t].c + '">' + GEMS[gemOf(k).t].em + ' ' + gemTxt(k) + '</div>' : '<div class="ta" style="color:#8a7a62">◯ 빈 홈</div>').join('') + '</div>';
@@ -3818,7 +3820,7 @@ const nanBad = it => !!it && (!Number.isFinite(it.ilvl) || (it.slot === 'weapon'
 function nanGuessLv(){ let L = Math.max(100, P.lv || 0); const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []);
   for (const x of all) if (x && x.rar >= 6 && Number.isFinite(x.ilvl) && !nanBad(x)) L = Math.max(L, x.ilvl); return Math.min(LVUP_MAX, L); }
 function nanFix(it, L){ if (!nanBad(it)) return false; if (!Number.isFinite(it.ilvl)) it.ilvl = L; const N = it.ilvl, rar = it.rar;
-  const lm = 1 + (rar === 9 ? 1 : rar >= 7 ? 0.6 : rar === 6 ? 0.45 : rar >= 3 ? 0.25 : rar * 0.08), qd = rar >= 7 ? 0.985 : rar === 6 ? 0.975 : rar === 4 ? 0.925 : 0.75;
+  const lm = baseLm(rar), qd = rar >= 7 ? 0.985 * QM(rar) : rar === 6 ? 0.975 : rar === 4 ? 0.925 : 0.75;
   if (it.slot === 'weapon' && !(it.dmg > 0)){ const c = it.cls || P.cls, cm = c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'bard' ? 1.02 : 1; it.bk = lm * cm; it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
   if (['helm','armor','gloves','boots'].includes(it.slot) && !(it.arm > 0)){ const ak = it.slot === 'armor' ? 1.6 : 0.8; it.bk = lm; it.arm = Math.round(it.bk * (2 + N * ak)); }
   for (const a of it.aff || []){ if (Number.isFinite(a.v)) continue; const A = AFF[a.k]; if (!A || !A.v){ a.v = 1; continue; } if (!(a.q > 0)) a.q = qd; const v = A.v(N) * a.q; a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
@@ -3835,6 +3837,13 @@ function trFixAll(){ if (!P || P.trFix) return 0; const C = CLASSES[P.cls]; if (
     for (const a of it.aff.slice()){ if (a.k !== bad) continue; const has = k => it.aff.find(b => b !== a && b.k === k);
       if (!has(to)) a.k = to; else if (!has('vit')) a.k = 'vit'; else { const m = has(to); m.v += a.v; if (m.q != null && a.q != null) m.q += a.q; it.aff.splice(it.aff.indexOf(a), 1); } n++; } }
   P.trFix = 1; return n; }
+// 1215-23 근님 1안: 이미 가진 태초·영원 장비를 한 번만 올려요 · 기본 공·방 ×1.0875 (태초 1.6→1.74배, 영원 2.0→2.175배) · 옵션 수치·품질 ×1.25 · 내려가는 건 없어요
+function epUpAll(){ if (!P || P.epUp) return 0; const K = 1.74 / 1.6; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []);
+  for (const it of all){ if (!it || !(it.rar === 7 || it.rar === 9)) continue; n++;
+    if (it.dmg > 0){ it.dmg = Math.round(it.dmg * K); if (it.bk != null) it.bk *= K; }
+    if (it.arm > 0){ it.arm = Math.round(it.arm * K); if (it.bk != null) it.bk *= K; }
+    for (const a of it.aff || []){ if (a.q > 0) a.q *= 1.25; if (Number.isFinite(a.v)){ const A = AFF[a.k], v = a.v * 1.25; a.v = A && A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); } } }
+  P.epUp = 1; return n; }
 function baseFixAll(){ if (!P) return 0; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []); for (const x of all) if (baseFix(x)) n++; return n; }
 function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []); for (const x of all) if (x && nanFix(x, L)) n++; return n; }
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
@@ -3893,7 +3902,7 @@ function rsTip(all){ const have = P ? SLOTS.filter(k => P.eq[k] && !P.eq[k].unid
   return '<div class="tl" style="color:#c8a8ff">⚔ ' + RS_N + ' (' + have + ' / 7)</div><div class="note" style="line-height:1.6"><span style="color:' + c(2) + '">(2세트) 레이드 보스에게 주는 피해 +15%</span><br><span style="color:' + c(4) + '">(4세트) 레이드 보스가 흥분·광폭한 동안 받는 피해 -20%</span><br><span style="color:' + c(7) + '">(7세트) 보스가 광폭할 때마다 공격 +10% (최대 30%) · 받는 피해 -5%</span>' + (all ? '<br>레이드 장비·영원 장비 7부위 어디든 세어요 · 직업 상관없어요' : '') + '</div>'; }
 function raidCraftUI(sl){ const e = P.ess || {};
   const essRow = n => ESS.map(x => essIc(x, 4) + ' <span style="color:' + ((e[x.k] || 0) >= n ? x.c : '#ff7a7a') + '">' + (e[x.k] || 0) + '/' + n + '</span>').join(' &nbsp;');
-  if (rcMode === 'rd') return '<div class="row" style="border-color:#6a4aaa"><div class="ic" style="color:#c8a8ff">⚔</div><div class="tx"><span class="r8">' + RAIDG[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>레이드 장비 · 태초와 같은 기본 능력 · 옵션 7개 · 전설 능력 2배 · 「' + RS_N + '」 세트<br>' + essRow(RDC_N) +
+  if (rcMode === 'rd') return '<div class="row" style="border-color:#6a4aaa"><div class="ic" style="color:#c8a8ff">⚔</div><div class="tx"><span class="r8">' + RAIDG[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>레이드 장비 · 기본 능력 초월보다 높고 태초보다 낮음 · 옵션 7개 · 전설 능력 2배 · 「' + RS_N + '」 세트<br>' + essRow(RDC_N) +
     '<br>성공 ' + RDC_P + '% · 실패하면 정수가 종류마다 ' + (RDC_N / 2) + '개씩 돌아와요 · 레벨 = 지금 착용한 장비 중 가장 높은 레벨</small></div><button class="btn gold" data-rdc="1"' + (essAll(RDC_N) ? '' : ' disabled') + '>제작</button></div>' + rsTip(true);
   const ep = etPick(sl, 7), rd = etPick(sl, 8), ok = !!(ep && rd && essAll(ETC_N) && P.gold >= ETC_GOLD), no = t => '<span style="color:#ff7a7a">' + t + '</span>', pf = P.epf || 0;
   return (EPF_ON ? '<div class="row" style="border-color:#8a7a3a"><div class="ic" style="color:#ffd060">☀</div><div class="tx"><span class="r7">태초 만들기 · ' + EPIC[sl].n + '</span> · <span style="color:#ffd98a">Lv.' + rdLv() + '</span><small>칠흑 보스를 잡을 때마다 태초 파편 1개 · 파편 ' + EPF_N + '개로 내 직업의 이 부위 태초를 만들어요 (100%)<br><span style="color:' + (pf >= EPF_N ? '#ffd060' : '#ff7a7a') + '">☀ 파편 ' + pf + ' / ' + EPF_N + '</span></small></div><button class="btn gold" data-epc="1"' + (pf >= EPF_N ? '' : ' disabled') + '>제작</button></div>' : '') +   // 1214-61 근님: 태초 파편 없앰 (모은 파편 숫자는 저장에 그대로 둠)
@@ -3952,7 +3961,7 @@ function openSmith(){
     const it = list[smithSel];
     if (it && smithTab === 'rer'){ const c = rerollCost(it), ok = P.gold >= c.gold && M.crys >= c.crys; if (rrSel >= it.aff.length) rrSel = 0;
       h += '<div class="wbCard b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + (it.dmg ? ' · 공격력 ' + Math.round(it.dmg * enhMul(it)) : '') + (it.arm ? ' · 방어력 ' + Math.round(it.arm * enhMul(it)) : '') + '</div><div class="note" style="margin-top:1.2cqw">굴릴 옵션을 눌러 고르세요</div>' +
-        it.aff.map((a, k) => '<button class="rrO' + (k === rrSel ? ' on' : '') + (a.q > 0.95 ? ' pf' : '') + '" data-ro="' + k + '"><i></i>' + affTxt(a) + (a.q > 0.95 ? ' ✦' : '') + '</button>').join('') + (it.leg ? '<div class="tl" style="margin-top:1.4cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' +
+        it.aff.map((a, k) => '<button class="rrO' + (k === rrSel ? ' on' : '') + (qOf(a, it) > 0.95 ? ' pf' : '') + '" data-ro="' + k + '"><i></i>' + affTxt(a) + (qOf(a, it) > 0.95 ? ' ✦' : '') + '</button>').join('') + (it.leg ? '<div class="tl" style="margin-top:1.4cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' +
         '<div class="wbBar">' + (rrLast && rrLast.it === it ? '<div class="rrRes">🎲 방금 결과: <s>' + rrLast.o + '</s> → <b>' + rrLast.n + '</b>' + (rrLast.pf ? ' <span style="color:#ffb0ff">✦완벽!</span>' : '') + '</div>' : '') + '<div class="note">비용 💰' + fmt(c.gold) + ' · 빛의 결정 ' + c.crys + ' <span style="color:#a89878">(보유 💰' + fmt(P.gold) + ' · 결정 ' + M.crys + ')</span></div><button class="btn gold big" data-rr="' + rrSel + '"' + (ok ? '' : ' disabled') + '>🎲 ' + affTxt(it.aff[rrSel]) + ' 다시 굴리기</button></div>'; }
     else if (it){ h += '<div class="wbCard b' + it.rar + '"><div class="tn r' + it.rar + '">' + esc(itemName(it)) + '</div><div class="tt">' + RAR[it.rar].n + ' ' + SLOTN[it.slot] + (it.dmg ? ' · 공격력 ' + Math.round(it.dmg * enhMul(it)) : '') + (it.arm ? ' · 방어력 ' + Math.round(it.arm * enhMul(it)) : '') + '</div>' +
         (smithTab === 'enh' ? '<div style="margin-top:1cqw;font-size:3.2cqw;color:#9ad8ff;line-height:1.5">' + it.aff.map(a => { const ev = it.enh ? affVal(a, it) : a.v, up = Math.round((ev - a.v) * 10) / 10; return '<div>' + AFF[a.k].n.replace('{v}', ev) + (a.k === 'holy' && !holyW() ? ' <span style="color:#7a6a5a">((신성) 기술만)</span>' : '') + (it.enh && up > 0 ? ' <span style="color:#9aff7a">(+' + up + ')</span>' : '') + '</div>'; }).join('') + '</div>' + (it.leg ? '<div class="tl" style="margin-top:1cqw;font-size:3cqw">◆ ' + LEG[it.leg].n + '</div>' : '') + '</div>' : '');
@@ -3997,8 +4006,8 @@ function openSmith(){
   aidBind(openSmith);
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
-    if ((it.aff[k].q || 0) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(it.aff[k].q * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
+    if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const bad = (it.rar === 7 || it.rar === 9) && CLASSES[P.cls] ? (CLASSES[P.cls].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
@@ -5963,6 +5972,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
+  { const n = epUpAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('☀ 태초·영원 장비 강화', '태초·영원 장비가 레이드 장비보다 확실히 위가 되도록 올려 드렸어요 · 기본 공격력·방어력 +8.75% · 옵션 수치 +25% (' + n + '개)'), 4200); } }   // 1215-23 근님 1안 (baseFix보다 먼저)
   if (baseFixAll()) ST = calc();   // 1215-05
   { const n = trFixAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('🛠 태초 장비 정리', '기존 태초 장비에 내 직업이 쓰지 않는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)가 붙어 있으면, 같은 수치의 내 주 능력치로 바꿔 드렸어요 (' + n + '줄)'), 3200); } }
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
