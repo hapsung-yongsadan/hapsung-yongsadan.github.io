@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-26">시험판 · 1215-26 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-27">시험판 · 1215-27 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1366,6 +1366,8 @@ const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔�
 let UID = Date.now() % 1e6;
 // 1211-05 전설이 첫날에 다 차는 문제: 캐릭터 Lv.10 전에는 전설·신화가 나올 확률 ×0.15, Lv.10~20 사이에 천천히 원래대로 (Lv.20부터 그대로)
 // 1215-26 근님: 자동판매·분해에 신화 이하 단계 추가 (autoSell 5)
+// 1215-27 근님: 사제 성역은 체력 낮을 때만 쓰면 공격 기회를 놓쳐서, 주변에 적 3마리 이상이거나 보스가 가까우면 체력과 상관없이 써요 (체력 55% 아래면 예전처럼 바로)
+var SANC_ANY = true;
 const asMax = a => a >= 5 ? 4 : Math.min(3, a);
 const legLvK = () => { const l = P ? P.lv : 99; return l < 10 ? 0.15 : l < 20 ? 0.15 + 0.85 * (l - 10) / 10 : 1; };
 function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus * (i >= 3 ? lk : 1)); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
@@ -2336,7 +2338,7 @@ function update(dt){
     // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
     if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420, m => !(autoOn && shyMob(m))), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
       for (let i = 0; i < 5; i++){ const id = deckId(i); if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120, selfR = (S.fx.find(f => (f.a === 'self' || f.a === 'nova') && f.m >= 0.5) || {}).r;
-        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, skLv(id), tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'sac' ? sacOk() && !(P.buff.sac > 0) && (P.hp < ST.maxHp * 0.7 || !!(tg && (tg.boss || tg.elite))) && d < ST.range + 200 : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
+        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? (P.hp < ST.maxHp * 0.55 || (id === 'sanctuary' && SANC_ANY && ((tg && tg.boss && d < 260) || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 260).length >= 3))) : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, skLv(id), tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'sac' ? sacOk() && !(P.buff.sac > 0) && (P.hp < ST.maxHp * 0.7 || !!(tg && (tg.boss || tg.elite))) && d < ST.range + 200 : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ stuck.n = (stuck.n || 0) + 1; if (P.target){ P.target.noReach = T + (P.target.boss ? 3 : 8); P.target = null; } else if (autoDrop){ autoDrop.skip = T + 8; autoDrop = null; } pathC = null; if (stuck.n >= 2){ unstick(P); if (stuck.n >= 3){ const f = cellNear(P.x, P.y, 0, 200); if (f){ P.x = (f[0] + 0.5) * TS; P.y = (f[1] + 0.5) * TS; } stuck.n = 0; } } } else stuck.n = 0; stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
