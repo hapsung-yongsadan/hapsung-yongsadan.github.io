@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-38">시험판 · 1215-38 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-39">시험판 · 1215-39 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1695,7 +1695,7 @@ function spawnMob(boss, elite, opt){
   if (!opt.at && opt.near){ for (let k = 0; k < 40; k++){ const q = MAP.floors[Math.floor(Math.random() * MAP.floors.length)], qx = (q[0] + 0.5) * TS, qy = (q[1] + 0.5) * TS, dd = Math.hypot(qx - P.x, qy - P.y), wd = walkDist(qx, qy); if (dd > 650 && dd < 1150 && wd > 0 && wd < 26){ opt.at = q; break; } } }
   if (opt.at) f = opt.at; else do { f = src[Math.floor(Math.random() * src.length)]; tries++; } while (tries < 60 && (Math.hypot((f[0]+0.5)*TS - P.x, (f[1]+0.5)*TS - P.y) < (boss ? 700 : 650) || Math.hypot((f[0]+0.5)*TS - MAP.start.x, (f[1]+0.5)*TS - MAP.start.y) < 500));
   const x = (f[0]+0.5)*TS, y = (f[1]+0.7)*TS;
-  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : nmOn() ? NM_LV(ZONES.indexOf(Z)) + 2 : B.lv, true); riftScale(bs); nmScale(bs); if (nmOn() === 2 && ZONES.indexOf(Z) === 11){ bs.hp = bs.max = Math.round(bs.hp * Math.pow(1.09, -7)); bs.atk = Math.round(bs.atk * Math.pow(1.05, -7)); }   /* 1214-15 지옥 빛의 근원 보스만 균열 7단계만큼 낮춤 */ mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : nmOn() ? DIF[nmOn()].n + '의 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
+  if (boss){ const B = Z.boss, bs = mobStats(MAP.rift ? P.lv + 2 : nmOn() ? NM_LV(ZONES.indexOf(Z)) + 2 : B.lv, true); riftScale(bs); nmScale(bs); if (nmOn() === 2 && ZONES.indexOf(Z) === 11){ bs.hp = bs.max = Math.round(bs.hp * Math.pow(1.09, -7)); bs.atk = Math.round(bs.atk * Math.pow(1.05, -7)); }   /* 1214-15 지옥 빛의 근원 보스만 균열 7단계만큼 낮춤 */ if (nmOn() === 3 && abT() >= 9){ bs.hp = bs.max = Math.round(bs.hp * Math.pow(0.75, Math.min(abT(), 10) - 8)); }   /* 1215-39 근님: 칠흑 9·10단계 보스 체력 증가 2배 → 1.5배 (일반 몹은 그대로) */ mobs.push({ ...bs, boss:true, n:(MAP.rift ? (MAP.rift.tower ? '탑의 수문장 ' : '균열 수호자 ') : nmOn() ? DIF[nmOn()].n + '의 ' : '') + B.n, k:B.k, hue:B.hue || 0, res:B.res || {}, el:'phys', sk:5, ccd:5, x, y, hx:x, hy:y, r:70, s:5.5, st:'idle', t:0, acd:2, slam:6, face:1, hit:0, slow:0, af:[], zi:ZONES.indexOf(Z) });
     MAP.bossUp = true; banner('💀 ' + B.n, '보스가 깨어났어요 · 지도의 💀 표시'); sfx('boom'); shake = 12; return; }
   // 무리 지어 등장 (주변 바닥 칸에 4~7마리)
   // 1214-29 층에 들어갈 때 무리 14개가 한꺼번에 생겨 상한(110)을 넘던 것: 상한까지만 채워요
