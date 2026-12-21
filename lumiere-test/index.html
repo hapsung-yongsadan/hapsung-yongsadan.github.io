@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-28">시험판 · 1215-27 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-29">시험판 · 1215-27 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1370,7 +1370,7 @@ let UID = Date.now() % 1e6;
 var SANC_ANY = true;
 const asMax = a => a >= 5 ? 4 : Math.min(3, a);
 const legLvK = () => { const l = P ? P.lv : 99; return l < 10 ? 0.15 : l < 20 ? 0.15 + 0.85 * (l - 10) / 10 : 1; };
-function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus * (i >= 3 ? lk : 1)); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
+function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * (i === 4 ? Math.sqrt(Math.max(0, bonus)) : bonus) * (i >= 3 ? lk : 1));   /* 1215-29 근님 B안: 신화는 아이템 발견이 제곱근만 붙어요 (mf 높을수록 많이 줄고 낮으면 조금만) */ const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
 // 1211 장비 「스킬레벨 +」 옵션 (그니님 승인): 전설 이상 등급만 · 한 장비에 하나 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 합쳐서 +5까지
 // 옵션은 it.skl = { id:기술 id 또는 '*', v } 로 따로 저장 (기존 옵션 it.aff · 다시 굴리기와 섞이지 않음, 옛 장비는 그대로)
 const SKL_GEAR_MAX = 5, SKL_P = rar => rar === 3 ? 0.25 : rar === 4 ? 0.4 : 0.6;
@@ -3654,13 +3654,13 @@ const CHAR_MAX = 7, SLOT = 'lumi_slot_';   // 1208 직업 7개를 모두 키울 
 const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll'];
 function charList(){ if (!P) return []; const me = accId(); if (!Array.isArray(P.chars) || !P.chars.length) P.chars = [{ a:me, n:P.nick, c:P.cls, lv:P.lv }];
   let e = P.chars.find(c => c.a === me); if (!e){ e = { a:me }; P.chars.push(e); } e.n = P.nick; e.c = P.cls; e.lv = P.lv; return P.chars; }
-const mainChar = () => { const l = charList(); return l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); };
+const mainChar = () => { const l = charList(); let m = l.find(c => c.m); if (!m){ m = l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); m.m = 1; } return m; };   // 1215-29 근님: 대표(본캐)는 고정 · 부캐 레벨이 더 높아져도 랭킹엔 본캐만 (처음 정할 때만 지금 가장 높은 캐릭터)
 const isAlt = () => !!P && charList().length > 1 && mainChar().a !== accId();
 const coinR = v => isAlt() ? 0 : v;
 function shareTo(o){ for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
 async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
   let o = parseSave(SLOT + code); { const cl = await cloudLoad(code); if (cl && (!o || (cl.ts || 0) > (o.ts || 0))) o = cl; }   /* 1215-25 근님: 다른 폰에서 더 키운 캐릭터를 이 기기의 옛 사본으로 덮지 않게 (서버가 더 새것이면 서버) */ if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
-  charList(); shareTo(o); o.ts = Date.now(); o.restAt = null;
+  charList(); shareTo(o); { const last = +o.ts || 0; o.ts = Date.now(); o.restAt = last && last < o.ts ? last : null; }   /* 1215-29 근님: 다른 캐릭터를 하는 동안에도 이 캐릭터는 마지막 사냥터에서 방치 사냥 (자리 비운 보상과 같은 계산, 최대 8시간) */
   lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); lsSet(BAK_KEY, sgStr(o)); lsSet(SLOT + code, sgStr(o));
   if (gLinked()) try { await gAccSet(code); } catch(e){}
   P = null; location.reload(); }
@@ -3671,8 +3671,8 @@ async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터�
     if (!ok) toast('지금 볼 수 있는 광고가 없어서 바로 만들어요'); }
   save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); try { await cloudSave(true); } catch(e){} lsSet('lumi_newAlt', accId()); P = null; location.reload(); }
 // ---- 연결 보너스 (1208): 내 다른 캐릭터가 Lv.30 / 60 / 100에 오르면, 그 직업의 보너스가 지금 캐릭터에 붙어요 (직업마다 가장 높은 단계 하나) ----
-const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'crit', v:[1,2,3], n:'치명타 확률', u:'%' },
-  assassin:{ k:'critD', v:[5,10,15], n:'치명타 피해', u:'%' }, cleric:{ k:'dr', v:[2,4,6], n:'받는 피해 감소', u:'%' }, necro:{ k:'mf', v:[5,10,15], n:'아이템 발견', u:'' }, bard:{ k:'xp', v:[3,6,10], n:'경험치', u:'%' } };
+const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'atkP', v:[2,4,6], n:'공격력', u:'%' },
+  assassin:{ k:'critD', v:[5,10,15], n:'치명타 피해', u:'%' }, cleric:{ k:'dr', v:[2,4,6], n:'받는 피해 감소', u:'%' }, necro:{ k:'atkP', v:[2,4,6], n:'공격력', u:'%' }, bard:{ k:'xp', v:[3,6,10], n:'경험치', u:'%' } };
 const LINK_LV = [30, 60, 100], linkTier = lv => LINK_LV.filter(x => (lv || 0) >= x).length;
 function linkTiers(){ const t = {}; if (!P || !Array.isArray(P.chars)) return t; let me = ''; try { me = accId(); } catch(e){} for (const c of P.chars) if (c.a !== me && LINK[c.c]) t[c.c] = Math.max(t[c.c] || 0, linkTier(c.lv)); return t; }
 function linkBonus(){ const out = {}; try { const t = linkTiers(); for (const k in t) if (t[k]) { const L = LINK[k]; out[L.k] = (out[L.k] || 0) + L.v[t[k] - 1]; } } catch(e){} return out; }
@@ -3681,7 +3681,7 @@ const COLL = [ { n:3, t:'세 갈래의 빛', d:'칭호 「세 갈래의 빛」' 
 const collCnt = () => new Set(charList().filter(c => (c.lv || 0) >= 30).map(c => c.c)).size;
 const collReady = () => !!P && COLL.some(x => collCnt() >= x.n && !(P.coll || {})[x.n]);
 function openChars(){ const l = charList(), me = accId(), mc = mainChar();
-  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
+  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(본캐)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
   h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
   h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + (window.LumiAds && P && !P.noad ? '📺 광고 1번 · ' : '') + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
   const lt = linkTiers();
@@ -5966,7 +5966,7 @@ function title(){
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
   titleCloud();
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = (lsGet('lumi_newAlt') ? '↩ 취소하고 ' : '이어하기 · ') + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')' + (lsGet('lumi_newAlt') ? '(으)로 돌아가기' : '');
-    if (lsGet('lumi_newAlt')) $('startB').textContent = '👥 새 부캐릭터로 시작'; }
+    if (lsGet('lumi_newAlt')){ $('startB').textContent = '👥 새 부캐릭터로 시작'; const l = Array.isArray(old.chars) ? old.chars : [], mc = l.find(c => c.m) || l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); if ($('nick') && !$('nick').value) $('nick').value = (mc && mc.n) || old.nick; } }   // 1215-29 근님: 부캐 이름은 본캐 이름을 미리 채워 둠 (고칠 수 있어요)
   else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, sgStr(pv)); startGame(false); }; } }
 }
 $('startB').onclick = () => {
