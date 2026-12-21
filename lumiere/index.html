@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-24">1215-24 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-31">1215-31 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2004,7 +2004,7 @@ function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = 
   const add = (k, n) => { const d = PAR.find(q => q.k === k); const c = Math.min(n, parFree(), d.max - (R.pts[k] || 0)); if (c <= 0) return; R.pts[k] = (R.pts[k] || 0) + c; ST = calc(); save(); keepScroll(openPar); };
   $('modB').querySelectorAll('[data-rn]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.rn.split('|'); P.rune = P.rune || {}; if (k && !P.rune[id] && [0,1,2,3].map(i => P.deck[i]).filter(x => x && P.rune[x]).length >= runeSlots()){ toast('룬 칸이 가득 찼어요 · 다른 기술의 룬을 먼저 빼세요'); return; } if (k) P.rune[id] = k; else delete P.rune[id]; sfx('magic'); save(); keepScroll(openPar); });
   $('modB').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => add(b.dataset.pk, 1)); $('modB').querySelectorAll('[data-p5]').forEach(b => b.onclick = () => add(b.dataset.p5, 5));
-  if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } P.gold -= cost; R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
+  if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } gUse(cost, '✦ 재설정'); R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
 // 1215-20 근님: 분당 경험치 보기 · 최근 5분 평균(10초 칸 30개) · 사냥터·난이도·단계를 바꾸면 새로 재요 · 1분 지나면 보여요
 const XPM = { key:'', t0:0, b:new Array(30).fill(0), bi:-1 };
 function xpmAdd(p){ const n = Math.floor(Date.now() / 10000); if (XPM.bi !== n){ if (XPM.bi < 0 || n - XPM.bi >= 30) XPM.b.fill(0); else for (let i = XPM.bi + 1; i <= n; i++) XPM.b[i % 30] = 0; XPM.bi = n; } XPM.b[n % 30] += p; }
@@ -3651,7 +3651,7 @@ const isAlt = () => !!P && charList().length > 1 && mainChar().a !== accId();
 const coinR = v => isAlt() ? 0 : v;
 function shareTo(o){ for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
 async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
-  let o = parseSave(SLOT + code); if (!o) o = await cloudLoad(code); if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
+  let o = parseSave(SLOT + code); { const cl = await cloudLoad(code); if (cl && (!o || (cl.ts || 0) > (o.ts || 0))) o = cl; }   /* 1215-25 근님: 다른 폰·다른 경로로 더 키운 캐릭터를 이 기기의 옛 사본으로 덮지 않게 (서버가 더 새것이면 서버) */ if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
   charList(); shareTo(o); o.ts = Date.now(); o.restAt = null;
   lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); lsSet(BAK_KEY, sgStr(o)); lsSet(SLOT + code, sgStr(o));
   if (gLinked()) try { await gAccSet(code); } catch(e){}
@@ -3767,7 +3767,7 @@ function openAppraiser(){
     h += '<button class="btn gold big" id="idAllB"' + (P.gold >= cost ? '' : ' disabled') + '>✦ 모두 감정하기 (💰' + fmt(cost) + ')</button>';
     if ((P.scrolls||0) > 0) h += '<button class="btn big" id="idScB">📜 감정 주문서로 ' + Math.min(P.scrolls, un.length) + '개 감정 (무료)</button>'; }
   modal('🔍 감정', h); drawNpcs();
-  if ($('idAllB')) $('idAllB').onclick = () => { if (P.gold < cost) return; P.gold -= cost; closeModal(); revealSeq(un.slice().sort((a, b) => a.rar - b.rar), () => openAppraiser()); };
+  if ($('idAllB')) $('idAllB').onclick = () => { if (P.gold < cost) return; gUse(cost, '모두 감정'); closeModal(); revealSeq(un.slice().sort((a, b) => a.rar - b.rar), () => openAppraiser()); };
   if ($('idScB')) $('idScB').onclick = () => { const n2 = Math.min(P.scrolls, un.length), list = un.slice().sort((a, b) => b.rar - a.rar).slice(0, n2); P.scrolls -= n2; closeModal(); revealSeq(list, () => openAppraiser()); };
 }
 // 대장간: 분해 · 강화 · 재련
@@ -3881,14 +3881,14 @@ function relicBind(B, M){
   const rid = it => { const i = P.bag.indexOf(it); if (i >= 0) P.bag.splice(i, 1); };
   B.querySelectorAll('[data-rtr]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'tr') return; rcSync(); const sl = relicSlot, mn = rcMain, mats = rcMats().my, g = trcGold();
     if (!mn || mats.length !== TRC_N - 1 || M.ess < TRC_MAT.ess || M.crys < TRC_MAT.crys || P.gold < g) return;
-    M.ess -= TRC_MAT.ess; M.crys -= TRC_MAT.crys; P.gold -= g; const R = aidRoll(TRC_P, 0), lv = mn.ilvl;   // 1214-01 레벨 = 메인 장비 레벨
+    M.ess -= TRC_MAT.ess; M.crys -= TRC_MAT.crys; gUse(g, '초월 제작'); const R = aidRoll(TRC_P, 0), lv = mn.ilvl;   // 1214-01 레벨 = 메인 장비 레벨
     let made = null; if (R.ok){ [mn, ...mats].forEach(rid); made = mkItem(sl, P.cls, lv, 6, { known:true }); made.lock = true; P.bag.push(made); stat('trans', 1); brag('✧ 초월 장비를 제작했어요!! ✧'); } else mats.slice(0, TRC_N - 2).forEach(rid);   // 실패: 낮은 재료 3개만 사라지고 메인·가장 높은 재료는 남아요
     rcKey = '';
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✧', symOk:'✧', symNo:'💨', title:'초월 ' + SLOTN[sl] + ' 제작 중…', okT:'✧ 초월 제작 성공!<small>' + (made ? itemName(made) : '') + '</small>', noT:'제작 실패<small>메인과 재료 1개는 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
   B.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'ep') return; rcSync(); const sl = relicSlot, mn = rcMain, RM = rcMats(), my = RM.my, trm = RM.tr, g = epcGold();
     if (!mn || trm.length !== EPC_TR - 1 || my.length !== EPC_MYTH || (P.medal || 0) < EPC_MEDAL || P.gold < g) return;
-    P.medal -= EPC_MEDAL; P.gold -= g; my.forEach(rid); const R = aidRoll(EPC_P, 0); let made = null, saved = false;
+    P.medal -= EPC_MEDAL; gUse(g, '태초 제작'); my.forEach(rid); const R = aidRoll(EPC_P, 0); let made = null, saved = false;
     if (R.ok){ [mn, ...trm].forEach(rid); made = mkItem(sl, P.cls, mn.ilvl, 7, { known:true }); made.lock = true; made.enh = mn.enh || 0; if (mn.sock && mn.sock.length) made.sock = mn.sock.slice(); if (mn.leg) made.leg = mn.leg; if (mn.skl) made.skl = mn.skl; /* 1215-05 근님 2번: 메인 초월의 강화·보석·전설 능력·기술은 이어받아요 */ P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }   // 1214-01 레벨 = 메인 초월 레벨
     else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(trm[0]);   // 실패: 재료 초월이 사라지고 메인은 지켜요
     rcKey = '';
@@ -3929,7 +3929,7 @@ function raidCraftBind(B){
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'⚔', symOk:'⚔', symNo:'💨', title:RAIDG[sl].n + ' 제작 중…', okT:'⚔ 레이드 장비 제작 성공!<small>' + RAIDG[sl].n + (made ? ' Lv.' + made.ilvl : '') + '</small>', noT:'제작 실패<small>정수가 종류마다 ' + (RDC_N / 2) + '개씩 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
   B.querySelectorAll('[data-etc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'et') return; const sl = relicSlot, ep = etPick(sl, 7), rd = etPick(sl, 8); if (!ep || !rd || !essAll(ETC_N) || P.gold < ETC_GOLD) return;
-    essPay(ETC_N); P.gold -= ETC_GOLD; const R = aidRoll(ETC_P, 0); let made = null;
+    essPay(ETC_N); gUse(ETC_GOLD, '영원 제작'); const R = aidRoll(ETC_P, 0); let made = null;
     if (R.ok){ made = eternal(ep, rd); stat('eternal', 1); brag('♾ 영원 장비 「' + made.name + '」를 합성했어요!!! ♾'); } else for (const e of ESS) P.ess[e.k] += ETC_RET;   // 1214-52 실패하면 정수 종류마다 5개 돌려줌
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'♾', symOk:'♾', symNo:'💨', title:'영원 합성 중…', okT:'♾ 영원 합성 성공!<small>' + (made ? esc(made.name) : '') + '</small>', noT:'합성 실패<small>태초·레이드 장비는 그대로 · 정수가 종류마다 ' + ETC_RET + '개씩 돌아왔어요</small>', after:() => keepScroll(openSmith) }); }); }
@@ -3996,23 +3996,23 @@ function openSmith(){
   B.querySelectorAll('.slot[data-s]').forEach(el => el.onclick = () => { smithSel = +el.dataset.s; rrSel = 0; keepScroll(openSmith); });
   B.querySelectorAll('button[data-ro]').forEach(b => b.onclick = () => { rrSel = +b.dataset.ro; keepScroll(openSmith); });
   aidBind(openSmith);
-  if ($('enhB')) $('enhB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = enhCost(it), e = it.enh || 0; if (e >= 15 || !enhOk(c, M)) return; P.gold -= c.gold; M.dust -= c.dust; M.crys -= c.crys; M.ess -= c.ess; daily('enh', 1);
+  if ($('enhB')) $('enhB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = enhCost(it), e = it.enh || 0; if (e >= 15 || !enhOk(c, M)) return; gUse(c.gold, '강화'); M.dust -= c.dust; M.crys -= c.crys; M.ess -= c.ess; daily('enh', 1);
     const R = aidRoll(c.rate, enhDrop(e));
     if (R.ok){ it.enh = e + 1; it.efail = 0; if (it.enh >= 10) brag(itemName(it) + ' 강화에 성공했어요!'); } else { it.efail = (it.efail || 0) + 1; if (R.brk) it.enh = e - 1; } ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, brk:R.brk, saved:R.saved, lk:R.lk, big: it.enh >= 7, icon:true, sym:'⚒', symOk:'✦', symNo: R.brk ? '💢' : '⚒', title:'+' + (e + 1) + ' 강화 중…',
       okT:'<span class="r' + it.rar + '">+' + it.enh + ' 강화 성공!</span><small>' + esc(it.name) + ' · 기본 능력 +' + it.enh * 8 + '% · 옵션 +' + it.enh * 4 + '%</small>',
       noT:(R.brk ? '단계가 내려갔어요… +' + it.enh : '강화 실패') + '<small>지금 확률 ' + pct(enhCost(it).rate) + '%</small>', after:() => keepScroll(openSmith) }); };
-  if ($('sockB')) $('sockB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = sockCost(it); it.sock = it.sock || []; if (it.sock.length >= SOCK_MAX(it) || P.gold < c.gold || M.crys < c.crys) return; P.gold -= c.gold; M.crys -= c.crys;
+  if ($('sockB')) $('sockB').onclick = () => { if (rollBusy) return; const it = smithList[smithSel], c = sockCost(it); it.sock = it.sock || []; if (it.sock.length >= SOCK_MAX(it) || P.gold < c.gold || M.crys < c.crys) return; gUse(c.gold, '홈 뚫기'); M.crys -= c.crys;
     const R = aidRoll(SOCK_P[it.sock.length], 0); if (R.ok) it.sock.push(null); save(); rollFx({ rate:R.r, ok:R.ok, lk:R.lk, icon:true, sym:'⛏', symOk:'◯', symNo:'💥', title:'홈을 뚫는 중…', okT:'홈이 생겼어요!<small>' + esc(it.name) + ' · 홈 ' + it.sock.length + '개</small>', noT:'장비가 버텼어요<small>재료만 사라졌어요 · 장비는 그대로예요</small>', after:() => keepScroll(openSmith) }); };
   B.querySelectorAll('button[data-gin]').forEach(b => b.onclick = () => { const it = smithList[smithSel], k = b.dataset.gin, j = (it.sock || []).indexOf(null); if (j < 0 || !(P.gems[k] > 0)) return; P.gems[k]--; it.sock[j] = k; ST = calc(); sfx('magic'); toast('💎 ' + gemName(k) + ' 박음 · ' + gemTxt(k)); save(); keepScroll(openSmith); });
-  B.querySelectorAll('button[data-gout]').forEach(b => b.onclick = () => { const it = smithList[smithSel], j = +b.dataset.gout, k = it.sock[j]; if (!k || P.gold < gemOutCost()) return; P.gold -= gemOutCost(); gemAdd(k); it.sock[j] = null; ST = calc(); sfx('pick'); save(); keepScroll(openSmith); });
-  B.querySelectorAll('button[data-gup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.gup, { t, g } = gemOf(k); if (g >= GEM_G.length || !(P.gems[k] >= 3)) return; const cg = GEM_GOLD[g - 1] || 0; if (P.gold < cg){ toast('💰 골드가 모자라요 · ' + fmt(cg) + ' 필요'); return; } P.gold -= cg; P.gems[k] -= 3; const R = aidRoll(GEM_UP[g - 1], 0, g >= 5), nk = gemKey(t, g + 1);
+  B.querySelectorAll('button[data-gout]').forEach(b => b.onclick = () => { const it = smithList[smithSel], j = +b.dataset.gout, k = it.sock[j]; if (!k || P.gold < gemOutCost()) return; gUse(gemOutCost(), '보석 빼기'); gemAdd(k); it.sock[j] = null; ST = calc(); sfx('pick'); save(); keepScroll(openSmith); });
+  B.querySelectorAll('button[data-gup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.gup, { t, g } = gemOf(k); if (g >= GEM_G.length || !(P.gems[k] >= 3)) return; const cg = GEM_GOLD[g - 1] || 0; if (P.gold < cg){ toast('💰 골드가 모자라요 · ' + fmt(cg) + ' 필요'); return; } gUse(cg, '보석 합성'); P.gems[k] -= 3; const R = aidRoll(GEM_UP[g - 1], 0, g >= 5), nk = gemKey(t, g + 1);
     if (R.ok){ gemAdd(nk); if (g + 1 >= 4) brag(gemName(nk).slice(2) + ' 합성에 성공했어요!'); } else gemAdd(k, 1); save();
-    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:g + 1 >= 4, icon:true, sym:GEMS[t].em, symOk:'💎', symNo:'💨', title:GEM_G[g] + ' ' + GEMS[t].n + ' 합성 중…', okT:'<span style="color:' + GEMS[t].c + '">' + gemName(nk).slice(2) + '</span>!<small>' + gemTxt(nk) + '</small>', noT:'합성 실패<small>보석 1개만 남았어요</small>', after:() => keepScroll(openSmith) }); });
+    rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:g + 1 >= 4, icon:true, sym:GEMS[t].em, symOk:'💎', symNo:'💨', title:GEM_G[g] + ' ' + GEMS[t].n + ' 합성 중…', okT:'<span style="color:' + GEMS[t].c + '">' + gemName(nk).slice(2) + '</span>!<small>' + gemTxt(nk) + (cg ? ' · 💰 ' + fmt(cg) + ' 사용' : '') + '</small>', noT:'합성 실패<small>보석 1개만 남았어요' + (cg ? ' · 💰 ' + fmt(cg) + ' 사용' : '') + '</small>', after:() => keepScroll(openSmith) }); });
   aidBind(openSmith);
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return;
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
-    if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } P.gold -= c.gold; M.crys -= c.crys;
+    if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } gUse(c.gold, '옵션 재설정'); M.crys -= c.crys;
     const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const bad = (it.rar === 7 || it.rar === 9) && CLASSES[P.cls] ? (CLASSES[P.cls].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
@@ -4058,19 +4058,19 @@ function openShop(){
   $('modB').querySelectorAll('button[data-potmax]').forEach(b => b.onclick = () => { const k = b.dataset.potmax, inp = $('modB').querySelector('input[data-pot="' + k + '"]'); let n = 0; while (n < POT_MAX && potPrice(n + 1) <= P.gold) n++; if (!n){ toast('골드가 모자라요'); return; } inp.value = n; potSync(k); });
   $('modB').querySelectorAll('button[data-potbuy]').forEach(b => b.onclick = () => { const k = b.dataset.potbuy, inp = $('modB').querySelector('input[data-pot="' + k + '"]'), n = Math.max(0, Math.min(POT_MAX, Math.floor(+(inp && inp.value)) || 0)), c = potPrice(n), o = POTS.find(x => x.k === k);
     if (!n){ toast('살 개수를 적어 주세요'); return; } if (P.gold < c){ toast('골드가 모자라요'); return; }
-    P.gold -= c; P.pots[k] += n; potN[k] = n; sfx('coin'); buyMark(o.n + ' ' + n + '개', c, '💰'); toast((k === 'hp' ? '❤ ' : '💧 ') + o.n + ' +' + n + ' · 지금 ' + fmt(P.pots[k]) + '개'); save(); keepScroll(openShop); });
+    gUse(c, '물약'); P.pots[k] += n; potN[k] = n; sfx('coin'); buyMark(o.n + ' ' + n + '개', c, '💰'); toast((k === 'hp' ? '❤ ' : '💧 ') + o.n + ' +' + n + ' · 지금 ' + fmt(P.pots[k]) + '개'); save(); keepScroll(openShop); });
   { const fp = 80 + lv * 10, fin = $('foodIn'), fb = $('foodBuy'), fN = () => Math.max(0, Math.min(POT_MAX, Math.floor(+fin.value) || 0)), fSync = () => { const n = fN(); if (n) foodN.n = n; fb.innerHTML = '💰' + fmt(fp * n); fb.disabled = !n || P.gold < fp * n; };
     fin.oninput = fSync; fin.onfocus = () => fin.select(); fin.onkeydown = e => { if (e.key === 'Enter'){ fin.blur(); if (!fb.disabled) fb.onclick(); } };
     $('foodMax').onclick = () => { const n = Math.min(POT_MAX, Math.floor(P.gold / fp)); if (!n){ toast('골드가 모자라요'); return; } fin.value = n; fSync(); };
     fb.onclick = () => { const n = fN(), c = fp * n; if (!n){ toast('살 개수를 적어 주세요'); return; } if (P.gold < c){ toast('골드가 모자라요'); return; }
-      P.gold -= c; P.food = (P.food || 0) + n; foodN.n = n; sfx('coin'); buyMark('신수 먹이 ' + n + '개', c, '💰'); toast('🍖 신수 먹이 +' + n + ' · 지금 ' + fmt(P.food) + '개'); save(); keepScroll(openShop); }; }
+      gUse(c, '신수 먹이'); P.food = (P.food || 0) + n; foodN.n = n; sfx('coin'); buyMark('신수 먹이 ' + n + '개', c, '💰'); toast('🍖 신수 먹이 +' + n + ' · 지금 ' + fmt(P.food) + '개'); save(); keepScroll(openShop); }; }
   $('modB').querySelectorAll('button[data-box]').forEach(b => b.onclick = () => { const c = boxPrice(true); if (P.gold < c) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
-    P.gold -= c; sfx('coin'); buyMark('부위 상자(' + SLOTN[b.dataset.box] + ')', c, '💰'); const it = mysteryItem(lv, b.dataset.box); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3){ sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } save(); keepScroll(openShop); });
+    gUse(c, '부위 상자'); sfx('coin'); buyMark('부위 상자(' + SLOTN[b.dataset.box] + ')', c, '💰'); const it = mysteryItem(lv, b.dataset.box); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3){ sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } save(); keepScroll(openShop); });
   $('modB').querySelectorAll('button[data-mat]').forEach(b => b.onclick = () => { const k = b.dataset.mat, m = MSHOP.find(x => x.k === k), ms2 = mshop(), n = Math.min(+b.dataset.n, m.lim - (ms2[k] || 0)), c = matPrice(k) * n; if (n <= 0 || P.gold < c) return;
-    P.gold -= c; buyMark(MAT[k], c, '💰'); ms2[k] = (ms2[k] || 0) + n; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M[k] = (M[k] || 0) + n; sfx('coin'); toast('⛏ ' + MAT[k] + ' +' + n); save(); keepScroll(openShop); });
+    gUse(c, '재료'); buyMark(MAT[k], c, '💰'); ms2[k] = (ms2[k] || 0) + n; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M[k] = (M[k] || 0) + n; sfx('coin'); toast('⛏ ' + MAT[k] + ' +' + n); save(); keepScroll(openShop); });
   $('modB').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const s = items[+b.dataset.i]; if (P.gold < s.p) return;
     if (s.k === 'gamble' && P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; }
-    P.gold -= s.p; sfx('coin'); buyMark(s.n.replace('🎲 ', ''), s.p, '💰');
+    gUse(s.p, '상점 ' + s.n); sfx('coin'); buyMark(s.n.replace('🎲 ', ''), s.p, '💰');
     if (s.k === 'scroll') P.scrolls = (P.scrolls || 0) + 1;
     else { const it = mysteryItem(lv); P.bag.push(it); toast('🎲 <span class="r' + it.rar + '">' + esc(itemName(it)) + '</span>!'); if (it.rar >= 3) { sfx('drop3'); flashScreen('rgba(255,140,30,.3)'); } }
     save(); keepScroll(openShop); });
@@ -4092,6 +4092,9 @@ const STAR_P = [90, 80, 70, 60, 50, 40, 30, 20, 12, 6, 4, 3, 2, 1.5, 1], STAR_MA
 const starCost = s => 30 + s * 20;
 const starRate = pt => Math.min(100, STAR_P[pt.star || 0]);   // 1215-08 실패 누적 보정 없앰 (근님)
 // 강화·각성 공용 연출: 게이지가 차오르며 흔들리다가 성공(금빛) / 실패(회색) / 하락(붉은 번쩍)
+// 1215-31 근님: 큰 골드 사용 기록 (1천만 이상 · 최근 30개 · 같은 일을 1분 안에 이어서 하면 한 줄로 묶음) · 관리자 저장 보기에서 보여요
+function gUse(v, w){ v = Math.max(0, +v || 0); P.gold -= v; if (v >= 1e7){ const L = Array.isArray(P.glog) ? P.glog : (P.glog = []), now = Date.now(), h = L[0];
+  if (h && h.w === w && now - h.e < 60000){ h.v += v; h.n = (h.n || 1) + 1; h.e = now; h.g = P.gold; } else { L.unshift({ t:now, e:now, w, v, n:1, g:P.gold }); if (L.length > 30) L.length = 30; } } return v; }
 let rollBusy = false;
 const pct = v => v.toFixed(1).replace('.0', '');
 // 희망코인 아이템: 🛡 하락 방지 부적 (실패해도 단계가 내려가지 않게 · 실제로 막았을 때만 1개 사용) · 🍀 행운의 주문서 (성공 확률 +10%p · 도전할 때 1개 사용)
@@ -4147,7 +4150,7 @@ function openPetNpc(){
   else { h += petName(P.pet) + '… 정말 멋지게 자랐네요! 신수는 <b>Lv.10 · 20 · 30</b>에 모습이 바뀌어요.<br>알에서는 <b>용 · 천랑 · 현무 · 봉황 · 기린</b> 중 하나가 태어나요.</p></div>';
     const ne = P.pets.filter(q => !SPECIES[q.sp || 'dragon'].coin).length; if (P.lv >= 15 && ne < 6) h += '<button class="btn gold big" id="buyEgg"' + (P.gold >= eggCost() ? '' : ' disabled') + '>🥚 새 알 사기 💰' + fmt(eggCost()) + ' (알 ' + ne + ' / 6)</button>'; else if (P.lv < 15) h += '<div class="note" style="text-align:center">Lv.15부터 새 알을 살 수 있어요</div>'; }
   modal('🐉 용 사육사', h); drawNpcs();
-  if ($('buyEgg')) $('buyEgg').onclick = () => { const c = eggCost(); if (P.gold < c) return; P.gold -= c; const e = { hatched:false, heat:0, lv:0, xp:0, q:0, el:'fire' }; P.pets.push(e); P.pet = e; P.petI = P.pets.length - 1; banner('🥚 새로운 알', '사냥하면 알이 따뜻해져요 · 지금 데리고 다니는 신수예요'); sfx('magic'); save(); openPetNpc(); };
+  if ($('buyEgg')) $('buyEgg').onclick = () => { const c = eggCost(); if (P.gold < c) return; gUse(c, '알'); const e = { hatched:false, heat:0, lv:0, xp:0, q:0, el:'fire' }; P.pets.push(e); P.pet = e; P.petI = P.pets.length - 1; banner('🥚 새로운 알', '사냥하면 알이 따뜻해져요 · 지금 데리고 다니는 신수예요'); sfx('magic'); save(); openPetNpc(); };
   if ($('takeEgg')) $('takeEgg').onclick = () => { P.pet = { hatched:false, heat:0, lv:0, xp:0, q:0, el:'fire' }; P.pets = [P.pet]; P.petI = 0; pet.x = P.x; pet.y = P.y; banner('🥚 신비한 알', '사냥하면 알이 따뜻해져요'); sfx('magic'); save(); openPetNpc(); };
 }
 
@@ -5324,7 +5327,7 @@ function openMerc(){
   h += '<div class="note" style="text-align:center;margin-top:2cqw">용병은 내 레벨과 능력치를 따라 강해져요 · 쓰러지면 20초 뒤 다시 일어나요<br>적은 보통 나를 노리지만 도발당하면 방패 용병을 노려요</div>';
   modal('🛡 용병', h); drawNpcs();
   document.querySelectorAll('canvas.mercC').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
-  $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; P.gold -= c; P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
+  $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; gUse(c, '용병 고용'); P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
   $('modB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.merc = null; merc = null; save(); openMerc(); });
   $('modB').querySelectorAll('[data-mjob]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mjob; if (mercLv(k) < MERC_MAX || mercJob(k) || (P.medal || 0) < MJOB_MEDAL) return;
     P.medal -= MJOB_MEDAL; const R = aidRoll(MJOB_P, 0, 1); if (R.ok){ P.mercJob = P.mercJob || {}; P.mercJob[k] = 1; P.mercUp[k] = 0; } mercSpawn(); save();
@@ -5333,7 +5336,7 @@ function openMerc(){
     P.medal -= MJOB3_MEDAL; const R = aidRoll(MJOB3_P, 0, 1); if (R.ok){ P.mercJob[k] = 2; P.mercUp[k] = 0; } mercSpawn(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✦', symOk:'✦', symNo:'💨', title:MJOB[k].n + ' 3차 전직 중…', okT:'✦ 3차 전직 성공!<small>「' + MJOB3[k].n + '」 · ' + MJOB3[k].sk + '</small>', noT:'전직 실패<small>영웅의 훈장 ' + MJOB3_MEDAL + '개가 사라졌어요 · 강화 단계는 그대로</small>', after:() => keepScroll(openMerc) }); });
   $('modB').querySelectorAll('[data-mup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mup, lv = mercLv(k), c = mercUpCost(k); if (lv >= MERC_MAX || P.gold < c) return;
-    P.gold -= c; const R = aidRoll(MERC_P[lv], 0, 1); P.mercUp = P.mercUp || {}; const J = R.ok && lv + 2 <= MERC_MAX && Math.random() < MJUMP; if (R.ok) P.mercUp[k] = lv + (J ? 2 : 1); mercSpawn(); save();
+    gUse(c, '용병 강화'); const R = aidRoll(MERC_P[lv], 0, 1); P.mercUp = P.mercUp || {}; const J = R.ok && lv + 2 <= MERC_MAX && Math.random() < MJUMP; if (R.ok) P.mercUp[k] = lv + (J ? 2 : 1); mercSpawn(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big: lv + 1 >= 7 || J, icon:true, sym:'⚒', symOk:'🛡', symNo:'💨', title:mercName(k) + ' +' + (lv + 1) + ' 강화 중…', okT:(J ? '💥 2단계 점프! +' + (lv + 2) : '🛡 +' + (lv + 1) + ' 강화 성공!') + '<small>' + mercUpTxt(k) + '</small>', noT:'강화 실패<small>단계는 그대로예요</small>', after:() => keepScroll(openMerc) }); });
 }
 function mercHurt(v, lv){ if (!merc || merc.down > 0) return; const d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - defRed(ST.def, lv || P.lv)))); merc.hp -= d; merc.hit = 1; num(merc.x + rnd(-12, 12), merc.y - 130, d, '#ffb0b0', false, true);
