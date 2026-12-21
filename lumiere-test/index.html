@@ -5229,6 +5229,8 @@ function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = 
   let best = null; const tries = e.aff === 'rand' ? 1 : 10;
   for (let k = 0; k < tries; k++){ const it = mkItem(sl, cls, L, rar, opt); if (!best || itemScore(it) > itemScore(best)) best = it; }
   const it = best; it.unid = false;
+  if (e.aff !== 'rand'){ const C = CLASSES[cls], mn = (C && C.main) || 'str', pr = ['atkP','critD',mn].concat(holyCls(cls) ? ['holy'] : [], ['atk','crit','hpP','hp','vit','cdr','def','res','pen','aspd','regen','lok','mana','mspd','luk','dex','str','int']).filter((k, i, A) => A.indexOf(k) === i && AFF[k] && AFF[k].s.includes(sl) && !(sl === 'weapon' && k === 'int' && !['wizard','cleric','necro','bard'].includes(cls)));   // 직업에 좋은 옵션부터 (네크로 선물과 같은 순서 · 주 능력치만 직업에 맞게)
+    const ks = pr.slice(0, it.aff.length); if (ks.length === it.aff.length) it.aff = ks.map(k => { const A = AFF[k], q = affQ(it.rar), v = A.v(L) * q; return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q }; }); }
   if (+e.q){ const qm = QM(it.rar); it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L) * qm; return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:qm }; }); }
   it.enh = cpxNum(e.e, 0, ENH_P.length); it.efail = 0;
   const gg = cpxNum(e.gg, 0, 7), sm = SOCK_MAX(it); if (gg && sm){ it.sock = []; for (let j = 0; j < sm; j++){ const t = e.gk === 'auto' || !GEMS[e.gk] ? CPX_GEM_AUTO[j % CPX_GEM_AUTO.length] : e.gk; it.sock.push(gemKey(t, gg)); } }
