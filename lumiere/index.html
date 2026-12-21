@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-38">1215-38 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-40">1215-40 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1882,7 +1882,7 @@ const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard'
 // 1214-45 하위 전직 상향: 보스가 아닌 몬스터에 주는 피해 배수 · 보스에는 모두 1.2배 (용병 피해는 그대로)
 const SUB_UP = { rangerA:3, assassinA:2, assassinB:2.5, knightA:2.4, knightB:1.9, bardB:1.4 };
 // 1215-17 근님: 약한 4차 경로 상향(1안) · a=모든 적, b=보스만 · 소환물 피해 포함, 용병 제외
-const PATH_UP = { necroB:{ b:2.5 }, clericB:{ a:1.5 }, bardB:{ a:1.4 }, wizardB:{ a:1.25 }, assassinA:{ b:1.3 } };
+const PATH_UP = { necroB:{ b:2.5 }, clericB:{ a:1.5 }, bardB:{ a:1.4 }, wizardA:{ b:1.6 }, wizardB:{ a:1.25, b:2 }, assassinA:{ b:1.3 }, knightA:{ b:2.5 }, knightB:{ b:2.5 } };   // 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   if (!o.merc && P.job){ const su = SUB_UP[P.cls + P.job]; if (su) mult *= m.boss ? 1.2 : su; }
@@ -4048,7 +4048,7 @@ function openSmith(){
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return; 
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } gUse(c.gold, '옵션 재설정'); M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const bad = (it.rar === 7 || it.rar === 9) && CLASSES[P.cls] ? (CLASSES[P.cls].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll * affH(nk, it.slot);   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const oc = it.cls || P.cls, bad = (it.rar === 7 || it.rar === 9) && CLASSES[oc] ? (CLASSES[oc].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'int' || it.slot !== 'weapon' || ['wizard','cleric','necro','bard'].includes(oc)) && (x !== 'holy' || holyCls(oc)));   /* 1215-40 재련 후보 = 떨어질 때와 같게: 반지·목걸이 신성(사제·기사), 힘 직업 무기엔 지능 안 나옴 */ const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll * affH(nk, it.slot);   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
