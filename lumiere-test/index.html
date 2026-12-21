@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-36">시험판 · 1215-36 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-37">시험판 · 1215-37 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1316,6 +1316,10 @@ const AFF = {
   res:   { n:'모든 원소 저항 +{v}%',    v:l => 4 + l*0.35, p:1, s:['helm','armor','boots','ring','amulet'] },
   pen:   { n:'저항 관통 +{v}%',         v:l => 4 + l*0.25, p:1, s:['weapon','amulet','gloves'] },
 };
+// 1215-37 근님 「조금 풀기」: 투구·갑옷·신발에도 공격 옵션이 나와요 (원래 그 부위에 없던 옵션은 값이 절반)
+const AFF_OPEN = ['atk','atkP','aspd','crit','critD'], AFF_OPEN_SL = ['helm','armor','boots'];
+for (const k of AFF_OPEN){ const A = AFF[k]; A.s0 = A.s.slice(); for (const sl of AFF_OPEN_SL) if (!A.s.includes(sl)) A.s.push(sl); }
+const affH = (k, sl) => { const A = AFF[k]; return A && A.s0 && !A.s0.includes(sl) ? 0.5 : 1; };
 // 전설 고유 능력
 const ENGR_P = 20, ENGR_MP = 10;   // 각인 성공 확률 % · 전설 20 (실패 → 전설 정수 2) · 신화 10 (새 신화 능력 배울 때 · 실패 → 전설 정수 3) · 행운 주문서 +10%p (1208 그니님 요청)
 const LEG = {
@@ -1394,7 +1398,7 @@ function mkItem(slot, cls, ilvl, rar, opt){
   else if (['helm','armor','gloves','boots'].includes(slot)) it.arm = Math.round((2 + ilvl * (slot === 'armor' ? 1.6 : 0.8)) * lm * br);
   const n = ri(RAR[rar].aff[0], RAR[rar].aff[1]), pool = Object.keys(AFF).filter(k => AFF[k].s.includes(slot) && (k !== 'int' || cls === 'wizard' || cls === 'cleric' || cls === 'necro' || cls === 'bard' || slot !== 'weapon') && (k !== 'holy' || holyCls(cls)) && !((rar === 7 || rar === 9) && CLASSES[cls] && k === (CLASSES[cls].main === 'int' ? 'str' : 'int')));   // 1215-23 근님: 새 태초엔 직업이 안 쓰는 능력치 안 붙음
   for (let i = 0; i < n && pool.length; i++){ const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], A = AFF[k];
-    const roll = affQ(rar), v = A.v(ilvl) * roll; it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
+    const roll = affQ(rar), v = A.v(ilvl) * roll * affH(k, slot); it.aff.push({ k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q: roll }); }
   if (rar === 5){ it.set = opt.set; it.name = SETS[opt.set].n + ' ' + SLOTN[slot]; }
   else if (rar >= 3){ it.leg = pick(Object.keys(LEG)); it.name = rar === 7 ? EPIC[slot].n : rar === 8 ? RAIDG[slot].n : rar === 9 ? '영원한 ' + EPIC[slot].n : (rar === 6 ? '초월한 ' : '') + pick(LEG_NAMES[slot]); }
   else if (rar === 2) it.name = pick(RARE_A) + ' ' + pick(RARE_B);
@@ -1418,7 +1422,7 @@ const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
 const sklScore = it => { const k = it.skl; if (!k || !P) return 0; if (k.id === '*') return 50; if (!sklPool(P.cls).includes(k.id)) return 0; return Math.round(k.v * 20 * ((P.deck || []).includes(k.id) ? 1.5 : 1)); };
 const holyCls = c => c === 'cleric' || c === 'knight', holyW = () => P.cls === 'cleric' ? 1 : P.cls === 'knight' ? 0.3 : 0;   // 1214-42 신성 추가 피해: 사제는 거의 모든 공격 기술, 기사는 심판의 일격 하나
 function itemScore(it, base){ if (!it) return 0; if (it.unid) return -1; const em = base ? 1 : enhMul(it), am = base ? 1 : affMul(it); let s = (it.dmg || 0) * em * 3 + (it.arm || 0) * em * 2;
-  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / A.v(it.ilvl) * 30 * (a.k === 'holy' ? holyW() : 1); } s += sklScore(it); if (it.leg) s += 60; if (it.rar === 7 || it.rar === 9) s += 80; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; if (it.rs) s += 90; return Math.round(s); }
+  for (const a of it.aff){ const A = AFF[a.k]; s += a.v * am / (A.v(it.ilvl) * affH(a.k, it.slot)) * 30 * (a.k === 'holy' ? holyW() : 1); } s += sklScore(it); if (it.leg) s += 60; if (it.rar === 7 || it.rar === 9) s += 80; if (it.set) s += setCls(it.set) === P.cls ? 90 : 30; if (it.rs) s += 90; return Math.round(s); }
 
 // =================== 맵 ===================
 // 던전 구역 (몬스터 그림은 0x72 세트)
@@ -3846,7 +3850,7 @@ function nanFix(it, L){ if (!nanBad(it)) return false; if (!Number.isFinite(it.i
   const lm = baseLm(rar), qd = rar >= 7 ? 0.985 * QM(rar) : rar === 6 ? 0.975 : rar === 4 ? 0.925 : 0.75;
   if (it.slot === 'weapon' && !(it.dmg > 0)){ const c = it.cls || P.cls, cm = c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'bard' ? 1.02 : 1; it.bk = lm * cm; it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
   if (['helm','armor','gloves','boots'].includes(it.slot) && !(it.arm > 0)){ const ak = it.slot === 'armor' ? 1.6 : 0.8; it.bk = lm; it.arm = Math.round(it.bk * (2 + N * ak)); }
-  for (const a of it.aff || []){ if (Number.isFinite(a.v)) continue; const A = AFF[a.k]; if (!A || !A.v){ a.v = 1; continue; } if (!(a.q > 0)) a.q = qd; const v = A.v(N) * a.q; a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
+  for (const a of it.aff || []){ if (Number.isFinite(a.v)) continue; const A = AFF[a.k]; if (!A || !A.v){ a.v = 1; continue; } if (!(a.q > 0)) a.q = qd; const v = A.v(N) * a.q * affH(a.k, it.slot); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
   it.nanFix = 1; return true; }
 // 1215-05 근님 2번: 이미 가진 신화 이상 장비는 새 기준 최저치보다 낮게 뜬 기본 공격력·방어력만 최저치로 올려요 (절대 내리지 않음 · 옵션·강화·보석은 그대로)
 function baseFix(it){ if (!it || it.unid || !(it.rar >= 4) || it.rar === 5 || !Number.isFinite(it.ilvl)) return false; const lo = it.rar >= 6 ? 0.97 : 0.9, lm = baseLm(it.rar), L = it.ilvl, ak = it.slot === 'armor' ? 1.6 : 0.8; let ch = false;
@@ -3872,7 +3876,7 @@ function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
   if (it.dmg){ if (it.bk == null) it.bk = it.dmg / (8 + L * 3.4); it.dmg = Math.round(it.bk * (8 + N * 3.4)); }
   if (it.arm){ if (it.bk == null) it.bk = it.arm / (2 + L * ak); it.arm = Math.round(it.bk * (2 + N * ak)); }
-  for (const a of it.aff){ const A = AFF[a.k]; if (!A || !A.v) continue; const v = a.q ? A.v(N) * a.q : a.v * A.v(N) / (A.v(L) || 1); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
+  for (const a of it.aff){ const A = AFF[a.k]; if (!A || !A.v) continue; const v = a.q ? A.v(N) * a.q * affH(a.k, it.slot) : a.v * A.v(N) / (A.v(L) || 1); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); }
   it.ilvl = N; }
 function lvupUI(){ const T = lvupTargets(), pool = lvupPool();
   let h = '<div class="sec" style="margin-top:2.4cqw">✧ 초월·태초 레벨 올리기</div><div class="note" style="margin-bottom:1.2cqw">더 높은 레벨의 신화 장비(아무 부위)를 하나 넣을 때마다 아이템 레벨 +1 · 넣은 신화의 레벨까지만 올라요 (최대 ' + LVUP_MAX + ') · 옵션·강화·보석은 그대로 · 잠갔거나 보석 박은 신화는 쓰지 않아요 · 낮은 레벨 신화부터 써요</div>';
@@ -4030,7 +4034,7 @@ function openSmith(){
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return; 
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } gUse(c.gold, '옵션 재설정'); M.crys -= c.crys;
-    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const bad = (it.rar === 7 || it.rar === 9) && CLASSES[P.cls] ? (CLASSES[P.cls].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll;   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
+    const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const bad = (it.rar === 7 || it.rar === 9) && CLASSES[P.cls] ? (CLASSES[P.cls].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'holy' || holyCls(it.cls))); const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll * affH(nk, it.slot);   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
     const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
@@ -5079,7 +5083,7 @@ function giftCoupon(h){ const g = COUPON_G[h]; if (P.nick !== g.nick){ toast('�
 function giftEnd2(h){ if (P.bag.length + 2 > bagMax()){ toast('가방을 2칸 비우고 다시 써 주세요'); return; } const L = 130;
   for (const sl of ['weapon','boots']){ let best = null; for (let k = 0; k < 8; k++){ const it = mkItem(sl, 'cleric', L, 7, { known:true, noSkl:true }); if (itemScore(it) > itemScore(best)) best = it; }
     best.unid = false; best.leg = 'nova'; best.skl = { id:'*', v:2 }; best.lock = true;
-    best.aff = best.aff.map(a => { const A = AFF[a.k], v = A.v(L); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); P.bag.push(best); }
+    best.aff = best.aff.map(a => { const A = AFF[a.k], v = A.v(L) * affH(a.k, best.slot); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); P.bag.push(best); }
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '☀ 태초 무기 · 태초 신발 (사제 · Lv.130 · 시체 폭발)'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 1215 럭키(짐승의 왕) 운영자 선물: 장비 7칸 새로 · 야생의 덫 세트 4부위(무기·갑옷·신발·목걸이) + 투구·장갑·반지 신화 · 옵션 품질 100%
 // 아이템 레벨은 지금 장비 중 가장 높은 것(최소 100) · 강화 단계 그대로 · 모든 칸 홈 3개에 왕실의 루비·다이아몬드 번갈아 21개 · 원래 보석은 주머니로, 원래 장비는 잠가서 가방으로 (초월·태초는 그대로 두고 보석만 바꿈)
@@ -5089,7 +5093,7 @@ function giftLucky(h){ if (P.cls !== 'ranger' || P.job !== 'B'){ toast('짐승�
   const S = SETS.rangerB, L = Math.max(100, ...SLOTS.map(sl => (P.eq[sl] && !P.eq[sl].unid && Number.isFinite(P.eq[sl].ilvl)) ? P.eq[sl].ilvl : 0)); let gi = 0;
   for (const sl of SLOTS){ const old = P.eq[sl]; let it = old;
     if (!keep(sl)){ let best = null; for (let k = 0; k < 8; k++){ const c = S.sl.includes(sl) ? mkItem(sl, 'ranger', L, 5, { set:'rangerB', known:true }) : mkItem(sl, 'ranger', L, 4, { known:true }); c.unid = false; if (itemScore(c) > itemScore(best)) best = c; }
-      it = best; it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); it.lock = true;
+      it = best; it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L) * affH(a.k, it.slot); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); it.lock = true;
       if (old){ it.enh = old.enh || 0; gemBack(old); if (!old.unid) old.lock = true; P.bag.push(old); } }
     else gemBack(it);
     it.sock = []; for (let j = 0; j < 3; j++) it.sock.push(gemKey(gi++ % 2 ? 'diam' : 'ruby', 5)); P.eq[sl] = it; }
@@ -5101,7 +5105,7 @@ function giftLuckyNec(h){ if (P.cls !== 'necro' || (P.job !== 'A' && P.job !== '
   const sid = 'necro' + P.job, S = SETS[sid], keep = sl => sl !== 'weapon' && P.eq[sl] && !P.eq[sl].unid && P.eq[sl].rar >= 6, swap = SLOTS.filter(sl => !keep(sl)), out = swap.filter(sl => P.eq[sl]).length + 1;
   if (P.bag.length + out > bagMax()){ toast('가방을 ' + out + '칸 비우고 다시 써 주세요'); return; }
   const eqs = SLOTS.map(sl => P.eq[sl]).filter(it => it && !it.unid), L = LVUP_MAX, E = Math.max(0, ...eqs.map(it => it.enh || 0));
-  const full = it => { it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); it.lock = true; return it; };
+  const full = it => { it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L) * affH(a.k, it.slot); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); it.lock = true; return it; };
   const best = (sl, rar, set) => { let b = null; for (let k = 0; k < 8; k++){ const c = mkItem(sl, 'necro', L, rar, set ? { set:sid, known:true } : { known:true }); c.unid = false; if (itemScore(c) > itemScore(b)) b = c; } return full(b); };
   let gi = 0, ns = 0, nm = 0;
   for (const sl of SLOTS){ const old = P.eq[sl]; let it = old;
@@ -5118,7 +5122,7 @@ async function luckyAuto(){ if (!P || P.gLk2 || P.nick !== '럭키' || P.cls !==
   const L = LVUP_MAX, n0 = SLOTS.length; P.stash = P.stash || [];
   for (const sl of SLOTS){ const old = P.eq[sl]; let best = null; for (let k = 0; k < 12; k++){ const c = mkItem(sl, 'necro', L, 6, { known:true }); c.unid = false; if (itemScore(c) > itemScore(best)) best = c; }
     const it = best, cnt = it.aff.length, ks = LK_AFF.concat(Object.keys(AFF).filter(k => !LK_AFF.includes(k))).filter(k => AFF[k] && AFF[k].s.includes(sl) && !['str','dex','holy'].includes(k)).slice(0, cnt);
-    it.aff = ks.map(k => { const A = AFF[k], v = A.v(L); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; });
+    it.aff = ks.map(k => { const A = AFF[k], v = A.v(L) * affH(k, sl); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; });
     if (old && !old.unid && old.leg) it.leg = old.leg; it.enh = Math.max(15, (old && old.enh) || 0); it.efail = 0; it.lock = true;
     it.sock = []; for (let j = 0; j < SOCK_MAX(it); j++) it.sock.push(gemKey(LUCKY_GEM[j % LUCKY_GEM.length], 7));
     if (old){ gemBack(old); if (!old.unid) old.lock = true; if (P.stash.length < STASH_MAX) P.stash.push(old); else P.bag.push(old); }
@@ -5134,7 +5138,7 @@ function giftLuckyFull(h){ if (P.cls !== 'necro'){ toast('네크로맨서 캐릭
   for (const sl of SLOTS){ const it = P.eq[sl]; if (!it || it.unid) continue; n++;
     if (it.ilvl < L) itemLvTo(it, L);
     const cnt = it.aff.length, ks = LUCKY_AFF.filter(k => AFF[k].s.includes(sl) && k !== 'holy').slice(0, cnt);
-    it.aff = ks.map(k => { const A = AFF[k], v = A.v(L); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; });
+    it.aff = ks.map(k => { const A = AFF[k], v = A.v(L) * affH(k, sl); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; });
     it.enh = 15; it.efail = 0; it.lock = true;
     gemBack(it); it.sock = []; for (let j = 0; j < SOCK_MAX(it); j++) it.sock.push(gemKey(LUCKY_GEM[j % LUCKY_GEM.length], 5)); }
   if (!n){ toast('장착한 장비가 없어요'); return; }
@@ -5165,14 +5169,14 @@ function giftPet(h){ if (P.pets.some(q => q.sp === 'chimera' && (q.bt || 0) >= 5
 // 장착 장비를 아이템 레벨 100으로 (강화·옵션 종류·옵션 품질은 그대로, 수치만 Lv.100 기준으로)
 function itemLvTo(it, L){ if (!it || it.unid || !Number.isFinite(L) || !Number.isFinite(it.ilvl) || it.ilvl >= L) return false; const o = it.ilvl;   // 1214-14 이름 바꿈 (레벨 올리기 itemLvUp 과 이름이 겹쳐 옵션이 NaN 이 되던 버그)
   if (it.dmg) it.dmg = Math.round(it.dmg * (8 + L * 3.4) / (8 + o * 3.4)); if (it.arm){ const f = it.slot === 'armor' ? 1.6 : 0.8; it.arm = Math.round(it.arm * (2 + L * f) / (2 + o * f)); }
-  for (const a of it.aff){ const A = AFF[a.k]; if (!A) continue; const v = A.v(L) * (a.q || 1); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); } it.ilvl = L; return true; }
+  for (const a of it.aff){ const A = AFF[a.k]; if (!A) continue; const v = A.v(L) * (a.q || 1) * affH(a.k, it.slot); a.v = A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); } it.ilvl = L; return true; }
 function giftLvUp(h){ const up = SLOTS.map(k => P.eq[k]).filter(it => itemLvTo(it, 100)); if (!up.length){ toast('올릴 장비가 없어요 · 모두 Lv.100이에요'); return; }
   P.usedC.push(h); ST = calc(); save(); closeModal(); banner('🎁 운영자의 선물', '장착 장비 ' + up.length + '개가 아이템 레벨 100이 됐어요'); sfx('drop4'); flashScreen('rgba(255,220,140,.5)'); }
 // 피의 군주용 최상급 신화 3부위 (투구·신발·목걸이): 옵션 고정 · 모두 최대치
 const BLOOD3 = { helm:{ leg:'aegis', aff:['crit','hpP','str','cdr','def'] }, boots:{ leg:'frenzy', aff:['str','mspd','vit','dex','def'] }, amulet:{ leg:'vamp', aff:['atkP','critD','crit','str','hpP'] } };
 function giftBlood3(h, g){ if (P.bag.length + 3 > bagMax()){ toast('가방을 3칸 비우고 다시 써 주세요'); return; }
   const lv = Math.max(P.lv, 100);
-  for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4, { noSkl:true }); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
+  for (const sl in BLOOD3){ const D = BLOOD3[sl], it = mkItem(sl, P.cls, lv, 4, { noSkl:true }); it.unid = false; it.leg = D.leg; it.aff = D.aff.map(k => { const A = AFF[k], v = A.v(lv) * affH(k, sl); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:1 }; }); if (it.arm) it.arm = Math.round((2 + lv * 0.8) * 1.25 * 1.1); P.bag.push(it); }
   P.usedC.push(h); save(); closeModal(); banner('🎁 운영자의 선물', '최상급 신화 투구 · 신발 · 목걸이 (옵션 모두 최대치)'); sfx('drop4'); flashScreen('rgba(255,60,90,.5)'); }
 // =================== 1214-03 운영자 캐릭터 ===================
 // 운영자 쿠폰(번호는 공개 파일에 적지 않음 · sha256만): 지금 캐릭터를 「루미에르」 [운영자]로 바꾸고 레벨·장비·신수·코스튬을 모두 최고로 · 캐릭터마다 한 번
@@ -5230,8 +5234,8 @@ function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = 
   for (let k = 0; k < tries; k++){ const it = mkItem(sl, cls, L, rar, opt); if (!best || itemScore(it) > itemScore(best)) best = it; }
   const it = best; it.unid = false;
   if (e.aff !== 'rand'){ const C = CLASSES[cls], mn = (C && C.main) || 'str', pr = ['atkP','critD',mn].concat(holyCls(cls) ? ['holy'] : [], ['atk','crit','hpP','hp','vit','cdr','def','res','pen','aspd','regen','lok','mana','mspd','luk','dex','str','int']).filter((k, i, A) => A.indexOf(k) === i && AFF[k] && AFF[k].s.includes(sl) && !(sl === 'weapon' && k === 'int' && !['wizard','cleric','necro','bard'].includes(cls)));   // 직업에 좋은 옵션부터 (네크로 선물과 같은 순서 · 주 능력치만 직업에 맞게)
-    const ks = pr.slice(0, it.aff.length); if (ks.length === it.aff.length) it.aff = ks.map(k => { const A = AFF[k], q = affQ(it.rar), v = A.v(L) * q; return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q }; }); }
-  if (+e.q){ const qm = QM(it.rar); it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L) * qm; return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:qm }; }); }
+    const ks = pr.slice(0, it.aff.length); if (ks.length === it.aff.length) it.aff = ks.map(k => { const A = AFF[k], q = affQ(it.rar), v = A.v(L) * q * affH(k, it.slot); return { k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q }; }); }
+  if (+e.q){ const qm = QM(it.rar); it.aff = it.aff.map(a => { const A = AFF[a.k], v = A.v(L) * qm * affH(a.k, it.slot); return { k:a.k, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:qm }; }); }
   it.enh = cpxNum(e.e, 0, ENH_P.length); it.efail = 0;
   const gg = cpxNum(e.gg, 0, 7), sm = SOCK_MAX(it); if (gg && sm){ it.sock = []; for (let j = 0; j < sm; j++){ const t = e.gk === 'auto' || !GEMS[e.gk] ? CPX_GEM_AUTO[j % CPX_GEM_AUTO.length] : e.gk; it.sock.push(gemKey(t, gg)); } }
   else if (+e.so && sm) it.sock = new Array(sm).fill(null);
