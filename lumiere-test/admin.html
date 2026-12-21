@@ -225,11 +225,63 @@ async function cpLoad(){ cpErr = ''; try { const out = []; let page = '';
   if (view === 'cpn') cpnRender(document.getElementById('list')); }
 const cpDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 function cpRow(o){ const now = Date.now(), until = +o.until || 0, end = until && now > until, off = +o.off;
-  const rw = [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', +o.rt ? '⚔ 레이드 티켓 ' + o.rt + '장' : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
+  let xl = null; if (o.x){ try { xl = JSON.parse(o.x); } catch(e){} }
+  const rw = xl ? xl.map(e => esc(cpxTxt(e))).join(' · ') : [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', +o.rt ? '⚔ 레이드 티켓 ' + o.rt + '장' : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
   const st = off ? ['gone', '중지'] : end ? ['gone', '기간 끝'] : ['on-now', '사용 가능'];
   return '<div class="p" style="display:block"><div class="n">' + (o.k ? '<code style="font-size:17px;cursor:pointer" title="누르면 복사" onclick="navigator.clipboard.writeText(\'' + esc(o.k) + '\');this.style.color=\'#9dff9a\'">' + esc(o.k) + '</code>' : '(번호 모름)') + '<i class="' + st[0] + '">' + st[1] + '</i></div>'
     + '<div class="d" style="margin-top:4px"><span>' + rw + '</span><span>대상 ' + (o.nick ? '<b>' + esc(o.nick) + '</b>' : '모든 캐릭터') + '</span><span>' + (until ? cpDay(until) + '까지' : '기간 없음') + '</span>' + (o.memo ? '<span>📝 ' + esc(o.memo) + '</span>' : '') + '<span style="color:var(--off)">' + (o.ts ? ago(+o.ts) + ' 만듦' : '') + '</span></div>'
     + '<div style="margin-top:6px;display:flex;gap:6px"><button onclick="cpOff(\'' + o.h + '\',' + (off ? 0 : 1) + ')">' + (off ? '다시 켜기' : '중지') + '</button><button onclick="cpDel(\'' + o.h + '\')" style="color:#ff9a9a">지우기</button></div></div>'; }
+// 1215-33 근님 요청: 쿠폰에 넣을 보상을 종류별로 골라 여러 개 담아요 (게임 쪽 cpxGive와 짝) · 담은 게 있으면 위 💠·💰·⚔ 칸도 목록에 같이 들어가요
+const CPX_CLS = [['me','받는 캐릭터 직업'],['knight','기사'],['wizard','마법사'],['ranger','레인저'],['assassin','암살자'],['cleric','사제'],['necro','네크로맨서'],['bard','음유시인']];
+const CPX_RAR = [['0','일반'],['1','마법'],['2','희귀'],['3','전설'],['4','신화'],['5','세트 (받는 직업 세트 · 세트 없는 부위는 신화)'],['6','초월'],['7','태초'],['8','레이드'],['9','영원']];
+const CPX_SL = [['all','7부위 모두'],['weapon','무기'],['helm','투구'],['armor','갑옷'],['gloves','장갑'],['boots','신발'],['ring','반지'],['amulet','목걸이']];
+const CPX_GEMT = [['ruby','🔴 루비 (공격력%)'],['sapph','🔵 사파이어 (체력%)'],['emer','🟢 에메랄드 (치명타 확률)'],['topaz','🟡 토파즈 (아이템 발견)'],['ameth','🟣 자수정 (재사용 대기시간)'],['diam','⚪ 다이아몬드 (치명타 피해)']];
+const CPX_TIER = [['1','1 조각난'],['2','2 흐릿한'],['3','3 빛나는'],['4','4 완벽한'],['5','5 왕실의'],['6','6 황제의'],['7','7 루미에르의']];
+const CPX_COS = [['sk_abyss','외형 · 심연의 그림자'],['sk_gold','외형 · 황금 갑주'],['sk_frost','외형 · 서리 기사'],['sk_blood','외형 · 핏빛 광전사'],['sk_forest','외형 · 숲의 수호자'],['au_fire','오라 · 불꽃'],['au_frost','오라 · 서리'],['au_holy','오라 · 성광'],['au_abyss','오라 · 심연'],['au_seven','오라 · 일곱 빛 (직업 수집 보상)'],['wg_angel','날개 · 천사'],['wg_demon','날개 · 악마'],['wg_fairy','날개 · 요정'],['nm_gold','이름표 · 황금'],['nm_fire','이름표 · 불꽃'],['nm_rainbow','이름표 · 무지개'],['sk_dawn','외형 · 여명의 개척자 (베타)'],['nm_dawn','이름표 · 여명 (베타)']];
+const CPX_PET = [['dragon','용'],['wolf','천랑'],['turtle','현무'],['bird','봉황'],['kirin','기린'],['golden','황금 신수'],['phoenix','빛의 불사조'],['chimera','심연의 키메라']];
+const CPX_MERC = [['tank','방패 용병 브란'],['heal','치유 용병 엘다'],['archer','궁수 용병 실바'],['mage','마법사 용병 리아'],['rogue','암살자 용병 카인'],['bard','음유시인 용병 로엔']];
+// 칸 종류: [이름, 설명, 선택지(없으면 숫자), 기본값]
+const CPX_F = { n:['개수', null, 1], k:null, g:['보석 단계', CPX_TIER, '5'], lv:['레벨', null, 130], star:['별 ★ (0~15)', null, 0], bt:['돌파 ◆ (0~5)', null, 0], q:['자질', [['3','전설'],['2','희귀'],['1','우수'],['0','평범']], '3'], j:['전직', [['0','안 함'],['1','1차'],['2','2차']], '0'],
+  r:['등급', CPX_RAR, '6'], sl:['부위', CPX_SL, 'all'], c:['직업', CPX_CLS, 'me'], e:['강화 (0~15)', null, 0], gk:['보석 종류', [['auto','자동 (루비·다이아·루비)']].concat(CPX_GEMT), 'auto'], gg:['보석 단계 (홈 3칸 모두 · 0=안 넣음)', [['0','안 넣음']].concat(CPX_TIER), '5'],
+  aff:['옵션', [['best','좋은 옵션 골라서 (10번 굴려 제일 좋은 것)'],['rand','그냥 무작위']], 'best'], qx:['옵션 수치', [['1','최대치 (품질 100%)'],['0','무작위']], '1'], eq:['받자마자 장착', [['1','장착 (원래 장비는 가방으로)'],['0','가방에만']], '0'], lock:['잠금', [['1','잠금 (실수로 안 팔리게)'],['0','안 잠금']], '1'] };
+const CPX_T = [
+  ['gold','💰 골드',['n']], ['coin','💠 희망코인',['n']], ['rt','⚔ 레이드 티켓 (최대 99장)',['n']],
+  ['mat','🧱 재료',[['k', [['crys','빛의 결정'],['ess','전설 정수'],['dust','마력 가루']]], 'n']], ['hope','💎 희망의 정수 (레이드 재료)',[['k', [['all','4종 모두'],['r','붉은'],['b','푸른'],['y','황금'],['g','초록']]], 'n']],
+  ['gem','💎 보석',[['k', [['all','6종 모두']].concat(CPX_GEMT)], 'g', 'n']], ['pot','🧪 물약',[['k', [['hp','❤ 체력 물약'],['mp','💧 마나 물약']]], 'n']],
+  ['scroll','📜 감정 주문서',['n']], ['food','🍖 신수 먹이',['n']], ['luck','🍀 행운의 주문서 (성공 확률 +10%p)',['n']], ['prot','🛡 하락 방지 부적',['n']], ['legTk','🔄 전설 능력 변경권',['n']], ['eprot','🕊 태초의 가호 (태초 제작 실패 보호)',['n']], ['medal','🎖 영웅의 훈장 (용병 전직·태초 재료)',['n']],
+  ['xp2','⏫ 경험치 2배 (시간 · 최대 720)',['n']], ['par','✦ 빛의 각인 레벨 (1레벨 = 각인 점수 1점)',['n']], ['pts','📈 능력치 점수',['n']], ['sp','📘 기술 점수',['n']], ['bag','🎒 가방 확장 (1번 = 6칸 · 최대 5번)',['n']],
+  ['cos','👗 코스튬',[['k', CPX_COS]]], ['title','🎖 칭호 (글자 직접 · 16자까지)',[['k', 'text']]],
+  ['pet','🐉 신수',[['k', CPX_PET], 'q', ['lv', 100], 'star', 'bt']], ['merc','🛡 용병 (강화·전직 단계)',[['k', CPX_MERC], 'j', ['lv', 0, '강화 (0~10)']]],
+  ['item','🎁 장비 (등급·부위·직업·레벨·강화·보석·옵션)',['r','sl','c',['lv', 130, '아이템 레벨 (1~130)'],'e','gk','gg','aff','qx','eq','lock',['n', 1, '부위마다 개수 (1~7)']]] ];
+let cpX = [], cpXT = 'item';
+const cpxOpt = (L, v) => L.map(x => '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
+function cpxFields(t){ const T = CPX_T.find(x => x[0] === t), inp = 'font:inherit;font-size:14px;background:#150e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%';
+  return T[2].map(f => { let key, list, def, name; if (Array.isArray(f)){ key = f[0]; if (key === 'k'){ list = f[1]; name = '종류'; def = list === 'text' ? '' : list[0][0]; } else { const F = CPX_F[key]; name = f[2] || F[0]; list = F[1]; def = f[1]; } } else { key = f; const F = CPX_F[key]; name = F[0]; list = F[1]; def = F[2]; }
+    return '<div><div style="font-size:12px;color:var(--sub);margin:6px 0 2px">' + esc(name) + '</div>' + (list === 'text' ? '<input data-cx="' + key + '" maxlength="16" style="' + inp + '">' : list ? '<select data-cx="' + key + '" style="' + inp + '">' + cpxOpt(list, def) + '</select>' : '<input data-cx="' + key + '" type="number" min="0" step="1" value="' + def + '" style="' + inp + '">') + '</div>'; }).join(''); }
+const cpxN = (L, v) => ((L.find(x => String(x[0]) === String(v)) || [0, v])[1]);
+function cpxTxt(e){ const T = CPX_T.find(x => x[0] === e.t); if (!T) return '?'; const n = +e.n || 0;
+  switch (e.t){
+    case 'gold': return '💰 골드 ' + fmt(n); case 'coin': return '💠 희망코인 ' + fmt(n); case 'rt': return '⚔ 레이드 티켓 ' + n + '장';
+    case 'mat': return '🧱 ' + cpxN(T[2][0][1], e.k) + ' ' + fmt(n); case 'hope': return '💎 희망의 정수 ' + cpxN(T[2][0][1], e.k) + ' ' + fmt(n);
+    case 'gem': return '💎 ' + cpxN(CPX_TIER, e.g).slice(2) + ' ' + cpxN(T[2][0][1], e.k).replace(/ \(.*\)/, '') + ' ×' + n; case 'pot': return cpxN(T[2][0][1], e.k) + ' ' + n;
+    case 'cos': return '👗 ' + cpxN(CPX_COS, e.k); case 'title': return '🎖 칭호 「' + e.k + '」';
+    case 'pet': return '🐉 ' + cpxN(CPX_PET, e.k) + ' ' + cpxN(CPX_F.q[1], e.q) + ' Lv.' + e.lv + (+e.star ? ' ★' + e.star : '') + (+e.bt ? ' ◆' + e.bt : '');
+    case 'merc': return '🛡 ' + cpxN(CPX_MERC, e.k) + (+e.j ? ' ' + e.j + '차 전직' : '') + (+e.lv ? ' +' + e.lv : '');
+    case 'item': return '🎁 ' + cpxN(CPX_RAR, e.r).replace(/ \(.*\)/, '') + ' ' + cpxN(CPX_SL, e.sl) + (+e.n > 1 ? ' ×' + e.n : '') + ' · ' + cpxN(CPX_CLS, e.c) + ' · Lv.' + e.lv + (+e.e ? ' · +' + e.e : '') + (+e.gg ? ' · ' + cpxN(CPX_TIER, e.gg).slice(2) + ' ' + (e.gk === 'auto' ? '보석(자동)' : cpxN(CPX_GEMT, e.gk).replace(/ \(.*\)/, '')) : '') + (+e.q ? ' · 옵션 최대치' : '') + (+e.eq ? ' · 바로 장착' : '') + (+e.lock ? ' · 잠금' : '');
+  } return T[1].replace(/ \(.*\)/, '') + ' ' + fmt(n); }
+function cpxBox(){ const inp = 'font:inherit;font-size:15px;background:#150e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%';
+  return '<div style="border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:10px"><div style="font-size:13px;color:var(--gold)">🧺 보상 담기 · 종류를 골라 「담기」를 누르면 여러 개를 한 쿠폰에 넣을 수 있어요</div>'
+    + '<select id="cpXT" style="' + inp + ';margin-top:6px" onchange="cpXT=this.value;document.getElementById(\'cpXF\').innerHTML=cpxFields(cpXT)">' + cpxOpt(CPX_T.map(x => [x[0], x[1]]), cpXT) + '</select>'
+    + '<div id="cpXF" style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + cpxFields(cpXT) + '</div><button onclick="cpxAdd()" style="margin-top:8px">＋ 담기</button>'
+    + '<div id="cpXL" style="margin-top:6px">' + cpxList() + '</div></div>'; }
+function cpxList(){ return cpX.length ? cpX.map((e, i) => '<div style="display:flex;gap:6px;align-items:center;font-size:13px;margin:3px 0"><span style="flex:1">' + esc(cpxTxt(e)) + '</span><button onclick="cpX.splice(' + i + ',1);document.getElementById(\'cpXL\').innerHTML=cpxList()" style="color:#ff9a9a">✕</button></div>').join('') : '<div style="font-size:12px;color:var(--off)">아직 담은 보상이 없어요</div>'; }
+function cpxAdd(){ const e = { t:cpXT }; document.querySelectorAll('#cpXF [data-cx]').forEach(el => { const k = el.dataset.cx, v = el.value; e[k] = el.tagName === 'INPUT' && el.type === 'number' ? Math.max(0, Math.floor(+v || 0)) : v; });
+  if (e.qx != null){ e.q = +e.qx; delete e.qx; }
+  for (const k of ['r','g','gg','e','lv','star','bt','j','eq','lock']) if (e[k] != null) e[k] = +e[k]; if (e.t === 'pet') e.q = +e.q;
+  if ('n' in e && !e.n) return alert('개수를 1 이상 넣어 주세요'); if (e.t === 'title' && !String(e.k || '').trim()) return alert('칭호 글자를 넣어 주세요');
+  if (e.t === 'rt' && e.n > 99) return alert('레이드 티켓은 99장까지예요'); if (e.t === 'item' && (e.lv < 1 || e.lv > 130)) return alert('아이템 레벨은 1~130이에요'); if (e.t === 'item' && e.e > 15) return alert('강화는 15까지예요');
+  if (e.t === 'gold' && e.n > 1e15 || e.t === 'coin' && e.n > 1e8) return alert('숫자가 너무 커요');
+  if (cpX.length >= 40) return alert('한 쿠폰에 40개까지 담을 수 있어요'); cpX.push(e); document.getElementById('cpXL').innerHTML = cpxList(); }
 function cpnRender(L){
   const head = '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><button onclick="cpOut()" style="margin-left:auto">로그아웃</button>'
     : '쿠폰은 운영자 구글 계정으로 로그인해야 만들 수 있어요 <button onclick="gIn()" style="margin-left:auto;font-family:Jua;font-size:15px;padding:6px 14px;border-radius:9px;background:#fff;color:#222;border:0"><b style="color:#4285f4">G</b> 구글로 로그인</button>') + '</div>';
@@ -244,6 +296,7 @@ function cpnRender(L){
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + '<div>' + lab('💠 희망코인') + '<input id="cpC" type="number" min="0" step="1" value="0" style="' + inp + '"></div><div>' + lab('💰 골드') + '<input id="cpG" type="number" min="0" step="1" value="0" style="' + inp + '"></div></div>'
     + lab('⚔ 레이드 티켓 (장 · 날이 바뀌어도 남아요 · 한 사람 최대 99장)') + '<input id="cpRt" type="number" min="0" max="99" step="1" value="0" style="' + inp + '">'
     + lab('🎁 장비 선물') + '<select id="cpGear" style="' + inp + '">' + CP_GEAR.map(x => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('') + '</select>'
+    + cpxBox()
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div>' + lab('대상 캐릭터 이름 (빈칸이면 모두)') + '<input id="cpN" maxlength="20" style="' + inp + '"></div><div>' + lab('끝나는 날 (빈칸이면 기간 없음 · 그날 밤 12시까지)') + '<input id="cpU" type="date" style="' + inp + '"></div></div>'
     + lab('메모 (운영자만 봐요)') + '<input id="cpM" maxlength="60" style="' + inp + '">'
     + '<div style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5">캐릭터마다 한 번씩 쓸 수 있어요 · 장비 선물은 대상 캐릭터를 정하는 걸 추천해요</div>'
@@ -255,15 +308,17 @@ function cpnRender(L){
 async function cpMake(){ const out = document.getElementById('cpOut'), say = (t, c) => { cpMsg = '<span style="color:' + (c || 'var(--warn)') + '">' + t + '</span>'; out.innerHTML = cpMsg; };
   const k = cpNorm(document.getElementById('cpK').value), c = Math.max(0, Math.floor(+document.getElementById('cpC').value || 0)), g = Math.max(0, Math.floor(+document.getElementById('cpG').value || 0)), rt = Math.max(0, Math.floor(+document.getElementById('cpRt').value || 0));
   const gear = document.getElementById('cpGear').value, nick = document.getElementById('cpN').value.trim().normalize('NFC'), ud = document.getElementById('cpU').value, memo = document.getElementById('cpM').value.trim();
-  if (k.length < 4) return say('쿠폰 번호는 4글자 이상이어야 해요'); if (!c && !g && !rt && !gear) return say('보상을 하나 이상 넣어 주세요'); if (rt > 99) return say('레이드 티켓은 99장까지 넣을 수 있어요');
+  if (k.length < 4) return say('쿠폰 번호는 4글자 이상이어야 해요'); if (!c && !g && !rt && !gear && !cpX.length) return say('보상을 하나 이상 넣어 주세요');
+  if (cpX.length && gear) return say('🎁 장비 선물(예전 목록)과 🧺 담은 보상은 한 쿠폰에 같이 못 넣어요 · 장비 선물을 「없음」으로 바꾸거나 쿠폰을 따로 만들어 주세요'); if (rt > 99) return say('레이드 티켓은 99장까지 넣을 수 있어요');
   if (c > 100000000 || g > 1e15) return say('숫자가 너무 커요 · 한 번 더 확인해 주세요');
   let until = 0; if (ud){ const [y, m, d] = ud.split('-').map(Number); until = Date.UTC(y, m - 1, d, 15, 0) - 1; if (until < Date.now()) return say('끝나는 날이 이미 지났어요'); }
-  const sum = [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', rt ? '⚔ 레이드 티켓 ' + rt + '장' : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
-  if (!confirm('이 쿠폰을 만들까요?\n\n번호: ' + k + '\n보상: ' + sum + '\n대상: ' + (nick || '모든 캐릭터') + '\n기간: ' + (until ? ud + '까지' : '없음'))) return;
+  const X = cpX.length ? [c ? { t:'coin', n:c } : null, g ? { t:'gold', n:g } : null, rt ? { t:'rt', n:rt } : null].filter(Boolean).concat(cpX) : null;
+  const sum = X ? X.map(cpxTxt).join('\n· ') : [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', rt ? '⚔ 레이드 티켓 ' + rt + '장' : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
+  if (!confirm('이 쿠폰을 만들까요?\n\n번호: ' + k + '\n보상: ' + (X ? '\n· ' : '') + sum + '\n대상: ' + (nick || '모든 캐릭터') + '\n기간: ' + (until ? ud + '까지' : '없음'))) return;
   try { const h = await cpHash(k), I = v => ({ integerValue:String(v) }), S = v => ({ stringValue:v });
-    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:{ k:S(k), c:I(c), g:I(g), rt:I(rt), gear:S(gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) } }) });
+    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:Object.assign({ k:S(k), c:I(X ? 0 : c), g:I(X ? 0 : g), rt:I(X ? 0 : rt), gear:S(X ? 'x' : gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) }, X ? { x:S(JSON.stringify(X)) } : {}) }) });   // 1215-33 담은 보상은 x에 · gear 'x'라 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아요
     if (r.status === 409) return say('같은 번호의 쿠폰이 이미 있어요'); if (!r.ok) return say('만들지 못했어요 (' + r.status + ')');
-    cpMsg = '<span style="color:var(--ok)">✅ 만들었어요 · <b style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(k) + '\');this.textContent=\'복사됨\'">' + esc(k) + '</b> (누르면 복사)</span>'; cpList = null; cpnRender(document.getElementById('list'));
+    cpMsg = '<span style="color:var(--ok)">✅ 만들었어요 · <b style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(k) + '\');this.textContent=\'복사됨\'">' + esc(k) + '</b> (누르면 복사)</span>'; cpList = null; cpX = []; cpnRender(document.getElementById('list'));
   } catch(e){ if (e.message === 'NORULE'){ cpErr = 'NORULE'; cpMsg = ''; cpnRender(document.getElementById('list')); } else say(e.message); } }
 function cpOut(){ gOut(); cpList = null; cpErr = ''; cpMsg = ''; cpnRender(document.getElementById('list')); }
 async function cpOff(h, v){ try { const r = await cpReq('cpn/' + h + '?updateMask.fieldPaths=off', { method:'PATCH', body:JSON.stringify({ fields:{ off:{ integerValue:String(v) } } }) }); if (!r.ok) throw new Error('바꾸지 못했어요 (' + r.status + ')'); cpList = null; cpLoad(); } catch(e){ alert(e.message === 'NORULE' ? '서버 규칙이 아직 없어요' : e.message); } }
