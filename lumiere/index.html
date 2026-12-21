@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-31">1215-31 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-32">1215-32 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1363,8 +1363,12 @@ const RARE_B = ['갈망','손길','송곳니','비명','맹세','심판','그림
 const MAG_P = { res:'수호의', pen:'꿰뚫는', atk:'날카로운', atkP:'잔혹한', aspd:'신속한', crit:'정밀한', critD:'치명적인', hp:'건장한', hpP:'거인의', def:'견고한', regen:'재생하는', mana:'현명한', mspd:'날랜', lok:'흡혈의', gold:'탐욕스러운', xp:'학자의', mf:'행운의', fire:'불타는', frost:'얼어붙은', shock:'전격의', holy:'성스러운', cdr:'집중의', str:'강인한', dex:'민첩한', int:'영리한', vit:'굳건한', luk:'운 좋은' };
 let UID = Date.now() % 1e6;
 // 1211-05 전설이 첫날에 다 차는 문제: 캐릭터 Lv.10 전에는 전설·신화가 나올 확률 ×0.15, Lv.10~20 사이에 천천히 원래대로 (Lv.20부터 그대로)
+// 1215-26 근님: 자동판매·분해에 신화 이하 단계 추가 (autoSell 5)
+// 1215-27 근님: 사제 성역은 체력 낮을 때만 쓰면 공격 기회를 놓쳐서, 주변에 적 3마리 이상이거나 보스가 가까우면 체력과 상관없이 써요 (체력 55% 아래면 예전처럼 바로)
+var SANC_ANY = true;
+const asMax = a => a >= 5 ? 4 : Math.min(3, a);
 const legLvK = () => { const l = P ? P.lv : 99; return l < 10 ? 0.15 : l < 20 ? 0.15 + 0.85 * (l - 10) / 10 : 1; };
-function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * bonus * (i >= 3 ? lk : 1)); const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
+function rollRar(mf){ const bonus = 1 + mf/100, lk = legLvK(), ws = RAR.map((r, i) => i === 0 ? r.w : r.w * (i === 4 ? Math.sqrt(Math.max(0, bonus)) : bonus) * (i >= 3 ? lk : 1));   /* 1215-29 근님 B안: 신화는 아이템 발견이 제곱근만 붙어요 (mf 높을수록 많이 줄고 낮으면 조금만) */ const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ws.length; i++){ r -= ws[i]; if (r < 0) return i; } return 0; }
 // 1211 장비 「스킬레벨 +」 옵션 (그니님 승인): 전설 이상 등급만 · 한 장비에 하나 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 합쳐서 +5까지
 // 옵션은 it.skl = { id:기술 id 또는 '*', v } 로 따로 저장 (기존 옵션 it.aff · 다시 굴리기와 섞이지 않음, 옛 장비는 그대로)
 const SKL_GEAR_MAX = 5, SKL_P = rar => rar === 3 ? 0.25 : rar === 4 ? 0.4 : 0.6;
@@ -1964,7 +1968,7 @@ function pickDrop(d){
   if (d.kind === 'food'){ P.food = (P.food || 0) + 1; lootLog('🍖 신수 먹이'); sfx('pick'); return true; }
   if (d.kind === 'medal'){ P.medal = (P.medal || 0) + 1; banner('🎖 영웅의 훈장!', '용병 2차 전직 재료 · 지금 ' + P.medal + '개'); sfx('drop3'); flashScreen('rgba(255,210,90,.35)'); return true; }
   if (d.kind === 'luck' || d.kind === 'prot'){ P[d.kind] = (P[d.kind] || 0) + 1; banner(d.kind === 'luck' ? '🍀 행운의 주문서!' : '🛡 하락 방지 부적!', '강화·별 각성·돌파에 쓸 수 있어요'); sfx('drop3'); flashScreen('rgba(150,255,150,.3)'); return true; }
-  const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= Math.min(3, asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
+  const asl = P.autoSell ?? -1; if ((!d.it.unid || asl >= 3) && !d.it.lock && ((d.it.rar <= asMax(asl) && !d.it.set) || (asl >= 4 && d.it.set))){ if (P.autoMode === 'salv'){ const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), sv = salvageOf(d.it); for (const k in sv) M[k] += sv[k]; P.autoSold = (P.autoSold || 0) + 1; daily('salv', 1); num(d.x, d.y - 40, '분해 ' + matTxt(sv), RAR[d.it.rar].col, false, true); sfx('pick'); return true; }
     const g = sellPrice(d.it); P.gold += g; P.autoSold = (P.autoSold || 0) + 1; num(d.x, d.y - 40, '판매 +' + fmt(g), RAR[d.it.rar].col, false, true); sfx('coin'); return true; }
   if (P.bag.length >= bagMax()){ if (!d.full){ toast('가방이 가득 찼어요 · 정리해 주세요'); d.full = true; } return false; }
   P.bag.push(d.it); newLoot = true; sfx('pick'); if (d.it.rar === 3) stat('leg', 1); if (d.it.rar === 4){ stat('myth', 1); }   /* 1208 신화는 너무 자주 나와서 시스템 소식에 안 올림 (초월만) */ if (d.it.rar === 6){ d.it.lock = true; stat('trans', 1); brag('✧ 초월 장비를 손에 넣었어요!! ✧'); } if (d.it.rar === 7){ d.it.lock = true; stat('epic', 1); brag('☀ 칠흑 보스에게서 태초 장비를 주웠어요!!! ☀'); } if (d.it.rar === 5){ stat('set', 1); brag('세트 장비 ◈를 얻었어요!'); }
@@ -2332,7 +2336,7 @@ function update(dt){
     // 스킬 자동 사용: 자동 사냥 중이거나 '스킬 자동'이 켜져 있으면 조이스틱으로 움직이는 중에도 써요
     if ((autoOn || (P.autoSk ?? true)) && !town){ const tg = P.target && !P.target.dead ? P.target : nearestMob(P.x, P.y, ST.range + 420, m => !(autoOn && shyMob(m))), d = tg ? Math.hypot(tg.x - P.x, tg.y - P.y) : 1e9;
       for (let i = 0; i < 5; i++){ const id = deckId(i); if (!id) continue; const S = SK[id]; if (P.cd[i] > 0 || P.mp < S.mp) continue; const far = S.fx.some(f => f.a === 'dash') ? (autoOn && !jd ? 400 : 160) : 120, selfR = (S.fx.find(f => (f.a === 'self' || f.a === 'nova') && f.m >= 0.5) || {}).r;
-        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? P.hp < ST.maxHp * 0.55 : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, skLv(id), tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'sac' ? sacOk() && !(P.buff.sac > 0) && (P.hp < ST.maxHp * 0.7 || !!(tg && (tg.boss || tg.elite))) && d < ST.range + 200 : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
+        const ok = S.auto === 'atk' ? (selfR ? d < selfR * 0.8 : d < ST.range + far) : S.auto === 'buff' ? d < ST.range + 150 && !(P.buff[S.bk] > 0) : S.auto === 'heal' ? (P.hp < ST.maxHp * 0.55 || (id === 'sanctuary' && SANC_ANY && ((tg && tg.boss && d < 260) || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 260).length >= 3))) : S.auto === 'guard' ? P.hp < ST.maxHp * 0.6 && !(P.buff.guard > 0) : S.auto === 'summon' ? canSummon(S, skLv(id), tg, d) : S.auto === 'ult' ? !!tg && d < ST.range + 200 && (tg.boss || tg.elite || mobs.filter(o2 => !o2.dead && Math.hypot(o2.x - P.x, o2.y - P.y) < 340).length >= 8) && !(S.fx[0].kind && allies.some(q => q.kind === S.fx[0].kind)) : S.auto === 'ultD' ? P.hp < ST.maxHp * 0.45 && !!nearestMob(P.x, P.y, 320) : S.auto === 'sac' ? sacOk() && !(P.buff.sac > 0) && (P.hp < ST.maxHp * 0.7 || !!(tg && (tg.boss || tg.elite))) && d < ST.range + 200 : S.auto === 'apoc' ? corpses.filter(c => Math.hypot(c.x - P.x, c.y - P.y) < 900).length >= 6 : S.auto === 'cexp' ? !!tg && d < ST.range + 160 && !!corpseNear(tg.x, tg.y, 260) : S.auto === 'tele' ? autoOn && !jd && ((tg && d > ST.range + 140 && d < 900) || teleDanger()) : false; if (ok){ useSkill(i); break; } } }
     // 끼임 감지: 자동사냥 중 1.2초 동안 거의 못 움직이면 그 목표는 잠시 포기
     if (autoOn && !town && !jd && goal && P.run){ stuck.t += dt; if (stuck.t > 1.2){ if (Math.hypot(P.x - stuck.x, P.y - stuck.y) < 30){ stuck.n = (stuck.n || 0) + 1; if (P.target){ P.target.noReach = T + (P.target.boss ? 3 : 8); P.target = null; } else if (autoDrop){ autoDrop.skip = T + 8; autoDrop = null; } pathC = null; if (stuck.n >= 2){ unstick(P); if (stuck.n >= 3){ const f = cellNear(P.x, P.y, 0, 200); if (f){ P.x = (f[0] + 0.5) * TS; P.y = (f[1] + 0.5) * TS; } stuck.n = 0; } } } else stuck.n = 0; stuck.t = 0; stuck.x = P.x; stuck.y = P.y; } }
     else { stuck.t = 0; stuck.x = P.x; stuck.y = P.y; }
@@ -2939,20 +2943,30 @@ function tipHTML(it, cmp){
 // =================== 가방 ===================
 let bagSel = -1, bagSort = 'new', bagPick = null;
 // 1214-01 창고: 성채에서만 넣고 빼요 · 캐릭터마다 80칸
-const STASH_MAX = 80; let stSel = -1;
+const STASH_MAX = 80; let stSel = -1, stPick = null;   // 1215-28 근님: 창고에서 여러 개 골라 한 번에 꺼내기
 const stashL = () => P.stash || (P.stash = []);
-function stashPut(L){ if (!MAP.town){ toast('🏦 창고는 성채에서만 쓸 수 있어요'); return false; } const S = stashL(); if (!L.length) return false; if (S.length + L.length > STASH_MAX){ toast('창고 자리가 ' + (STASH_MAX - S.length) + '칸 남았어요'); return false; }
+function stashPut(L){ if (!MAP.town){ toast('🏦 창고는 성채에서만 쓸 수 있어요'); return false; } const S = stashL(); if (!L.length) return false; if (S.length + L.length > STASH_MAX){ toast('창고 자리가 ' + Math.max(0, STASH_MAX - S.length) + '칸 남았어요'); return false; }
   for (const x of L){ const i = P.bag.indexOf(x); if (i >= 0){ P.bag.splice(i, 1); S.push(x); } } toast('🏦 창고에 ' + L.length + '개 넣었어요 · 창고 ' + S.length + '/' + STASH_MAX); return true; }
 function openStash(){ const S = stashL(), town = !!MAP.town, order = S.map((x, i) => i).sort((a, b) => S[b].rar - S[a].rar || S[b].ilvl - S[a].ilvl);
   let h = '<div class="note" style="margin-bottom:1.4cqw">' + (town ? '칸을 누르면 꺼낼 수 있어요 · 넣을 때는 가방에서 장비를 누르고 「🏦 창고에 넣기」' : '창고는 성채에서만 넣고 뺄 수 있어요 · 지금은 보기만 돼요') + '</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>창고 ' + S.length + ' / ' + STASH_MAX + '</span><span>가방 ' + P.bag.length + ' / ' + bagMax() + '</span></div><div class="grid">';
-  for (let k = 0; k < STASH_MAX; k++){ const i = order[k], it = S[i]; h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (it && i === stSel ? ' sel' : '') + '" data-si="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : hasGem(it) ? '<span class="lk">💎</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
-  h += '</div>'; const it = S[stSel];
-  h += '<div class="bagPop">' + (it ? tipHTML(it) + '<div class="acts2"><button class="btn gold" data-st="out"' + (town && P.bag.length < bagMax() ? '' : ' disabled') + '>🎒 가방으로 꺼내기</button><button class="btn" data-st="close">닫기</button></div>' : '') + '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-st="bag">🎒 가방 열기</button></div></div>';
-  modal('🏦 창고', h); const B = $('modB');
-  B.querySelectorAll('[data-si]').forEach(el => el.onclick = () => { const i = +el.dataset.si; if (i < 0) return; stSel = i; keepScroll(openStash); });
+  for (let k = 0; k < Math.max(STASH_MAX, S.length); k++){ const i = order[k], it = S[i]; h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (it && i === stSel && !stPick ? ' sel' : '') + (it && stPick && stPick.has(it) ? ' pick' : '') + '" data-si="' + (it ? i : -1) + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : hasGem(it) ? '<span class="lk">💎</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
+  h += '</div>'; const it = stPick ? null : S[stSel];
+  if (stPick){ const room = bagMax() - P.bag.length, n = S.filter(x => stPick.has(x)).length;
+    h += '<div class="bagPop"><div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + n + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요 · 가방 빈칸 ' + Math.max(0, room) + '</div>' +
+      '<div class="acts2"><button class="btn" data-st="pkAll">모두 고르기</button><button class="btn" data-st="pkNone">모두 빼기</button></div>' +
+      '<div class="acts2" style="margin-top:1cqw"><button class="btn gold" data-st="pkOut"' + (town && n && room > 0 ? '' : ' disabled') + '>🎒 가방으로 꺼내기 (' + Math.min(n, Math.max(0, room)) + ')</button><button class="btn" data-st="pick">끝내기</button></div></div>';
+    modal('🏦 창고', h); }
+  else h += '<div class="bagPop">' + (it ? tipHTML(it) + '<div class="acts2"><button class="btn gold" data-st="out"' + (town && P.bag.length < bagMax() ? '' : ' disabled') + '>🎒 가방으로 꺼내기</button><button class="btn" data-st="close">닫기</button></div>' : '') + '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-st="pick"' + (town && S.length ? '' : ' disabled') + '>☑ 여러 개 고르기</button><button class="btn" data-st="bag">🎒 가방 열기</button></div></div>';
+  if (!stPick) modal('🏦 창고', h); const B = $('modB');
+  B.querySelectorAll('[data-si]').forEach(el => el.onclick = () => { const i = +el.dataset.si; if (i < 0) return; if (stPick){ const x = S[i]; if (stPick.has(x)) stPick.delete(x); else stPick.add(x); keepScroll(openStash); return; } stSel = i; keepScroll(openStash); });
   B.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const a = b.dataset.st;
-    if (a === 'bag'){ stSel = -1; openBag(); return; } if (a === 'close'){ stSel = -1; keepScroll(openStash); return; }
+    if (a === 'bag'){ stSel = -1; stPick = null; openBag(); return; } if (a === 'close'){ stSel = -1; keepScroll(openStash); return; }
+    if (a === 'pick'){ stPick = stPick ? null : new Set(); stSel = -1; keepScroll(openStash); return; }
+    if (a === 'pkAll'){ S.forEach(x => stPick.add(x)); keepScroll(openStash); return; } if (a === 'pkNone'){ stPick.clear(); keepScroll(openStash); return; }
+    if (a === 'pkOut'){ if (!MAP.town) return; const room = bagMax() - P.bag.length; if (room <= 0){ toast('가방이 가득 찼어요'); return; }
+      const L = order.map(i => S[i]).filter(x => stPick.has(x)).slice(0, room); for (const x of L){ const j = S.indexOf(x); if (j >= 0){ S.splice(j, 1); P.bag.push(x); stPick.delete(x); } }
+      toast('🎒 ' + L.length + '개 꺼냈어요' + (stPick.size ? ' · 가방이 차서 ' + stPick.size + '개는 남았어요' : '')); save(); keepScroll(openStash); return; }
     if (a === 'out'){ const x = S[stSel]; if (!x || !MAP.town) return; if (P.bag.length >= bagMax()){ toast('가방이 가득 찼어요'); return; } S.splice(stSel, 1); P.bag.push(x); stSel = -1; toast('🎒 ' + itemName(x) + ' 꺼냄'); save(); keepScroll(openStash); } }); }
 
 const matTxt = m => Object.entries(m).filter(([, v]) => v).map(([k, v]) => MAT[k] + ' ' + v).join(' · ');
@@ -2980,8 +2994,8 @@ function openBag(){
   let h = '<div class="doll">' + SLOTS.map(s => { const it = P.eq[s]; return '<div class="es ' + (it ? 'g' + it.rar + ' b' + it.rar : 'empty') + '" data-eq="' + s + '">' + iconPH(it ? it.icon : (s === 'weapon' ? BASES[P.cls][0][1] : BASES[s][0][1])) + '<small>' + SLOTN[s] + '</small></div>'; }).join('') +
     '<div class="es" style="flex-direction:column;font-size:2.6cqw;color:#bba888;text-align:center;line-height:1.3">공격력<br><b style="font-weight:400;color:#fff;font-size:3.6cqw">' + ST.atk + '</b>방어력 ' + ST.def + '</div></div>';
   const unid = P.bag.filter(i => i.unid).length;
-  const asL = ['꺼짐','일반','마법 이하','희귀 이하','전설 이하','전설 이하 + 세트'], asv = (P.autoSell ?? -1) + 1;
-  h += '<div class="row" style="padding:1.6cqw 2.4cqw;margin-bottom:1.6cqw"><div class="tx" style="font-size:3.2cqw">🔁 주울 때 자동' + (P.autoMode === 'salv' ? '분해' : '판매') + ' · <b class="' + (asv ? 'r' + (asv - 1) : '') + '" style="font-weight:400">' + asL[asv] + '</b><small>고른 등급 이하는 줍는 순간 ' + (P.autoMode === 'salv' ? '재료로 (가루·결정·정수)' : '골드로') + ' · 전설 이하는 미확인 전설도 · ' + (asv >= 5 ? '세트도 처리하고 신화만' : '신화·세트는') + ' 남겨요</small></div><button class="btn" data-a="amode" style="font-size:3cqw;white-space:nowrap">' + (P.autoMode === 'salv' ? '🔨 분해' : '💰 판매') + '</button><button class="btn' + (asv ? ' gold' : '') + '" data-a="asell">등급</button></div>';
+  const asL = ['꺼짐','일반','마법 이하','희귀 이하','전설 이하','전설 이하 + 세트','신화 이하 + 세트'], asv = (P.autoSell ?? -1) + 1;
+  h += '<div class="row" style="padding:1.6cqw 2.4cqw;margin-bottom:1.6cqw"><div class="tx" style="font-size:3.2cqw">🔁 주울 때 자동' + (P.autoMode === 'salv' ? '분해' : '판매') + ' · <b class="' + (asv ? 'r' + (asv - 1) : '') + '" style="font-weight:400">' + asL[asv] + '</b><small>고른 등급 이하는 줍는 순간 ' + (P.autoMode === 'salv' ? '재료로 (가루·결정·정수)' : '골드로') + ' · 전설 이하는 미확인 전설도 · ' + (asv >= 6 ? '신화·세트도 처리하고 초월 이상만' : asv >= 5 ? '세트도 처리하고 신화만' : '신화·세트는') + ' 남겨요</small></div><button class="btn" data-a="amode" style="font-size:3cqw;white-space:nowrap">' + (P.autoMode === 'salv' ? '🔨 분해' : '💰 판매') + '</button><button class="btn' + (asv ? ' gold' : '') + '" data-a="asell">등급</button></div>';
   // 자주 쓰는 버튼은 가방 칸 위로 (1208 그니님 요청)
   h += '<div class="acts2"><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn' + (bagPick ? ' gold' : '') + '" data-a="pickM">' + (bagPick ? '☑ 고르는 중' : '☑ 여러 개 고르기') + '</button></div>';
   h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
@@ -3005,19 +3019,19 @@ function openBag(){
       '<div class="acts2" style="margin-top:1cqw">' + (it.leg && !it.unid && (P.legTk || 0) > 0 ? '<button class="btn gold" data-a="legch">🔄 전설 능력 변경 (변경권 ' + P.legTk + ')</button>' : '') + '<button class="btn" data-a="toSt"' + (MAP.town ? '' : ' disabled') + '>🏦 창고에 넣기</button><button class="btn" data-a="close">닫기</button></div>';
     if (!it.unid && !it.leg && !it.set && it.rar <= 2){ const same = P.bag.filter(x => !x.unid && !keepIt(x) && !x.leg && !x.set && x.rar === it.rar);
       if (same.length > 1){ const ri = '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'ri' ? ' red' : '') + '" data-a="salvRI">' + (salvAllAsk === 'ri' ? '정말요? ' : '🔨 ') + RAR[it.rar].n + ' 모두 분해 (' + same.length + '개 · ' + matSum(same) + ')</button></div>', at = pop.lastIndexOf('<div class="acts2"'); pop = pop.slice(0, at) + ri + pop.slice(at); } } }
-  if (bagPick){ const L = P.bag.filter(x => bagPick.has(x.id)), g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
-    pop = '<div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + L.length + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요</div>' +
+  if (bagPick){ const LA = P.bag.filter(x => bagPick.has(x.id)), L = LA.filter(x => !keepIt(x)), nK = LA.length - L.length, g = L.reduce((a, x) => a + sellPrice(x), 0), mt = {}; L.forEach(x => { const sv = salvageOf(x); for (const k in sv) mt[k] = (mt[k] || 0) + sv[k]; });
+    pop = '<div style="text-align:center;font-size:3.6cqw;margin-bottom:1.4cqw">☑ <b style="font-weight:400;color:#7aff7a">' + LA.length + '개</b> 골랐어요 · 칸을 눌러 넣고 빼요' + (nK ? ' · 🔒💎 ' + nK + '개는 창고로만' : '') + '</div>' +
       '<div class="acts2"><button class="btn" data-a="pkBad">나쁜 장비 모두</button><button class="btn" data-a="pkLow">일반~희귀 모두</button><button class="btn" data-a="pkUnid">미확인 모두</button><button class="btn" data-a="pkNone">모두 빼기</button></div>' +
       '<div class="acts2" style="margin-top:1cqw">' + RAR.map((R, r) => { const n = P.bag.filter(x => !keepIt(x) && !x.unid && x.rar === r).length, on = n && P.bag.every(x => !(!keepIt(x) && !x.unid && x.rar === r) || bagPick.has(x.id)); return '<button class="btn' + (on ? ' gold' : '') + '" data-a="pkR" data-r="' + r + '"' + (n ? '' : ' disabled') + ' style="font-size:2.6cqw;padding:1cqw .6cqw"><span style="color:' + R.col + '">' + R.n + '</span> ' + n + '</button>'; }).join('') + '</div>' +
       (L.some(x => x.unid) ? '<div class="acts2" style="margin-top:1cqw"><button class="btn gold" data-a="pkId"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 고른 미확인 감정 (' + Math.min(P.scrolls || 0, L.filter(x => x.unid).length) + '/' + L.filter(x => x.unid).length + ' · 주문서 ' + (P.scrolls || 0) + ')</button></div>' : '') +
-      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pkSt"' + (L.length && MAP.town ? '' : ' disabled') + '>🏦 창고로</button><button class="btn" data-a="pickM">끝내기</button></div>' +
-      '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비·💎 보석 박은 장비는 고를 수 없어요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
+      '<div class="acts2" style="margin-top:1cqw"><button class="btn red" data-a="pkSell"' + (L.length ? '' : ' disabled') + '>팔기 💰' + fmt(g) + '</button><button class="btn ' + (salvAllAsk === 'pk' ? 'red' : 'gold') + '" data-a="pkSalv"' + (L.length ? '' : ' disabled') + '>' + (salvAllAsk === 'pk' ? '⚠ 전설 이상 ' + L.filter(x => x.rar >= 3).length + '개 포함 · 한 번 더 누르면 분해' : '🔨 분해 (' + (matTxt(mt) || '-') + ')') + '</button><button class="btn" data-a="pkSt"' + (LA.length && MAP.town ? '' : ' disabled') + '>🏦 창고로 (' + LA.length + ')</button><button class="btn" data-a="pickM">끝내기</button></div>' +
+      '<div class="note" style="text-align:center;margin-top:1cqw">🔒 잠근 장비·💎 보석 박은 장비는 창고로만 옮겨지고 팔기·분해에선 빠져요 · 미확인 장비도 감정 없이 팔거나 분해할 수 있어요 · 「나쁜 장비」= 지금 착용한 것보다 점수가 낮은 장비 (전설·세트 제외)</div>'; }
   // 고른 아이템 정보는 화면 아래에 붙어서 떠요 (42칸 아래로 밀려 안 보이던 문제)
   if (pop) h += '<div class="bagPop">' + pop + '</div>';
   modal('🎒 가방', h);
   const B = $('modB');
   B.querySelectorAll('.slot').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i < 0) return; const x = P.bag[i];
-    if (bagPick){ if (x.lock){ toast('🔒 잠근 장비예요'); return; } if (hasGem(x)){ toast('💎 보석을 박은 장비는 한꺼번에 고를 수 없어요 · 하나씩 분해하면 보석이 돌아와요'); return; } if (bagPick.has(x.id)) bagPick.delete(x.id); else bagPick.add(x.id); keepScroll(openBag); return; }
+    if (bagPick){ if (bagPick.has(x.id)) bagPick.delete(x.id); else bagPick.add(x.id); keepScroll(openBag); return; }
     bagSel = i; salvAllAsk = null; keepScroll(openBag); });
   B.querySelectorAll('.es[data-eq]').forEach(el => el.onclick = () => { const s = el.dataset.eq; if (!P.eq[s]) return; bagSel = 'e:' + s; keepScroll(openBag); });
   B.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
@@ -3025,7 +3039,7 @@ function openBag(){
     if (a === 'close'){ bagSel = -1; keepScroll(openBag); return; }
     if (a === 'pickM'){ bagPick = bagPick ? null : new Set(); bagSel = -1; keepScroll(openBag); return; }
     if (a === 'cube'){ openCube(); return; }
-    if (a === 'stash'){ stSel = -1; openStash(); return; }
+    if (a === 'stash'){ stSel = -1; stPick = null; openStash(); return; }
     if (a === 'toSt'){ if (!it) return; if (stashPut([it])){ bagSel = -1; save(); } keepScroll(openBag); return; }
     if (a === 'pkSt'){ const L = P.bag.filter(x => bagPick && bagPick.has(x.id)); if (stashPut(L)){ bagPick.clear(); save(); } keepScroll(openBag); return; }
     const canPick = x => !keepIt(x);
@@ -3073,7 +3087,7 @@ function openBag(){
       if (n2 < un.length) toast('주문서가 ' + n2 + '장이라 좋은 등급부터 ' + n2 + '개 감정해요'); closeModal(); revealSeq(list, () => openBag()); return; }
     if (a === 'sort'){ bagSort = bagSort === 'rar' ? 'new' : 'rar'; }
     if (a === 'amode'){ P.autoMode = P.autoMode === 'salv' ? 'sell' : 'salv'; toast(P.autoMode === 'salv' ? '🔨 이제 줍는 순간 분해해서 재료로 받아요' : '💰 이제 줍는 순간 팔아서 골드로 받아요'); save(); keepScroll(openBag); return; }
-    if (a === 'asell'){ P.autoSell = ((P.autoSell ?? -1) + 2) % 6 - 1; const n2 = ['자동판매 끔','일반 장비 자동판매','마법 이하 자동판매','희귀 이하 자동판매','전설 이하 자동판매 (미확인 전설 포함 · 신화·세트는 남겨요)', '전설 이하 + 세트 장비까지 (신화만 남겨요)'][P.autoSell + 1]; toast('🔁 ' + n2); bagSel = -1; }
+    if (a === 'asell'){ P.autoSell = ((P.autoSell ?? -1) + 2) % 7 - 1; const n2 = ['자동판매 끔','일반 장비 자동판매','마법 이하 자동판매','희귀 이하 자동판매','전설 이하 자동판매 (미확인 전설 포함 · 신화·세트는 남겨요)', '전설 이하 + 세트 장비까지 (신화만 남겨요)', '신화 이하 + 세트까지 (초월 이상만 남겨요 · 잠근 장비는 그대로)'][P.autoSell + 1]; toast('🔁 ' + n2); bagSel = -1; }
     // 1211 강화 전 수치로 비교 · 강화 전 점수가 같으면 강화가 더 된 쪽
     if (a === 'best'){ let n = 0; const better = (x, y) => { const bx = itemScore(x, true), by = itemScore(y, true); return bx > by || (bx === by && itemScore(x) > itemScore(y)); };
       for (const s of SLOTS){ let bi = -1, bx = P.eq[s]; P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && better(x, bx)){ bx = x; bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요 · 강화 전 수치로 비교' : '지금이 가장 좋아요 · 강화 전 수치로 비교'); bagSel = -1; }
@@ -3643,16 +3657,22 @@ function openMenu(){
 // 대표 캐릭터 = 레벨이 가장 높은 캐릭터 → 랭킹 등록 · 희망코인 보상(일일 퀘스트 · 업적 · 탑 · 월드 보스 · 시즌)은 대표만
 // 부캐릭터 성장 보너스는 없음(1208 그니님 결정) · 바꿔 들어간 캐릭터는 오프라인 보상이 없어요(켜 둔 캐릭터만 방치)
 const CHAR_MAX = 7, SLOT = 'lumi_slot_';   // 1208 직업 7개를 모두 키울 수 있게 7칸
-const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll'];
+const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll','stash','pets','pet','petI','merc','mercUp','mercJob','shm'];   // 1215-30 근님: 창고·신수·용병도 계정 공유 (골드는 캐릭터마다 따로)
+// 1215-30 처음 함께 쓰게 되는 캐릭터의 창고·신수·용병은 지금 것에 더해요 (없어지는 것 없게) · P.shm = 이미 합친 캐릭터 코드 (두 번 더하지 않게)
+function shareMerge(o, code){ const me = accId(); P.shm = Array.isArray(P.shm) ? P.shm : []; if (!P.shm.includes(me)) P.shm.push(me); if (P.shm.includes(code)) return 0; for (const c of [code, ...(Array.isArray(o.shm) ? o.shm : [])]) if (!P.shm.includes(c)) P.shm.push(c); let n = 0;   /* 1215-32 그 캐릭터가 이미 합친 캐릭터도 기록 (두 번 더하지 않게) */
+  const S = stashL(); for (const it of (Array.isArray(o.stash) ? o.stash : [])) if (it){ it.id = ++UID; S.push(it); n++; }
+  P.pets = Array.isArray(P.pets) ? P.pets : []; const op = Array.isArray(o.pets) ? o.pets : [], oPet = op[o.petI || 0] || op[0] || null; for (const q of op) if (q){ P.pets.push(q); n++; } if (!P.pet && oPet) P.pet = oPet;
+  for (const k of ['mercUp','mercJob']) if (o[k] && typeof o[k] === 'object'){ P[k] = P[k] || {}; for (const m in o[k]) P[k][m] = Math.max(+P[k][m] || 0, +o[k][m] || 0); }
+  if (!P.merc && o.merc) P.merc = o.merc; return n; }
 function charList(){ if (!P) return []; const me = accId(); if (!Array.isArray(P.chars) || !P.chars.length) P.chars = [{ a:me, n:P.nick, c:P.cls, lv:P.lv }];
   let e = P.chars.find(c => c.a === me); if (!e){ e = { a:me }; P.chars.push(e); } e.n = P.nick; e.c = P.cls; e.lv = P.lv; return P.chars; }
-const mainChar = () => { const l = charList(); return l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); };
+const mainChar = () => { const l = charList(); let m = l.find(c => c.m); if (!m){ m = l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); m.m = 1; } return m; };   // 1215-29 근님: 대표(본캐)는 고정 · 부캐 레벨이 더 높아져도 랭킹엔 본캐만 (처음 정할 때만 지금 가장 높은 캐릭터)
 const isAlt = () => !!P && charList().length > 1 && mainChar().a !== accId();
 const coinR = v => isAlt() ? 0 : v;
-function shareTo(o){ for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
+function shareTo(o){ if (P.pets && P.pet){ const i = P.pets.indexOf(P.pet); if (i >= 0) P.petI = i; } for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
 async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
-  let o = parseSave(SLOT + code); { const cl = await cloudLoad(code); if (cl && (!o || (cl.ts || 0) > (o.ts || 0))) o = cl; }   /* 1215-25 근님: 다른 폰·다른 경로로 더 키운 캐릭터를 이 기기의 옛 사본으로 덮지 않게 (서버가 더 새것이면 서버) */ if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
-  charList(); shareTo(o); o.ts = Date.now(); o.restAt = null;
+  let o = parseSave(SLOT + code); { const cl = await cloudLoad(code); if (cl && (!o || (cl.ts || 0) > (o.ts || 0))) o = cl; }   /* 1215-25 근님: 다른 폰에서 더 키운 캐릭터를 이 기기의 옛 사본으로 덮지 않게 (서버가 더 새것이면 서버) */ if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
+  charList(); shareMerge(o, code); shareTo(o); { const last = +o.ts || 0; o.ts = Date.now(); o.restAt = last && last < o.ts ? last : null; }   /* 1215-29 근님: 다른 캐릭터를 하는 동안에도 이 캐릭터는 마지막 사냥터에서 방치 사냥 (자리 비운 보상과 같은 계산, 최대 8시간) */
   lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); lsSet(BAK_KEY, sgStr(o)); lsSet(SLOT + code, sgStr(o));
   if (gLinked()) try { await gAccSet(code); } catch(e){}
   P = null; location.reload(); }
@@ -3663,8 +3683,8 @@ async function charNew(){ if (charList().length >= CHAR_MAX){ toast('캐릭터�
     if (!ok) toast('지금 볼 수 있는 광고가 없어서 바로 만들어요'); }
   save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); try { await cloudSave(true); } catch(e){} lsSet('lumi_newAlt', accId()); P = null; location.reload(); }
 // ---- 연결 보너스 (1208): 내 다른 캐릭터가 Lv.30 / 60 / 100에 오르면, 그 직업의 보너스가 지금 캐릭터에 붙어요 (직업마다 가장 높은 단계 하나) ----
-const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'crit', v:[1,2,3], n:'치명타 확률', u:'%' },
-  assassin:{ k:'critD', v:[5,10,15], n:'치명타 피해', u:'%' }, cleric:{ k:'dr', v:[2,4,6], n:'받는 피해 감소', u:'%' }, necro:{ k:'mf', v:[5,10,15], n:'아이템 발견', u:'' }, bard:{ k:'xp', v:[3,6,10], n:'경험치', u:'%' } };
+const LINK = { knight:{ k:'hpP', v:[3,6,10], n:'최대 체력', u:'%' }, wizard:{ k:'cdr', v:[2,4,6], n:'재사용 대기 감소', u:'%' }, ranger:{ k:'atkP', v:[2,4,6], n:'공격력', u:'%' },
+  assassin:{ k:'critD', v:[5,10,15], n:'치명타 피해', u:'%' }, cleric:{ k:'dr', v:[2,4,6], n:'받는 피해 감소', u:'%' }, necro:{ k:'atkP', v:[2,4,6], n:'공격력', u:'%' }, bard:{ k:'xp', v:[3,6,10], n:'경험치', u:'%' } };
 const LINK_LV = [30, 60, 100], linkTier = lv => LINK_LV.filter(x => (lv || 0) >= x).length;
 function linkTiers(){ const t = {}; if (!P || !Array.isArray(P.chars)) return t; let me = ''; try { me = accId(); } catch(e){} for (const c of P.chars) if (c.a !== me && LINK[c.c]) t[c.c] = Math.max(t[c.c] || 0, linkTier(c.lv)); return t; }
 function linkBonus(){ const out = {}; try { const t = linkTiers(); for (const k in t) if (t[k]) { const L = LINK[k]; out[L.k] = (out[L.k] || 0) + L.v[t[k] - 1]; } } catch(e){} return out; }
@@ -3673,7 +3693,7 @@ const COLL = [ { n:3, t:'세 갈래의 빛', d:'칭호 「세 갈래의 빛」' 
 const collCnt = () => new Set(charList().filter(c => (c.lv || 0) >= 30).map(c => c.c)).size;
 const collReady = () => !!P && COLL.some(x => collCnt() >= x.n && !(P.coll || {})[x.n]);
 function openChars(){ const l = charList(), me = accId(), mc = mainChar();
-  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(가장 높은 레벨)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
+  let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(본캐)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
   h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
   h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + (window.LumiAds && P && !P.noad ? '📺 광고 1번 · ' : '') + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
   const lt = linkTiers();
@@ -4430,7 +4450,7 @@ function offline(base, now){
   const xp = Math.round(kills * m.xp * xm * xg * xk * (1 + ST.xp/100)), gold = Math.round(kills * m.gold * xg * (1 + ST.gold/100));
   let nItems = Math.floor(kills * (0.03 + ST.mf/900)), got = [], dust = 0, autoGold = 0;
   const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 });
-  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), dropCls(), Math.min(d === 2 ? 120 : 110, m.lv), rar); if (it.rar <= Math.min(3, P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
+  for (let i = 0; i < Math.min(nItems, 400); i++){ const rar = rollRar(ST.mf); if (rar === 0){ dust += 2; continue; } if (P.bag.length + got.length >= bagMax()){ dust += 4; continue; } const it = mkItem(pick(SLOTS), dropCls(), Math.min(d === 2 ? 120 : 110, m.lv), rar); if (it.rar <= asMax(P.autoSell ?? -1)){ if (P.autoMode === 'salv'){ const sv = salvageOf(it); for (const k in sv) M[k] += sv[k]; } else autoGold += sellPrice(it); continue; } got.push(it); }
   M.dust += dust; P.bag.push(...got); P.gold += gold + autoGold; gainXp(xp);
   if (P.pet) for (let k = 0; k < Math.min(kills, 600); k++) petGain(Math.round(m.xp * 0.35 * xm));
   P.kills = (P.kills || 0) + kills;
@@ -4573,10 +4593,12 @@ const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
 // 1214-24 같은 캐릭터 동시 접속 막기: 접속할 때마다 sess/계정코드에 이 기기 번호를 적고, 1분마다·광고 보기 전에 확인해요 · 다른 기기가 나중에 들어오면 여기는 멈춰요 (서버 규칙에 sess가 없으면 아무것도 안 해요)
 let sessId = '', sessOff = false, sessAt = 0;
+// 1215-25 근님 「한 계정에 한 기기」: 캐릭터마다가 아니라 계정(구글 연결이면 구글, 아니면 첫 캐릭터 코드)마다 한 기기 · 다른 폰에서 부캐로 바꿔 들어와도 먼저 켠 폰은 멈춰요
+const sessKey = () => { if (gLinked() && fbAuth.uid) return 'g_' + fbAuth.uid; const l = Array.isArray(P && P.chars) && P.chars.length ? P.chars : null; return (l && l[0].a) || accId(); };
 async function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; try { const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessAt = Date.now(); await fbToken();
-  await fbReq('/sess/' + accId(), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:sessId }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) }); } catch(e){} }
+  await fbReq('/sess/' + sessKey(), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:sessId }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) }); } catch(e){} }
 async function sessCheck(){ if (sessOff){ sessKick(); return false; } if (!sessId || !FB_ON() || !P || TEST_SRV) return true; sessAt = Date.now();
-  try { const r = await fbReq('/sess/' + accId()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessOff = true; sessKick(); return false; } } catch(e){} return true; }
+  try { const r = await fbReq('/sess/' + sessKey()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessOff = true; sessKick(); return false; } } catch(e){} return true; }
 function sessKick(){ if (!P) return; save(true); setAuto && autoOn && setAuto(false);
   modal('📱 다른 기기에서 접속했어요', '<div class="note" style="text-align:center;line-height:1.6">같은 캐릭터로 다른 기기에서 들어와서<br>이 기기에서는 멈췄어요<br><small style="color:#a8916a">한 캐릭터는 한 기기에서만 할 수 있어요</small></div><button class="btn" id="sessGo" style="width:100%;margin-top:3cqw">이 기기에서 이어하기</button>');
   const b = $('sessGo'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = '서버에서 불러오는 중…'; try { const cl = await cloudLoad(accId()); if (cl && (cl.ts || 0) > (P.ts || 0)) lsSet(SAVE_KEY, sgStr(cl)); } catch(e){} P = null; location.reload(); }; }
@@ -5957,7 +5979,7 @@ function title(){
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
   titleCloud();
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = (lsGet('lumi_newAlt') ? '↩ 취소하고 ' : '이어하기 · ') + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')' + (lsGet('lumi_newAlt') ? '(으)로 돌아가기' : '');
-    if (lsGet('lumi_newAlt')) $('startB').textContent = '👥 새 부캐릭터로 시작'; }
+    if (lsGet('lumi_newAlt')){ $('startB').textContent = '👥 새 부캐릭터로 시작'; const l = Array.isArray(old.chars) ? old.chars : [], mc = l.find(c => c.m) || l.reduce((b, c) => (c.lv || 0) > (b.lv || 0) ? c : b, l[0]); if ($('nick') && !$('nick').value) $('nick').value = (mc && mc.n) || old.nick; } }   // 1215-29 근님: 부캐 이름은 본캐 이름을 미리 채워 둠 (고칠 수 있어요)
   else { const pv = parseSave(PREV_KEY); if (pv){ $('contB').classList.remove('hide'); $('contB').innerHTML = '보관된 캐릭터 되살리기 · ' + esc(pv.nick) + ' Lv.' + pv.lv; $('contB').onclick = () => { audioInit(); P = pv; lsSet(SAVE_KEY, sgStr(pv)); startGame(false); }; } }
 }
 $('startB').onclick = () => {
@@ -5968,6 +5990,7 @@ $('startB').onclick = () => {
   if (alt && base){ const prevAcc = lsGet(ACC_KEY) || alt; lsSet(SLOT + prevAcc, lsGet(SAVE_KEY) || ''); P = base; const chars = charList().slice(0, CHAR_MAX - 1);
     lsSet(ACC_KEY, ''); const code = accId(); P = newPlayer(selCls, selG, nick); P.chars = chars.concat([{ a:code, n:nick, c:selCls, lv:1 }]);
     for (const k of SHARED) if (base[k] !== undefined && k !== 'chars') P[k] = JSON.parse(JSON.stringify(base[k]));
+    if (Array.isArray(P.pets)) P.pet = P.pets[P.petI || 0] || P.pets[0] || null; P.shm = Array.isArray(P.shm) ? P.shm : []; for (const c of [prevAcc, code]) if (!P.shm.includes(c)) P.shm.push(c);   // 1215-30 새 부캐는 본캐 창고·신수·용병을 그대로 같이 써요
     lsSet('lumi_newAlt', ''); startGame(true); setTimeout(() => { cloudSave(true); if (gLinked()) gAccSet(code).catch(() => {}); }, 3000); return; }
   if (alt) lsSet('lumi_newAlt', '');
   const old = load(); if (old && !confirmNew){ confirmNew = true; $('startB').textContent = '⚠ ' + old.nick + ' Lv.' + old.lv + '이(가) 보관함으로 가요 · 다시 누르기'; return; }

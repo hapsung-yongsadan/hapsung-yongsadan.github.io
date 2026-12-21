@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-31">시험판 · 1215-31 · 12월 20일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-32">시험판 · 1215-32 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3653,7 +3653,7 @@ function openMenu(){
 const CHAR_MAX = 7, SLOT = 'lumi_slot_';   // 1208 직업 7개를 모두 키울 수 있게 7칸
 const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll','stash','pets','pet','petI','merc','mercUp','mercJob','shm'];   // 1215-30 근님: 창고·신수·용병도 계정 공유 (골드는 캐릭터마다 따로)
 // 1215-30 처음 함께 쓰게 되는 캐릭터의 창고·신수·용병은 지금 것에 더해요 (없어지는 것 없게) · P.shm = 이미 합친 캐릭터 코드 (두 번 더하지 않게)
-function shareMerge(o, code){ const me = accId(); P.shm = Array.isArray(P.shm) ? P.shm : []; if (!P.shm.includes(me)) P.shm.push(me); if (P.shm.includes(code)) return 0; P.shm.push(code); let n = 0;
+function shareMerge(o, code){ const me = accId(); P.shm = Array.isArray(P.shm) ? P.shm : []; if (!P.shm.includes(me)) P.shm.push(me); if (P.shm.includes(code)) return 0; for (const c of [code, ...(Array.isArray(o.shm) ? o.shm : [])]) if (!P.shm.includes(c)) P.shm.push(c); let n = 0;   /* 1215-32 그 캐릭터가 이미 합친 캐릭터도 기록 (두 번 더하지 않게) */
   const S = stashL(); for (const it of (Array.isArray(o.stash) ? o.stash : [])) if (it){ it.id = ++UID; S.push(it); n++; }
   P.pets = Array.isArray(P.pets) ? P.pets : []; const op = Array.isArray(o.pets) ? o.pets : [], oPet = op[o.petI || 0] || op[0] || null; for (const q of op) if (q){ P.pets.push(q); n++; } if (!P.pet && oPet) P.pet = oPet;
   for (const k of ['mercUp','mercJob']) if (o[k] && typeof o[k] === 'object'){ P[k] = P[k] || {}; for (const m in o[k]) P[k][m] = Math.max(+P[k][m] || 0, +o[k][m] || 0); }
