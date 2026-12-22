@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-47">시험판 · 1215-47 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-48">시험판 · 1215-48 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1790,7 +1790,8 @@ const MAX_LV = 100, PET_MAX = 100;
 const xpMul = lv => lv < 30 ? 1 : lv < 60 ? 1 + (lv - 30) * 0.03 : 1.9 + (lv - 60) * 0.1;   // 1130-25: Lv.30 이후 점점 느리게 (Lv.60 ×1.9 · Lv.99 ×5.8)
 // 1207 정식 출시 속도 (하루 켜두기 2시간 + 오프라인 8시간×2 기준): Lv.5 약 7분 · Lv.10 약 1시간 · Lv.30 2~3일 · Lv.60 3주 · Lv.100 3달 · 구간별 배율 (베타 측정 대비)
 const XP_K = [[1,3],[5,6],[10,19],[20,42],[30,47],[40,43],[50,39],[60,32],[70,15],[80,17],[90,20]], xpK = lv => { let k = 1; for (const [l, v] of XP_K) if (lv >= l) k = v; return k; };
-const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv) * xpK(lv));
+const XP_SLOW = lv => lv >= 70 ? 2 : 1;   // 1215-48 재정비 B안(근님 「추천대로」): Lv.70~100 필요 경험치 2배 → Lv.100 약 2달(하루 10시간) · 각인은 그대로
+const xpNeed = lv => Math.round((100 * Math.pow(lv, 2.2) + 60) * xpMul(lv) * xpK(lv) * XP_SLOW(lv));
 
 // =================== 신수 ===================
 const petXpNeed = lv => Math.round((40 * Math.pow(lv, 1.6) + 30) * (lv < 30 ? 1 : 1 + (lv - 30) * 0.12));   // 1130-25: 진화 끝난 뒤(Lv.30~)는 점점 느리게 (Lv.60 ×4.6 · Lv.99 ×9.3)
@@ -1991,7 +1992,7 @@ const PAR = [
   { k:'atkP', g:'공격', n:'공격력', u:'%', v:0.5, max:Infinity }, { k:'crit', g:'공격', n:'치명타 확률', u:'%', v:0.1, max:50 }, { k:'critD', g:'공격', n:'치명타 피해', u:'%', v:1, max:Infinity },
   { k:'hpP', g:'생존', n:'최대 체력', u:'%', v:0.5, max:Infinity }, { k:'dr', g:'생존', n:'받는 피해 감소', u:'%', v:0.1, max:50 }, { k:'res', g:'생존', n:'원소 저항', u:'', v:0.5, max:50 },
   { k:'mf', g:'유틸', n:'아이템 발견', u:'%', v:1, max:Infinity }, { k:'gold', g:'유틸', n:'골드 획득', u:'%', v:1, max:Infinity }, { k:'mspd', g:'유틸', n:'이동 속도', u:'%', v:0.3, max:50 } ];
-const parNeed = n => Math.round(xpNeed(MAX_LV - 1) * 0.25 * (1 + n * 0.02));
+const parNeed = n => Math.round(xpNeed(MAX_LV - 1) / XP_SLOW(MAX_LV - 1) * 0.25 * (1 + n * 0.02));   // 1215-48 각인 필요 경험치는 B안 전과 같게
 const parPts = () => (P.par && P.par.pts) || {};
 const parV = k => { const d = PAR.find(q => q.k === k); return d ? (parPts()[k] || 0) * d.v : 0; };
 const parFree = () => { if (!P.par) return 0; let u = 0; for (const k in P.par.pts) u += P.par.pts[k]; return Math.max(0, P.par.lv - u); };
