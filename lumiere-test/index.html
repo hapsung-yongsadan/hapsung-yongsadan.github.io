@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-40">시험판 · 1215-40 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-41">시험판 · 1215-41 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1715,8 +1715,8 @@ function mkMob(st, M, o){
 const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 몰려오게
 // 입문 구간 (보통 난이도 · 버려진 지하묘지): 층마다 몬스터 밀도를 단계적으로 올림 (1층 적게 → 3층 원래에 가깝게) · 다른 지역·난이도·균열은 그대로
 const INTRO = [ { packs:5, pack:[2,4], el:0, horde:5, hAggro:0.4, wake:10, cap:26, noSum:true, skel:0.45, am:0.75, hm:0.8 },
-                { packs:8, pack:[3,6], el:0.1, horde:3, hAggro:0.6, wake:6, cap:45, skel:0.3, am:0.88, hm:0.9 },
-                { packs:11, pack:[5,8], el:0.25, horde:1.8, hAggro:0.8, wake:4, cap:75, am:1, hm:1 } ];
+                { packs:8, pack:[3,5], el:0.1, horde:4, hAggro:0.5, wake:7, cap:38, skel:0.3, am:0.82, hm:0.9 },
+                { packs:10, pack:[4,7], el:0.2, horde:2.6, hAggro:0.65, wake:5, cap:58, am:0.92, hm:1 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 — 몰려오는 간격·한 번에 쫓아오는 수·최대 수·공격력 조금 낮춤
 const introOf = () => (MAP && MAP.zone === ZONES[0] && !MAP.rift && !MAP.wb && !MAP.town && !nmOn()) ? INTRO[Math.min(2, (MAP.floor || 1) - 1)] : null;
 // 1208: 지하묘지 1층은 소환형(강령술사)이 안 나오는데, 강령술사 처치 퀘스트를 받았으면 1층에도 나오게 (퀘스트 눌러도 1층에서 영영 못 잡던 문제)
 const qWantMob = () => { try { const q = Q(); return P && P.q.acc && !qDone() && q.type === 'kill' ? q.mob : null; } catch(e){ return null; } };
