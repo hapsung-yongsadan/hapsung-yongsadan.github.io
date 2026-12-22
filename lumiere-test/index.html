@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-48">시험판 · 1215-48 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-49">시험판 · 1215-49 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1834,10 +1834,11 @@ const FLB = () => { const f = (MAP && MAP.floor || 1) - 1; return { lv:f * 2, hp
 // 지옥: 악몽 빛의 근원 보스를 잡으면 열림 · 몬스터 Lv.110~120 · 균열 20단계 ~ 38단계 정도 (+ 레벨·저항 40%·정예 특성 +2)
 const DIF = [null, { n:'악몽', em:'🌑', c:'#c8a8ff', b:'#6a3aa8', bg:'linear-gradient(#5a2a8a,#2a1048)', bc:'#8a5ac8', fc:'#e8d8ff', t0:16, tn:12, hx:4.5, ax:1.3, res:20, af:1, xg:1.5 }, { n:'지옥', em:'🔥', c:'#ffa88a', b:'#a83a2a', bg:'linear-gradient(#8a2a1a,#3a0c06)', bc:'#d86a4a', fc:'#ffe0d0', t0:20, tn:18, hx:9, ax:1.6, res:40, af:2, xg:2 },
   // 1213-04 칠흑 1~10단계: 지옥 빛의 근원 보스를 잡으면 열림 · 12개 사냥터 아무 데서나 단계를 골라 사냥 · 1단계 ≒ 균열 41~45단계, 단계마다 균열 +3단계
-  { get n(){ return '칠흑 ' + abT() + '단계'; }, em:'🌌', c:'#8ae8ff', b:'#1a6a8a', bg:'linear-gradient(#1a4a7a,#06162e)', bc:'#4aa8d8', fc:'#d8f4ff', t0:41, tn:4, get hx(){ return abHx(abT()); }, get ax(){ const t = abT(); return 1.6 * Math.pow(1.35, Math.min(t, 10) - 1) * Math.pow(1.1, Math.max(0, t - 10)); }, get res(){ return Math.min(60, 40 + 2 * abT()); }, get af(){ return abT() >= 6 ? 3 : 2; }, get xg(){ return abXg(abT()); } }];   // 1213-07 그니님: 단계마다 넘사벽 · 체력 ×2·공격 ×1.35씩 (10단계 = 1단계의 체력 512배·공격 15배)
+  { get n(){ return '칠흑 ' + abT() + '단계'; }, em:'🌌', c:'#8ae8ff', b:'#1a6a8a', bg:'linear-gradient(#1a4a7a,#06162e)', bc:'#4aa8d8', fc:'#d8f4ff', t0:41, tn:4, get hx(){ return abHx(abT()); }, get ax(){ const t = abT(); return 1.6 * Math.pow(AB_AX, Math.min(t, 10) - 1) * Math.pow(1.1, Math.max(0, t - 10)); }, get res(){ return Math.min(60, 40 + 2 * abT()); }, get af(){ return abT() >= 6 ? 3 : 2; }, get xg(){ return abXg(abT()); } }];   // 1213-07 그니님: 단계마다 넘사벽 · 체력 ×2·공격 ×1.35씩 (10단계 = 1단계의 체력 512배·공격 15배)
 const AB_MAX = 10, abT = () => Math.max(1, Math.floor((MAP && MAP.nm === 3 && MAP.abT) || P.abT || 1)), abTop = () => (P.abMax || 0) + 1;   // 1215-33 근님: 칠흑 끝없는 단계 (AB_MAX는 경험치 기준점으로만 씀)
 // 11단계부터는 완만하게: 체력 ×1.3 · 공격 ×1.1 · 경험치·골드 ×1.15 씩 (10단계까지는 예전 그대로) · 몬스터 레벨은 10단계에서 멈춤
-const abHx = t => 9 * Math.pow(2, Math.min(t, 10) - 1) * Math.pow(1.3, Math.max(0, t - 10)), abXg = t => +(2.25 * Math.pow(1.3, Math.min(t, 10) - 1) * Math.pow(1.15, Math.max(0, t - 10))).toFixed(1), abL = t => Math.min(t, 10);
+const AB_HX = 1.6, AB_AX = 1.23;   // 1215-49 재정비(근님 「다음작업진행해」 추천안): 칠흑 단계마다 체력 ×2→×1.6 · 공격 ×1.35→×1.23
+const abHx = t => 9 * Math.pow(AB_HX, Math.min(t, 10) - 1) * Math.pow(1.3, Math.max(0, t - 10)), abXg = t => +(2.25 * Math.pow(1.3, Math.min(t, 10) - 1) * Math.pow(1.15, Math.max(0, t - 10))).toFixed(1), abL = t => Math.min(t, 10);
 const NM_LV = (i, d) => (d || nmOn()) === 3 ? 119 + abL(abT()) + Math.round(i * 5 / 11) : 90 + 10 * (d || nmOn() || 1) + Math.round(i * 10 / 11), NM_T = (i, d) => DIF[d || nmOn() || 1].t0 + i * DIF[d || nmOn() || 1].tn / 11;
 const nmClr = d => d === 3 ? (P.abClr = P.abClr || {}) : d === 2 ? (P.hlClr = P.hlClr || {}) : (P.nmClr = P.nmClr || {});
 const nmUnlock = (d) => d === 3 ? !!(P.hlClr && P.hlClr[ZONES[11].id]) : (d || 1) === 2 ? !!(P.nmClr && P.nmClr[ZONES[11].id]) : !!(P.bossKills && P.bossKills[ZONES[11].id]);
@@ -1871,7 +1872,7 @@ const floorOk = (i, fl) => { if (ZONES[i].a4) return a4Open(i); const Z = ZONES[
 function abyssClear(){ const t = abT(), zi = ZONES.indexOf(MAP.zone), C = nmClr(3); C[MAP.zone.id] = Math.max(C[MAP.zone.id] || 0, t);
   setTimeout(() => gemDrop(Math.min(5, 3 + Math.floor(t / 4)), '칠흑 보스 전리품'), 900);
   if (t > (P.abMax || 0)){ P.abMax = t; P.abT = t; setTimeout(() => { banner('🌌 칠흑 ' + t + '단계 정복', '칠흑 ' + (t + 1) + '단계가 열렸어요 · 던전 입구 🌌 칠흑 탭에서 단계를 올리세요'); flashScreen('rgba(90,200,255,.45)'); }, 2600); if (t === AB_MAX) brag('칠흑 10단계를 모두 정복했어요!'); else if (t % 5 === 0) brag('칠흑 ' + t + '단계를 정복했어요!'); } }
-function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; xpmReset('z' + i + '_' + MAP.nm + '_' + (MAP.nm === 3 ? MAP.abT : 0)); P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? BOSS_KILLS : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
+function enterZone(i, fl, nm){ fl = fl || 1; const Z = ZONES[i], type = FLOOR_T[i][fl - 1]; buildDungeon(Z, type); MAP.floor = fl; MAP.nm = nm && nmOk(i, nm) ? +nm : 0; if (MAP.nm === 3){ P.abT = clamp(P.abT || 1, 1, abTop()); MAP.abT = P.abT; } P.hNm = MAP.nm; xpmReset('z' + i + '_' + MAP.nm + '_' + (MAP.nm === 3 ? MAP.abT : 0)); P.where = i; P.lastHunt = i; placeAt({ x:MAP.start.x, y:MAP.start.y + TS }); MAP.bossT = 1e9; MAP.bossK = 0; MAP.bossNeed = fl === 3 ? (MAP.nm === 3 ? abKills(MAP.abT) : BOSS_KILLS) : 0; MAP.bossUp = false; MAP.evT = rnd(35, 60);
   for (let k = 0, np = introOf() ? introOf().packs : 14, cp = introOf() ? introOf().cap : MOB_CAP; k < np && mobs.length < cp; k++) spawnMob(false, Math.random() < 0.35 + FLB().el); banner((MAP.nm ? DIF[MAP.nm].em + ' ' + DIF[MAP.nm].n + ' · ' : '') + Z.name + ' ' + fl + '층', LAYOUT_N[type] + (type === 'hazard' ? ' · ' + MAP.hzd.n + ' 조심' : '') + (fl === 3 ? ' · 보스 층' : '') + (MAP.nm ? ' · 몬스터 Lv.' + (NM_LV(i) + (fl - 1) * 2) : Z.a4 ? ' · 몬스터 Lv.' + (Z.lv[0] + (fl - 1) * 2) : ' · 권장 Lv.' + (Z.lv[0] + (fl - 1) * 3) + '~') + (Z.rule ? ' · ' + RULE_N[Z.rule] : '')); afterEnter(); }
 function placeAt(p){ P.x = p.x; P.y = p.y; cam.x = P.x - W/2; cam.y = P.y - H*0.52; pet.x = P.x - 60; pet.y = P.y; }
 function afterEnter(){ zones = []; novas = []; corpses = []; dying = []; for (const a of allies){ a.x = P.x + rnd(-20, 20); a.y = P.y + rnd(-10, 10); a.tg = null; } if (merc){ merc.x = P.x + 60; merc.y = P.y + 20; } mobs = mobs.filter(() => !MAP.town); if (MAP.town) mobs = []; shots = []; fx = []; nums = []; drops = []; P.target = null; tapMove = null; holdMove = null; pendingNpc = null; enterAt = performance.now(); try { joy = null; } catch(e){}
@@ -2885,6 +2886,7 @@ function hud(dt){
 }
 // 1209 사냥터 보스: 3층에서 몹을 BOSS_KILLS마리 잡으면 나와요 (시간 → 처치 수)
 const BOSS_KILLS = 400;
+const abKills = t => Math.max(1, Math.round(BOSS_KILLS * Math.pow(0.8, abL(t || 1) - 1)));   // 1215-49 칠흑은 단계마다 보스까지 처치 수 20%씩 줄어요 (10단계 약 54마리)
 // 1209 사냥터 보스 게이지: 3층에서 다음 보스까지 남은 시간 · 1·2층은 「3층에서 나와요」 안내
 function bossGauge(){ const el = $('bossG'); if (!el) return; const field = !MAP.town && !MAP.rift && !MAP.wb && !MAP.raid && MAP.zone;
   if (!field){ el.className = ''; return; }
@@ -3391,7 +3393,7 @@ const PATCH_1213_09 = { v:'1213-09', d:'2026-12-13', t:'💳 Google Play 결제 
 const PATCH_1213_08 = { v:'1213-08', d:'2026-12-13', t:'업데이트 소식 창 바로잡기', list:[
   ['📢','업데이트 소식 창','12월 13일 소식 몇 개가 글자 한두 개만 보이던 문제를 고쳤어요 · 이제 아이콘 · 제목 · 설명이 제대로 나와요'] ] };
 const PATCH_1213_07 = { v:'1213-07', d:'2026-12-13', t:'칠흑 단계마다 넘사벽', list:[
-  ['🌌','단계마다 넘사벽','칠흑은 단계가 하나 오를 때마다 몬스터 체력 ×2 · 공격 ×1.35 (10단계 = 1단계의 체력 512배 · 공격 약 15배)'],
+  ['🌌','단계마다 넘사벽','칠흑은 단계가 하나 오를 때마다 몬스터 체력 ×1.6 · 공격 ×1.23 (10단계 = 1단계의 체력 약 69배 · 공격 약 6.5배) · 보스까지 처치 수는 단계마다 20%씩 줄어요'],
   ['💰','보상도 크게','경험치·골드 단계마다 ×1.3 (1단계 ×2.3 → 10단계 ×24) · 아이템 발견 +50%/단계 · 초월 확률 1단계 ×1.5 → 10단계 ×51'],
   ['🌙','자리 비움 보상','그 단계를 켜 두고 사냥해 본 속도가 있을 때만 그 단계 보상으로 쳐요'] ] };
 const PATCH_1213_06 = { v:'1213-06', d:'2026-12-13', t:'지옥 다음 난이도 이름 「칠흑」', list:[
@@ -3473,12 +3475,12 @@ const PATCH_OLD = [ PATCH_1215_08, PATCH_1214_63, PATCH_1214_57, PATCH_1214_54, 
   ['🧪', '물약 개수 적어서 구매', '상점에서 살 개수를 숫자로 적고 한 번에 사요 · 가격은 그대로'],
   ['🎯', '스킬 해제 쉽게', '기술 창에서 장착한 스킬 칸을 누르면 바로 해제돼요'] ] },
   { v:'1209-01', d:'2026-12-09', t:'보스 게이지 · 상점 편의', list:[
-  ['💀', '사냥터 보스 게이지', '3층에서 몹 400마리를 잡으면 보스 등장 · 왼쪽 위에 남은 수 표시'],
+  ['💀', '사냥터 보스 게이지', '3층에서 몹 400마리를 잡으면 보스 등장 (칠흑은 단계마다 20%씩 줄어요) · 왼쪽 위에 남은 수 표시'],
   ['🛒', '구매 표시', '상점·희망 상점에서 살 때 빨간 「구매 중」 표시 · 꾹 누르면 수량이 올라가요'],
   ['🐉', '코인 신수 구매 확인', '가격 버튼을 누르면 확인칸이 먼저 나와요'],
   ['📚', '신수 보유 효과 자세히', '계산 방식과 신수별 기여도를 볼 수 있어요'],
   ['✧', '초월 제작', '대장간 › 제작 · 같은 부위 신화 5개 + 정수·결정·골드 · 성공 10%'],
-  ['☀', '새 등급 「태초」', '오직 제작으로만 · 초월 2개 + 같은 부위 신화 3개 + 훈장 10개 · 성공 10% · 부위마다 고유 능력'],
+  ['☀', '새 등급 「태초」', '오직 제작으로만 · 초월 2개 + 같은 부위 신화 3개 + 훈장 10개 · 성공 20% · 부위마다 고유 능력'],
   ['🕊', '태초의 가호', '희망 상점 · 태초 제작에 실패해도 초월 장비가 사라지지 않아요'],
   ['⚖', '용병 화력 조정', '용병 공격엔 내 치명타·흡혈·전설 효과가 붙지 않아요 · 강화당 공격 상승폭 하향'],
   ['⚡', '강화하면 더 빨라져요', '강화 1단계마다 공격 속도 +3% · 스킬 주기 -2% · 전직마다 공격 속도 +10%'],
@@ -3801,7 +3803,7 @@ let rrSel = 0, rrLast = null;
 let smithTab = 'salv', smithSel = -1, salvU = false, salvAllAsk = null;
 const MAT = { dust:'마력 가루', crys:'빛의 결정', ess:'전설 정수' };
 // =================== 1208 유물 제작: 신화 → 초월 · 초월 → 태초 ===================
-const TRC_P = 10, EPC_P = 10, TRC_N = 5, EPC_MYTH = 3, EPC_TR = 2, EPC_MEDAL = 10, TRC_MAT = { ess:200, crys:300 };
+const TRC_P = 10, EPC_P = 20,   /* 1215-49 태초 성공 10→20% */ TRC_N = 5, EPC_MYTH = 3, EPC_TR = 2, EPC_MEDAL = 10, TRC_MAT = { ess:200, crys:300 };
 // 1214-01 비용 고정 (예전엔 내 레벨에 따라 올라갔음 · Lv.100 기준 1억 4,760만 · 4억 9,200만 → 1.5억 · 5억으로 고정)
 const TRC_GOLD = 150000000, EPC_GOLD = 500000000, trcGold = () => TRC_GOLD, epcGold = () => EPC_GOLD;
 let relicSlot = 'weapon';
