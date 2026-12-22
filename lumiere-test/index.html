@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-43">시험판 · 1215-43 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-44">시험판 · 1215-44 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1701,7 +1701,7 @@ function spawnMob(boss, elite, opt){
   // 1214-29 층에 들어갈 때 무리 14개가 한꺼번에 생겨 상한(110)을 넘던 것: 상한까지만 채워요
   const pack = Math.min(opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), Math.max(1, (IN ? IN.cap : MOB_CAP) + 4 - mobs.length)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
   for (let k = 0; k < pack; k++){ const c = cells[Math.floor(Math.random() * cells.length)] || f, el = elite && k === 0;
-    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); }
+    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); st.xp = Math.round(st.xp * (IN.xm || 1)); }
     const zi = ZONES.indexOf(Z), af = [];
     if (el){ st.hp *= 4; st.max = st.hp; st.atk = Math.round(st.atk * 1.4); st.xp *= 4; st.gold *= 4; const pool = Object.keys(AFX); for (let a = 0; a < (zi < 2 ? 1 : 2) + (zi >= 4 && Math.random() < 0.3 ? 1 : 0) + (nmOn() ? DIF[nmOn()].af : a4On() ? 2 : 0); a++) af.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); }
     const mx2 = (c[0] + rnd(0.3, 0.7))*TS, my2 = (c[1] + rnd(0.4, 0.8))*TS;
@@ -1715,8 +1715,8 @@ function mkMob(st, M, o){
 const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 몰려오게
 // 입문 구간 (보통 난이도 · 버려진 지하묘지): 층마다 몬스터 밀도를 단계적으로 올림 (1층 적게 → 3층 원래에 가깝게) · 다른 지역·난이도·균열은 그대로
 const INTRO = [ { packs:5, pack:[2,4], el:0, horde:5, hAggro:0.4, wake:10, cap:26, noSum:true, skel:0.45, am:0.75, hm:0.8 },
-                { packs:8, pack:[3,5], el:0.1, horde:4, hAggro:0.5, wake:7, cap:38, skel:0.3, am:0.82, hm:0.9 },
-                { packs:8, pack:[3,6], el:0.12, horde:3.2, hAggro:0.55, wake:8, cap:42, chase:14, am:0.85, hm:0.95 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 · 1215-42 근님 「3층도 고치고」: 3층은 몹 15~23마리·정예에 둘러싸여 쓰러져서(보스 아님) 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지
+                { packs:8, pack:[3,5], el:0.1, horde:4, hAggro:0.5, wake:7, cap:38, skel:0.3, am:0.82, hm:0.9, xm:1.35 },
+                { packs:8, pack:[3,6], el:0.12, horde:3.2, hAggro:0.55, wake:8, cap:42, chase:14, am:0.85, hm:0.95, xm:1.5 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 · 1215-42 근님 「3층도 고치고」: 3층은 몹 15~23마리·정예에 둘러싸여 쓰러져서(보스 아님) 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지 · 1215-44 몹이 줄어든 만큼 한 마리 경험치 올림(xm)
 const introOf = () => (MAP && MAP.zone === ZONES[0] && !MAP.rift && !MAP.wb && !MAP.town && !nmOn()) ? INTRO[Math.min(2, (MAP.floor || 1) - 1)] : null;
 // 1208: 지하묘지 1층은 소환형(강령술사)이 안 나오는데, 강령술사 처치 퀘스트를 받았으면 1층에도 나오게 (퀘스트 눌러도 1층에서 영영 못 잡던 문제)
 const qWantMob = () => { try { const q = Q(); return P && P.q.acc && !qDone() && q.type === 'kill' ? q.mob : null; } catch(e){ return null; } };
@@ -5385,7 +5385,7 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
   if (a.hp < a.max){ const w = a.kind === 'golem' ? 70 : 44, hy = a.y + 10; cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(a.x - w / 2 - 1, hy, w + 2, 6); cx.fillStyle = '#5ad08a'; cx.fillRect(a.x - w / 2, hy + 1, w * Math.max(0, a.hp / a.max), 4); } }
 const mercCost = () => 300 + P.lv * 120;
 // 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +6% · 공격 속도 +3% · 스킬 주기 -2% (1208-05 하향: 용병은 치명타·흡혈 미적용) · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
-const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지
+const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지 · 1215-44 몹이 줄어든 만큼 한 마리 경험치 올림(xm)
 // 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.3배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +8% · mercK 기준)
 const MJOB_P = 25, MJOB_MEDAL = 5;
 const MJOB = { tank:{ n:'수호기사 브란', k:'hero_guardian', sk:'10초마다 3초간 내가 받는 피해 -50%' }, heal:{ n:'성녀 엘다', k:'hero_saint', sk:'회복이 3초마다 · 회복량 2배' },
