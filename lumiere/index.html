@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-40">1215-40 · 12월 21일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-45">1215-45 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1699,7 +1699,7 @@ function spawnMob(boss, elite, opt){
   // 1214-29 층에 들어갈 때 무리 14개가 한꺼번에 생겨 상한(110)을 넘던 것: 상한까지만 채워요
   const pack = Math.min(opt.n || (IN ? ri(IN.pack[0], IN.pack[1]) : ri(8, 13)), Math.max(1, (IN ? IN.cap : MOB_CAP) + 4 - mobs.length)), gid = opt.gid || Math.random(), cells = MAP.floors.filter(q => Math.abs(q[0] - f[0]) <= 2 && Math.abs(q[1] - f[1]) <= 2);
   for (let k = 0; k < pack; k++){ const c = cells[Math.floor(Math.random() * cells.length)] || f, el = elite && k === 0;
-    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); }
+    const lo = clamp(P.lv - 1, Z.lv[0], Z.lv[1] - 1), hi = clamp(P.lv + 1, Z.lv[0], Z.lv[1]), M = introMob(Z, IN), lv = clamp((MAP.rift ? ri(P.lv, P.lv + 1) : (nmOn() ? NM_LV(ZONES.indexOf(Z)) + ri(0, 1) : ri(lo, hi)) + FLB().lv) + (el ? 1 : 0), 1, 140), st = mobStats(lv, false); st.hp = st.max = Math.round(st.hp * FLB().hp); st.xp = Math.round(st.xp * FLB().xp); riftScale(st); nmScale(st); if (IN){ st.atk = Math.round(st.atk * IN.am); st.hp = st.max = Math.round(st.hp * IN.hm); st.xp = Math.round(st.xp * (IN.xm || 1)); }
     const zi = ZONES.indexOf(Z), af = [];
     if (el){ st.hp *= 4; st.max = st.hp; st.atk = Math.round(st.atk * 1.4); st.xp *= 4; st.gold *= 4; const pool = Object.keys(AFX); for (let a = 0; a < (zi < 2 ? 1 : 2) + (zi >= 4 && Math.random() < 0.3 ? 1 : 0) + (nmOn() ? DIF[nmOn()].af : a4On() ? 2 : 0); a++) af.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); }
     const mx2 = (c[0] + rnd(0.3, 0.7))*TS, my2 = (c[1] + rnd(0.4, 0.8))*TS;
@@ -1713,8 +1713,8 @@ function mkMob(st, M, o){
 const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 몰려오게
 // 입문 구간 (보통 난이도 · 버려진 지하묘지): 층마다 몬스터 밀도를 단계적으로 올림 (1층 적게 → 3층 원래에 가깝게) · 다른 지역·난이도·균열은 그대로
 const INTRO = [ { packs:5, pack:[2,4], el:0, horde:5, hAggro:0.4, wake:10, cap:26, noSum:true, skel:0.45, am:0.75, hm:0.8 },
-                { packs:8, pack:[3,6], el:0.1, horde:3, hAggro:0.6, wake:6, cap:45, skel:0.3, am:0.88, hm:0.9 },
-                { packs:11, pack:[5,8], el:0.25, horde:1.8, hAggro:0.8, wake:4, cap:75, am:1, hm:1 } ];
+                { packs:8, pack:[3,5], el:0.1, horde:4, hAggro:0.5, wake:7, cap:38, skel:0.3, am:0.82, hm:0.9, xm:1.35 },
+                { packs:8, pack:[3,6], el:0.12, horde:3.2, hAggro:0.55, wake:8, cap:42, chase:14, am:0.85, hm:0.95, xm:1.5 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 · 1215-42 근님 「3층도 고치고」: 3층은 몹 15~23마리·정예에 둘러싸여 쓰러져서(보스 아님) 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지 · 1215-44 몹이 줄어든 만큼 한 마리 경험치 올림(xm)
 const introOf = () => (MAP && MAP.zone === ZONES[0] && !MAP.rift && !MAP.wb && !MAP.town && !nmOn()) ? INTRO[Math.min(2, (MAP.floor || 1) - 1)] : null;
 // 1208: 지하묘지 1층은 소환형(강령술사)이 안 나오는데, 강령술사 처치 퀘스트를 받았으면 1층에도 나오게 (퀘스트 눌러도 1층에서 영영 못 잡던 문제)
 const qWantMob = () => { try { const q = Q(); return P && P.q.acc && !qDone() && q.type === 'kill' ? q.mob : null; } catch(e){ return null; } };
@@ -1882,7 +1882,7 @@ const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard'
 // 1214-45 하위 전직 상향: 보스가 아닌 몬스터에 주는 피해 배수 · 보스에는 모두 1.2배 (용병 피해는 그대로)
 const SUB_UP = { rangerA:3, assassinA:2, assassinB:2.5, knightA:2.4, knightB:1.9, bardB:1.4 };
 // 1215-17 근님: 약한 4차 경로 상향(1안) · a=모든 적, b=보스만 · 소환물 피해 포함, 용병 제외
-const PATH_UP = { necroB:{ b:2.5 }, clericB:{ a:1.5 }, bardB:{ a:1.4 }, wizardA:{ b:1.6 }, wizardB:{ a:1.25, b:2 }, assassinA:{ b:1.3 }, knightA:{ b:2.5 }, knightB:{ b:2.5 } };   // 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
+const PATH_UP = { rangerB:{ b:1.8 }, necroA:{ b:1.6 }, necroB:{ b:5.5, t:0.6 }, clericA:{ b:4.5, t:0.6 }, clericB:{ a:1.5, b:3.7, t:0.6 }, bardA:{ b:4 }, bardB:{ a:1.4, b:2.4 }, wizardA:{ b:2.75 }, wizardB:{ a:1.25, b:2.8 }, assassinA:{ b:1.6 }, assassinB:{ b:3 }, knightA:{ b:6.9, t:0.6 }, knightB:{ b:4.4, t:0.5 } };   // 1215-45 근님 「레인저 하향 말고 다른 직업을 비슷하게」: 4차 두 갈래 모두 칠흑 8단계 보스를 레인저(망자 아님, 레인저 A)와 비슷한 시간에 잡게 보스 피해만 올림 · 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   if (!o.merc && P.job){ const su = SUB_UP[P.cls + P.job]; if (su) mult *= m.boss ? 1.2 : su; }
@@ -2044,7 +2044,7 @@ function playerHurt(v, lv, el){
   if (P.buff.invul > 0){ if (Math.random() < 0.2) num(P.x, P.y - 130, '무적', '#ffe08a'); return; }
   if (Math.random() < ST.dodge){ num(P.x, P.y - 130, '회피', '#9ad8ff'); if (ltOn(60, 'assassin')) P.buff.shadowW = 2; return; }
   const dr = defRed(ST.def, lv || P.lv), red = !el || el === 'phys' ? dr : Math.min(0.85, ST.res / 100 + dr * 0.75);
-  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); if (ST.dr) d = Math.round(d * (1 - ST.dr)); if (P.buff.unbow > 0) d = Math.round(d * 0.7); if (ST.rsc >= 4 && MAP && MAP.raid && MAP.raid.boss && MAP.raid.boss.rg) d = Math.round(d * 0.8);   /* 1216 「희망의 맹세」 4세트 */
+  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); if (ST.dr) d = Math.round(d * (1 - ST.dr)); if (P.buff.unbow > 0) d = Math.round(d * 0.7); { const pu = P.job4 && P.job && PATH_UP[P.cls + P.job]; if (pu && pu.t && mobs.some(m => m.boss && !m.dead)) d = Math.round(d * pu.t); }   /* 1215-45 보스가 있을 때 받는 피해 (근접 4차 경로) */ if (ST.rsc >= 4 && MAP && MAP.raid && MAP.raid.boss && MAP.raid.boss.rg) d = Math.round(d * 0.8);   /* 1216 「희망의 맹세」 4세트 */
   if (P.shield > 0){ const a = Math.min(P.shield, d); P.shield -= a; d -= a; if (d <= 0){ num(P.x, P.y - 130, '보호막', '#ffe8a0'); return; } }
   P.hp -= d; P.hurt = 1; num(P.x + rnd(-15, 15), P.y - 140, d, el === 'fire' ? '#ff8a3a' : el === 'frost' ? '#8ad0ff' : el === 'shock' ? '#fff07a' : '#ff5a5a'); sfx('hurt');
   if (ltOn(60, 'knight') && P.hp > 0 && P.hp < ST.maxHp * 0.3 && (P.unbowT || 0) <= 0){ P.buff.unbow = 5; P.unbowT = 60; num(P.x, P.y - 170, '🛡 불굴!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:20, r1:120, life:0.5, c:'255,210,120' }); }
@@ -2359,7 +2359,7 @@ function update(dt){
   // 무리 다시 등장
   // 카오스 생츄어리: 화면 밖에서 새 무리가 계속 생겨 몰려오고, 3초마다 가장 가까운 쉬는 무리도 달려옴
   if (!town && !P.dead){ const IN = introOf(); MAP.hordeT = (MAP.hordeT || 0) - dt; if (MAP.hordeT <= 0){ MAP.hordeT = MAP.rift ? 0.7 : IN ? IN.horde : 1.0; if (mobs.length < (IN ? IN.cap : MOB_CAP) - 8) spawnMob(false, Math.random() < 0.3, { near:true, aggro: Math.random() < (IN ? IN.hAggro : 0.85) }); }
-    MAP.wakeT = (MAP.wakeT || 0) - dt; if (MAP.wakeT <= 0){ MAP.wakeT = IN ? IN.wake : 3; const ch = mobs.filter(o => o.st === 'chase').length; if (ch < 30){ const w = nearestMob(P.x, P.y, 1400, o => o.st !== 'chase' && !o.boss && walkDist(o.x, o.y) >= 0); if (w) for (const o of mobs) if (o.gid === w.gid){ o.st = 'chase'; o.aggro = true; } } } }
+    MAP.wakeT = (MAP.wakeT || 0) - dt; if (MAP.wakeT <= 0){ MAP.wakeT = IN ? IN.wake : 3; const ch = mobs.filter(o => o.st === 'chase').length; if (ch < (IN && IN.chase || 30)){ const w = nearestMob(P.x, P.y, 1400, o => o.st !== 'chase' && !o.boss && walkDist(o.x, o.y) >= 0); if (w) for (const o of mobs) if (o.gid === w.gid){ o.st = 'chase'; o.aggro = true; } } } }
   // 보스
   if (!town && !MAP.bossUp){ MAP.bossT -= dt; if (MAP.bossT <= 0){ spawnMob(true); MAP.bossT = 1e9; } }
   // 몬스터
