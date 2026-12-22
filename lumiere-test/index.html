@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-48">시험판 · 1215-48 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-50">시험판 · 1215-50 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2328,7 +2328,8 @@ function update(dt){
     if (autoOn && !jd && !tapMove && !town){
       // 멀리 있는 목표로 가는 길에 쫓아와 때리는 몬스터가 있으면 그놈부터
       if (MAP.rift && !MAP.rift.done && !(P.target && P.target.boss)){ const rb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (rb) P.target = rb; }
-      if (P.target && !P.target.dead && !(MAP.rift && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
+      else if (!MAP.rift && !MAP.wb && !MAP.raid && MAP.zone && bossSeek() && !(P.target && P.target.boss)){ const bb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (bb && (nmOn() || a4On() || P.lv >= bb.lv - 3)) P.target = bb; }   // 1215-50 보스가 나오면 치던 몹(정예 포함)을 두고 보스에게 가요
+      if (P.target && !P.target.dead && !((MAP.rift || bossSeek()) && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
       if (!P.target || P.target.dead){ const late = MAP.rift && MAP.rift.done && T - (MAP.rift.doneAt || 0) > 10, okD = d => !(d.skip > T) && d.z < 4 && !(late && d.kind !== 'item') && walkDist(d.x, d.y) >= 0 && walkDist(d.x, d.y) <= 12; const d = drops.find(d => d.kind === 'item' && !d.full && okD(d)) || drops.find(d => d.kind !== 'item' && okD(d));
         if (d && !nearestMob(P.x, P.y, 200)){ goal = { x:d.x, y:d.y }; autoDrop = d; }
         else if (MAP.rift && MAP.rift.done && MAP.exit){ autoDrop = null; const n = nearestMob(P.x, P.y, 220, m => m.st === 'chase' && walkDist(m.x, m.y) >= 0); if (n) P.target = n; else if (T - (MAP.rift.doneAt || 0) > 1.8){ goal = { x:MAP.exit.x, y:MAP.exit.y + 10 }; if (!MAP.rift.exitMsg){ MAP.rift.exitMsg = 1; toast('🪜 전리품을 다 주웠어요 · 사다리로 귀환해요'); } } }
@@ -4312,6 +4313,7 @@ function autoTarget(){
   if (bossShyOn() && (P.autoBoss ?? true) && !bossLoseMsg && mobs.some(m => m.boss && !m.dead)){ bossLoseMsg = 1; toast('💀 보스가 아직 버거워요 · 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 다가오면 싸워요'); }
   const best = f => { let b = null, bd = 1e9; for (const m of mobs){ if (!ok(m) || (f && !f(m))) continue; const d = walkDist(m.x, m.y); if (d < bd){ bd = d; b = m; } } return b; };
   if (MAP.rift){ const rb = mobs.find(m => m.boss && ok(m)); if (rb) return rb; }   // 균열: 수호자가 나오면 무조건 먼저
+  if (bossSeek()){ const bb = mobs.find(m => m.boss && ok(m)); if (bb && (nmOn() || a4On() || P.lv >= bb.lv - 3)) return bb; }   // 1215-50 자동 사냥: 보스가 나오면 쫓아오는 몹보다 보스 먼저 (근님 12/22, 보스에게 지면 10분은 예전처럼 안 감)
   // 1214-19: 자동 사냥 좌우 왔다 갔다 줄이기 · 지금 자리에서 닿는 몬스터를 먼저, 그중 보고 있는 쪽을 먼저 쳐요
   { const reach = m => m.st === 'chase' && !m.treasure && Math.hypot(m.x - P.x, m.y - P.y) < ST.range + m.r * 0.5;
     const front = best(m => reach(m) && (m.x - P.x) * (P.face || 1) >= -12); if (front) return front; const back = best(reach); if (back) return back; }
