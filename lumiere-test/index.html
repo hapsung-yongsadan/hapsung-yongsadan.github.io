@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-42">시험판 · 1215-42 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-43">시험판 · 1215-43 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1716,7 +1716,7 @@ const MOB_CAP = 110;   // 디아블로2 카오스 생츄어리처럼 끝없이 �
 // 입문 구간 (보통 난이도 · 버려진 지하묘지): 층마다 몬스터 밀도를 단계적으로 올림 (1층 적게 → 3층 원래에 가깝게) · 다른 지역·난이도·균열은 그대로
 const INTRO = [ { packs:5, pack:[2,4], el:0, horde:5, hAggro:0.4, wake:10, cap:26, noSum:true, skel:0.45, am:0.75, hm:0.8 },
                 { packs:8, pack:[3,5], el:0.1, horde:4, hAggro:0.5, wake:7, cap:38, skel:0.3, am:0.82, hm:0.9 },
-                { packs:8, pack:[3,6], el:0.12, horde:3.2, hAggro:0.55, wake:6, cap:42, am:0.85, hm:0.95 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 · 1215-42 근님 「3층도 고치고」: 3층은 몹 15~23마리·정예에 둘러싸여 쓰러져서(보스 아님) 한 번 더 낮춤
+                { packs:8, pack:[3,6], el:0.12, horde:3.2, hAggro:0.55, wake:8, cap:42, chase:14, am:0.85, hm:0.95 } ];   // 1215-41 근님(추천안 1): 첫 구역 2·3층 몹 몰림 줄이기 · 1215-42 근님 「3층도 고치고」: 3층은 몹 15~23마리·정예에 둘러싸여 쓰러져서(보스 아님) 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지
 const introOf = () => (MAP && MAP.zone === ZONES[0] && !MAP.rift && !MAP.wb && !MAP.town && !nmOn()) ? INTRO[Math.min(2, (MAP.floor || 1) - 1)] : null;
 // 1208: 지하묘지 1층은 소환형(강령술사)이 안 나오는데, 강령술사 처치 퀘스트를 받았으면 1층에도 나오게 (퀘스트 눌러도 1층에서 영영 못 잡던 문제)
 const qWantMob = () => { try { const q = Q(); return P && P.q.acc && !qDone() && q.type === 'kill' ? q.mob : null; } catch(e){ return null; } };
@@ -2361,7 +2361,7 @@ function update(dt){
   // 무리 다시 등장
   // 카오스 생츄어리: 화면 밖에서 새 무리가 계속 생겨 몰려오고, 3초마다 가장 가까운 쉬는 무리도 달려옴
   if (!town && !P.dead){ const IN = introOf(); MAP.hordeT = (MAP.hordeT || 0) - dt; if (MAP.hordeT <= 0){ MAP.hordeT = MAP.rift ? 0.7 : IN ? IN.horde : 1.0; if (mobs.length < (IN ? IN.cap : MOB_CAP) - 8) spawnMob(false, Math.random() < 0.3, { near:true, aggro: Math.random() < (IN ? IN.hAggro : 0.85) }); }
-    MAP.wakeT = (MAP.wakeT || 0) - dt; if (MAP.wakeT <= 0){ MAP.wakeT = IN ? IN.wake : 3; const ch = mobs.filter(o => o.st === 'chase').length; if (ch < 30){ const w = nearestMob(P.x, P.y, 1400, o => o.st !== 'chase' && !o.boss && walkDist(o.x, o.y) >= 0); if (w) for (const o of mobs) if (o.gid === w.gid){ o.st = 'chase'; o.aggro = true; } } } }
+    MAP.wakeT = (MAP.wakeT || 0) - dt; if (MAP.wakeT <= 0){ MAP.wakeT = IN ? IN.wake : 3; const ch = mobs.filter(o => o.st === 'chase').length; if (ch < (IN && IN.chase || 30)){ const w = nearestMob(P.x, P.y, 1400, o => o.st !== 'chase' && !o.boss && walkDist(o.x, o.y) >= 0); if (w) for (const o of mobs) if (o.gid === w.gid){ o.st = 'chase'; o.aggro = true; } } } }
   // 보스
   if (!town && !MAP.bossUp){ MAP.bossT -= dt; if (MAP.bossT <= 0){ spawnMob(true); MAP.bossT = 1e9; } }
   // 몬스터
@@ -5385,7 +5385,7 @@ function drawAlly(a){ const fr = frameOf(a.k, a.run ? 'run' : 'idle', T + a.i * 
   if (a.hp < a.max){ const w = a.kind === 'golem' ? 70 : 44, hy = a.y + 10; cx.fillStyle = 'rgba(0,0,0,.8)'; cx.fillRect(a.x - w / 2 - 1, hy, w + 2, 6); cx.fillStyle = '#5ad08a'; cx.fillRect(a.x - w / 2, hy + 1, w * Math.max(0, a.hp / a.max), 4); } }
 const mercCost = () => 300 + P.lv * 120;
 // 1208 용병 강화 (골드 사용처 · 낮은 확률) · 단계마다 체력·공격 +6% · 공격 속도 +3% · 스킬 주기 -2% (1208-05 하향: 용병은 치명타·흡혈 미적용) · 치유량 +6% · 실패해도 단계는 안 내려가요 · 행운 주문서 +10%p
-const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤
+const MERC_P = [35, 25, 18, 12, 8, 5, 3, 2, 1.5, 1], MERC_MAX = 10;   // 1208 그니님 요청으로 한 번 더 낮춤 · 1215-43 한 번에 쫓아오는 수 14까지
 // 1208 용병 2차 전직: +10 강화 + 영웅의 훈장 5개 · 성공 확률 25% (실패하면 훈장만 사라짐) · 전직하면 체력·공격 1.3배 + 전용 기술 · 강화는 +0부터 다시 (단계마다 +8% · mercK 기준)
 const MJOB_P = 25, MJOB_MEDAL = 5;
 const MJOB = { tank:{ n:'수호기사 브란', k:'hero_guardian', sk:'10초마다 3초간 내가 받는 피해 -50%' }, heal:{ n:'성녀 엘다', k:'hero_saint', sk:'회복이 3초마다 · 회복량 2배' },
