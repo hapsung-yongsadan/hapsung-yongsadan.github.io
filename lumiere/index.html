@@ -431,7 +431,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-47">1215-47 · 12월 22일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-52">1215-52 · 12월 23일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3750,6 +3750,7 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
     try { await idt('delete', { idToken:await fbToken() }); } catch(e){ fail++; }
   } catch(e){ fail++; }
+  if (!(await ptWipe())) fail++;   // 1215-51 파티 서버(접속 목록·초대·파티)와 파티용 익명 계정, 기기의 파티 로그인도 지워요 (시험 주소에서도 돌아가요)
   for (const c of charList()) lsSet(SLOT + c.a, '');
   for (const k of [SAVE_KEY, BAK_KEY, PREV_KEY, ACC_KEY, 'lumi_newAlt', OLD_SAVE_KEY, OLD_ACC_KEY, 'lumi_auth2', 'lumi_glink', 'lumi_block', 'lumi_hidmsg']) lsSet(k, '');
   fbAuth = null; P = null;
@@ -5846,12 +5847,29 @@ async function ptAccept(v){ if (PT){ toast('이미 파티에 있어요'); return
   try { const p = await rt('party/' + v.p); rt('inv/' + ptUid() + '/' + v.f, 'DELETE').catch(() => {}); ptInvs = ptInvs.filter(q => q.f !== v.f);
     if (!p || p.st !== 'wait' || !p.m){ toast('파티가 이미 떠났거나 없어졌어요'); closeModal(); return; }
     if (Object.keys(p.m).length >= PT_MAX){ toast('파티가 꽉 찼어요 (' + PT_MAX + '명)'); closeModal(); return; }
-    await rt('party/' + v.p + '/m/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { r:0, t:PT_SV })); PT = Object.assign({ id:v.p }, p); PT.m[ptUid()] = ptMeRow(); ptLastS = p.s || 0; sfx('lvl'); openParty(); } catch(e){ ptErr(e); } }
+    await rt('party/' + v.p + '/m/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { r:0, t:PT_SV })); ptNote('lumi_pt_pids', v.p); PT = Object.assign({ id:v.p }, p); PT.m[ptUid()] = ptMeRow(); ptLastS = p.s || 0; sfx('lvl'); openParty(); } catch(e){ ptErr(e); } }
 async function ptCreate(){ if (PT) return; const id = ptUid() + '_' + Date.now().toString(36), d = raidD(P.raid.sel === 2 && !raidHellOk() ? 1 : P.raid.sel);
-  try { await rt('party/' + id, 'PUT', { h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1, t:PT_SV }) } }); PT = { id, h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1 }) } }; ptLastS = 0; openParty(); } catch(e){ ptErr(e); } }
+  try { await rt('party/' + id, 'PUT', { h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1, t:PT_SV }) } }); ptNote('lumi_pt_pids', id); PT = { id, h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1 }) } }; ptLastS = 0; openParty(); } catch(e){ ptErr(e); } }
 async function ptLeave(){ if (!PT) return; const p = PT; PT = null; try { if (p.h === ptUid()) await rt('party/' + p.id, 'DELETE'); else await rt('party/' + p.id + '/m/' + ptUid(), 'DELETE'); } catch(e){} toast('👥 파티에서 나왔어요'); }
+// 1215-51 계정 삭제 때 지우려고 초대를 보낸 상대와 만든·들어간 파티 번호를 기기에 최근 30개까지 적어 둬요 (서버 규칙상 목록을 통째로 읽을 수 없어서)
+function ptNote(k, v){ try { const a = JSON.parse(lsGet(k) || '[]').filter(x => x !== v); a.unshift(v); lsSet(k, JSON.stringify(a.slice(0, 30))); } catch(e){} }
+const ptSentAdd = u => ptNote('lumi_pt_sent', u);
+// 1215-51 계정 삭제: 파티 서버의 내 기록(접속 목록·초대·파티)을 지우고 파티용 익명 계정과 기기의 파티 로그인을 없애요 · 파티를 한 번도 안 썼으면 할 일 없음
+async function ptWipe(){ const clear = () => { ptAuth = null; PT = null; ptList = []; ptInvs = []; for (const k of ['lumi_pt_auth', 'lumi_pt_sent', 'lumi_pt_pids']) lsSet(k, ''); };
+  if (ptTimer){ clearInterval(ptTimer); ptTimer = 0; }
+  if (!ptAuth || !ptAuth.uid){ clear(); return true; }
+  let ok = true; const me = ptAuth.uid, del = async path => { try { await rt(path, 'DELETE'); } catch(e){ ok = false; } }, arr = k => { try { return JSON.parse(lsGet(k) || '[]') || []; } catch(e){ return []; } };
+  try { await ptToken(); } catch(e){ clear(); return false; }   // 파티 서버에 못 들어가면 기기만 지우고 실패로 알려요 (이메일로 지우기 안내가 떠요)
+  const pids = [...new Set([PT && PT.id, ...arr('lumi_pt_pids')].filter(Boolean))];
+  for (const id of pids){ let p = null; try { p = await rt('party/' + id); } catch(e){ ok = false; continue; } if (!p) continue;
+    if (p.h === me) await del('party/' + id); else { if (p.g && p.g[me]) await del('party/' + id + '/g/' + me); if (p.m && p.m[me]) await del('party/' + id + '/m/' + me); } }   // 전투 기록(g)을 먼저: 파티원(m)에서 빠지면 서버 규칙상 더는 못 써요
+  for (const u of arr('lumi_pt_sent')) await del('inv/' + u + '/' + me);   // 내가 보낸 초대
+  try { const o = (await rt('inv/' + me)) || {}; for (const f of Object.keys(o)) await del('inv/' + me + '/' + f); } catch(e){ ok = false; }   // 내가 받은 초대
+  await del('on/' + me);   // 접속 중 목록
+  try { const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + PT_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ idToken:await ptToken() }) }); if (!r.ok) ok = false; } catch(e){ ok = false; }   // 파티용 익명 계정
+  clear(); return ok; }
 async function ptInvite(u){ if (!ptHost()){ toast('파티장만 초대할 수 있어요'); return; } if (ptMem().length >= PT_MAX){ toast('파티가 꽉 찼어요'); return; }
-  try { await rt('inv/' + u + '/' + ptUid(), 'PUT', { p:PT.id, n:P.nick, c:P.cls, lv:P.lv, d:PT.d, t:PT_SV }); toast('👥 초대를 보냈어요 · 30초 안에 받으면 들어와요'); } catch(e){ ptErr(e); } }
+  try { await rt('inv/' + u + '/' + ptUid(), 'PUT', { p:PT.id, n:P.nick, c:P.cls, lv:P.lv, d:PT.d, t:PT_SV }); ptSentAdd(u); toast('👥 초대를 보냈어요 · 30초 안에 받으면 들어와요'); } catch(e){ ptErr(e); } }
 async function ptPoll(){ const id = PT.id, p = await rt('party/' + id); if (!PT || PT.id !== id) return;
   if (!p || !p.m || !p.m[ptUid()]){ PT = null; toast(p ? '👥 파티에서 빠졌어요' : '👥 파티장이 파티를 끝냈어요'); if (ptWinOn()) openRaid(); return; }
   const was = JSON.stringify([PT.m, PT.st, PT.d]); PT = Object.assign({ id }, p);
