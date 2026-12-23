@@ -432,7 +432,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1215-58">시험판 · 1215-58 · 12월 24일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1215-59">시험판 · 1215-59 · 12월 24일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1388,8 +1388,8 @@ const skLv = id => P.skl && P.skl[id] ? P.skl[id] + gearSk(id) : 0;   // 실제�
 // 1214-40 그니님: 제작·상점·보상은 내 직업, 드랍(사냥·보물 고블린·상자·탑·균열·오프라인·칠흑 태초)은 내 직업 50% · 나머지 6직업이 50%를 나눠요
 // 직업이 갈리는 건 무기(전용)·세트·기술 레벨 옵션뿐 · 방어구·장신구의 일반 옵션과 전설 능력은 누구나 써요
 const DROP_MINE = 0.5, dropCls = () => !P || Math.random() < DROP_MINE ? P && P.cls : pick(Object.keys(CLASSES).filter(k => k !== P.cls));
-// 1215-58 근님 승인 재정비 4번 A 1안: 초월 기본 배율 1.45 → 1.6 (이미 가진 초월은 baseFix가 새 최저치까지만 올림 · 내리지 않음)
-const baseLm = rar => 1 + (rar === 9 ? 1.175 : rar === 7 ? 0.74 : rar === 8 ? 0.6 : rar === 6 ? 0.6 : rar === 4 ? 0.33 : rar >= 3 ? 0.25 : rar * 0.08);
+// 1215-59 근님 확정: 1215-58 초월 상향(기본 배율 1.6 · 옵션 ×1.12)을 되돌림 → 1.45 · 올라갔던 초월 장비는 tr58DownAll이 원래 범위로
+const baseLm = rar => 1 + (rar === 9 ? 1.175 : rar === 7 ? 0.74 : rar === 8 ? 0.6 : rar === 6 ? 0.45 : rar === 4 ? 0.33 : rar >= 3 ? 0.25 : rar * 0.08);
 const clsDm = c => c === 'wizard' ? 1.05 : c === 'ranger' ? 0.95 : c === 'assassin' ? 0.88 : c === 'cleric' ? 1.08 : c === 'necro' ? 1.0 : c === 'bard' ? 1.02 : 1;
 function mkItem(slot, cls, ilvl, rar, opt){
   opt = opt || {};
@@ -1417,7 +1417,7 @@ const affTxt = a => AFF[a.k].n.replace('{v}', affB(a));
 let novaBusy = false;
 const enhMul = it => 1 + (it.enh || 0) * 0.08;
 // 1130-43 강화하면 옵션 수치도 단계마다 +4% (반지·목걸이도 강화 효과가 생김)
-const ENH_AFF = 0.04, affMul = it => (1 + (it.enh || 0) * ENH_AFF) * (it.rar === 9 && (it.slot === 'ring' || it.slot === 'amulet') ? 1.25 : 1) * (it.rar === 6 ? 1.12 : 1);   // 1215-58 근님 승인 재정비 4번 A 1안: 초월 옵션 ×1.12 (읽을 때 곱함 · 이미 가진 장비도 · 저장값 그대로)   // 1215-47 근님 1안: 영원 반지·목걸이는 기본 능력이 없어서 옵션 +25% (이미 만든 것·재련 뒤에도)
+const ENH_AFF = 0.04, affMul = it => (1 + (it.enh || 0) * ENH_AFF) * (it.rar === 9 && (it.slot === 'ring' || it.slot === 'amulet') ? 1.25 : 1);   // 1215-59 근님 확정: 1215-58 초월 옵션 ×1.12 되돌림   // 1215-47 근님 1안: 영원 반지·목걸이는 기본 능력이 없어서 옵션 +25% (이미 만든 것·재련 뒤에도)
 const affVal = (a, it) => { const v = a.v * affMul(it) * affM(a.k); return AFF[a.k].d ? Math.round(v * 10) / 10 : Math.round(v); };
 const sellPrice = it => Math.round((6 + it.ilvl * 3) * (1 + it.rar * 1.5));
 const idCost = it => Math.round(10 + it.ilvl * 4 * (1 + it.rar * 0.5));
@@ -3912,6 +3912,12 @@ function epUpAll(){ if (!P || P.epUp) return 0; const K = 1.74 / 1.6; let n = 0;
     if (it.arm > 0){ it.arm = Math.round(it.arm * K); if (it.bk != null) it.bk *= K; }
     for (const a of it.aff || []){ if (a.q > 0) a.q *= 1.25; if (Number.isFinite(a.v)){ const A = AFF[a.k], v = a.v * 1.25; a.v = A && A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)); } } }
   P.epUp = 1; return n; }
+// 1215-59 근님 확정: 1215-58 때 올라간 초월 기본 공·방을 1215-57 범위(기본 배율 1.45 · 운 ±3%)로 되돌려요 · 저장 구조 그대로 · 옛 최대치보다 높은 초월만 1.45/1.6배 (여러 번 돌아도 한 번만 바뀜)
+function tr58Down(it){ if (!it || it.unid || it.rar !== 6 || !Number.isFinite(it.ilvl)) return false; const r = 1.45 / 1.6, top = 1.45 * 1.03 + 0.005, L = it.ilvl, ak = it.slot === 'armor' ? 1.6 : 0.8; let ch = false;
+  if (it.slot === 'weapon' && it.dmg > 0){ const b = 8 + L * 3.4; if ((it.dmg - 0.5) / b > top * clsDm(it.cls)){ it.dmg = Math.round(it.dmg * r); if (it.bk != null) it.bk *= r; ch = true; } }
+  if (['helm','armor','gloves','boots'].includes(it.slot) && it.arm > 0){ const b = 2 + L * ak; if ((it.arm - 0.5) / b > top){ it.arm = Math.round(it.arm * r); if (it.bk != null) it.bk *= r; ch = true; } }
+  return ch; }
+function tr58DownAll(){ if (!P) return 0; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []); for (const x of all) if (tr58Down(x)) n++; return n; }
 function baseFixAll(){ if (!P) return 0; let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag || [], P.stash || []); for (const x of all) if (baseFix(x)) n++; return n; }
 function nanFixAll(){ if (!P) return 0; const L = nanGuessLv(); let n = 0; const all = SLOTS.map(s => P.eq[s]).concat(P.bag, P.stash || []); for (const x of all) if (x && nanFix(x, L)) n++; return n; }
 function itemLvUp(it){ const L = it.ilvl, N = L + 1, ak = it.slot === 'armor' ? 1.6 : 0.8;
@@ -6144,7 +6150,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
   { const n = epUpAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('☀ 태초·영원 장비 강화', '태초·영원 장비가 레이드 장비보다 확실히 위가 되도록 올려 드렸어요 · 기본 공격력·방어력 +8.75% · 옵션 수치 +25% (' + n + '개)'), 4200); } }   // 1215-23 근님 1안 (baseFix보다 먼저)
-  if (baseFixAll()) ST = calc();   // 1215-05
+  if (tr58DownAll() + baseFixAll()) ST = calc();   // 1215-05 · 1215-59 초월 되돌림을 먼저
   { const n = trFixAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('🛠 태초 장비 정리', '기존 태초 장비에 내 직업이 쓰지 않는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)가 붙어 있으면, 같은 수치의 내 주 능력치로 바꿔 드렸어요 (' + n + '줄)'), 3200); } }
   { const nf = nanFixAll(); if (nf){ save(true); setTimeout(() => banner('🛠 장비를 되살렸어요', '레벨 올리기 오류로 수치가 사라졌던 장비 ' + nf + '개 · 옵션은 원래 굴림 품질대로 다시 계산했어요'), 2500); } }
   setTimeout(() => { luckyAuto(); }, 5200);   // 1215-23 근님: 럭키 바로 지급(한 번)
