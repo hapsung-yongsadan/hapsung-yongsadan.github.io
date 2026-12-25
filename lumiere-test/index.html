@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-02">1216-02 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-03">1216-03 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1037,9 +1037,9 @@ const CLASSES = {
   assassin: { name:'암살자', spr:{m:'lizard_m', f:'lizard_f'}, hue:150, main:'dex', range:95, aspd:0.55, melee:true, critB:0.1, dr:0.15, dodgeB:0.08,
     desc:'복면 쓴 그림자 도적<br>치명타와 독', base:{str:3, dex:7, int:1, vit:4, luk:4}, titles:['그림자 견습생','밤의 칼날'] },
   cleric: { name:'사제', spr:{m:'dwarf_m', f:'dwarf_f'}, hue:200, main:'int', range:110, aspd:0.82, melee:true, hpB:0.15, dr:0.15,
-    desc:'드워프 성직자<br>치유와 신성한 망치', base:{str:4, dex:2, int:6, vit:7, luk:2}, titles:['견습 사제','빛의 사제'] },
+    desc:'드워프 성직자<br>치유와 신성한&nbsp;망치', base:{str:4, dex:2, int:6, vit:7, luk:2}, titles:['견습 사제','빛의 사제'] },
   necro: { name:'네크로맨서', spr:{m:'necromancer', f:'necromancer'}, ps:4.6, main:'int', range:320, aspd:0.95, dr:0.1,
-    desc:'시체를 부리는 강령술사<br>해골 군단과 시체 폭발', base:{str:2, dex:3, int:7, vit:5, luk:3}, titles:['망자의 견습생','강령술사'] },
+    desc:'시체를 부리는 강령술사<br>해골 군단과 시체&nbsp;폭발', base:{str:2, dex:3, int:7, vit:5, luk:3}, titles:['망자의 견습생','강령술사'] },
   bard: { name:'음유시인', spr:{m:'elf_m', f:'elf_f'}, hue:40, main:'int', range:290, aspd:0.88, dr:0.12,
     desc:'류트를 켜는 악사<br>노래로 싸우고 지켜요', base:{str:2, dex:4, int:6, vit:5, luk:3}, titles:['떠돌이 악사','음유시인'] },
 };
@@ -4480,7 +4480,7 @@ const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-
     prep(); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 const adBtn = (id, label, kind) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff;display:block;width:100%;margin-top:2cqw;white-space:normal"' + (adLeft(kind) > 0 || webAd() ? '' : ' disabled') + '>' + (webAd() ? '📱 ' + label + ' <small style="opacity:.7">(앱에서만)</small>' : '📺 ' + label + ' <small style="opacity:.7">(남은 ' + adLeft(kind) + '/' + AD_LIM[kind] + ')</small>') + '</button>';
-function adCoinRow(){ return '<div class="row" style="border-color:#5aa8ff"><div class="ic">💠</div><div class="tx">광고 보고 희망코인 받기<small>1번에 💠' + AD_COIN + ' · 하루 ' + AD_LIM.coin + '번 · 오늘 ' + adLeft('coin') + '번 남음' + (isAlt() ? '<br><span style="color:#ffd060">희망코인은 본캐릭터에서만 받아요</span>' : '') + '</small></div><button class="btn" id="adCoin" style="border-color:#5aa8ff;color:#bfe0ff"' + (webAd() || (adLeft('coin') > 0 && !isAlt()) ? '' : ' disabled') + '>' + (webAd() ? '📱 앱에서만' : '📺 보기') + '</button></div>'; }
+function adCoinRow(){ return '<div class="row" style="border-color:#5aa8ff"><div class="ic">💠</div><div class="tx">광고 보고 희망코인 받기<small>1번에 💠' + AD_COIN + ' · 하루 ' + AD_LIM.coin + '번 · 오늘&nbsp;' + adLeft('coin') + '번&nbsp;남음' + (isAlt() ? '<br><span style="color:#ffd060">희망코인은 본캐릭터에서만 받아요</span>' : '') + '</small></div><button class="btn" id="adCoin" style="border-color:#5aa8ff;color:#bfe0ff"' + (webAd() || (adLeft('coin') > 0 && !isAlt()) ? '' : ' disabled') + '>' + (webAd() ? '📱 앱에서만' : '📺 보기') + '</button></div>'; }
 function adCoinBind(re){ if ($('adCoin')) $('adCoin').onclick = () => { if (isAlt()) return; watchAd('coin', () => { P.coin = (P.coin || 0) + coinR(AD_COIN); banner('💠 희망코인 +' + AD_COIN, '오늘 ' + adLeft('coin') + '번 더 받을 수 있어요'); sfx('coin'); re(); }); }; }
 function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_LIM.box + '번</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기', 'box') + adCoinRow());
   adCoinBind(openAdBox);
@@ -4580,7 +4580,7 @@ function offline(base, now){
       '<div class="kv"><div>처치<b>' + fmt(kills) + '</b></div><div>경험치<b>' + fmt(xp) + '</b></div><div>골드<b>💰' + fmt(gold) + '</b></div><div>마력 가루<b>' + dust + '</b></div>' + (autoGold ? '<div>자동판매<b>💰' + fmt(autoGold) + '</b></div>' : '') + '</div>' +
       (got.length ? '<div class="sec" style="text-align:center">✦ 전리품 ' + got.length + '개 ✦</div><div style="text-align:center;font-size:3.4cqw">' + cnt.map((c, i) => c ? '<span class="r' + i + '">' + RAR[i].n + ' ' + c + '</span>' : '').filter(Boolean).join(' · ') + '</div>' +
         '<div class="grid" style="margin-top:2cqw">' + got.slice(0, 18).map(it => '<div class="slot g' + it.rar + ' b' + it.rar + '">' + iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + '</div>').join('') + '</div>' + (got.some(i => i.unid) ? '<div class="note" style="text-align:center;margin-top:2cqw">✦ 미확인 전설 장비가 있어요! 감정사 오르도에게 가져가세요</div>' : '') : '') +
-      adBtn('offAd', '광고 보고 골드·경험치 +50% (켜 둔 만큼)', 'offline') + '<button class="btn gold big" id="offOk">좋아요!</button>');
+      adBtn('offAd', '광고 보고 골드·경험치 +50% (켜 둔&nbsp;만큼)', 'offline') + '<button class="btn gold big" id="offOk">좋아요!</button>');
     $('offOk').onclick = () => { closeModal(); save(true); cloudSave(true); }; if ($('offAd')) $('offAd').onclick = () => watchAd('offline', () => { const ag = Math.round(gold * OFF_AD), ax = Math.round(xp * OFF_AD); P.gold += ag; gainXp(ax); toast('📺 골드 +' + fmt(ag) + ' · 경험치 +' + fmt(ax) + ' 더!'); sfx('coin'); closeModal(); }); if (got.some(i => i.rar >= 3)) sfx('drop3'); else sfx('lvl');
   }, 900);
   return true;
