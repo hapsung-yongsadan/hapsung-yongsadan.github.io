@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-13">1216-13 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-14">1216-14 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2894,7 +2894,7 @@ function ctrDraw(){ abDraw(); const on = P ? (P.counter ?? true) : true; $('ctrB
 $('skAB').onclick = () => { P.autoSk = !(P.autoSk ?? true); ctrDraw(); toast(P.autoSk ? '✨ 조이스틱으로 움직여도 스킬을 알아서 써요' : '✨ 스킬은 직접 누를 때만 나가요 (자동 사냥 중엔 자동)'); save(); };
 $('ctrB').onclick = () => { P.counter = !(P.counter ?? true); ctrDraw(); toast(P.counter ? '🛡 맞으면 자동으로 반격해요' : '🛡 반격을 껐어요 · 맞아도 가만히 있어요'); save(); };
 $('talkB').onclick = () => { if (nearNpc) openNpc(nearNpc); };
-addEventListener('keydown', e => { if (!P) return; if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
+addEventListener('keydown', e => { if (!P || sessFrz) return; if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === '1') useSkill(0); if (e.key === '2') useSkill(1); if (e.key === '3') useSkill(2); if (e.key === '4') useSkill(3); if (e.key === 'q') drink('hp'); if (e.key === 'w') drink('mp'); });
 
 // =================== 알림 ===================
 // 줍기 기록: 화면 왼쪽에 작게 쌓임 (가운데 알림 대신) · 같은 게 연달아 오면 ×N 으로 합침 · 3초 뒤 사라짐
@@ -4633,7 +4633,7 @@ function sgChk(s){ const m = /,"_h":"([0-9a-z]+)"\}$/.exec(s || ''); if (!m) ret
 function sgMark(o, s, why){ const c = sgChk(s); delete o._h; if (c < 0 || (c === 0 && o.sg)){ const S = o.susp || (o.susp = { n:0 }); S.n++; S.t = Date.now(); S.why = (c < 0 ? 'sig' : 'nosig') + ':' + why; S.v = PATCH.v; } return o; }
 function saveStr(){ P.ts = clkOk ? nowT() : Math.max(P.ts || 0, Date.now()); P.sg = 1; const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return sgStr(o); }
 function sgStr(o){ const c = Object.assign({}, o); delete c._h; c.sg = 1; const j = JSON.stringify(c); return j.slice(0, -1) + ',"_h":"' + sgH(j) + '"}'; }   // 확인을 거친 저장을 다시 쓸 때도 검사값을 붙여요
-function save(bak){ if (!P) return; try { charList(); } catch(e){} try { const r = xpmRate(); if (r != null) P.xpm = { r:+r.toFixed(3), k:XPM.key, t:Date.now() }; } catch(e){}   /* 1215-21 관리자 화면에서 유저별 분당 경험치 보기 */ let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
+function save(bak){ if (!P || sessFrz) return; try { charList(); } catch(e){} try { const r = xpmRate(); if (r != null) P.xpm = { r:+r.toFixed(3), k:XPM.key, t:Date.now() }; } catch(e){}   /* 1215-21 관리자 화면에서 유저별 분당 경험치 보기 */ let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
 const okSave = o => o && o.cls && CLASSES[o.cls] && o.nick && o.lv >= 1 && o.ssn === SEASON ? o : null;
 const okOld = o => o && o.cls && o.nick && o.lv >= 1 && !o.ssn ? o : null;   // 베타 시즌 저장
 const parseSave = k => { try { const s = lsGet(k), o = s ? okSave(JSON.parse(s)) : null; return o ? sgMark(o, s, 'local') : null; } catch(e){ return null; } };
@@ -4721,16 +4721,20 @@ const accFmt = a => a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8);
 const accClean = v => (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
 // 1214-24 같은 캐릭터 동시 접속 막기: 접속할 때마다 sess/계정코드에 이 기기 번호를 적고, 1분마다·광고 보기 전에 확인해요 · 다른 기기가 나중에 들어오면 여기는 멈춰요 (서버 규칙에 sess가 없으면 아무것도 안 해요)
-let sessId = '', sessOff = false, sessAt = 0;
+let sessId = '', sessOff = false, sessAt = 0, sessNewAt = 0, sessFrz = false;
 // 1215-25 근님 「한 계정에 한 기기」: 캐릭터마다가 아니라 계정(구글 연결이면 구글, 아니면 첫 캐릭터 코드)마다 한 기기 · 다른 폰에서 부캐로 바꿔 들어와도 먼저 켠 폰은 멈춰요
 const sessKey = () => { if (gLinked() && fbAuth.uid) return 'g_' + fbAuth.uid; const l = Array.isArray(P && P.chars) && P.chars.length ? P.chars : null; return (l && l[0].a) || accId(); };
 async function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; try { const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessAt = Date.now(); await fbToken();
   await fbReq('/sess/' + sessKey(), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:sessId }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) }); } catch(e){} }
 async function sessCheck(){ if (sessOff){ sessKick(); return false; } if (!sessId || !FB_ON() || !P || TEST_SRV) return true; sessAt = Date.now();
-  try { const r = await fbReq('/sess/' + sessKey()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessOff = true; sessKick(); return false; } } catch(e){} return true; }
-function sessKick(){ if (!P) return; save(true); setAuto && autoOn && setAuto(false);
-  modal('📱 다른 기기에서 접속했어요', '<div class="note" style="text-align:center;line-height:1.6">같은 캐릭터로 다른 기기에서 들어와서<br>이 기기에서는 멈췄어요<br><small style="color:#a8916a">한 캐릭터는 한 기기에서만 할 수 있어요</small></div><button class="btn" id="sessGo" style="width:100%;margin-top:3cqw">이 기기에서 이어하기</button>');
-  const b = $('sessGo'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = '서버에서 불러오는 중…'; try { const cl = await cloudLoad(accId()); if (cl && (cl.ts || 0) > (P.ts || 0)) lsSet(SAVE_KEY, sgStr(cl)); } catch(e){} P = null; location.reload(); }; }
+  try { const r = await fbReq('/sess/' + sessKey()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessNewAt = Number(d.fields.t && d.fields.t.integerValue) || 0; sessOff = true; sessKick(); return false; } } catch(e){} return true; }
+// 1216-14 근님: 밀려난 기기는 게임을 완전히 멈춰요 · 닫을 수 없는 창을 맨 위에 덮고(✕ 없음) 사냥·저장·파티를 모두 끊어요 · 「이 기기에서 이어하기」만 남아요
+function sessKick(){ if (!P || sessFrz) return; save(true); sessFrz = true; autoOn && setAuto(false); clearInterval(restIv); if (ptTimer){ clearInterval(ptTimer); ptTimer = 0; } ptLeave();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const o = document.createElement('div'); o.id = 'sessLock'; o.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(6,4,3,.93);display:flex;align-items:center;justify-content:center;padding:24px';
+  o.innerHTML = '<div style="max-width:340px;width:100%;text-align:center;line-height:1.7;font-size:15px;color:#e8dcc4;border:2px solid #c8963a;border-radius:10px;background:#17100a;padding:24px 18px"><div style="font-size:18px;color:#ffd88a;margin-bottom:10px">📱 다른 기기에서 접속했어요</div>다른 기기에서 들어와서<br>이 기기에서는 게임이 멈췄어요<br><small style="color:#a8916a">한 계정은 한 기기에서만 할 수 있어요</small><button class="btn gold" id="sessGo" style="width:100%;margin-top:18px;font-size:16px;padding:12px">이 기기에서 이어하기</button></div>';
+  document.body.appendChild(o);
+  const b = $('sessGo'); b.onclick = async () => { b.disabled = true; b.textContent = '서버에서 불러오는 중…'; try { const cl = await cloudLoad(accId()); if (cl && ((cl.ts || 0) > (P.ts || 0) || (sessNewAt && (cl.ts || 0) > sessNewAt))) lsSet(SAVE_KEY, sgStr(cl)); } catch(e){} P = null; location.reload(); }; }
 setInterval(() => { if (P && !document.hidden && sessId && Date.now() - sessAt > 60000) sessCheck(); }, 5000);
 addEventListener('visibilitychange', () => { if (!document.hidden && P && sessId) sessCheck(); });
 async function cloudSave(force){
@@ -5983,7 +5987,7 @@ const ptWinOn = () => !!document.getElementById('ptWin');
 async function ptOnline(){ ptOnT = Date.now(); try { await ptToken(); await rt('on/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { x:PT_X, t:PT_SV })); } catch(e){ ptErr(e); } }
 async function ptFetchList(){ const o = (await rt('on')) || {}, me = o[ptUid()]; if (me && me.t) ptMyT = me.t;
   ptList = Object.entries(o).filter(([u, v]) => u !== ptUid() && v && v.x === PT_X && ptMyT - (v.t || 0) < PT_GONE).map(([u, v]) => Object.assign({ u }, v)).sort((a, b) => b.pw - a.pw); ptListT = Date.now(); return ptList; }
-function ptStart(){ ptUntil = Date.now() + PT_LIVE; if (!ptTimer) ptTimer = setInterval(() => { ptTick().catch(() => {}); }, 1000); }
+function ptStart(){ if (sessFrz) return; ptUntil = Date.now() + PT_LIVE; if (!ptTimer) ptTimer = setInterval(() => { ptTick().catch(() => {}); }, 1000); }
 async function ptTick(){ if (!P) return; const now = Date.now(), live = now < ptUntil || PT;
   if (!live) return; if (PT) ptUntil = Math.max(ptUntil, now + PT_LIVE);
   if (now - ptOnT > 15e3 && !ptBusy.on){ ptBusy.on = 1; try { await ptOnline(); } finally { ptBusy.on = 0; } }
@@ -6316,6 +6320,7 @@ function titleBg(dt){
 let last = performance.now();
 function frame(now){
   requestAnimationFrame(frame);
+  if (sessFrz) return;   // 1216-14 다른 기기에 밀려난 화면은 멈춤
   // 프레임 제한: 절전 30 · 보통 60 (120Hz 폰에서도) · 창이 열려 있으면 10
   const modOn = $('mod').classList.contains('on'), gap = modOn ? 95 : saver ? 30 : 15;
   if (now - last < gap) return;
