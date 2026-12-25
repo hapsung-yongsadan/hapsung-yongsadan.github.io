@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-27">1216-27 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-28">1216-28 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -6237,7 +6237,7 @@ function ptSupTake(R, u, o){ const s = o.sp; if (!s) return; const seen = R.supS
   const h = (s.h || 0) - (was.h || 0); if (h > 0){ const v = Math.round(ST.maxHp * Math.min(0.6, h * 0.5)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); got = true; }
   const sh = (s.s || 0) - (was.s || 0); if (sh > 0){ P.shield = Math.max(P.shield || 0, ST.maxHp * Math.min(0.4, sh * 0.5)); got = true; }
   let song = false;
-  for (const k in PT_SUP) if (s[k] && s[k][0] > ((was[k] || [0])[0])){ if (k === 'song' || k === 'avatar'){ P.buff.psong = Math.max(P.buff.psong || 0, s[k][1]); song = true; } if (k !== 'song') P.buff[k] = Math.max(P.buff[k] || 0, s[k][1]); got = true; }
+  for (const k in PT_SUP) if (s[k] && s[k][0] > ((was[k] || [0])[0])){ if (k === 'song'){ P.buff.psong = Math.max(P.buff.psong || 0, s[k][1]); song = true; } else P.buff[k] = Math.max(P.buff[k] || 0, s[k][1]); got = true; }
   if (got){ ST = calc(); toast('✨ ' + (o.n || '파티원') + '님의 지원' + (song ? ' · 최종 피해 +' + Math.round(PT_SONG * 100) + '%' : '')); } }
 function ptGhosts(){ const out = []; if (!PT || !PT.g || !MAP.raid || !MAP.raid.pt) return out;
   for (const u in PT.g){ if (u === ptUid()) continue; const o = PT.g[u]; if (o.l || !CLASSES[o.c]) continue; const q = ptGh[u] || (ptGh[u] = { x:o.x, y:o.y }); const dx = o.x - q.x, dy = o.y - q.y; q.run = Math.hypot(dx, dy) > 6; q.x += dx * 0.12; q.y += dy * 0.12; out.push({ u, o, q }); }
