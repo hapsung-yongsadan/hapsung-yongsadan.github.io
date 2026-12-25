@@ -137,7 +137,7 @@ function render(){
     const d = now - o.ts, st = o.dup ? ['gone', '예전 기기 기록'] : d < 10*60e3 ? ['on-now','접속 중'] : kday(o.ts) === today ? ['today','오늘'] : d < 3*864e5 ? ['away','최근'] : ['gone', Math.floor(d/864e5) + '일째 안 옴'];
     const tw = o.tw ? (Math.floor(o.tw / 10000) === w ? o.tw % 10000 : 0) : 0, wb = o.wb ? (Math.floor(o.wb / 1e12) === w ? o.wb % 1e12 : 0) : 0;
     return '<div class="p' + (o.dup ? ' dup' : '') + '"><div class="n">' + esc(o.nick || '(이름 없음)') + uidTag(o.id) + '<i class="' + st[0] + '">' + st[1] + '</i>' + (!o.dup && hidden(o) ? '<i class="hid">랭킹 숨김</i>' : '') + '</div><div class="t">' + ago(o.ts) + '</div>' +
-      '<div class="d"><span><b>Lv.' + o.lv + '</b>' + (o.par ? ' ✦' + o.par : '') + '</span><span>' + (CLS[o.cls] || '?') + ' · ' + esc(o.title || '') + '</span><span>전투력 ' + fmt(o.pow || 0) + '</span><span>균열 ' + (o.rift || 0) + '단계</span>' +
+      '<div class="d"><span><b>Lv.' + o.lv + '</b>' + (o.par ? ' ✦' + o.par : '') + '</span>' + (o.xpm != null ? '<span title="' + esc(o.xpmK || '') + '">분당 ' + (+o.xpm >= 10 ? (+o.xpm).toFixed(0) : (+o.xpm).toFixed(2)) + '%</span>' : '') + '<span>' + (CLS[o.cls] || '?') + ' · ' + esc(o.title || '') + '</span><span>전투력 ' + fmt(o.pow || 0) + '</span><span>균열 ' + (o.rift || 0) + '단계</span>' +
       '<span>탑 ' + (tw ? tw + '층' : '이번 주 안 함') + '</span><span>월드 보스 ' + (wb ? fmt(wb) : '이번 주 안 함') + '</span></div></div>'; }).join('')
     : '<div class="msg">아직 기록이 없어요</div>';
 }
