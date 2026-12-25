@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-05">1216-05 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-06">1216-06 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4959,7 +4959,7 @@ const pxCache = {};
 function pxC(id){ if (pxCache[id]) return pxCache[id]; const A = PXA[id], c = document.createElement('canvas'); c.width = A.m[0].length; c.height = A.m.length; const g = c.getContext('2d'); A.m.forEach((row, y) => [...row].forEach((ch, x) => { if (A.c[ch]){ g.fillStyle = A.c[ch]; g.fillRect(x, y, 1, 1); } })); return pxCache[id] = c; }
 // 무기 모양 꾸미기: 직업마다 검 · 지팡이 · 활 중 하나
 const wpKind = () => P.cls === 'ranger' ? 'bow' : (P.cls === 'knight' || P.cls === 'assassin') ? 'sword' : 'staff';
-const wpSkin = () => P.cos && P.cos.weapon && COS[P.cos.weapon] ? pxC(P.cos.weapon + '_' + wpKind()) : null;
+const wpSkin = () => { const id = P.cos && P.cos.weapon; return id && COS[id] && COS[id].kind === wpKind() ? pxC(id) : null; };
 const STEPS = [];
 function drawSteps(id){ const last = STEPS[STEPS.length - 1];
   if (last && (last.id !== id || Math.hypot(P.x - last.x, P.y - last.y) > 500 || T < last.t)) STEPS.length = 0;
@@ -4976,10 +4976,17 @@ function drawStar(ps, x, y){ if (!P.cos || P.cos.skin !== 'sk_star' || P.dead) r
   starPx(x, top, 4, '#ffd65c', true);
   for (let k = 0; k < 2; k++){ const a = T * 1.6 + k * Math.PI; cx.globalAlpha = 0.65 + 0.35 * Math.sin(T * 5 + k * 2); starPx(x + Math.cos(a) * 30, top + 8 + Math.sin(a) * 9, 3, '#a8ccff'); }
   cx.restore(); }
+// 1216-05에서 산 「달빛·불새 무기」(세 모양 묶음)는 검·지팡이·활 셋 다 가진 것으로 바꿔요
+function wpSplit(){ for (const old of ['wp_moon','wp_fire']){ if (P.owned.includes(old)){ P.owned = P.owned.filter(x => x !== old); for (const k of ['sword','staff','bow']) if (!P.owned.includes(old + '_' + k)) P.owned.push(old + '_' + k); } if (P.cos.weapon === old) P.cos.weapon = old + '_' + wpKind(); } }
 const COS = {
   sk_star:{ t:'skin', n:'별을 켠 자', d:'오픈을 함께한 분 전용 · 밤하늘 망토와 머리 위 별', hue:0, p:0, beta:true }, nm_star:{ t:'name', n:'별빛 이름표', d:'오픈을 함께한 분 전용 · 별빛으로 반짝이는 이름', col:'#ffe27a', p:0, beta:true, star:true },
   wg_moon:{ t:'wing', n:'달빛 날개', d:'초승달 모양의 푸른 날개', p:800 }, wg_fire:{ t:'wing', n:'불새 날개', d:'타오르는 깃털 날개', p:800 },
-  wp_moon:{ t:'weapon', n:'달빛 무기', d:'무기 모습이 달빛 검·지팡이·활로 (능력치 그대로)', p:800 }, wp_fire:{ t:'weapon', n:'불새 무기', d:'무기 모습이 불꽃 검·지팡이·활로 (능력치 그대로)', p:800 },
+  wp_moon_sword:{ t:'weapon', kind:'sword', n:'달빛 검', d:'기사 · 암살자 전용 · 무기 모습만 바뀌어요', p:800 },
+  wp_moon_staff:{ t:'weapon', kind:'staff', n:'달빛 지팡이', d:'마법사 · 성직자 · 사령술사 · 음유시인 전용 · 무기 모습만 바뀌어요', p:800 },
+  wp_moon_bow:{ t:'weapon', kind:'bow', n:'달빛 활', d:'궁수 전용 · 무기 모습만 바뀌어요', p:800 },
+  wp_fire_sword:{ t:'weapon', kind:'sword', n:'불새 검', d:'기사 · 암살자 전용 · 무기 모습만 바뀌어요', p:800 },
+  wp_fire_staff:{ t:'weapon', kind:'staff', n:'불새 지팡이', d:'마법사 · 성직자 · 사령술사 · 음유시인 전용 · 무기 모습만 바뀌어요', p:800 },
+  wp_fire_bow:{ t:'weapon', kind:'bow', n:'불새 활', d:'궁수 전용 · 무기 모습만 바뀌어요', p:800 },
   st_moon:{ t:'step', n:'달빛 발자국', d:'걸을 때 초승달이 남아요', p:600 }, st_fire:{ t:'step', n:'불씨 발자국', d:'걸을 때 불씨가 남아요', p:600 },
   sk_abyss:{ t:'skin', n:'심연의 그림자', d:'몸이 심연의 보랏빛으로', hue:1275, p:300 }, sk_gold:{ t:'skin', n:'황금 갑주', d:'번쩍이는 황금빛 몸', hue:1045, p:500 },
   sk_frost:{ t:'skin', n:'서리 기사', d:'얼음처럼 푸른 몸', hue:1195, p:300 }, sk_blood:{ t:'skin', n:'핏빛 광전사', d:'피처럼 붉은 몸', hue:1352, p:300 }, sk_forest:{ t:'skin', n:'숲의 수호자', d:'새싹 같은 초록 몸', hue:1110, p:300 },
@@ -5111,7 +5118,8 @@ function openCoinShop(){
   h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','weapon','step','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
-        h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
+        const no = c.kind && c.kind !== wpKind();
+        h += '<div class="row"' + (on && !no ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (no ? '<button class="btn" disabled>' + (own ? '보유 · ' : '') + '다른 직업</button>' : own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
   else if (coinTab === 'pet'){ h += '<div class="row"' + (P.magnet ? ' style="border-color:#8ad8ff"' : '') + '><div class="ic">🧲</div><div class="tx">자석 신수 (영구)<small>부화한 신수가 주변 골드·장비·물약을 내게 끌어와요 · 모든 신수에 적용 · 켜고 끌 수 있어요</small></div>' + (P.magnet ? '<button class="btn' + (P.magOn === false ? ' gold' : '') + '" data-mg="1">' + (P.magOn === false ? '켜기' : '끄기') + '</button>' : '<button class="btn gold" data-mgb="1"' + ((P.coin || 0) >= 1200 ? '' : ' disabled') + '>💠1,200</button>') + '</div>';
     for (const [sp, c] of Object.entries(COIN_PETS)){ const own = P.pets.some(q => q.sp === sp);
       h += '<div class="row"><div class="ic">' + iconPH('p:' + petKey({ hatched:true, el:SPECIES[sp].el, sp }, 4, 0), 48, 48) + '</div><div class="tx">' + SPECIES[sp].n + '<small>' + c.d + '<br>성장하면 모습이 4단계로 바뀌어요</small></div>' + (own ? '<button class="btn gold" data-p2="' + sp + '"' + ((P.coin || 0) >= Math.round(c.p * 0.6) ? '' : ' disabled') + '>돌파 재료<br>💠' + fmt(Math.round(c.p * 0.6)) + '</button>' : '<button class="btn gold" data-p="' + sp + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + fmt(c.p) + '</button>') + '</div>';
@@ -5152,7 +5160,7 @@ function cosIcon(id){ const c = COS[id];
   if (c.t === 'skin'){ const C = CLASSES[P.cls]; return '<canvas class="cosC" data-cos="' + id + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas>'; }
   if (c.t === 'aura') return '<span style="display:inline-block;width:9cqw;height:4cqw;border-radius:50%;background:radial-gradient(' + c.c[0] + ',transparent 70%);box-shadow:0 0 12px ' + c.c[1] + '"></span>';
   if (c.t === 'wing' && !PXA[id]) return { wg_angel:'🕊', wg_demon:'🦇', wg_fairy:'🧚' }[id];
-  if (c.t === 'wing' || c.t === 'weapon' || c.t === 'step') return '<canvas class="pxI" data-px="' + (c.t === 'weapon' ? id + '_' + wpKind() : id) + '" style="height:9cqw;width:auto;max-width:11cqw;image-rendering:pixelated"></canvas>';
+  if (c.t === 'wing' || c.t === 'weapon' || c.t === 'step') return '<canvas class="pxI" data-px="' + id + '" style="height:9cqw;width:auto;max-width:11cqw;image-rendering:pixelated"></canvas>';
   return '<canvas class="nmC" data-cos="' + id + '" width="72" height="54" style="height:11cqw;width:auto;image-rendering:pixelated"></canvas>';   // 1213 이름표: 내 영웅 발밑에 실제 이름이 그 색으로
 }
 function nmPrev(c){ const id = c.dataset.cos, N = COS[id], g = c.getContext('2d'), W = c.width, H = c.height; g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
@@ -6261,7 +6269,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
   setTimeout(() => { if (P) ltCheck(); }, 7000);
   setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
-  if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; dailyCheck();
+  if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; wpSplit(); dailyCheck();
   { const n = epUpAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('☀ 태초·영원 장비 강화', '태초·영원 장비가 레이드 장비보다 확실히 위가 되도록 올려 드렸어요 · 기본 공격력·방어력 +8.75% · 옵션 수치 +25% (' + n + '개)'), 4200); } }   // 1215-23 근님 1안 (baseFix보다 먼저)
   if (baseFixAll()) ST = calc();   // 1215-05
   { const n = trFixAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('🛠 태초 장비 정리', '기존 태초 장비에 내 직업이 쓰지 않는 능력치(힘·민첩 직업의 지능, 지능 직업의 힘)가 붙어 있으면, 같은 수치의 내 주 능력치로 바꿔 드렸어요 (' + n + '줄)'), 3200); } }
