@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-22">1216-22 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-23">1216-23 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -743,7 +743,7 @@ const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:
                bard:{ b:'bard', A:'holyblade', B:'nun' }, necro:{ b:'necro', A:'necro', B:'necro' } };
 // 1214-13 영웅 시트 뒤쪽에 새로 그린 동작: 공격 3장(144~) · 시전 2장(192~) · 쓰러짐 3장(224 무릎, 240·268 넘어짐 28칸)
 function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
-  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png?v=1216n'; }))).then(list => {
+  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png?v=1216k'; }))).then(list => {
     list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144, ...list.map(([, im]) => im.width)); list.forEach(e => { e[2] = e[1].height / 28; }); c.width = Math.max(c.width, ...list.map(e => e[1].width)); c.height = H + list.reduce((a, e) => a + e[1].height, 0); let yy = H;
     const g = c.getContext('2d'); g.drawImage(IMD, 0, 0);
     list.forEach(([id, im, z]) => { const y = yy; yy += im.height; g.drawImage(im, 0, y); const n0 = 'hero_' + id + '_'; for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28];
@@ -751,6 +751,7 @@ function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h
     IMD = c; for (const [k, h] of Object.entries(HERO)) if (ATL.f['hero_' + h.b + '_idle_anim_f0']){ CLASSES[k].spr = { m:'hero_' + h.b, f:'hero_' + h.b }; delete CLASSES[k].hue; } });
 }
 const heroSpr = p => { const h = HERO[p.cls], C = CLASSES[p.cls]; if (h && p.job && ATL && ATL.f['hero_' + h[p.job] + '_idle_anim_f0']) return 'hero_' + h[p.job]; return C.spr[p.g || 'm'] || C.spr.m; };
+const FACE2 = { _:[4,4,26], swordsman:[5,5,25], necro:[5,12,24] };   // 왼쪽 위 얼굴 칸: 2배 그림에서 오려 낼 자리 [x, y, 크기]
 const has = n => ATL && ATL.f[n];
 // 프레임 이름 찾기: name_idle_anim_f0 / name_anim_f0 / name
 function frameOf(base, kind, t){
@@ -2193,7 +2194,7 @@ function useSkill(i){
   if (f0.a === 'raise'){ const cap = allyCap(f0.kind, sl); if (allyN(f0.kind) >= cap){ toast('더 부를 수 없어요 (최대 ' + cap + ')'); return; } }
   if (f0.a === 'sac' && !sacOk()){ toast('바칠 해골이 없어요'); return; }
   if (f0.a === 'cexp' && !(f0.all ? corpseNear(P.x, P.y, 900) : corpseNear(tg ? tg.x : P.x, tg ? tg.y : P.y, 420))){ toast('터뜨릴 시체가 없어요'); return; }
-  P.mp -= S.mp; if (ltOn(60, 'wizard')) P.mp = Math.min(ST.maxMp, P.mp + S.mp * 0.25); P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (tg) P.face = tg.x >= P.x ? 1 : -1;
+  P.mp -= S.mp; if (ltOn(60, 'wizard')) P.mp = Math.min(ST.maxMp, P.mp + S.mp * 0.25); P.cd[i] = S.cd * (1 - ST.cdr) * (runeOf(id) === 'swift' ? 0.7 : 1); P.kick = 1; P.swing = 1; if (S.auto === 'buff' || S.fx.every(f => f.a === 'buff' || f.a === 'shield' || f.a === 'heal')) castAt = T; if (tg) P.face = tg.x >= P.x ? 1 : -1;
   skHit = true; try { castFx(S, sl, tg, id); } finally { skHit = false; } ST = calc();
   // 1211-05 기술 시전 동작: 발밑에 직업 색 마법진이 퍼지고 빛 알갱이가 솟아요 (기본 공격은 그대로)
   if (fx.length < 400){ const rc = RUNE_C[P.cls] || '255,220,150'; addFx({ k:'ring', x:P.x, y:P.y + 4, r0:18, r1:S.ult ? 150 : 95, life:S.ult ? 0.55 : 0.4, c:rc }); burst(P.x, P.y - 30, S.ult ? 22 : 10, 'rgb(' + rc + ')'); }
@@ -2775,11 +2776,40 @@ function castCircle(){ const sa = P.swing || 0; if (!(sa > 0.02) || !(P.cls === 
   cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = Math.min(1, sa * 1.6); cx.strokeStyle = hexA(cc, 0.85); cx.lineWidth = 3; cx.beginPath(); cx.ellipse(P.x, P.y, r, r * 0.36, 0, 0, Math.PI * 2); cx.stroke();
   cx.lineWidth = 2; cx.beginPath(); cx.ellipse(P.x, P.y, r * 0.66, r * 0.24, 0, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = hexA(cc, 0.9);
   for (let q = 0; q < 6; q++){ const a = T * 2.4 + q * Math.PI / 3; cx.fillRect(Math.round(P.x + Math.cos(a) * r * 0.83) - 3, Math.round(P.y + Math.sin(a) * r * 0.3) - 3, 6, 6); } cx.restore(); }
+// 무기 쥐기: 장비 도트(gear.png)를 캐릭터와 같은 도트 크기로, 손잡이를 주먹 칸에 맞춰 그림
+const HELD = {}, GRIP = { 'd:weapon_rusty_sword':[4.5,18.5], 'd:weapon_katana':[4,18], 'd:weapon_bow':[14.5,8], 'd:weapon_bow_2':[15.5,8.5], 'i:34':[15.5,8.5], 'd:weapon_big_hammer':[4.5,18.5], 'd:weapon_baton_with_spikes':[4.5,18.5] };
+const HTYPE = { knight:'sword', assassin:'sword', cleric:'mace', ranger:'bow', wizard:'staff', necro:'staff', bard:'staff' };
+const HREST = { sword:45, mace:45, bow:105, staff:30 }, HGRIP = { sword:[5,18.5], mace:[5.5,18.5], bow:[15,8], staff:[6,17.5] }, HEXT = { staff:8 };   // 세워 든 각도(위=0, 앞=90) · 쥐는 칸 · 자루 늘리기
+// 주먹 칸(32x56 그림 기준 가운데). 없는 동작은 idle 값을 씀
+const HAND = { _:{ idle:[25.5,38.5] },
+  necro:{ idle:[24.5,39.5], run:[25.5,39.5], hit:[26.5,34.5], atk0:[23.5,38.5], atk1:[25.5,41.5], atk2:[25.5,40.5], cast0:[27.5,33.5], cast1:[28.5,21.5] },
+  swordsman:{ idle:[25.5,38.5,45], idle1:[25.5,39.5,45], idle2:[25.5,39.5,45], run0:[27.5,37.5,52.5], run1:[26.5,37.5,45], run2:[24.5,40.5,60], run3:[25.5,38.5,52.5], hit:[27.5,33.5,15],
+    atk0:[25.5,15.5,-52.5], atk1:[28.5,33.5,97.5], atk2:[24.5,42.5,127.5], cast0:[18.5,33.5,0], cast1:[26.5,14.5,7.5], die0:[27.5,43.5,112.5], die1:[45.5,52.5,97.5], die2:[17.5,54.5,90] } };   // [칸, 칸, 무기 각도]
+const epx = (d, n) => { const o = new Uint32Array(n * n * 4), at = (x, y) => x < 0 || y < 0 || x >= n || y >= n ? 0 : d[y * n + x]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){ const p = at(x, y), a = at(x, y-1), b = at(x+1, y), c = at(x-1, y), e = at(x, y+1), i = y * 2 * n * 2 + x * 2; o[i] = c === a && c !== e && a !== b ? a : p; o[i+1] = a === b && a !== c && b !== e ? b : p; o[i+n*2] = e === c && e !== b && c !== a ? c : p; o[i+n*2+1] = b === e && b !== a && e !== c ? e : p; } return o; };
+function heldImg(icon, type, deg){ deg = Math.round(deg / 7.5) * 7.5; const key = icon + type + deg; if (HELD[key]) return HELD[key]; const N = 72, n = GEAR[icon]; if (n == null) return null;
+  const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(IMG, (n % 10) * 24, Math.floor(n / 10) * 24, 24, 24, 0, 0, 24, 24); const src = new Uint32Array(g.getImageData(0, 0, 24, 24).data.buffer), G = GRIP[icon] || HGRIP[type], ex = HEXT[type] || 0;
+  // 자루 늘리기: 쥐는 칸 아래의 한 마디를 대각선으로 되풀이
+  let d = new Uint32Array(N * N); const ox = 24, oy = 24, u0 = Math.round(G[0] - G[1]) + 3; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ let a = x - ox, b = y - oy; const u = a - b; if (ex && u < u0){ const j = Math.min(ex, Math.ceil((u0 - u) / 2)); a += j; b -= j; } if (a >= 0 && b >= 0 && a < 24 && b < 24) d[y * N + x] = src[b * 24 + a]; }
+  const o = document.createElement('canvas'); o.width = o.height = N; const h = o.getContext('2d'), I = h.createImageData(N, N), D = new Uint32Array(I.data.buffer), gx = G[0] + ox, gy = G[1] + oy, th = (deg - 45) * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  if (Math.abs(th) < 0.02){ const sx = Math.round(N / 2 - 0.5 - gx + 0.01), sy = Math.round(N / 2 - 0.5 - gy + 0.01); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const a = x - sx, b = y - sy; if (a >= 0 && b >= 0 && a < N && b < N) D[y * N + x] = d[b * N + a]; } }
+  else { const E = epx(epx(d, N), N * 2), M = N * 4; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const u = x + 0.5 - N / 2, v = y + 0.5 - N / 2, a = Math.floor((u * cs + v * sn + gx) * 4), b = Math.floor((-u * sn + v * cs + gy) * 4); if (a >= 0 && b >= 0 && a < M && b < M) D[y * N + x] = E[b * M + a]; } }
+  h.putImageData(I, 0, 0); o.type = type; return HELD[key] = o; }
+function handOf(base, fr){ const h = HAND[base.slice(5)] || HAND._, k = fr.slice(base.length + 1), m = k.match(/^(idle|run|hit)_anim_f(\d)/) || k.match(/^(atk|cast|die)_f(\d)/) || []; return h[m[1] + m[2]] || h[m[1]] || h.idle; }
+// 칼이 지나간 자리(초승달): 각도 a0 → a1, 캐릭터와 같은 도트 크기 · 앞쪽일수록 두껍고 밝게
+const ARCC = {};
+function slashArc(a0, a1, th){ const key = a0 + '_' + a1 + '_' + th; if (ARCC[key]) return ARCC[key]; const N = 88, R = 34, o = document.createElement('canvas'); o.width = o.height = N; const h = o.getContext('2d'), I = h.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const u = x + 0.5 - N / 2, v = y + 0.5 - N / 2, r = Math.hypot(u, v), a = Math.atan2(u, -v) * 180 / Math.PI, t = (a - a0) / (a1 - a0); if (t < 0 || t > 1) continue; const w = th * Math.pow(t, 1.2) * Math.min(1, (1 - t) * 12 + 0.35), d = R - r; if (d < 0 || d > w) continue;
+    const c = d < w * 0.4 ? [255,255,255,235] : d < w * 0.72 ? [206,228,255,205] : [120,160,224,150], i = (y * N + x) * 4; I.data[i] = c[0]; I.data[i+1] = c[1]; I.data[i+2] = c[2]; I.data[i+3] = t < 0.25 ? c[3] * 0.6 : c[3]; }
+  h.putImageData(I, 0, 0); return ARCC[key] = o; }
+let swAt = -9, swPv = 0, castAt = -9;   // 휘두르기 시작 때(0.28초 동안 동작을 보여줌) · 강화 기술 쓴 때
 function drawPlayer(){
   const C = CLASSES[P.cls], base = heroSpr(P), mo = !LITE && !!has(base + '_atk_f0'), sw0 = P.swing || 0;
   let fr = P.dead ? base + '_hit_anim_f0' : P.hurt > 0.5 ? base + '_hit_anim_f0' : frameOf(base, P.run ? 'run' : 'idle', T);
   if (mo){ if (P.dead){ const k = T - deadAt; fr = base + '_die_f' + (k < 0.16 ? 0 : k < 0.4 ? 1 : 2); }   // 1214-13 새 동작 그림
     else if (P.hurt <= 0.5 && sw0 > 0.01){ const u = 1 - sw0; fr = (P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard') ? base + '_cast_f' + (u < 0.4 ? 0 : 1) : base + '_atk_f' + (u < 0.25 ? 0 : u < 0.6 ? 1 : 2); } }
+  // 큰 그림(2배) 기사: 휘두르기 0.28초(들기→베기→내리기) · 강화 기술은 칼을 치켜드는 동작 0.45초
+  if (sw0 > swPv + 0.01) swAt = T; swPv = sw0; const big = has(fr) && ATL.f[fr][4] === 2, kn2 = big && C.melee && has(base + '_cast_f0'); let arcU = -1;
+  if (kn2 && !P.dead && !(P.hurt > 0.5)){ const cu = (T - castAt) / 0.45, su = (T - swAt) / 0.28; if (cu >= 0 && cu < 1) fr = base + '_cast_f' + (cu < 0.3 ? 0 : 1); else if (su >= 0 && su < 1){ fr = base + '_atk_f' + (su < 0.24 ? 0 : su < 0.62 ? 1 : 2); arcU = su; } else fr = frameOf(base, P.run ? 'run' : 'idle', T); }
   const face = P.face || 1, kx = (P.kick || 0) * face * 12;
   // 발밑 빛
   if (!LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,190,100,.35)', 'rgba(255,190,100,0)'), P.x, P.y, 60, 22); cx.restore(); }
@@ -2804,9 +2834,20 @@ function drawPlayer(){
       spr(wIcon.slice(2), hx, hy, { s:ws, rot: ang, flip: face < 0, cy:cyW });
       if (caster && swingA > 0.02 && !LITE){ const L2 = f[3] * ws * 0.88, tx = hx + face * Math.sin(ang) * L2, ty = hy - Math.cos(ang) * L2; cx.save(); cx.globalCompositeOperation = 'lighter'; const cc = CAST_C[P.cls]; glowAt(glow(hexA(cc, 0.95), hexA(cc, 0), [0.35, hexA(cc, 0.5)]), tx, ty, 14 + swingA * 30); cx.restore(); } }
     else { const c = itemIconCanvas(wp); cx.save(); cx.translate(hx, hy); cx.rotate(face * (C.melee ? 0.45 - swingA * 2.6 : 0.1)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -13, -32, 28, 28); cx.restore(); } };
-  if (face < 0) drawW();
-  { const po = LITE ? (P.dead ? { rot:-1.42, a:0.7, dy:0 } : { dy:0 }) : heroPose(C, face, mo); drawCape(C.ps || PX, face, P.x + kx, P.y + po.dy); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
-  if (face >= 0) drawW();
+  const f0 = has(fr), ws3 = wpSkin(), hd = big && wIcon && (ws3 || GEAR[wIcon] != null) && (!P.dead || mo && (HAND[base.slice(5)] || HAND._)[fr.slice(base.length + 1).replace('_f', '')]);
+  const holdW = (po, over) => { const u = (C.ps || PX) / 2, H = handOf(base, fr), ty = HTYPE[P.cls], mx = f0[2] / 2, deg = H[2] != null ? H[2] : HREST[ty] + (caster ? swingA * 16 : 0);
+    cx.save(); cx.imageSmoothingEnabled = false; cx.translate(Math.round(P.x + kx), Math.round(P.y + (po.dy || 0))); if (face < 0) cx.scale(-1, 1); if (po.rot) cx.rotate(po.rot); if (po.sk) cx.transform(1, 0, po.sk, 1, 0, 0); if (po.sx || po.sy) cx.scale(po.sx || 1, po.sy || 1);
+    const ga = po.a == null ? 1 : po.a; cx.globalAlpha = ga;
+    if (arcU >= 0.24 && !LITE){ const im = arcU < 0.62 ? slashArc(-45, 98, 15) : slashArc(35, 138, 9); cx.globalAlpha = ga * (arcU < 0.62 ? 0.95 : 0.7 * (1 - arcU) / 0.38); cx.drawImage(im, (22 - mx - 44) * u, (31 - 56 - 44) * u, 88 * u, 88 * u); cx.globalAlpha = ga; }
+    if (ws3){ const s = (C.melee ? 52 : caster ? 66 : 54) / 28; cx.save(); cx.translate((H[0] - mx) * u, (H[1] - 56) * u); cx.rotate((ty === 'bow' ? 0 : deg) * Math.PI / 180); cx.drawImage(ws3, -ws3.width * s / 2, -ws3.height * s * (ty === 'bow' ? 0.5 : 0.86), ws3.width * s, ws3.height * s); cx.restore(); }
+    else { const im = heldImg(wIcon, ty, deg); if (im) cx.drawImage(im, (H[0] - mx - 36) * u, (H[1] - 56 - 36) * u, 72 * u, 72 * u); }
+    if (over && !P.dead){ const x = Math.floor(H[0]) - 2, y = Math.floor(H[1]) - 1, d = [(x - mx) * u, (y - 56) * u, 5 * u, 3 * u], sh = skinHue(); if (sh) cx.drawImage(hueC(fr, sh), x, y, 5, 3, ...d); else cx.drawImage(IMD, f0[0] + x, f0[1] + y, 5, 3, ...d);   // 주먹만 한 번 더 그려 손잡이를 감싸게
+      if (P.hurt > 0.08){ cx.globalAlpha = ga * P.hurt * 0.6; cx.drawImage(tint(fr, '#ff3a3a'), x, y, 5, 3, ...d); } }
+    cx.restore(); };
+  const front = hd && (P.cls === 'ranger' || !/_(idle|run)_/.test(fr) && C.melee);
+  if (face < 0 && !hd) drawW();
+  { const po = LITE ? (P.dead ? { rot:-1.42, a:0.7, dy:0 } : { dy:0 }) : heroPose(C, face, mo); drawCape(C.ps || PX, face, P.x + kx, P.y + po.dy); if (hd && !front) holdW(po); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); if (front) holdW(po, true); }
+  if (face >= 0 && !hd) drawW();
   drawStar(C.ps || PX, P.x + kx, P.y);
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
@@ -2946,7 +2987,7 @@ function hH(el, v){ if (el && el.__h !== v){ el.__h = v; el.innerHTML = v; } }
 function hud(dt){
   hudT -= dt; if (hudT > 0) return; hudT = 0.1;
   const C = CLASSES[P.cls];
-  const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ const z = ff[4] || 1, n = 16 * z; fc.width = n; fc.height = n; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, n, n); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4 * z, n, n, 0, 0, n, n); else fg.drawImage(IMD, ff[0], ff[1] + 4 * z, n, n, 0, 0, n, n); fc.dataset.ok = fsp; }
+  const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ const z = ff[4] || 1, [fx0, fy0, n] = z > 1 ? FACE2[fsp.slice(5)] || FACE2._ : [0, 4, 16]; fc.width = n; fc.height = n; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, n, n); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), fx0, fy0, n, n, 0, 0, n, n); else fg.drawImage(IMD, ff[0] + fx0, ff[1] + fy0, n, n, 0, 0, n, n); fc.dataset.ok = fsp; }
   hT($('lvB'), P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv); hT($('nm').firstChild, P.nick); hT($('clsN'), jobTitle());
   const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; { const r = xpmRate(); hT($('xpB').querySelector('b'), (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%' + (r != null ? ' · 분당 ' + (r >= 10 ? r.toFixed(0) : r.toFixed(2)) + '%' : '')); }
   hH($('goldB'), '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : ''));
