@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-20">1216-20 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-21">1216-21 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -967,13 +967,15 @@ function petShape(shape, k, f, g, sz, C, E, T3){
     T3([[0.74, 0.22], [0.78, 0.06 - 0.02*k], [0.8, 0.22]], k >= 2 ? glow : belly); eyeAt(0.76, 0.25);
     if (k >= 4){ E(0.4, 0.52, 0.03, 0.03, glow); E(0.5, 0.5, 0.03, 0.03, glow); E(0.58, 0.54, 0.03, 0.03, glow); } }
 }
+// 걷는 그림: [시작 줄, 한 칸 크기, 장수, 한 바퀴에 나아가는 거리(그림 칸), 1초에 최대 몇 바퀴] · 4단계만 있어요 · 열쇠의 장 번호 앞에 w 를 붙여요 (4_dark_w3_turtle)
+const PETS_WALK = {"turtle":[642,88,8,26.6,2.0],"kirin":[730,88,8,50.0,2.6],"wolf":[818,88,8,48.0,2.6]};
 // 새 신수 그림: 역할 번호가 적힌 그림(pets.png) + PET_EL 5색 → 속성 색
 const PETS = {"dragon":[[0,28],[28,44],[72,52],[124,72],[196,88]],"turtle":[null,null,null,null,[284,88]],"bird":[null,null,null,null,[372,94]],"kirin":[null,null,null,null,[466,88]],"wolf":[null,null,null,null,[554,88]]}, PIM = new Image(); let PETD = null;
-PIM.onload = () => { const c = document.createElement('canvas'); c.width = PIM.width; c.height = PIM.height; const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(PIM, 0, 0); PETD = g.getImageData(0, 0, c.width, c.height); for (const k in PETC) delete PETC[k]; }; PIM.src = 'assets/pets.png?v=1216p';
+PIM.onload = () => { const c = document.createElement('canvas'); c.width = PIM.width; c.height = PIM.height; const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(PIM, 0, 0); PETD = g.getImageData(0, 0, c.width, c.height); for (const k in PETC) delete PETC[k]; }; PIM.src = 'assets/pets.png?v=1216q';
 const PETP = {};
 function petPal(el){ if (PETP[el]) return PETP[el]; const h = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16)), m = (a, b, t) => a.map((v, i) => v * (1-t) + b[i] * t), [b, d, l, e, g] = PET_EL[el].c.map(h), k = h('#120e1c'), w = [255,255,255];
   return PETP[el] = [[0,0,0], m(d,k,.8), m(d,k,.42), m(d,k,.08), m(d,b,.38), m(d,b,.74), b, m(b,l,.52), m(l,d,.5), m(l,d,.14), m(l,w,.45), m(g,d,.48), g, m(g,w,.62), e, w, h('#0c0912'), h('#6e5a46'), h('#b0946c'), h('#e2d0a4'), h('#fdf7e2'), h('#8a5418'), h('#e0a030'), h('#ffe88a'), m(m(d,h('#7a1420'),.7),k,.15)].map(q => q.map(v => Math.floor(v + .5))); }
-function petSprite(key){ const [st, el, fr, sp] = key.split('_'), t = PETS[sp] && PETS[sp][+st]; if (!PETD || !t) return null; const [y, z] = t, c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'), I = g.createImageData(z, z), P2 = petPal(PET_EL[el] ? el : 'fire'), x0 = (+fr || 0) * z;
+function petSprite(key){ const [st, el, fr, sp] = key.split('_'), wk = fr && fr[0] === 'w', t = wk ? PETS_WALK[sp] : PETS[sp] && PETS[sp][+st]; if (!PETD || !t) return null; const [y, z] = t, c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'), I = g.createImageData(z, z), P2 = petPal(PET_EL[el] ? el : 'fire'), x0 = (+(wk ? fr.slice(1) : fr) || 0) * z;
   for (let j = 0; j < z; j++) for (let i = 0; i < z; i++){ const a = ((y + j) * PETD.width + x0 + i) * 4; if (!PETD.data[a+3]) continue; const q = P2[Math.round(PETD.data[a] / 10)], o = (j * z + i) * 4; I.data[o] = q[0]; I.data[o+1] = q[1]; I.data[o+2] = q[2]; I.data[o+3] = 255; }
   g.putImageData(I, 0, 0); c.hd = +st === 4 ? 2.2 : 2; return PETC[key] = c; }
 function petCanvas(key){   // key = stage_el_frame
@@ -2813,25 +2815,27 @@ function drawPlayer(){
 const PET_WALK = { wolf:1, kirin:1, turtle:1, chimera:1 };
 function drawPet(){
   const pt = P.pet, st = petStage(pt), sp = pt.sp || 'dragon', walk = st > 0 && PET_WALK[sp], bird = sp === 'bird' || sp === 'phoenix';
-  const dt = Math.min(0.1, Math.max(0, T - (pet.pT ?? T))), v = dt > 0 ? Math.hypot(pet.x - pet.px, pet.y - pet.py) / dt : 0; pet.pT = T; pet.px = pet.x; pet.py = pet.y;
+  const dt = Math.min(0.1, Math.max(0, T - (pet.pT ?? T))), v = dt > 0 ? Math.hypot(pet.x - pet.px, pet.y - pet.py) / dt : 0, ox = pet.px ?? pet.x, oy = pet.py ?? pet.y; pet.pT = T; pet.px = pet.x; pet.py = pet.y;
   if (dt > 0){ pet.mv = (pet.mv || 0) + (Math.min(1, v / 120) - (pet.mv || 0)) * Math.min(1, dt * 8); pet.ph = (pet.ph || 0) + dt * (sp === 'turtle' ? 7 : 11) * (pet.mv > 0.08 ? 1 : 0);
+    { const d = pet.x - ox, sg = d * pet.face < -Math.abs(pet.y - oy) * 0.5 ? -1 : 1; pet.sv = (pet.sv || 0) + (sg * Math.min(v, 900) - (pet.sv || 0)) * Math.min(1, dt * 10); }   // 보는 쪽으로 나아가는 빠르기 (뒷걸음이면 음수)
     pet.wv = (pet.wv || 0) + dt * (2 + pet.mv * 4); pet.ft = (pet.ft || 0) + dt * (bird ? 9 : walk ? 3 + pet.mv * 4 : 3 + pet.mv * 3);
     if (pet.cd > (pet.pcd ?? pet.cd) + 0.2) pet.hit = T; pet.pcd = pet.cd; }
   const mv = pet.mv || 0, ph = pet.ph || 0, ha = T - (pet.hit ?? -9), lunge = ha >= 0 && ha < 0.3 ? Math.sin(ha / 0.3 * Math.PI) : 0;
   const fr = st === 0 ? Math.floor(T*3) % 2 : Math.floor(bird ? T * 9 : pet.ft || 0) % 4;
-  const c = petCanvas(petKey(pt, st, fr)), aw = pt.lv >= 60, s = (st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0)) / (c.hd || 1), u = s * (c.hd || 1) / 2, w = c.width * s, h = c.height * s;
+  const WK = st === 4 && PETD && !window.PET_OLD && PETS_WALK[sp], go = (pet.mv || 0) > 0.08;
+  if (WK && dt > 0 && go){ const len = WK[3] * (3 + st * 0.3 + (pt.lv >= 60 ? 0.25 : 0)) / 2.2; pet.wp = (pet.wp || 0) + dt * Math.max(-WK[4], Math.min(WK[4], pet.sv / len)); pet.wp -= Math.floor(pet.wp); }   // 발이 땅을 미는 거리 = 실제로 나아간 거리
+  const stepF = WK && go ? 'w' + Math.floor((pet.wp || 0) * WK[2]) % WK[2] : fr;
+  const c = petCanvas(petKey(pt, st, stepF)), aw = pt.lv >= 60, s = (st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0)) / (c.hd || 1), u = s * (c.hd || 1) / 2, w = c.width * s, h = c.height * s;
   const bob = st === 0 ? Math.abs(Math.sin(T*2)) * 4 : walk ? 0 : bird ? 22 - Math.sin(T * 9 * Math.PI / 2) * 5 : 12 + Math.sin(T * 2.2) * 3;
   shadow(pet.x, pet.y, w * (walk ? 0.36 : 0.26));
   if (st >= 4 && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,230,150,.5)', 'rgba(255,230,150,0)'), pet.x, pet.y - h/2 - bob, w); cx.restore(); }
   cx.save(); cx.translate(pet.x + pet.face * lunge * 22, pet.y - bob); if (pet.face < 0) cx.scale(-1, 1);
   if (st === 0){ cx.rotate(Math.sin(T * (2 + (pt.heat || 0) / 15)) * 0.12); cx.drawImage(c, -w/2, -h, w, h); }
   else {
-    cx.rotate((walk ? 0.02 : 0.1) * mv + lunge * 0.12);
-    if (walk){   // 발: 앞뒤를 번갈아 들어요 · 몸통은 걸음에 맞춰 살짝
-      const cut = Math.round(c.height * 0.74), mid = c.width >> 1, step = mv > 0.08 ? Math.sin(ph) : 0, lift = q => Math.round(Math.max(0, q) * (sp === 'turtle' ? 1.5 : 3)) * u;
-      for (const [sx, sw, q] of [[0, mid, step], [mid, c.width - mid, -step]]) cx.drawImage(c, sx, cut, sw, c.height - cut, -w/2 + sx*s, -h + cut*s - lift(q), sw*s, (c.height - cut)*s);
-      const up = Math.round(Math.abs(step) * 1.5) * u, br = mv > 0.08 ? 0 : Math.round(Math.sin(T * 2.2) * 0.6) * u;
-      cx.drawImage(c, 0, 0, c.width, cut + 1, -w/2, -h - up - br, w, (cut + 1)*s);
+    cx.rotate((walk ? 0 : 0.1) * mv + lunge * 0.12);
+    if (walk){   // 땅 신수: 4단계는 걷는 그림(PETS_WALK), 걷는 그림이 없는 단계는 통통 튀며 걸어요
+      const up = mv <= 0.08 || WK ? 0 : Math.round(Math.abs(Math.sin(ph)) * 2) * u;
+      cx.drawImage(c, -w/2, -h - up, w, h);
     } else if (!bird){   // 용: 머리는 두고 꼬리로 갈수록 크게 물결쳐요
       for (let sx = 0; sx < c.width; sx += 2){ const k = 1 - sx / c.width, dy = Math.round(Math.sin(sx / c.width * 7 + (pet.wv || 0)) * k * (0.7 + mv * 1.6)) * u; cx.drawImage(c, sx, 0, 2, c.height, -w/2 + sx*s, -h + dy, 2*s + 0.4, h); }
     } else cx.drawImage(c, -w/2, -h, w, h);
