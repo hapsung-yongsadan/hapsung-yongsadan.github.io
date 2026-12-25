@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-03">1216-03 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-04">1216-04 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1922,13 +1922,14 @@ const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard'
 // 1214-45 하위 전직 상향: 보스가 아닌 몬스터에 주는 피해 배수 · 보스에는 모두 1.2배 (용병 피해는 그대로)
 const SUB_UP = { rangerA:3, assassinA:2, assassinB:2.5, knightA:2.4, knightB:1.9, bardB:1.4 };
 // 1215-17 근님: 약한 4차 경로 상향(1안) · a=모든 적, b=보스만 · 소환물 피해 포함, 용병 제외
-const PATH_UP = { rangerB:{ b:1.8 }, necroA:{ b:1.6 }, necroB:{ b:5.5, t:0.6 }, clericA:{ b:4.5, t:0.6 }, clericB:{ a:1.5, b:3.7, t:0.6 }, bardA:{ b:4 }, bardB:{ a:1.4, b:2.4 }, wizardA:{ b:2.75 }, wizardB:{ a:1.25, b:2.8 }, assassinA:{ b:1.6 }, assassinB:{ b:3 }, knightA:{ b:6.9, t:0.6 }, knightB:{ b:4.4, t:0.5 } };   // 1215-45 근님 「레인저 하향 말고 다른 직업을 비슷하게」: 4차 두 갈래 모두 칠흑 8단계 보스를 레인저(망자 아님, 레인저 A)와 비슷한 시간에 잡게 보스 피해만 올림 · 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
+const PATH_UP = { rangerB:{ b:2.4, t:0.6, m:1.3, mt:0.8 }, necroA:{ b:1.6, t:0.5, m:2.2, e:0.25, w:0.5 }, necroB:{ b:5.5, t:0.6, m:1.5, mt:0.5 }, clericA:{ b:4.5, t:0.6 }, clericB:{ a:1.5, b:4.8, t:0.5, mt:0.7 }, bardA:{ b:5.5, t:0.7 }, bardB:{ a:1.4, b:2.4, t:0.5 }, wizardA:{ b:4.4, t:0.5, m:1.6, mt:0.7 }, wizardB:{ a:1.25, b:5.5, t:0.5, m:1.5, mt:0.6 }, assassinA:{ b:1.6 }, assassinB:{ b:3 }, knightA:{ b:6.9, t:0.6 }, knightB:{ b:4.4, t:0.5, m:1.25, mt:0.8 } };   // 1215-45 근님 「레인저 하향 말고 다른 직업을 비슷하게」: 4차 두 갈래 모두 칠흑 8단계 보스를 레인저(망자 아님, 레인저 A)와 비슷한 시간에 잡게 보스 피해만 올림 · 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   if (!o.merc && P.job){ const su = SUB_UP[P.cls + P.job]; if (su) mult *= m.boss ? 1.2 : su; }
-  if (!o.merc && P.job4 && P.job){ const pu = PATH_UP[P.cls + P.job]; if (pu) mult *= m.boss ? (pu.b || pu.a || 1) : (pu.a || 1); }
+  if (!o.merc && P.job4 && P.job){ const pu = PATH_UP[P.cls + P.job]; if (pu) mult *= m.boss ? (pu.b || pu.a || 1) : (pu.a || 1) * (pu.m || 1); }   // m=보스가 아닌 몹에게만
   const el = o.el || baseEl(), r = dmgRoll(mult, m.def, o.crit, o.merc), rs = effRes(m, el); let v = Math.round(r.v * (1 - rs)), col = r.crit ? '#ffd040' : rs < 0 ? '#9dff6a' : rs >= 0.35 ? '#a8a0a0' : '#ffffff';
   if (!o.noElem) for (const e of ST.elem){ const er = effRes(m, e.k); v += Math.round(r.v * e.v * (1 - er)); if (!r.crit) col = er < 0 ? '#9dff6a' : e.k === 'fire' ? '#ffa060' : e.k === 'frost' ? '#a0e0ff' : '#fff8a0'; }
+  if (o.al && ST.elem.length){ const pu = P.job4 && P.job && PATH_UP[P.cls + P.job]; if (pu && pu.e) for (const e of ST.elem) v += Math.round(r.v * e.v * pu.e * (1 - effRes(m, e.k))); }   // e=소환수 공격에 원소 옵션 일부
   if (o.holy && ST.holy && !o.noElem){ v += Math.round(r.v * ST.holy); if (!r.crit) col = '#fff0b0'; }   // 1214-42 신성: 저항 없이 그대로
   if (r.crit && m.boss && MAP && (MAP.rift || MAP.wb || MAP.raid) && ST.critD > 1) v = Math.round(v * (1 + (ST.critD - 1) * (1 - BOSS_CRIT_RES)) / ST.critD);
   if (m.af.includes('iron')) v = Math.round(v * 0.6);
@@ -2084,7 +2085,7 @@ function playerHurt(v, lv, el){
   if (P.buff.invul > 0){ if (Math.random() < 0.2) num(P.x, P.y - 130, '무적', '#ffe08a'); return; }
   if (Math.random() < ST.dodge){ num(P.x, P.y - 130, '회피', '#9ad8ff'); if (ltOn(60, 'assassin')) P.buff.shadowW = 2; return; }
   const dr = defRed(ST.def, lv || P.lv), ex = !el || el === 'phys' ? 0 : ST.res / 100 + dr * 0.75, red = !el || el === 'phys' ? dr : Math.min(0.85, ex), xr = Math.min(ST.res / 100, Math.max(0, ex - 0.85)) * CAP_K;   // 1215-57 재정비 3번 3안: 85% 넘친 저항 → 받는 피해 감소
-  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); { const dd = xr > 0 ? Math.max(ST.dr, Math.min(ST.drCap || CAP.dr, ST.dr + xr)) : ST.dr; if (dd) d = Math.round(d * (1 - dd)); } if (P.buff.unbow > 0) d = Math.round(d * 0.7); { const pu = P.job4 && P.job && PATH_UP[P.cls + P.job]; if (pu && pu.t && mobs.some(m => m.boss && !m.dead)) d = Math.round(d * pu.t); }   /* 1215-45 보스가 있을 때 받는 피해 (근접 4차 경로) */ if (ST.rsc >= 4 && MAP && MAP.raid && MAP.raid.boss && MAP.raid.boss.rg) d = Math.round(d * 0.8);   /* 1216 「희망의 맹세」 4세트 */
+  let d = Math.max(1, Math.round(v * rnd(0.9, 1.1) * (1 - red))); if (P.buff.guard > 0) d = Math.round(d * 0.5); { const dd = xr > 0 ? Math.max(ST.dr, Math.min(ST.drCap || CAP.dr, ST.dr + xr)) : ST.dr; if (dd) d = Math.round(d * (1 - dd)); } if (P.buff.unbow > 0) d = Math.round(d * 0.7); { const pu = P.job4 && P.job && PATH_UP[P.cls + P.job]; if (pu && (pu.t || pu.mt)){ const bs = mobs.some(m => m.boss && !m.dead); if (bs ? pu.t : pu.mt) d = Math.round(d * (bs ? pu.t : pu.mt)); } }   /* 1215-45 보스가 있을 때 받는 피해 (근접 4차 경로) */ if (ST.rsc >= 4 && MAP && MAP.raid && MAP.raid.boss && MAP.raid.boss.rg) d = Math.round(d * 0.8);   /* 1216 「희망의 맹세」 4세트 */
   if (P.shield > 0){ const a = Math.min(P.shield, d); P.shield -= a; d -= a; if (d <= 0){ num(P.x, P.y - 130, '보호막', '#ffe8a0'); return; } }
   P.hp -= d; P.hurt = 1; num(P.x + rnd(-15, 15), P.y - 140, d, el === 'fire' ? '#ff8a3a' : el === 'frost' ? '#8ad0ff' : el === 'shock' ? '#fff07a' : '#ff5a5a'); sfx('hurt');
   if (ltOn(60, 'knight') && P.hp > 0 && P.hp < ST.maxHp * 0.3 && (P.unbowT || 0) <= 0){ P.buff.unbow = 5; P.unbowT = 60; num(P.x, P.y - 170, '🛡 불굴!', '#ffd060'); addFx({ k:'ring', x:P.x, y:P.y - 40, r0:20, r1:120, life:0.5, c:'255,210,120' }); }
@@ -5480,7 +5481,7 @@ function allyUpdate(dt){
     if (t){ if (Math.hypot(t.x - a.x, t.y - a.y) > a.range + t.r){ gx = t.x; gy = t.y; } }
     else { const ang = a.i * 2.399, rr = a.kind === 'golem' ? 80 : 90 + (a.i % 3) * 35; gx = P.x + Math.cos(ang) * rr; gy = P.y + Math.sin(ang) * rr * 0.6; if (Math.hypot(gx - a.x, gy - a.y) < 30) gx = null; }
     if (gx != null){ const dx = gx - a.x, dy = gy - a.y, dd = Math.hypot(dx, dy) || 1, sp = Math.min(dd, Math.max(ST.spd * (a.kind === 'golem' ? 0.9 : 1.1), t ? 0 : dd * 2) * dt); moveEnt(a, dx / dd * sp, dy / dd * sp, 14); a.face = dx >= 0 ? 1 : -1; a.run = true; } else a.run = false;
-    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1) * (P.cls === 'necro' && P.job === 'A' ? 0.9 : 1) * (MAP.wb && P.cls === 'necro' ? (P.job === 'A' ? 0.3 : P.job === 'B' ? 2 : 1) : 1), o = { noElem:true, quiet:true, el:a.el };   // 1214-15 월드 보스에서만: 소환술사 소환수 30% · 뼈술사 해골 2배 · 1214-44 소환술사 소환수 피해 -10%
+    if (t && a.cd <= 0 && Math.hypot(t.x - a.x, t.y - a.y) <= a.range + t.r + 12){ a.cd = a.acd; a.kick = 1; a.face = t.x >= a.x ? 1 : -1; const mul = a.atkM * 1.5 * (army ? 1.7 : 1) * (P.buff.sac > 0 ? 1.3 * skE(skLv('bloodOffer')) : 1) * (J3() && J3().pas.minion ? 1 + J3().pas.minion / 100 : 1) * (ltOn(90, 'necro') ? 1.15 : 1) * (P.cls === 'necro' && P.job === 'A' ? 0.9 : 1) * (MAP.wb && P.cls === 'necro' ? (P.job === 'A' ? PATH_UP.necroA.w || 0.3 : P.job === 'B' ? 2 : 1) : 1), o = { noElem:true, quiet:true, el:a.el, al:true };   // 1214-15 월드 보스에서만: 소환술사 소환수 30% · 뼈술사 해골 2배 · 1214-44 소환술사 소환수 피해 -10%
       if (a.ranged) shoot({ x:a.x + a.face * 20, y:a.y - 50, tg:t, sp:850, kind: a.kind === 'mage' ? 'aorb' : 'bone', mult:mul, o, size:1 });
       else { addFx({ k:'slash', x:t.x - a.face * 8, y:t.y - 40, life:0.16, dir:a.face, big: a.kind === 'golem' }); hitMob(t, mul, o); if (a.kind === 'golem' || a.kind === 'giant') for (const q of mobs) if (q !== t && !q.dead && Math.hypot(q.x - t.x, q.y - t.y) < (a.kind === 'giant' ? 200 : 120)) hitMob(q, mul * (a.kind === 'giant' ? 0.8 : 0.5), o); if (a.kind === 'giant') shake = Math.max(shake, 5); } }
     if (a.kind === 'golem' && a.sk <= 0 && t){ a.sk = 5; for (const m of mobs) if (!m.dead && !m.boss && Math.hypot(m.x - a.x, m.y - a.y) < 300){ m.taunt = 5; m.tauntBy = a; m.st = 'chase'; m.aggro = true; } addFx({ k:'ring', x:a.x, y:a.y - 20, r0:20, r1:300, life:0.5, c:'220,170,110' }); }
