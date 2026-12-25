@@ -228,6 +228,13 @@
   .up{color:#7aff7a} .dn{color:#ff6a6a}
   .acts2{display:flex;gap:1.6cqw;margin-top:2cqw;flex-wrap:wrap}
   .acts2 .btn{flex:1}
+  .slvTabs{gap:.6cqw;position:sticky;top:0;z-index:2;background:#1c1510;padding-bottom:1.2cqw;margin-bottom:.8cqw} .slvTabs button{font-size:2.9cqw;white-space:nowrap;min-width:0;padding:2cqw 0}
+  .slvGrid{align-content:start;min-height:62cqw} .slvGrid .slot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .slot.chk::after{content:'✔';position:absolute;right:0;top:0;font-size:2.6cqw;color:#000;background:#7aff7a;border-radius:0 0 0 1.4cqw;padding:0 .7cqw}
+  .slot .up2{position:absolute;left:.4cqw;top:0;font-size:2.4cqw;color:#9aff7a;text-shadow:0 0 3px #000,0 0 3px #000}
+  .slvG{display:flex;gap:1.2cqw} .slvG .btn{flex:1;font-size:3cqw;padding:1.8cqw .4cqw}
+  .slvSum{font-size:3.4cqw;margin-top:1.6cqw} .slvSum b{color:#7aff7a;font-weight:400} .slvSum small{display:block;font-size:2.7cqw;color:#bba888;line-height:1.45}
+  .acts2 .btn.slvGo{font-size:4cqw;padding:2.6cqw .6cqw;white-space:normal}
   .stat{display:flex;align-items:center;gap:2cqw;padding:1.6cqw 1cqw;border-bottom:1px solid #2e241a;font-size:3.7cqw}
   .stat .sn{width:19cqw;color:#e8d2a8} .stat .sv{flex:1;color:#fff} .stat small{display:block;font-size:2.4cqw;color:#9a8a6a}
   .stat button{width:9cqw;height:9cqw;border-radius:4px;font-size:5cqw;background:linear-gradient(180deg,#3a6a2a,#122a0a);border:1.5px solid #8ad06a;color:#fff}
@@ -433,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-01">1216-01 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-02">1216-02 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3037,6 +3044,52 @@ function openCube(){
   $('modB').querySelectorAll('[data-mout]').forEach(b => b.onclick = () => { P.mcube[+b.dataset.mout] = null; ST = calc(); save(); keepScroll(openCube); });
   $('cubeBack').onclick = () => openBag();
 }
+// 1215-60 근님: 분해·팔기 화면 · 부위 탭 + 실제 아이콘 칸 + 등급 자동 선택 · 「지금 탭에 보이는 것 중 체크된 것」만 처리
+let SLV = null;
+const slvGrade = x => Math.min(x.rar, 3);
+// 착용 중인 것보다 좋은(또는 빈 부위에 낄 수 있는) 장비는 자동으로 체크하지 않아요
+const slvUp = x => !x.unid && (x.slot !== 'weapon' || x.cls === P.cls) && (!P.eq[x.slot] || itemScore(x) > itemScore(P.eq[x.slot]));
+const slvOn = x => !keepIt(x) && (x.id in SLV.ov ? SLV.ov[x.id] : SLV.g.has(slvGrade(x)) && !slvUp(x));
+function openSalvage(fresh){
+  if (fresh || !SLV) SLV = { tab:'all', g:new Set([0, 1, 2]), ov:{}, ask:null, tip:null };
+  const all = P.bag.filter(x => SLV.tab === 'all' || x.slot === SLV.tab);
+  if (bagSort === 'rar') all.sort((a, b) => b.rar - a.rar || b.ilvl - a.ilvl);
+  const sel = all.filter(slvOn), ids = new Set(sel.map(x => x.id)), hi = sel.filter(x => x.rar >= 3).length, mt = {};
+  sel.forEach(x => { const v = salvageOf(x); for (const k in v) mt[k] = (mt[k] || 0) + v[k]; });
+  let h = '<div class="tabs slvTabs">' + [['all','전체'], ...SLOTS.map(k => [k, SLOTN[k]])].map(([k, n]) => '<button data-tab="' + k + '"' + (k === SLV.tab ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div><div class="grid slvGrid">';
+  for (let i = 0; i < Math.max(24, Math.ceil(all.length / 6) * 6); i++){ const it = all[i];
+    h += '<div class="slot' + (it ? ' g' + it.rar + ' b' + it.rar : '') + (it && ids.has(it.id) ? ' chk' : '') + '" data-id="' + (it ? it.id : '') + '">' + (it ? iconPH(it.icon, 48, 48) + (it.unid ? '<span class="q r' + it.rar + '">?</span>' : '') + (it.lock ? '<span class="lk">🔒</span>' : hasGem(it) ? '<span class="lk">💎</span>' : '') + (slvUp(it) ? '<span class="up2">▲</span>' : '') + '<span class="lv r' + it.rar + '">' + it.ilvl + '</span>' : '') + '</div>'; }
+  h += '</div><div class="bagPop">';
+  const tip = SLV.tip && P.bag.find(x => x.id === SLV.tip);
+  if (tip) h += tipHTML(tip) + '<div class="acts2"><button class="btn" data-s="tipx">닫기</button></div>';
+  else {
+    h += '<div class="slvG">' + [0, 1, 2, 3].map(g => '<button class="btn' + (SLV.g.has(g) ? ' gold' : '') + '" data-g="' + g + '">' + (SLV.g.has(g) ? '☑ ' : '☐ ') + '<span style="color:' + RAR[g].col + '">' + (g === 3 ? '전설↑' : RAR[g].n) + '</span></button>').join('') + '</div>' +
+      '<div class="slvSum">선택 <b>' + sel.length + '개</b><small>분해하면 ' + (matTxt(mt) || '-') + '<br>팔면 💰' + fmt(sel.reduce((a, x) => a + sellPrice(x), 0)) + (!sel.length && all.some(slvUp) ? '<br>▲ 착용 중보다 좋은 장비는 직접 눌러야 골라져요' : '') + '</small></div>' +
+      '<div class="acts2"><button class="btn gold slvGo" data-s="salv"' + (sel.length ? '' : ' disabled') + '>' + (SLV.ask === 'salv' ? '⚠ 전설 이상 ' + hi + '개 · 한 번 더' : '🔨 분해') + '</button><button class="btn red slvGo" data-s="sell"' + (sel.length ? '' : ' disabled') + '>' + (SLV.ask === 'sell' ? '⚠ 전설 이상 ' + hi + '개 · 한 번 더' : '💰 팔기') + '</button></div>' +
+      '<div class="note" style="text-align:center;margin-top:1.2cqw">누르면 넣고 빼기 · 길게 누르면 정보<br>▲ 착용 중보다 좋음 · 🔒💎 안전</div><div class="acts2" style="margin-top:1cqw"><button class="btn" data-s="back">‹ 가방으로</button></div>'; }
+  h += '</div>';
+  modal('🔨 분해·팔기', h);
+  const B = $('modB'), redraw = () => keepScroll(() => openSalvage());
+  B.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { SLV.tab = el.dataset.tab; SLV.ask = SLV.tip = null; openSalvage(); B.scrollTop = 0; });
+  B.querySelectorAll('[data-g]').forEach(el => el.onclick = () => { const g = +el.dataset.g; if (SLV.g.has(g)) SLV.g.delete(g); else SLV.g.add(g); P.bag.forEach(x => { if (slvGrade(x) === g) delete SLV.ov[x.id]; }); SLV.ask = null; redraw(); });
+  B.querySelectorAll('.slot[data-id]').forEach(el => { const it = P.bag.find(x => String(x.id) === el.dataset.id); if (!it) return;
+    let t = 0, held = false, x0 = 0, y0 = 0; const stop = () => { clearTimeout(t); t = 0; };
+    el.onpointerdown = e => { held = false; x0 = e.clientX; y0 = e.clientY; stop(); t = setTimeout(() => { held = true; SLV.tip = it.id; SLV.ask = null; redraw(); }, 450); };
+    el.onpointermove = e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); };
+    el.onpointerup = el.onpointercancel = el.onpointerleave = stop;
+    el.oncontextmenu = e => e.preventDefault();
+    el.onclick = () => { if (held) return; if (keepIt(it)){ toast('🔒 잠근 장비·💎 보석 박은 장비는 빠져요'); return; } SLV.ov[it.id] = !slvOn(it); SLV.ask = SLV.tip = null; redraw(); }; });
+  B.querySelectorAll('[data-s]').forEach(el => el.onclick = () => { const a = el.dataset.s;
+    if (a === 'back'){ SLV = null; bagSel = -1; openBag(); return; }
+    if (a === 'tipx'){ SLV.tip = null; redraw(); return; }
+    if (hi && SLV.ask !== a){ SLV.ask = a; redraw(); return; }
+    // 화면에 체크돼 보였던 장비만 처리 (보는 동안 새로 주운 것은 남아요)
+    let n = 0, g = 0; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }), got = {};
+    P.bag = P.bag.filter(x => { if (!ids.has(x.id) || keepIt(x)) return true; n++; if (a === 'sell') g += sellPrice(x); else { const v = salvageOf(x); for (const k in v){ M[k] += v[k]; got[k] = (got[k] || 0) + v[k]; } } return false; });
+    if (!n){ redraw(); return; }
+    if (a === 'salv'){ daily('salv', n); if (P.q.acc && Q().type === 'salv'){ P.q.c += n; if (qDone()) toast('📜 퀘스트 완료! 수호천사 세라에게'); } }
+    P.gold += g; SLV.ask = null; toast(a === 'sell' ? '💰 ' + n + '개 판매 · +' + fmt(g) : '🔨 ' + n + '개 분해 · ' + matTxt(got)); sfx(a === 'sell' ? 'coin' : 'boom'); ST = calc(); save(); redraw(); });
+}
 function openBag(){
   let h = '<div class="doll">' + SLOTS.map(s => { const it = P.eq[s]; return '<div class="es ' + (it ? 'g' + it.rar + ' b' + it.rar : 'empty') + '" data-eq="' + s + '">' + iconPH(it ? it.icon : (s === 'weapon' ? BASES[P.cls][0][1] : BASES[s][0][1])) + '<small>' + SLOTN[s] + '</small></div>'; }).join('') +
     '<div class="es" style="flex-direction:column;font-size:2.6cqw;color:#bba888;text-align:center;line-height:1.3">공격력<br><b style="font-weight:400;color:#fff;font-size:3.6cqw">' + ST.atk + '</b>방어력 ' + ST.def + '</div></div>';
@@ -3045,9 +3098,8 @@ function openBag(){
   h += '<div class="row" style="padding:1.6cqw 2.4cqw;margin-bottom:1.6cqw"><div class="tx" style="font-size:3.2cqw">🔁 주울 때 자동' + (P.autoMode === 'salv' ? '분해' : '판매') + ' · <b class="' + (asv ? 'r' + (asv - 1) : '') + '" style="font-weight:400">' + asL[asv] + '</b><small>고른 등급 이하는 줍는 순간 ' + (P.autoMode === 'salv' ? '재료로 (가루·결정·정수)' : '골드로') + ' · 전설 이하는 미확인 전설도 · ' + (asv >= 6 ? '신화·세트도 처리하고 초월 이상만' : asv >= 5 ? '세트도 처리하고 신화만' : '신화·세트는') + ' 남겨요</small></div><button class="btn" data-a="amode" style="font-size:3cqw;white-space:nowrap">' + (P.autoMode === 'salv' ? '🔨 분해' : '💰 판매') + '</button><button class="btn' + (asv ? ' gold' : '') + '" data-a="asell">등급</button></div>';
   // 자주 쓰는 버튼은 가방 칸 위로 (1208 그니님 요청)
   h += '<div class="acts2"><button class="btn" data-a="best">⚡ 최고 장비 착용</button><button class="btn" data-a="sort">' + (bagSort === 'rar' ? '🔃 최신순' : '🔃 등급순') + '</button><button class="btn' + (bagPick ? ' gold' : '') + '" data-a="pickM">' + (bagPick ? '☑ 고르는 중' : '☑ 여러 개 고르기') + '</button></div>';
-  h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="sell0">🗑 일반·마법 팔기</button></div>';
+  h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="cube">✦ 각인함 ' + Object.keys(P.codex || {}).length + '/' + Object.keys(LEG).length + ' · 🔥' + Object.keys(P.mcodex || {}).length + '</button><button class="btn red" data-a="slv">🔨 분해·팔기</button></div>';
   h += '<div class="acts2" style="margin-top:1cqw"><button class="btn" data-a="stash">🏦 창고 ' + stashL().length + '/' + STASH_MAX + (MAP.town ? '' : ' · 성채에서 넣고 빼요') + '</button></div>';
-  { const bl = P.bag.filter(isJunk); if (bl.length) h += '<div class="acts2" style="margin-top:1cqw"><button class="btn' + (salvAllAsk === 'bad' ? ' red' : ' gold') + '" data-a="badSalv">' + (salvAllAsk === 'bad' ? '정말요? 🔨 ' + bl.length + '개 분해 (' + matSum(bl) + ')' : '🔨 나쁜 장비 정리 (' + bl.length + '개)') + '</button></div>'; }
   if (unid) h += '<div class="acts2" style="margin-top:1cqw;margin-bottom:1.6cqw"><button class="btn gold" data-a="idAll"' + ((P.scrolls || 0) > 0 ? '' : ' disabled') + '>📜 미확인 전체 감정 (' + Math.min(P.scrolls || 0, unid) + '/' + unid + ')</button><button class="btn" data-a="goid">✦ 감정사에게</button></div>';
   else h += '<div style="height:1.6cqw"></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>가방 ' + P.bag.length + ' / ' + bagMax() + ' · 💰' + fmt(P.gold) + ' · 📜' + (P.scrolls || 0) + '</span><span>' + (unid ? '<b class="r2" style="font-weight:400">미확인 ' + unid + '개</b>' : '') + '</span></div><div class="grid">';
@@ -3086,6 +3138,7 @@ function openBag(){
     if (a === 'close'){ bagSel = -1; keepScroll(openBag); return; }
     if (a === 'pickM'){ bagPick = bagPick ? null : new Set(); bagSel = -1; keepScroll(openBag); return; }
     if (a === 'cube'){ openCube(); return; }
+    if (a === 'slv'){ salvAllAsk = null; openSalvage(true); return; }
     if (a === 'stash'){ stSel = -1; stPick = null; openStash(); return; }
     if (a === 'toSt'){ if (!it) return; if (stashPut([it])){ bagSel = -1; save(); } keepScroll(openBag); return; }
     if (a === 'pkSt'){ const L = P.bag.filter(x => bagPick && bagPick.has(x.id)); if (stashPut(L)){ bagPick.clear(); save(); } keepScroll(openBag); return; }
@@ -3138,7 +3191,6 @@ function openBag(){
     // 1211 강화 전 수치로 비교 · 강화 전 점수가 같으면 강화가 더 된 쪽
     if (a === 'best'){ let n = 0; const better = (x, y) => { const bx = itemScore(x, true), by = itemScore(y, true); return bx > by || (bx === by && itemScore(x) > itemScore(y)); };
       for (const s of SLOTS){ let bi = -1, bx = P.eq[s]; P.bag.forEach((x, i) => { if (x.slot === s && !x.unid && (s !== 'weapon' || x.cls === P.cls) && better(x, bx)){ bx = x; bi = i; } }); if (bi >= 0){ const x = P.bag[bi], old = P.eq[s]; P.eq[s] = x; P.bag.splice(bi, 1); if (old) P.bag.push(old); n++; } } toast(n ? '장비 ' + n + '개를 바꿨어요 · 강화 전 수치로 비교' : '지금이 가장 좋아요 · 강화 전 수치로 비교'); bagSel = -1; }
-    if (a === 'sell0'){ let g = 0, n = 0; P.bag = P.bag.filter(x => { if (x.rar <= 1 && !x.unid && !keepIt(x)){ g += sellPrice(x); n++; return false; } return true; }); P.gold += g; toast(n ? n + '개 판매 · 💰' + fmt(g) : '팔 장비가 없어요'); if (n) sfx('coin'); bagSel = -1; }
     if (a === 'goid'){ closeModal(); if (MAP.town){ const n = NPCS.find(x => x.id === 'appr'); tapMove = { x:n.c*TS, y:n.r*TS + 60 }; pendingNpc = n; } else toast('성채로 돌아가면 감정사가 있어요 (위쪽 ▲ 사다리)'); return; }
     ST = calc(); save(); keepScroll(openBag);
   });
@@ -3495,7 +3547,7 @@ const PATCH_1212_04 = { v:'1212-04', d:'2026-12-12', t:'자동 사냥 보스 대
   ['💀','이기지 못한 보스는 잠시 기다리기','자동 사냥 중 보스에게 쓰러지면 같은 사냥터·층에서는 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 보스가 다가와 싸우면 맞서 싸워요'],
   ['🏃','보스에게 돌진 안 하기','보스에게 먼저 가지 않는 동안에는 돌진 기술이 자고 있는 보스를 향해 날아가지 않아요'] ] };
 const PATCH_1212_03 = { v:'1212-03', d:'2026-12-12', t:'보석 박은 장비 보호', list:[
-  ['💎', '보석 박은 장비 보호', '보석을 박은 장비는 「나쁜 장비 정리」·등급별 분해·전부 분해·여러 개 고르기에서 잠근 장비처럼 빠져요 · 가방에서 💎 표시로 보여요 · 하나씩 분해하거나 팔면 박혀 있던 보석은 주머니로 돌아와요'] ] };
+  ['💎', '보석 박은 장비 보호', '보석을 박은 장비는 「분해·팔기」·등급별 분해·전부 분해·여러 개 고르기에서 잠근 장비처럼 빠져요 · 가방에서 💎 표시로 보여요 · 하나씩 분해하거나 팔면 박혀 있던 보석은 주머니로 돌아와요'] ] };
 const PATCH_1212_02 = { v:'1212-02', d:'2026-12-12', t:'장비 아이콘 모두 새 그림', list:[
   ['🗡', '장비 아이콘 52개 모두 새로 그림', '무기 27 · 투구 6 · 갑옷 5 · 장갑 3 · 장화 4 · 반지 5 · 목걸이 2를 영웅·몬스터와 같은 그림체로 다시 그렸어요 · 가지고 있던 장비도 새 그림으로 보여요'] ] };
 const PATCH_1212_01 = { v:'1212-01', d:'2026-12-12', t:'장비 아이콘 새 그림 (시안)', list:[
