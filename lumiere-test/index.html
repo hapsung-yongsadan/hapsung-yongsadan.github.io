@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-08">1216-08 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-09">1216-09 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5912,7 +5912,7 @@ function raidTick(dt){ const R = MAP.raid; if (!R || R.done || R.fail) return; R
   R.rt -= dt; if (R.rt > 0) return; R.rt = 1;
   if (R.stage === 1 && raidAlive() < RAID_CAP - 5 && R.k + raidAlive() < RAID_K1 + 10) raidPack(5); }
 function raidGrade(t){ return RAID_GR.find(x => t <= x.t) || null; }
-function raidWin(m){ const R = MAP.raid; R.done = true; const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
+function raidWin(m){ const R = MAP.raid; R.done = true; if (R.pt){ R.bd = m.max; ptSyncT = 0; }   /* 1216-09 마지막 일격까지 파티에 알려요 */ const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
   MAP.bossUp = false; const bk = RAID_BK[R.d], D = RAID_DIF[R.d]; r.cl = (r.cl || 0) + 1; if (!r[bk] || R.el < r[bk]) r[bk] = Math.round(R.el); r.g = r.g || {}; r.g[G.g] = (r.g[G.g] || 0) + 1;
   const gold = Math.round(P.lv * P.lv * 100 * (D.gw || D.rw)), gk = gemDrop(D.gem || (R.d ? 3 : 2), '레이드'), got = [], ep = essTxt(G, D.rw); P.gold += gold; P.ess = P.ess || {};
   for (const e of ESS){ const k = essRoll(G, D.rw); if (k > 0){ P.ess[e.k] = (P.ess[e.k] || 0) + k; got.push(k > 1 ? Object.assign({}, e, { n:e.n + ' ×' + k }) : e); } }
@@ -6075,7 +6075,7 @@ async function ptSync(){ const R = MAP.raid, id = PT.id; if (!R) return;
   await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); const g = (await rt('party/' + id + '/g')) || {}; if (!PT || PT.id !== id || MAP.raid !== R) return;
   PT.g = g; const me = g[ptUid()]; if (me && me.t) ptMyT = me.t; let ok = 0, oe = 0, obd = 0, live = 0;
   for (const u in g){ if (u === ptUid()) continue; const o = g[u]; ok += o.k || 0; oe += o.e || 0; obd += o.bd || 0; if (!o.l && ptMyT - (o.t || 0) < PT_GONE) live++; }
-  R.ok = ok; R.oe = oe; R.obd = obd; R.live = live;
+  R.ok = ok = Math.max(ok, R.ok || 0); R.oe = oe = Math.max(oe, R.oe || 0); R.obd = Math.max(obd, R.obd || 0); R.live = live;
   if (R.done || R.fail) return;
   if (R.stage === 1){ R.k = (R.mk || 0) + ok; if (R.k >= RAID_K1) raidStage(2); }
   if (R.stage === 2){ R.e = (R.me2 || 0) + oe; if (R.e >= RAID_E2) raidStage(3); }
