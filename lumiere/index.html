@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-11">1216-11 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-12">1216-12 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -495,7 +495,10 @@ const badRx = (ws, fl) => new RegExp(ws.map(w => [...w].map(c => c.replace(/[.*+
 const BAD_RE = badRx(BAD_W, 'gi'), BAD_RE1 = badRx(BAD_W, 'i'), NAME_RE1 = badRx(NAME_W, 'i');
 const clean = t => String(t == null ? '' : t).replace(BAD_RE, m => '*'.repeat(Math.max(2, Math.min(6, [...m].length))));
 const isBad = t => BAD_RE1.test(String(t || ''));
-const nickBad = n => isBad(n) || NAME_RE1.test(String(n || ''));
+// 1216-12 근님: 이름에서만 더 막는 비속어 (채팅은 그대로 · 평범한 말이 가려지지 않게). 「성기사」「남자지존」「감자지기」는 만들 수 있어요
+const NICK_W = ['보지','새끼','색히','섹','섻','쎅','sex','tlqkf','wlfkf','qudtls','개년','창년','걸레','느개비','니애비','잡놈','잡년','씨부랄','씨부럴','염병','옘병','지럴','등신','머저리','또라이','뒈져','뒤져라','죽어라','변태','강간','야동','딸딸이','꼬추','불알','젖탱','젖꼭지','발정','음경','질싸','후장','짱깨','쪽바리','깜둥','메갈','히틀러','dick','cock','penis','vagina','slut','whore','hitler','nazi'];
+const NICK_RE1 = badRx(NICK_W, 'i'), NICK_JJ = new RegExp('(?<![남여왕감모과])자' + BAD_SEP + '지', 'i');
+const nickBad = n => { const t = String(n || ''); return isBad(t) || NAME_RE1.test(t) || NICK_RE1.test(t) || NICK_JJ.test(t); };
 // 1211 시험 주소(/lumiere-test/): 본 게임과 같은 사이트라 기기 저장을 같이 쓰므로 저장 이름 앞에 lumi_test_를 붙이고, 서버(로그인·서버 저장·랭킹·채팅)는 끔
 const TEST_SRV = /\/lumiere-test\//.test(location.pathname), LS_P = TEST_SRV ? 'lumi_test_' : '';
 const lsGet = k => { try { return localStorage.getItem(LS_P + k); } catch(e){ return null; } };
