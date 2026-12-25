@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-24">1216-24 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-25">1216-25 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4872,7 +4872,7 @@ const RANK_T = { lv:{ n:'레벨', f:'lv', t:['👑 빛의 선구자','✦ 어둠
   cls:{ n:'직업', f:'lv', t:[], v:r => 'Lv.' + r.lv + parTxt(r) } };
 // 1208 직업별 랭킹: 직업마다 레벨 1~3위 · 1위는 「○○ 대표」 칭호 (사람이 적은 직업일수록 대표가 되기 쉬워요)
 function clsRankHtml(list){ const me = fbAuth && fbAuth.uid;
-  let h = '<div class="note" style="margin:1.4cqw 0 2cqw;line-height:1.6">직업마다 레벨 1~3위 · 1위는 <b style="font-weight:400;color:#ffd060">「직업 대표」</b><br>✨ 이번 주 희망의 직업: <b style="font-weight:400;color:#9aff7a">' + hopeNames() + '</b> (경험치 · 아이템 발견 +30%)</div>';
+  let h = '<div class="note" style="margin:1.4cqw 0 2cqw;line-height:1.6">직업마다 레벨 1~3위 · 1위는 <b style="font-weight:400;color:#ffd060">「직업 대표」</b></div>';
   for (const [k, C] of Object.entries(CLASSES)){ const l = list.filter(r => r.cls === k).slice(0, 3);
     h += '<div class="sec">' + C.name + (hopeOn(k) ? ' <span style="color:#9aff7a">✨ 희망</span>' : '') + '</div>' + (l.length ? l.map((r, i) => '<div class="row"' + (r.id === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:' + (i ? '4.6' : '6') + 'cqw">' + MEDAL(i) + '</div><div class="tx">' + esc(clean(r.nick)) + (i === 0 ? ' <i class="ttl">👑 ' + C.name + ' 대표</i>' : '') + '<small>' + (ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 · ' : '') + esc(r.title || '') + '</small></div><b style="font-weight:400;color:#ffd060;font-size:3.8cqw">' + RANK_T.cls.v(r) + '</b></div>').join('') : '<div class="note" style="padding:1cqw 0 2cqw">아직 아무도 없어요 · 지금 시작하면 바로 대표!</div>'); }
   return h; }
@@ -5847,10 +5847,10 @@ const hopeRot = () => { const ks = Object.keys(CLASSES), w = weekNo(); return [k
 // 1214-07 4주차(2026-12-21 월)부터: 잘 안 키우는 4직업이 한 주에 하나씩 번갈아 → 마법사 · 음유시인 · 기사 · 네크로맨서 순서
 // 1215-22 근님: 월요일 대신 오늘(12/20 일)부터 시작 · 3주차 남은 하루는 마법사, 4주차(12/21)도 그대로 마법사 → 순서와 바뀌는 날은 원래대로
 const HOPE_ROT = ['wizard', 'bard', 'knight', 'necro'], HOPE_ROT_W = 3;
-const hopeList = () => weekNo() >= HOPE_ROT_W ? [HOPE_ROT[Math.max(0, weekNo() - 4) % HOPE_ROT.length]] : hopeC && hopeC.w === weekNo() ? hopeC.c : hopeRot();
+const hopeList = () => [];   // 1216-25 근님 「희망직업 없애자」: 고르지 않아요 (보너스·표시·알림 모두 꺼짐)
 const hopeOn = k => hopeList().includes(k || (P && P.cls));
 const hopeNames = () => hopeList().map(k => CLASSES[k].name).join(' · ');
-async function hopeLoad(){ if (weekNo() >= HOPE_ROT_W || !FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
+async function hopeLoad(){ return false; if (weekNo() >= HOPE_ROT_W || !FB_ON() || (hopeC && hopeC.w === weekNo()) || Date.now() - hopeTry < 600000) return false; hopeTry = Date.now();
   try { const l = await runQ({ from:[{ collectionId:'rank' }], where:{ fieldFilter:{ field:{ fieldPath:'ssn' }, op:'EQUAL', value:{ integerValue:String(SEASON) } } }, select:{ fields:['cls','lv','ts','nick'].map(f => ({ fieldPath:f })) }, limit:3000 });
     const best = {}; for (const r of l){ if ((r.lv || 0) < 10 || Date.now() - (r.ts || 0) > 14 * 864e5 || !CLASSES[r.cls] || BAN_U.includes(r.id)) continue; const k = (r.nick || '').trim(); if (!best[k] || r.ts > best[k].ts) best[k] = r; }
     const real = Object.values(best), ks = Object.keys(CLASSES), w = weekNo(); let c;
@@ -6403,7 +6403,7 @@ function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !=
 function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
   setTimeout(() => { if (P) ltCheck(); }, 7000);
-  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
+  setTimeout(() => { hopeLoad().finally(() => { if (!P) return; ST = calc(); if (hopeList().length && lsGet('lumi_hopeSeen') !== weekNo() + hopeList().join()){ lsSet('lumi_hopeSeen', weekNo() + hopeList().join()); banner('✨ 이번 주 희망의 직업', hopeNames() + (hopeOn() ? ' · 지금 내 직업이에요! 경험치 · 아이템 발견 +30%' : ' · 경험치 · 아이템 발견 +30%')); } }); }, 4000);
   if (!P.pets) P.pets = P.pet ? [P.pet] : []; else P.pet = P.pets[P.petI || 0] || P.pets[0] || null; if (P.coin == null) P.coin = 0; P.stat = P.stat || {}; P.ach = P.ach || {}; P.owned = P.owned || []; P.cos = P.cos || {}; wpSplit(); dailyCheck();
   { const n = epUpAll(); if (n){ ST = calc(); save(true); setTimeout(() => banner('☀ 태초·영원 장비 강화', '태초·영원 장비가 레이드 장비보다 확실히 위가 되도록 올려 드렸어요 · 기본 공격력·방어력 +8.75% · 옵션 수치 +25% (' + n + '개)'), 4200); } }   // 1215-23 근님 1안 (baseFix보다 먼저)
   if (baseFixAll()) ST = calc();   // 1215-05
