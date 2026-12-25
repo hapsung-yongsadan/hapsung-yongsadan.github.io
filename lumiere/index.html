@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-10">1216-10 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-11">1216-11 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5963,7 +5963,13 @@ async function ptAccept(v){ if (PT){ toast('이미 파티에 있어요'); return
   try { const p = await rt('party/' + v.p); rt('inv/' + ptUid() + '/' + v.f, 'DELETE').catch(() => {}); ptInvs = ptInvs.filter(q => q.f !== v.f);
     if (!p || p.st !== 'wait' || !p.m){ toast('파티가 이미 떠났거나 없어졌어요'); closeModal(); return; }
     if (Object.keys(p.m).length >= PT_MAX){ toast('파티가 꽉 찼어요 (' + PT_MAX + '명)'); closeModal(); return; }
-    await rt('party/' + v.p + '/m/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { r:0, t:PT_SV })); ptNote('lumi_pt_pids', v.p); PT = Object.assign({ id:v.p }, p); PT.m[ptUid()] = ptMeRow(); ptLastS = p.s || 0; sfx('lvl'); openParty(); } catch(e){ ptErr(e); } }
+    await rt('party/' + v.p + '/m/' + ptUid(), 'PUT', Object.assign(ptMeRow(), { r:0, t:PT_SV })); ptNote('lumi_pt_pids', v.p); PT = Object.assign({ id:v.p }, p); PT.m[ptUid()] = ptMeRow(); ptLastS = p.s || 0; sfx('lvl'); if (MAP.town) openParty(); else ptAskTown(); } catch(e){ ptErr(e); } }
+// 1216-11 근님: 파티에 들어왔는데(또는 준비를 누를 때) 성채 밖이면 물어보고 옮겨요 · 옮기면 자동 사냥은 꺼요 (다시 나가 준비가 풀리지 않게)
+function ptAskTown(){ if (!PT || !P || P.dead || MAP.town) return;
+  const lose = MAP.rift || MAP.wb || MAP.raid ? '<br><span style="color:#ff9a8a">지금 하던 도전은 여기서 끝나요</span>' : '';
+  modal('👥 성채로 갈까요?', '<div class="note" style="text-align:center">파티 레이드는 모두 성채에 있어야 출발해요<br>성채에서 「준비」를 눌러 주세요' + lose + '</div><div style="display:flex;gap:2cqw;justify-content:center;margin-top:2cqw"><button class="btn gold" id="ptTwY">성채로 가기</button><button class="btn" id="ptTwN">나중에</button></div>');
+  $('ptTwY').onclick = () => { closeModal(); if (!P.dead && !MAP.town){ setAuto(false); enterTown(); } if (PT) openParty(); };
+  $('ptTwN').onclick = () => { closeModal(); }; }
 async function ptCreate(){ if (PT) return; const id = ptUid() + '_' + Date.now().toString(36), d = raidD(P.raid.sel === 2 && !raidHellOk() ? 1 : P.raid.sel);
   try { await rt('party/' + id, 'PUT', { h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1, t:PT_SV }) } }); ptNote('lumi_pt_pids', id); PT = { id, h:ptUid(), d, st:'wait', m:{ [ptUid()]:Object.assign(ptMeRow(), { r:1 }) } }; ptLastS = 0; openParty(); } catch(e){ ptErr(e); } }
 async function ptLeave(){ if (!PT) return; const p = PT; PT = null; try { if (p.h === ptUid()) await rt('party/' + p.id, 'DELETE'); else await rt('party/' + p.id + '/m/' + ptUid(), 'DELETE'); } catch(e){} toast('👥 파티에서 나왔어요'); }
@@ -6011,7 +6017,7 @@ async function ptGo(){ if (!ptHost()) return; const ms = ptMem(); if (ms.length 
     if (wait.length){ toast('👥 ' + names(wait) + '님이 준비 전이에요 (성채에서 준비해야 해요)', 4000); keepScroll(openParty); return; }
     await rt('party/' + id, 'PATCH', { st:'go', s:PT_SV, n:mem.length + 1, g:null }); } catch(e){ ptErr(e); } finally { ptBusy.go = 0; } }
 async function ptReady(){ if (!PT || ptHost()) return; const me = PT.m[ptUid()] || {}; if (!me.r && raidTk() <= 0){ toast('오늘 티켓이 없어요'); return; }
-  if (!me.r && !MAP.town){ toast('성채에서 준비할 수 있어요'); return; }
+  if (!me.r && !MAP.town){ ptAskTown(); return; }
   try { await rt('party/' + PT.id + '/m/' + ptUid() + '/r', 'PUT', me.r ? 0 : 1); me.r = me.r ? 0 : 1; keepScroll(openParty); } catch(e){ ptErr(e); } }
 function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnline().then(() => ptFetchList()).then(() => { if (ptWinOn()) keepScroll(openParty); }).catch(ptErr);
   const tk = raidTk(), D = RAID_DIF[PT ? raidD(PT.d) : raidD(P.raid.sel === 2 && !raidHellOk() ? 1 : P.raid.sel)];
