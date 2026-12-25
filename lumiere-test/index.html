@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-25">1216-25 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-26">1216-26 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -1938,6 +1938,9 @@ const baseEl = () => P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard'
 const SUB_UP = { rangerA:3, assassinA:2, assassinB:2.5, knightA:2.4, knightB:1.9, bardB:1.4 };
 // 1215-17 근님: 약한 4차 경로 상향(1안) · a=모든 적, b=보스만 · 소환물 피해 포함, 용병 제외
 const PATH_UP = { rangerB:{ b:2.4, t:0.6, m:1.3, mt:0.8 }, necroA:{ b:1.6, t:0.5, m:2.2, e:0.25, w:0.5 }, necroB:{ b:5.5, t:0.6, m:1.5, mt:0.5 }, clericA:{ b:4.5, t:0.6 }, clericB:{ a:1.5, b:4.8, t:0.5, mt:0.7 }, bardA:{ b:5.5, t:0.7 }, bardB:{ a:1.4, b:2.4, t:0.5 }, wizardA:{ b:4.4, t:0.5, m:1.6, mt:0.7 }, wizardB:{ a:1.25, b:5.5, t:0.5, m:1.5, mt:0.6 }, assassinA:{ b:1.6 }, assassinB:{ b:3 }, knightA:{ b:6.9, t:0.6 }, knightB:{ b:4.4, t:0.5, m:1.25, mt:0.8 } };   // 1215-45 근님 「레인저 하향 말고 다른 직업을 비슷하게」: 4차 두 갈래 모두 칠흑 8단계 보스를 레인저(망자 아님, 레인저 A)와 비슷한 시간에 잡게 보스 피해만 올림 · 1215-40 근님: 기사 보스 피해 2.5배 · 마법사 1.6배 (B 경로는 원래 1.25배 × 1.6) · 4차 뒤, 보스(레이드·월드 보스 포함)만
+// 1216-26 근님 「다 진행해」: 언데드는 (신성) 기술 피해 1.3배
+const UNDEAD_RX = /해골|구울|망자|좀비|리치|망령|유령|언데드|미라/, HOLY_WEAK = 1.3;
+const isUndead = m => UNDEAD_RX.test(m.n || '');
 function hitMob(m, mult, o){
   if (!m || m.dead) return; o = o || {};
   if (!o.merc && P.job){ const su = SUB_UP[P.cls + P.job]; if (su) mult *= m.boss ? 1.2 : su; }
@@ -1946,6 +1949,7 @@ function hitMob(m, mult, o){
   if (!o.noElem) for (const e of ST.elem){ const er = effRes(m, e.k); v += Math.round(r.v * e.v * (1 - er)); if (!r.crit) col = er < 0 ? '#9dff6a' : e.k === 'fire' ? '#ffa060' : e.k === 'frost' ? '#a0e0ff' : '#fff8a0'; }
   if (o.al && ST.elem.length){ const pu = P.job4 && P.job && PATH_UP[P.cls + P.job]; if (pu && pu.e) for (const e of ST.elem) v += Math.round(r.v * e.v * pu.e * (1 - effRes(m, e.k))); }   // e=소환수 공격에 원소 옵션 일부
   if (o.holy && ST.holy && !o.noElem){ v += Math.round(r.v * ST.holy); if (!r.crit) col = '#fff0b0'; }   // 1214-42 신성: 저항 없이 그대로
+  if (o.holy && !o.merc && isUndead(m)){ v = Math.round(v * HOLY_WEAK); if (!r.crit) col = '#ffe680'; }
   if (r.crit && m.boss && MAP && (MAP.rift || MAP.wb || MAP.raid) && ST.critD > 1) v = Math.round(v * (1 + (ST.critD - 1) * (1 - BOSS_CRIT_RES)) / ST.critD);
   if (m.af.includes('iron')) v = Math.round(v * 0.6);
   if (ST.rsc >= 2 && m.raidB) v = Math.round(v * 1.15);   // 1216 「희망의 맹세」 2세트
@@ -2262,9 +2266,9 @@ function doFx(f, m, o, tg, tx, ty, sl){
       setTimeout(() => { if (P.dead) return; addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 22, '#ff8a3a'); sfx('boom'); shake = Math.max(shake, 8); aoeAt(x, y, f.r, m, o, 1.2); }, 600); }, q * 90); }
   else if (a === 'meteors' && f.arrow){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-260, 260), y = ty + rnd(-170, 170); addFx({ k:'rain', x, y, life:0.25 }); setTimeout(() => { burst(x, y - 10, 8, '#e8d8b0'); aoeAt(x, y, f.r, m, o, 1.2); }, 120); if (q % 4 === 0) sfx('swing'); }, q * 70); }
   else if (a === 'meteors'){ for (let q = 0; q < f.n; q++) setTimeout(() => { const x = tx + rnd(-220, 220), y = ty + rnd(-150, 150); addFx({ k:'meteor', x, y, life:0.55, cb:() => { addFx({ k:'ring', x, y:y - 10, r0:20, r1:f.r, life:0.35, c:'255,140,40' }); burst(x, y - 20, 24, '#ff9a3a'); sfx('boom'); shake = 10; aoeAt(x, y, f.r, m, o, 1.2); } }); }, q * 160); }
-  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl) * (ltOn(60, 'bard') ? 1.3 : 1); if (f.dot) P.venomK = f.dot * skK(skLv(Object.keys(SK).find(id => SK[id].fx.includes(f))) || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
-  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl) * (ltOn(90, 'cleric') ? 1.1 : 1)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
-  else if (a === 'shield'){ P.shield = Math.max(P.shield || 0, ST.maxHp * f.p * skE(sl)); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
+  else if (a === 'buff'){ P.buff[f.k] = f.k === 'invul' ? f.t : f.t * skT(sl) * (ltOn(60, 'bard') ? 1.3 : 1); ptSupAdd('b', P.buff[f.k], f.k); if (f.dot) P.venomK = f.dot * skK(skLv(Object.keys(SK).find(id => SK[id].fx.includes(f))) || 1); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:150, life:0.6, c:'255,220,120' }); sfx('magic'); }
+  else if (a === 'heal'){ const v = Math.round(ST.maxHp * f.p * skE(sl) * (ltOn(90, 'cleric') ? 1.1 : 1)); P.hp = Math.min(ST.maxHp, P.hp + v); ptSupAdd('h', f.p * skE(sl)); num(P.x, P.y - 150, '+' + v, '#7aff7a'); burst(P.x, P.y - 60, 24, '#9aff9a'); addFx({ k:'beam', x:P.x, y:P.y, life:0.5 }); sfx('magic'); }
+  else if (a === 'shield'){ ptSupAdd('s', f.p * skE(sl)); P.shield = Math.max(P.shield || 0, ST.maxHp * f.p * skE(sl)); toast('🛡 보호막 ' + Math.round(P.shield)); addFx({ k:'ring', x:P.x, y:P.y - 50, r0:30, r1:140, life:0.6, c:'255,255,255' }); sfx('magic'); }
   else if (a === 'raise'){ const c = takeCorpse(P.x, P.y, 520) || { x:P.x + rnd(-90, 90), y:P.y + rnd(-40, 70) }; spawnAlly(f.kind, m, c); }   // 1130-36: 시체가 없으면 땅에서 뼈를 일으켜요
   else if (a === 'golem'){ for (const q of allies) if (q.kind === 'golem'){ q.dead = true; burst(q.x, q.y - 30, 20, '#a08060'); } allies = allies.filter(q => !q.dead); spawnAlly('golem', m, { x:P.x + (P.face || 1) * 60, y:P.y + 10 }); }
   else if (a === 'mheal'){ for (const q of allies){ q.hp = Math.min(q.max, q.hp + q.max * f.p * skE(sl) * (ltOn(90, 'cleric') ? 1.1 : 1)); burst(q.x, q.y - 30, 6, '#9aff9a'); } }
@@ -6198,9 +6202,11 @@ function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnli
 // 레이드 안: 내 진행(처치·정예·보스 피해·위치)을 올리고 파티 전체를 받아 합쳐요
 async function ptSync(){ const R = MAP.raid, id = PT.id; if (!R) return;
   const mine = { k:R.mk || 0, e:R.me2 || 0, bd:Math.round(R.bd || 0), x:Math.round(P.x), y:Math.round(P.y), f:P.face || 1, h:Math.round(P.hp / Math.max(1, ST.maxHp) * 100), dd:P.dead ? 1 : 0, l:R.done || R.fail ? 1 : 0, c:P.cls, jb:P.job || 0, n:P.nick, t:PT_SV };
-  await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); const g = (await rt('party/' + id + '/g')) || {}; if (!PT || PT.id !== id || MAP.raid !== R) return;
+  if (R.sup && !ptNoSup){ try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ sp:R.sup }, mine)); } catch(e){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); ptNoSup = true; } }   // 서버가 새 칸을 막으면 지원 없이 예전처럼
+  else await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); const g = (await rt('party/' + id + '/g')) || {}; if (!PT || PT.id !== id || MAP.raid !== R) return;
   PT.g = g; const me = g[ptUid()]; if (me && me.t) ptMyT = me.t; let ok = 0, oe = 0, obd = 0, live = 0;
   for (const u in g){ if (u === ptUid()) continue; const o = g[u]; ok += o.k || 0; oe += o.e || 0; obd += o.bd || 0; if (!o.l && ptMyT - (o.t || 0) < PT_GONE) live++; }
+  for (const u in g) if (u !== ptUid()) ptSupTake(R, u, g[u]);
   R.ok = ok = Math.max(ok, R.ok || 0); R.oe = oe = Math.max(oe, R.oe || 0); R.obd = Math.max(obd, R.obd || 0); R.live = live;
   if (R.done || R.fail) return;
   if (R.stage === 1){ R.k = (R.mk || 0) + ok; if (R.k >= RAID_K1) raidStage(2); }
@@ -6220,6 +6226,17 @@ function ptHudDraw(){ const el = $('ptHud'); if (!el) return; const R = MAP && M
   const s = rows.map(r => '<div class="pr">' + (r.me ? '<span style="color:#ffd88a">' : '') + esc(r.n || '?') + (r.me ? '</span>' : '') + ' <small>' + (CLASSES[r.c] ? CLASSES[r.c].name : '') + (r.w ? ' · <span style="color:' + (r.red ? '#ff8a8a' : '#9ad8ff') + '">' + r.w + '</span>' : '') + '</small><div class="hb"><i style="width:' + Math.round(Math.max(0, Math.min(100, r.h || 0))) + '%' + (r.dd ? ';background:#a44' : '') + '"></i></div></div>').join('');
   if (s !== ptHudS){ ptHudS = s; el.innerHTML = '<div style="color:#9ad8ff">👥 파티 ' + rows.length + '명</div>' + s; } el.classList.add('on'); }
 // 파티원 모습 (반투명 · 이름 · 위치는 부드럽게 따라가요)
+// 1216-26 파티 지원: 사제·음유시인이 쓴 회복·보호막(절반)·강화를 누적해 보내고, 받는 쪽은 늘어난 만큼만 받아요
+const PT_SUP = { renew:1, guard:1, avatar:1 };
+let ptNoSup = false;
+function ptSupAdd(kind, v, k){ const R = MAP && MAP.raid; if (!R || !R.pt || !PT || (P.cls !== 'cleric' && P.cls !== 'bard')) return; const s = R.sup || (R.sup = { h:0, s:0 });
+  if (kind === 'b'){ if (PT_SUP[k]) s[k] = [((s[k] || [0])[0]) + 1, Math.round(v * 10) / 10]; } else s[kind] = Math.round((s[kind] + v) * 1000) / 1000; }
+function ptSupTake(R, u, o){ const s = o.sp; if (!s) return; const seen = R.supSeen || (R.supSeen = {}), was = seen[u] || { h:0, s:0 }; seen[u] = s;
+  if (P.dead || R.done || R.fail) return; let got = false;
+  const h = (s.h || 0) - (was.h || 0); if (h > 0){ const v = Math.round(ST.maxHp * Math.min(0.6, h * 0.5)); P.hp = Math.min(ST.maxHp, P.hp + v); num(P.x, P.y - 150, '+' + v, '#7aff7a'); got = true; }
+  const sh = (s.s || 0) - (was.s || 0); if (sh > 0){ P.shield = Math.max(P.shield || 0, ST.maxHp * Math.min(0.4, sh * 0.5)); got = true; }
+  for (const k in PT_SUP) if (s[k] && s[k][0] > ((was[k] || [0])[0])){ P.buff[k] = Math.max(P.buff[k] || 0, s[k][1]); got = true; }
+  if (got){ ST = calc(); toast('✨ ' + (o.n || '파티원') + '님의 지원'); } }
 function ptGhosts(){ const out = []; if (!PT || !PT.g || !MAP.raid || !MAP.raid.pt) return out;
   for (const u in PT.g){ if (u === ptUid()) continue; const o = PT.g[u]; if (o.l || !CLASSES[o.c]) continue; const q = ptGh[u] || (ptGh[u] = { x:o.x, y:o.y }); const dx = o.x - q.x, dy = o.y - q.y; q.run = Math.hypot(dx, dy) > 6; q.x += dx * 0.12; q.y += dy * 0.12; out.push({ u, o, q }); }
   return out; }
