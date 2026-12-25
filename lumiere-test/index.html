@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-14">1216-14 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-16">1216-16 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -743,11 +743,11 @@ const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:
                bard:{ b:'bard', A:'holyblade', B:'nun' }, necro:{ b:'necro', A:'necro', B:'necro' } };
 // 1214-13 영웅 시트 뒤쪽에 새로 그린 동작: 공격 3장(144~) · 시전 2장(192~) · 쓰러짐 3장(224 무릎, 240·268 넘어짐 28칸)
 function heroLoad(){ const ids = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))];
-  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png?v=1214m'; }))).then(list => {
-    list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144, ...list.map(([, im]) => im.width)); c.height = H + list.length * 28;
+  return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = 'assets/heroes/' + id + '.png?v=1216n'; }))).then(list => {
+    list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144, ...list.map(([, im]) => im.width)); list.forEach(e => { e[2] = e[1].height / 28; }); c.width = Math.max(c.width, ...list.map(e => e[1].width)); c.height = H + list.reduce((a, e) => a + e[1].height, 0); let yy = H;
     const g = c.getContext('2d'); g.drawImage(IMD, 0, 0);
-    list.forEach(([id, im], k) => { const y = H + k * 28; g.drawImage(im, 0, y); for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28];
-      if (im.width >= 296){ for (let q = 0; q < 3; q++) ATL.f['hero_' + id + '_atk_f' + q] = [144 + q * 16, y, 16, 28]; for (let q = 0; q < 2; q++) ATL.f['hero_' + id + '_cast_f' + q] = [192 + q * 16, y, 16, 28]; ATL.f['hero_' + id + '_die_f0'] = [224, y, 16, 28]; ATL.f['hero_' + id + '_die_f1'] = [240, y, 28, 28]; ATL.f['hero_' + id + '_die_f2'] = [268, y, 28, 28]; } });
+    list.forEach(([id, im, z]) => { const y = yy; yy += im.height; g.drawImage(im, 0, y); const n0 = 'hero_' + id + '_'; for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28];
+      if (im.width >= 296 * z){ for (let q = 0; q < 3; q++) ATL.f['hero_' + id + '_atk_f' + q] = [144 + q * 16, y, 16, 28]; for (let q = 0; q < 2; q++) ATL.f['hero_' + id + '_cast_f' + q] = [192 + q * 16, y, 16, 28]; ATL.f['hero_' + id + '_die_f0'] = [224, y, 16, 28]; ATL.f['hero_' + id + '_die_f1'] = [240, y, 28, 28]; ATL.f['hero_' + id + '_die_f2'] = [268, y, 28, 28]; } if (z > 1) for (const n in ATL.f) if (n.startsWith(n0)) ATL.f[n] = [ATL.f[n][0] * z, y, ATL.f[n][2] * z, ATL.f[n][3] * z, z]; });
     IMD = c; for (const [k, h] of Object.entries(HERO)) if (ATL.f['hero_' + h.b + '_idle_anim_f0']){ CLASSES[k].spr = { m:'hero_' + h.b, f:'hero_' + h.b }; delete CLASSES[k].hue; } });
 }
 const heroSpr = p => { const h = HERO[p.cls], C = CLASSES[p.cls]; if (h && p.job && ATL && ATL.f['hero_' + h[p.job] + '_idle_anim_f0']) return 'hero_' + h[p.job]; return C.spr[p.g || 'm'] || C.spr.m; };
@@ -803,7 +803,7 @@ function palC(name, pal){ const f = ATL.f[name], c = document.createElement('can
     a[i] = col[0]; a[i+1] = col[1]; a[i+2] = col[2]; }
   g.putImageData(d, 0, 0); return c; }
 function spr(name, x, y, o){
-  const f = ATL.f[name]; if (!f) return; o = o || {}; const s = o.s || PX, w = f[2] * s, h = f[3] * s;
+  const f = ATL.f[name]; if (!f) return; o = o || {}; const s = (o.s || PX) / (f[4] || 1), w = f[2] * s, h = f[3] * s;
   if (!o.rot && !o.sk && !o.sx && !o.sy && o.a == null){   // 1214-17 기울이기·투명도 없는 그림은 상태 저장 없이 바로 그림 (모습 같음)
     const X = Math.round(x), Y = Math.round(y), ox = o.cx != null ? o.cx : w/2, oy = o.cy != null ? o.cy : h, src = o.hue ? hueC(name, o.hue) : null, fl = o.flash > 0.05 ? tint(name, o.fc || '#fff') : null;
     if (o.flip){ cx.translate(X, Y); cx.scale(-1, 1); } const dx = o.flip ? -ox : X - ox, dy = o.flip ? -oy : Y - oy;
@@ -2913,7 +2913,7 @@ function hH(el, v){ if (el && el.__h !== v){ el.__h = v; el.innerHTML = v; } }
 function hud(dt){
   hudT -= dt; if (hudT > 0) return; hudT = 0.1;
   const C = CLASSES[P.cls];
-  const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ fc.width = 16; fc.height = 16; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, 16, 16); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4, 16, 16, 0, 0, 16, 16); else fg.drawImage(IMD, ff[0], ff[1] + 4, 16, 16, 0, 0, 16, 16); fc.dataset.ok = fsp; }
+  const fc = $('faceC'), fg = fc.getContext('2d'), fsp = heroSpr(P), ff = ATL.f[fsp + '_idle_anim_f0']; if (ff && fc.dataset.ok !== fsp){ const z = ff[4] || 1, n = 16 * z; fc.width = n; fc.height = n; fg.imageSmoothingEnabled = false; fg.clearRect(0, 0, n, n); if (C.hue) fg.drawImage(hueC(fsp + '_idle_anim_f0', C.hue), 0, 4 * z, n, n, 0, 0, n, n); else fg.drawImage(IMD, ff[0], ff[1] + 4 * z, n, n, 0, 0, n, n); fc.dataset.ok = fsp; }
   hT($('lvB'), P.lv >= MAX_LV && P.par ? '✦' + P.par.lv : 'Lv.' + P.lv); hT($('nm').firstChild, P.nick); hT($('clsN'), jobTitle());
   const pr = P.lv >= MAX_LV, need = pr ? parNeed((P.par || {}).lv || 0) : xpNeed(P.lv), xv = pr ? ((P.par || {}).xp || 0) : P.xp; $('xpB').querySelector('i').style.width = clamp(xv/need*100, 0, 100) + '%'; { const r = xpmRate(); hT($('xpB').querySelector('b'), (pr ? '✦ 각인 ' : '') + (xv/need*100).toFixed(1) + '%' + (r != null ? ' · 분당 ' + (r >= 10 ? r.toFixed(0) : r.toFixed(2)) + '%' : '')); }
   hH($('goldB'), '💰 ' + fmt(P.gold) + '<span>💠' + fmt(P.coin || 0) + '</span>' + (P.scrolls ? '<span>📜' + P.scrolls + '</span>' : ''));
@@ -5182,7 +5182,7 @@ function nmPrev(c){ const id = c.dataset.cos, N = COS[id], g = c.getContext('2d'
   if (N.rainbow || N.dawn || N.star){ g.fillStyle = N.dawn ? '#fff2d8' : '#ffffff'; g.fillRect(x0 - 3, y - fs + 1, 1, 1); g.fillRect(x0 + w + 2, y - 3, 1, 1); } }
 // 장착한 외형 미리보기 그림
 const _drawNpcs = drawNpcs;
-drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.nmC').forEach(nmPrev); document.querySelectorAll('canvas.pxI').forEach(c => { const a = pxC(c.dataset.px); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); }); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, skinKey(c.dataset.cos)), 0, 0); }); };
+drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.nmC').forEach(nmPrev); document.querySelectorAll('canvas.pxI').forEach(c => { const a = pxC(c.dataset.px); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); }); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', z = (ATL.f[k] && ATL.f[k][4]) || 1; c.width = 16 * z; c.height = 28 * z; const g2 = c.getContext('2d'); g2.imageSmoothingEnabled = false; g2.drawImage(hueC(k, skinKey(c.dataset.cos)), 0, 0); }); };
 const skinKey = id => COS_PAL[id] ? 'p:' + id : COS[id].hue;
 const skinHue = () => P.cos && P.cos.skin && COS[P.cos.skin] ? skinKey(P.cos.skin) : CLASSES[P.cls].hue;
 // 날개 그림 (한쪽 · 도트 · 오른쪽 끝이 등에 붙음 · 영웅 그림과 같은 픽셀 크기로)
@@ -5593,7 +5593,7 @@ function openMerc(){
     h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic"><canvas class="mercC" data-k="' + mercSprK(M, k) + '" data-h="' + (mercSprK(M, k).startsWith('hero_') ? 0 : M.hue) + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">' + mercName(k) + ' <span class="note">· ' + M.role + '</span><small>' + M.d + '<br>체력 ×' + (M.hpM * mercHK(k)).toFixed(2) + ' · 공격 ' + Math.round(M.atkM * mercAK(k) * 100) + '%' + (mercLv(k) || mercJob(k) ? ' · <b style="font-weight:400;color:#ffd060">' + (['', '⭐2차 ', '✦3차 '][mercTier(k)]) + '+' + mercLv(k) + '강</b>' : '') + (mercJob(k) ? '<br><span style="color:#ffd060">✦ ' + MJOB[k].sk + (mercTier(k) >= 2 ? ' · ' + MJOB3[k].sk : '') + '</span>' : '') + '</small>' + (on ? (mercLv(k) >= MERC_MAX && !mercJob(k) ? '<button class="btn gold" data-mjob="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB_MEDAL ? '' : ' disabled') + '>⭐ 2차 전직 「' + MJOB[k].n + '」 · 성공 ' + MJOB_P + '% · 🎖' + MJOB_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격 1.3배 · 공격 속도 +10% + ' + MJOB[k].sk + ' · 강화는 +0부터 다시 (단계마다 ' + mercStep(k, 1) + ')</div>' : mercLv(k) >= MERC_MAX && mercTier(k) === 1 ? '<button class="btn gold" data-mjob3="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + ((P.medal || 0) >= MJOB3_MEDAL ? '' : ' disabled') + '>✦ 3차 전직 「' + MJOB3[k].n + '」 · 성공 ' + MJOB3_P + '% · 🎖' + MJOB3_MEDAL + ' (보유 ' + (P.medal || 0) + ')</button><div class="note" style="margin-top:.6cqw">전직하면 체력·공격이 2차의 1.4배 · 공격 속도 +10% + ' + MJOB3[k].sk + ' · 강화는 +0부터 다시 (단계마다 ' + mercStep(k, 2) + ')</div>' : mercLv(k) >= MERC_MAX ? '<div class="note" style="color:#ffd060">✦ 3차 최대 강화</div>' : '<button class="btn gold" data-mup="' + k + '" style="margin-top:1cqw;font-size:2.7cqw"' + (P.gold >= mercUpCost(k) ? '' : ' disabled') + '>⚒ ' + (['', '2차 ', '3차 '][mercTier(k)]) + '+' + (mercLv(k) + 1) + ' 강화 · 성공 ' + MERC_P[mercLv(k)] + '% · 💰' + fmt(mercUpCost(k)) + '</button><div class="note" style="margin-top:.6cqw">단계마다 ' + mercStep(k, mercTier(k)) + ' · +5 공격 속도 +10% · +10 ' + M10T[k] + ' · 성공하면 10% 확률로 2단계</div>') : '') + '</div>' + (on ? '<button class="btn red" data-f="1">보내기</button>' : '<button class="btn gold" data-m="' + k + '"' + (P.gold >= mercCost() ? '' : ' disabled') + '>💰' + fmt(mercCost()) + '</button>') + '</div>'; }
   h += '<div class="note" style="text-align:center;margin-top:2cqw">용병은 내 레벨과 능력치를 따라 강해져요 · 쓰러지면 20초 뒤 다시 일어나요<br>적은 보통 나를 노리지만 도발당하면 방패 용병을 노려요</div>';
   modal('🛡 용병', h); drawNpcs();
-  document.querySelectorAll('canvas.mercC').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
+  document.querySelectorAll('canvas.mercC').forEach(c => { const f = ATL.f[c.dataset.k + '_idle_anim_f0'], z = (f && f[4]) || 1; if (z > 1){ c.width = 16 * z; c.height = 28 * z; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(hueC(c.dataset.k + '_idle_anim_f0', +c.dataset.h), 0, 0); });
   $('modB').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = mercCost(); if (P.gold < c) return; gUse(c, '용병 고용'); P.merc = b.dataset.m; mercSpawn(); sfx('coin'); banner('🛡 ' + MERCS[P.merc].n, '이제 함께 싸워요'); save(); openMerc(); });
   $('modB').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.merc = null; merc = null; save(); openMerc(); });
   $('modB').querySelectorAll('[data-mjob]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.mjob; if (mercLv(k) < MERC_MAX || mercJob(k) || (P.medal || 0) < MJOB_MEDAL) return;
@@ -6252,7 +6252,7 @@ function title(){
   const sel = $('clsSel');
   sel.innerHTML = Object.entries(CLASSES).map(([k, C]) => '<div class="cl' + (k === selCls ? ' on' : '') + '" data-k="' + k + '"><canvas width="16" height="28"></canvas><b>' + C.name + '</b><small>' + C.desc + '</small>' + (hopeOn(k) ? '<small style="color:#9aff7a">✨ 이번 주 희망의 직업<br>경험치 · 아이템 발견 +30%</small>' : '') + '</div>').join('');
   hopeLoad().then(ch => { if (ch && !$('title').classList.contains('hide')) title(); });
-  sel.querySelectorAll('.cl').forEach(el => { el.onclick = () => { selCls = el.dataset.k; audioInit(); sfx('flip'); title(); }; const c = el.querySelector('canvas'), f = ATL.f[CLASSES[el.dataset.k].spr[selG] + '_idle_anim_f0']; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const C2 = CLASSES[el.dataset.k]; if (C2.hue) g.drawImage(hueC(C2.spr[selG] + '_idle_anim_f0', C2.hue), 0, 0); else g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 28 - f[3], 16, f[3]); });
+  sel.querySelectorAll('.cl').forEach(el => { el.onclick = () => { selCls = el.dataset.k; audioInit(); sfx('flip'); title(); }; const c = el.querySelector('canvas'), f = ATL.f[CLASSES[el.dataset.k].spr[selG] + '_idle_anim_f0']; const z = f[4] || 1; c.width = 16 * z; c.height = 28 * z; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const C2 = CLASSES[el.dataset.k]; if (C2.hue) g.drawImage(hueC(C2.spr[selG] + '_idle_anim_f0', C2.hue), 0, 0); else g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 28 * z - f[3], 16 * z, f[3]); });
   document.querySelectorAll('#gsel button').forEach(b => { b.classList.toggle('on', b.dataset.g === selG); b.onclick = () => { selG = b.dataset.g; title(); }; });
   titleCloud();
   const old = load(); if (old){ $('contB').classList.remove('hide'); $('contB').innerHTML = (lsGet('lumi_newAlt') ? '↩ 취소하고 ' : '이어하기 · ') + esc(old.nick) + ' (' + CLASSES[old.cls].name + ' Lv.' + old.lv + ')' + (lsGet('lumi_newAlt') ? '(으)로 돌아가기' : '');
