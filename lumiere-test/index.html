@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-18">1216-18 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-19">1216-19 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2809,14 +2809,33 @@ function drawPlayer(){
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
 }
+// 1225 둥둥 떠다니는 풍선 느낌 고치기: 땅 신수는 발을 딛고 걷고, 용은 몸이 물결치고, 새는 날갯짓에 맞춰 오르내리고, 공격할 때 몸을 내밀어요
+const PET_WALK = { wolf:1, kirin:1, turtle:1, chimera:1 };
 function drawPet(){
-  const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, st === 0 ? Math.floor(T*3) % 2 : Math.floor(T*7) % 4)), aw = pt.lv >= 60, s = (st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0)) / (c.hd || 1);
-  const bob = st === 0 ? Math.abs(Math.sin(T*2)) * 4 : Math.sin(T*4) * 8 + 26, w = c.width * s, h = c.height * s;
-  shadow(pet.x, pet.y, w * 0.3);
+  const pt = P.pet, st = petStage(pt), sp = pt.sp || 'dragon', walk = st > 0 && PET_WALK[sp], bird = sp === 'bird' || sp === 'phoenix';
+  const dt = Math.min(0.1, Math.max(0, T - (pet.pT ?? T))), v = dt > 0 ? Math.hypot(pet.x - pet.px, pet.y - pet.py) / dt : 0; pet.pT = T; pet.px = pet.x; pet.py = pet.y;
+  if (dt > 0){ pet.mv = (pet.mv || 0) + (Math.min(1, v / 120) - (pet.mv || 0)) * Math.min(1, dt * 8); pet.ph = (pet.ph || 0) + dt * (sp === 'turtle' ? 7 : 11) * (pet.mv > 0.08 ? 1 : 0);
+    if (pet.cd > (pet.pcd ?? pet.cd) + 0.2) pet.hit = T; pet.pcd = pet.cd; }
+  const mv = pet.mv || 0, ph = pet.ph || 0, ha = T - (pet.hit ?? -9), lunge = ha >= 0 && ha < 0.3 ? Math.sin(ha / 0.3 * Math.PI) : 0;
+  const fr = st === 0 ? Math.floor(T*3) % 2 : Math.floor(T * (bird ? 9 : walk ? 3 + mv * 4 : 6)) % 4;
+  const c = petCanvas(petKey(pt, st, fr)), aw = pt.lv >= 60, s = (st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0)) / (c.hd || 1), u = s * (c.hd || 1) / 2, w = c.width * s, h = c.height * s;
+  const bob = st === 0 ? Math.abs(Math.sin(T*2)) * 4 : walk ? 0 : bird ? 22 - Math.sin(T * 9 * Math.PI / 2) * 5 : 12 + Math.sin(T * 2.2) * 3;
+  shadow(pet.x, pet.y, w * (walk ? 0.36 : 0.26));
   if (st >= 4 && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,230,150,.5)', 'rgba(255,230,150,0)'), pet.x, pet.y - h/2 - bob, w); cx.restore(); }
-  cx.save(); cx.translate(pet.x, pet.y - bob); if (pet.face < 0) cx.scale(-1, 1);
-  if (st === 0) cx.rotate(Math.sin(T * (2 + (pt.heat || 0) / 15)) * 0.12); else { const br = Math.sin(T * 2.6); cx.scale(1 - br * 0.025, 1 + br * 0.04); }   // 숨쉬기
-  cx.drawImage(c, -w/2, -h, w, h); cx.restore();
+  cx.save(); cx.translate(pet.x + pet.face * lunge * 22, pet.y - bob); if (pet.face < 0) cx.scale(-1, 1);
+  if (st === 0){ cx.rotate(Math.sin(T * (2 + (pt.heat || 0) / 15)) * 0.12); cx.drawImage(c, -w/2, -h, w, h); }
+  else {
+    cx.rotate((walk ? 0.02 : 0.1) * mv + lunge * 0.12);
+    if (walk){   // 발: 앞뒤를 번갈아 들어요 · 몸통은 걸음에 맞춰 살짝
+      const cut = Math.round(c.height * 0.74), mid = c.width >> 1, step = mv > 0.08 ? Math.sin(ph) : 0, lift = q => Math.round(Math.max(0, q) * (sp === 'turtle' ? 1.5 : 3)) * u;
+      for (const [sx, sw, q] of [[0, mid, step], [mid, c.width - mid, -step]]) cx.drawImage(c, sx, cut, sw, c.height - cut, -w/2 + sx*s, -h + cut*s - lift(q), sw*s, (c.height - cut)*s);
+      const up = Math.round(Math.abs(step) * 1.5) * u, br = mv > 0.08 ? 0 : Math.round(Math.sin(T * 2.2) * 0.6) * u;
+      cx.drawImage(c, 0, 0, c.width, cut + 1, -w/2, -h - up - br, w, (cut + 1)*s);
+    } else if (!bird){   // 용: 머리는 두고 꼬리로 갈수록 크게 물결쳐요
+      for (let sx = 0; sx < c.width; sx += 2){ const k = 1 - sx / c.width, dy = Math.round(Math.sin(sx / c.width * 7 + T * (4 + mv * 5)) * k * (2.5 + mv * 2)) * u; cx.drawImage(c, sx, 0, 2, c.height, -w/2 + sx*s, -h + dy, 2*s + 0.4, h); }
+    } else cx.drawImage(c, -w/2, -h, w, h);
+  }
+  cx.restore();
   if (aw){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.7 + Math.sin(T * 3) * 0.2; cx.strokeStyle = 'hsl(' + ((T * 60) % 360) + ',100%,75%)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(pet.x, pet.y - h - bob - 10, w * 0.28, w * 0.08, 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
   if (P.magnet && P.magOn !== false && Math.random() < 0.15) fx.push({ k:'p', x:pet.x + rnd(-20, 20), y:pet.y - h / 2 - bob, vx:0, vy:-40, ng:true, t:0, life:0.5, c:'#9ad8ff', r:3 });
 }
