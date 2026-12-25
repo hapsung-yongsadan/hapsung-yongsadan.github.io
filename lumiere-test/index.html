@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-04">1216-04 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-05">1216-05 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -788,7 +788,7 @@ function hueC(name, hue){ const k = name + '@' + hue; let c = HUEC[k]; if (c) re
 const COS_PAL = {
   sk_abyss:['#140824','#2e1450','#55288a','#8a56c8','#c8a0f4','#efe0ff'], sk_gold:['#3a1a04','#7a4210','#c07a20','#eab040','#ffe08a','#fff8dc'],
   sk_frost:['#081a34','#16426e','#2e78b0','#62b0e0','#a8e0fa','#effaff'], sk_blood:['#200306','#520a10','#901820','#d03a30','#f48a6a','#ffe0d0'],
-  sk_forest:['#0a1c0c','#1c4418','#36762a','#62ac40','#a8dc70','#eaffc8'], sk_dawn:['#2a0e26','#6a2a40','#b0504c','#e8885a','#ffc480','#fff2d0'] };
+  sk_forest:['#0a1c0c','#1c4418','#36762a','#62ac40','#a8dc70','#eaffc8'], sk_star:['#0a0c20','#161a3e','#283070','#4a5aac','#8a9ee8','#e4ecff'], sk_dawn:['#2a0e26','#6a2a40','#b0504c','#e8885a','#ffc480','#fff2d0'] };
 function palC(name, pal){ const f = ATL.f[name], c = document.createElement('canvas'); c.width = f[2]; c.height = f[3]; const g = c.getContext('2d'); g.drawImage(IMD, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); if (!pal) return c;
   const d = g.getImageData(0, 0, f[2], f[3]), a = d.data, PP = pal.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), n = PP.length;
   for (let i = 0; i < a.length; i += 4){ if (!a[i+3]) continue; const r = a[i]/255, gg = a[i+1]/255, b = a[i+2]/255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dd = mx - mn, sa = dd ? (l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn)) : 0;
@@ -2778,15 +2778,22 @@ function drawPlayer(){
   // 무기: 손 위치(몸 앞쪽 허리 높이)에 쥔 모습. 기사는 휘두를 때 크게 회전
   const caster = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard', sw = 1 - Math.pow(1 - swingA, 3);
   const drawW = () => { if (!wIcon || P.dead) return; const bob = P.run ? Math.abs(Math.sin(T*16)) * 3 : 0, hx = P.x + kx + face * 16 - (P.cls === 'ranger' ? face * swingA * 8 : 0), hy = P.y - 34 - bob - (caster ? swingA * 14 : 0);
-    if (wIcon[0] === 'd'){ const f = ATL.f[wIcon.slice(2)] || [0,0,8,16], ws = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? clamp(62 / f[3], 1.5, 2.2) : clamp(44 / f[3], 1.2, 1.9);
+    const ws2 = wpSkin();
+    if (ws2){ const s = (C.melee ? 52 : caster ? 66 : 54) / 28, w = ws2.width * s, h = ws2.height * s, cy = h * (P.cls === 'ranger' ? 0.5 : 0.86);
+      const ang = C.melee ? face * (0.45 - sw * 2.6) : caster ? face * (0.12 - swingA * 0.5) : face * -0.18 * swingA;
+      const one = (rot, a) => { cx.save(); cx.imageSmoothingEnabled = false; cx.translate(Math.round(hx), Math.round(hy)); if (face < 0) cx.scale(-1, 1); cx.rotate(rot); cx.globalAlpha = a; cx.drawImage(ws2, -w / 2, -cy, w, h); cx.restore(); };
+      if (C.melee && swingA > 0.15 && !LITE) for (let q = 1; q <= 2; q++) one(face * (0.45 - Math.min(1, sw + q * 0.18) * 2.6), 0.22 / q);
+      one(ang, 1); }
+    else if (wIcon[0] === 'd'){ const f = ATL.f[wIcon.slice(2)] || [0,0,8,16], ws = P.cls === 'wizard' || P.cls === 'necro' || P.cls === 'bard' ? clamp(62 / f[3], 1.5, 2.2) : clamp(44 / f[3], 1.2, 1.9);
       const ang = C.melee ? face * (0.45 - sw * 2.6) : caster ? face * (0.12 - swingA * 0.5) : face * -0.18 * swingA, cyW = f[3] * ws * (P.cls === 'ranger' ? 0.5 : 0.88);
       if (C.melee && swingA > 0.15 && !LITE) for (let q = 1; q <= 2; q++) spr(wIcon.slice(2), hx, hy, { s:ws, rot: face * (0.45 - Math.min(1, sw + q * 0.18) * 2.6), flip: face < 0, cy:cyW, a:0.22 / q });
       spr(wIcon.slice(2), hx, hy, { s:ws, rot: ang, flip: face < 0, cy:cyW });
       if (caster && swingA > 0.02 && !LITE){ const L2 = f[3] * ws * 0.88, tx = hx + face * Math.sin(ang) * L2, ty = hy - Math.cos(ang) * L2; cx.save(); cx.globalCompositeOperation = 'lighter'; const cc = CAST_C[P.cls]; glowAt(glow(hexA(cc, 0.95), hexA(cc, 0), [0.35, hexA(cc, 0.5)]), tx, ty, 14 + swingA * 30); cx.restore(); } }
     else { const c = itemIconCanvas(wp); cx.save(); cx.translate(hx, hy); cx.rotate(face * (C.melee ? 0.45 - swingA * 2.6 : 0.1)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -13, -32, 28, 28); cx.restore(); } };
   if (face < 0) drawW();
-  { const po = LITE ? (P.dead ? { rot:-1.42, a:0.7, dy:0 } : { dy:0 }) : heroPose(C, face, mo); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
+  { const po = LITE ? (P.dead ? { rot:-1.42, a:0.7, dy:0 } : { dy:0 }) : heroPose(C, face, mo); drawCape(C.ps || PX, face, P.x + kx, P.y + po.dy); spr(fr, P.x + kx, P.y + po.dy, { s:C.ps, flip: face < 0, flash: P.hurt * 0.6, fc:'#ff3a3a', a: po.a, hue:skinHue(), rot: po.rot, sk: po.sk, sx: po.sx, sy: po.sy }); }
   if (face >= 0) drawW();
+  drawStar(C.ps || PX, P.x + kx, P.y);
   label(P.nick, P.x, P.y + 28, nameCol(), 20);
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
 }
@@ -3237,7 +3244,7 @@ function revealSeq(items, done){
 
 // =================== 캐릭터 (능력치·기술) ===================
 // =================== 1214-09 칭호 고르기 (받은 칭호 중 하나를 이름 아래에 달기 · 안 달기도 가능) ===================
-const TITLE_COL = { '여명의 개척자':'#ffc890', '운영자':'#ff6a5a' };
+const TITLE_COL = { '별을 켠 자':'#ffe27a', '여명의 개척자':'#ffc890', '운영자':'#ff6a5a' };
 const titleList = () => P ? [...new Set([...(P.beta ? ['여명의 개척자'] : []), ...(P.titles || [])])] : [];
 const titleOn = () => { if (!P) return ''; if (P.tSel === undefined) return P.beta ? '여명의 개척자' : ''; return P.tSel && titleList().includes(P.tSel) ? P.tSel : ''; };
 function openTitles(back){
@@ -4935,7 +4942,45 @@ function openAch(){
 }
 
 // =================== 희망코인 상점 · 코스튼 ===================
+// 1216-05 꾸미기 도트 그림 (직접 그림)
+const PXA = {
+  wg_moon:{ c:{ '#':'#1a161e', 'a':'#eef6ff', 'b':'#9cc4ff', 'c':'#ffffff', 'd':'#5a78d0' }, m:['..#aaaaaa###........','.#baaaaaaaaa###.....','..#bbbbbbbbaaaa#....','...##bbbbbbbbaaa#...','.....#bbbbbbbbaa#...','......#bbbbbbbaaa#..','......#bbabbbbbaa#..','.......#bbabbcbbaa#.','.......#bbbabbbbaaa#','.......#bbbbabbbbaa#','.......#bbbbbabbbaaa','.......#bbbbbbabbba#','.......#bbbbcbbabbbb','.......#bbbbbbbbabbb','.......#bbbbbbbbbabb','......#bbbbcbbbbbbbb','......#bbbbbbbdddbb#','.....#bbbbddddbbb##.','...##bbdddbbbbbb#...','..#bbddbbbbbbb##....','.#bbbbbbbbbb##......','..#######b##........','.........#..........','....................','....................','....................'] },
+  wp_moon_sword:{ c:{ '#':'#1a161e', 'a':'#9cc4ff', 'b':'#eef6ff', 'c':'#5a78d0', 'd':'#6a4a34' }, m:['..........#a#.','.........#ba#.','.......##ba#..','......#aaba#..','.....#aaba#...','.....#aaba#...','.....#abaa#...','.....#abaa#...','....#aabaa#...','....#aabaa#...','....#aabaa#...','....#aabaa#...','....#aabaa#...','....#aabaa#...','....#aabaa#...','.....#abaa#...','.....#aba#....','.....#aba#....','.....#aba#....','...###aaa###..','..#ccccccccc#.','..#ccccccccc#.','...####dd###..','......#dd#....','......#dd#....','......#dd#....','.....#aaa#....','.....#aaa#....'] },
+  wp_moon_staff:{ c:{ '#':'#1a161e', 'a':'#eef6ff', 'b':'#9cc4ff', 'c':'#6a4a34' }, m:['....#a#.......','...#a#........','..#aa#..##....','.#aaa#.#bb#...','.#aaa#.#bb#...','.#aaa#..##....','.#aaaa#.......','.#aaaaa#......','..#aaaaa###...','...#aaaaaaa#..','....#aaaaa#...','.....##cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....','......#cc#....'] },
+  wp_moon_bow:{ c:{ '#':'#1a161e', 'a':'#eef6ff', 'b':'#ebebf5', 'c':'#9cc4ff', 'd':'#6a4a34' }, m:['....###aaa#...','...#aaa###....','...#bcc##.....','...#bcccc#....','...#b##ccc#...','...#b#.#ac#...','...#b#.#acc#..','...#b#..#ac#..','...#b#..#acc#.','...#b#...#ac#.','...#b#...#ac#.','...#b#...#cc#.','...#b#...#ddc#','...#b#...#ddc#','...#b#...#ddc#','...#b#...#ddc#','...#b#...#ddc#','...#b#...#cc#.','...#b#...#cc#.','...#b#...#cc#.','...#b#...#c#..','...#b#..#cc#..','...#b#.#cc#...','...#b##ccc#...','...#bcccc#....','...#bcc##.....','...#aaa###....','....###aaa#...'] },
+  st_moon:{ c:{ '#':'#eef6ff', 'a':'#9cc4ff' }, m:['............','.#.a........','..aa.....#..','..a#........','..aa#.......','..aa#a.....a','...aa##aa...','....aaaa....'] },
+  wg_fire:{ c:{ '#':'#1a161e', 'a':'#d43c20', 'b':'#ff9a30', 'c':'#fff0a0' }, m:['#a####......#.......','.#aaba###..#b#......','.##bbbaaa####.......','#b##abbbaaaaa#......','.#..#abbbaaaaa#.....','.....#aabbbaaaa#....','#######aabbbaaa#....','aaabaaaaaaacbbaa#...','##abbbbaaaaaccbaa#..','..#aaabbbbaaaaccba#.','..###aaaabbccb#bcb##','.#b#.#aaaaaaacccbccb','..#...##aaaaaaaaccbb','......###aaaaaaaaacb','....##aaaaaabbbbcccb','.###bbbbbbbcccccaabc','#aaabaaaaaaaaaaabccb','.#####aaaaaaaaaccba#','......#####aabcbba#.','.........#aabbbaaa#.','.........#bbbbaaa#..','....#...#bbbaaa##...','...#b#.#aaba###.....','....#..#aa##........','......#a##..........','.......#............'] },
+  wp_fire_sword:{ c:{ '#':'#1a161e', 'a':'#ff9a30', 'b':'#fff0a0', 'c':'#d43c20', 'd':'#6a4a34' }, m:['......#a#.....','.....#aa#.....','.....#aa#..#..','....#abba##a#.','...#aabba#.#..','...#aabba#....','..#aaabbaa##..','..#aaabbaaaa#.','..##aabbaaa#..','.#c#aabbaaa#..','..#.#abbaa#...','....#abbaa#...','...#aabbaa#...','..#aaabbaaa#..','..#aaabbaaa#..','...#aabbaaaa#.','...#aabbaaa#..','...#aabbaa#...','....#abbaa#...','...##aaaa###..','..#ccccccccc#.','..#ccccccccc#.','...####dd###..','......#dd#....','......#dd#....','......#dd#....','.....#aaa#....','.....#aaa#....'] },
+  wp_fire_staff:{ c:{ '#':'#1a161e', 'a':'#ff9a30', 'b':'#fff0a0', 'c':'#d43c20', 'd':'#6a4a34' }, m:['......#a#.....','......#aa#....','...#.#aaa###..','..#a##aaaaaa#.','..#aaabbbaaa#.','...#aabbbaa#..','...#aabbbaa#..','...#aabbbaa#..','....##aaa##...','....#ccacc#...','....#ccccc#...','.....##dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....','......#dd#....'] },
+  wp_fire_bow:{ c:{ '#':'#1a161e', 'a':'#ff9a30', 'b':'#fff0a0', 'c':'#ebebf5', 'd':'#6a4a34' }, m:['.....#......#.','....#a#...##b#','...#caa###bb#.','...#caaaab##..','...#c##aba#...','...#c#.#aa#...','...#c#..#aa#.#','...#c#..#aa##b','...#c#...#abb#','...#c#...#ba#.','...#c#...#aa#.','...#c#...#aa#.','...#c#...#dda#','...#c#...#dda#','...#c#...#dda#','...#c#...#dda#','...#c#...#dda#','...#c#...#aa#.','...#c#...#aa#.','...#c#...#bb##','...#c#...#a#bb','...#c#..#aa###','...#c#.#aa#...','...#c##aba#...','...#caaaab##..','...#caa###bb#.','....#a#...##b#','.....#......#.'] },
+  st_fire:{ c:{ '#':'#ff9a30', 'a':'#fff0a0', 'b':'#d43c20' }, m:['............','..#.#.......','....##.#....','....##.#....','...##aa##...','...##aa##...','..b#######..','....bbbb....'] },
+  cape_star:{ c:{ '#':'#1a161e', 'a':'#1e2456', 'b':'#141a3c', 'c':'#fff5be', 'd':'#96b4ff' }, m:['................','........####....','.......#aaaa#...','......#aaaaa#...','.....#abcaaa#...','....#abaabaa#...','...#aabcabaa#...','..#aabaaabaaa#..','.#aaabaabcaaa#..','.#aabcaabaaaa#..','#aacdaadddddd#..','#dd##dd######...','.##..##.........'] } };
+const pxCache = {};
+function pxC(id){ if (pxCache[id]) return pxCache[id]; const A = PXA[id], c = document.createElement('canvas'); c.width = A.m[0].length; c.height = A.m.length; const g = c.getContext('2d'); A.m.forEach((row, y) => [...row].forEach((ch, x) => { if (A.c[ch]){ g.fillStyle = A.c[ch]; g.fillRect(x, y, 1, 1); } })); return pxCache[id] = c; }
+// 무기 모양 꾸미기: 직업마다 검 · 지팡이 · 활 중 하나
+const wpKind = () => P.cls === 'ranger' ? 'bow' : (P.cls === 'knight' || P.cls === 'assassin') ? 'sword' : 'staff';
+const wpSkin = () => P.cos && P.cos.weapon && COS[P.cos.weapon] ? pxC(P.cos.weapon + '_' + wpKind()) : null;
+const STEPS = [];
+function drawSteps(id){ const last = STEPS[STEPS.length - 1];
+  if (last && (last.id !== id || Math.hypot(P.x - last.x, P.y - last.y) > 500 || T < last.t)) STEPS.length = 0;
+  if (P.run && !P.dead && (!STEPS.length || T - STEPS[STEPS.length - 1].t > 0.2)) STEPS.push({ id, x:P.x, y:P.y, t:T, k:((STEPS.length && STEPS[STEPS.length - 1].k) | 0) ^ 1 });
+  while (STEPS.length && T - STEPS[0].t > 1.3) STEPS.shift();
+  if (!STEPS.length) return; const c = pxC(id), sc = 2.8; cx.save(); cx.imageSmoothingEnabled = false;
+  for (const q of STEPS){ cx.globalAlpha = Math.max(0, 1 - (T - q.t) / 1.3); cx.drawImage(c, Math.round(q.x - c.width * sc / 2), Math.round(q.y - c.height * sc / 2 + (q.k ? 5 : -5)), c.width * sc, c.height * sc); }
+  cx.restore(); }
+// 「별을 켠 자」: 망토(몸 뒤) · 머리 위 별
+function drawCape(ps, face, x, y){ if (!P.cos || P.cos.skin !== 'sk_star' || P.dead) return; const c = pxC('cape_star'); cx.save(); cx.imageSmoothingEnabled = false; cx.translate(Math.round(x), Math.round(y)); if (face < 0) cx.scale(-1, 1); cx.drawImage(c, -12 * ps, -11 * ps + Math.sin(T * 3) * 0.6, c.width * ps, c.height * ps); cx.restore(); }
+function starPx(x, y, u, col, big){ cx.fillStyle = col; const n = big ? 2 : 1; cx.fillRect(x - u / 2 - n * u, y - u / 2, (2 * n + 1) * u, u); cx.fillRect(x - u / 2, y - u / 2 - n * u, u, (2 * n + 1) * u); if (big) cx.fillRect(x - 1.5 * u, y - 1.5 * u, 3 * u, 3 * u); cx.fillStyle = '#ffffff'; cx.fillRect(x - u / 2, y - u / 2, u, u); }
+function drawStar(ps, x, y){ if (!P.cos || P.cos.skin !== 'sk_star' || P.dead) return; const top = y - 23 * ps + Math.sin(T * 2.4) * 4;
+  cx.save(); if (!LITE){ cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,215,110,.55)', 'rgba(255,215,110,0)'), x, top, 30, 30); cx.globalCompositeOperation = 'source-over'; }
+  starPx(x, top, 4, '#ffd65c', true);
+  for (let k = 0; k < 2; k++){ const a = T * 1.6 + k * Math.PI; cx.globalAlpha = 0.65 + 0.35 * Math.sin(T * 5 + k * 2); starPx(x + Math.cos(a) * 30, top + 8 + Math.sin(a) * 9, 3, '#a8ccff'); }
+  cx.restore(); }
 const COS = {
+  sk_star:{ t:'skin', n:'별을 켠 자', d:'오픈을 함께한 분 전용 · 밤하늘 망토와 머리 위 별', hue:0, p:0, beta:true }, nm_star:{ t:'name', n:'별빛 이름표', d:'오픈을 함께한 분 전용 · 별빛으로 반짝이는 이름', col:'#ffe27a', p:0, beta:true, star:true },
+  wg_moon:{ t:'wing', n:'달빛 날개', d:'초승달 모양의 푸른 날개', p:800 }, wg_fire:{ t:'wing', n:'불새 날개', d:'타오르는 깃털 날개', p:800 },
+  wp_moon:{ t:'weapon', n:'달빛 무기', d:'무기 모습이 달빛 검·지팡이·활로 (능력치 그대로)', p:800 }, wp_fire:{ t:'weapon', n:'불새 무기', d:'무기 모습이 불꽃 검·지팡이·활로 (능력치 그대로)', p:800 },
+  st_moon:{ t:'step', n:'달빛 발자국', d:'걸을 때 초승달이 남아요', p:600 }, st_fire:{ t:'step', n:'불씨 발자국', d:'걸을 때 불씨가 남아요', p:600 },
   sk_abyss:{ t:'skin', n:'심연의 그림자', d:'몸이 심연의 보랏빛으로', hue:1275, p:300 }, sk_gold:{ t:'skin', n:'황금 갑주', d:'번쩍이는 황금빛 몸', hue:1045, p:500 },
   sk_frost:{ t:'skin', n:'서리 기사', d:'얼음처럼 푸른 몸', hue:1195, p:300 }, sk_blood:{ t:'skin', n:'핏빛 광전사', d:'피처럼 붉은 몸', hue:1352, p:300 }, sk_forest:{ t:'skin', n:'숲의 수호자', d:'새싹 같은 초록 몸', hue:1110, p:300 },
   au_fire:{ t:'aura', n:'불꽃 오라', d:'발밑에서 불씨가 피어올라요', c:['rgba(255,120,30,.55)','#ff8a3a'], p:400 }, au_frost:{ t:'aura', n:'서리 오라', d:'차가운 눈송이가 날려요', c:['rgba(120,200,255,.55)','#cdeeff'], p:400 },
@@ -4946,7 +4991,7 @@ const COS = {
   // 베타 테스터 전용 (상점에서 팔지 않음 · 쿠폰 창 「베타 테스터 보상」으로만 받음)
   sk_dawn:{ t:'skin', n:'여명의 개척자', d:'베타 테스터 전용 · 새벽빛으로 물든 몸', hue:1022, p:0, beta:true }, nm_dawn:{ t:'name', n:'여명의 이름표', d:'베타 테스터 전용 · 새벽빛으로 일렁이는 이름', col:'#ffc890', p:0, beta:true, dawn:true },
 };
-const COS_T = { skin:'외형', aura:'오라', wing:'날개', name:'이름표' };
+const COS_T = { skin:'외형', aura:'오라', wing:'날개', weapon:'무기 모양', step:'발자국', name:'이름표' };
 const COIN_PETS = { golden:{ p:2500, d:'황금빛 용 · 전설 자질로 태어나요' }, phoenix:{ p:3000, d:'성스러운 불사조 · 전설 자질 · 머리 위 빛의 고리' }, chimera:{ p:3500, d:'날개 달린 심연의 짐승 · 전설 자질' } };
 const CONV = [
   { k:'bag', n:'가방 확장 +6칸', d:'최대 5번 (지금 ' + '{b}' + '칸)', p:200, ok:() => (P.bagX || 0) < 5 }, { k:'scroll', n:'감정 주문서 ×10', d:'미확인 장비 감정', p:80 },
@@ -5064,7 +5109,7 @@ function openCoinShop(){
   if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰 · 광고로 모을 수 있어요. 코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
   h += adCoinRow();
   h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
-  if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
+  if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','weapon','step','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         h += '<div class="row"' + (on ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + cosIcon(id) + '</div><div class="tx">' + c.n + '<small>' + c.d + '</small></div>' + (own ? '<button class="btn' + (on ? '' : ' gold') + '" data-w="' + id + '">' + (on ? '벗기' : '장착') + '</button>' : '<button class="btn gold" data-b="' + id + '"' + ((P.coin || 0) >= c.p ? '' : ' disabled') + '>💠' + c.p + '</button>') + '</div>'; } } }
   else if (coinTab === 'pet'){ h += '<div class="row"' + (P.magnet ? ' style="border-color:#8ad8ff"' : '') + '><div class="ic">🧲</div><div class="tx">자석 신수 (영구)<small>부화한 신수가 주변 골드·장비·물약을 내게 끌어와요 · 모든 신수에 적용 · 켜고 끌 수 있어요</small></div>' + (P.magnet ? '<button class="btn' + (P.magOn === false ? ' gold' : '') + '" data-mg="1">' + (P.magOn === false ? '켜기' : '끄기') + '</button>' : '<button class="btn gold" data-mgb="1"' + ((P.coin || 0) >= 1200 ? '' : ' disabled') + '>💠1,200</button>') + '</div>';
@@ -5106,7 +5151,8 @@ function openCoinShop(){
 function cosIcon(id){ const c = COS[id];
   if (c.t === 'skin'){ const C = CLASSES[P.cls]; return '<canvas class="cosC" data-cos="' + id + '" width="16" height="28" style="height:9cqw;width:auto;image-rendering:pixelated"></canvas>'; }
   if (c.t === 'aura') return '<span style="display:inline-block;width:9cqw;height:4cqw;border-radius:50%;background:radial-gradient(' + c.c[0] + ',transparent 70%);box-shadow:0 0 12px ' + c.c[1] + '"></span>';
-  if (c.t === 'wing') return { wg_angel:'🕊', wg_demon:'🦇', wg_fairy:'🧚' }[id];
+  if (c.t === 'wing' && !PXA[id]) return { wg_angel:'🕊', wg_demon:'🦇', wg_fairy:'🧚' }[id];
+  if (c.t === 'wing' || c.t === 'weapon' || c.t === 'step') return '<canvas class="pxI" data-px="' + (c.t === 'weapon' ? id + '_' + wpKind() : id) + '" style="height:9cqw;width:auto;max-width:11cqw;image-rendering:pixelated"></canvas>';
   return '<canvas class="nmC" data-cos="' + id + '" width="72" height="54" style="height:11cqw;width:auto;image-rendering:pixelated"></canvas>';   // 1213 이름표: 내 영웅 발밑에 실제 이름이 그 색으로
 }
 function nmPrev(c){ const id = c.dataset.cos, N = COS[id], g = c.getContext('2d'), W = c.width, H = c.height; g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
@@ -5114,12 +5160,13 @@ function nmPrev(c){ const id = c.dataset.cos, N = COS[id], g = c.getContext('2d'
   const nm = (P.nick || '이름'); let fs = 11; g.font = '400 ' + fs + 'px Galmuri11, Jua, sans-serif'; while (fs > 7 && g.measureText(nm).width > W - 6){ fs--; g.font = '400 ' + fs + 'px Galmuri11, Jua, sans-serif'; }
   const w = g.measureText(nm).width, x0 = (W - w) / 2, y = H - 6; let col = N.col || '#ff8aff';
   if (N.rainbow){ col = g.createLinearGradient(x0, 0, x0 + w, 0); for (let k = 0; k <= 6; k++) col.addColorStop(k / 6, 'hsl(' + k * 60 + ',90%,70%)'); }
+  else if (N.star){ col = g.createLinearGradient(x0, 0, x0 + w, 0); col.addColorStop(0, '#a8c4ff'); col.addColorStop(0.5, '#ffe27a'); col.addColorStop(1, '#a8c4ff'); }
   else if (N.dawn){ col = g.createLinearGradient(x0, 0, x0 + w, 0); col.addColorStop(0, '#ffa860'); col.addColorStop(0.5, '#ffe4c0'); col.addColorStop(1, '#ffa860'); }
   g.textAlign = 'left'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.9)'; g.strokeText(nm, x0, y); g.fillStyle = col; g.fillText(nm, x0, y);
-  if (N.rainbow || N.dawn){ g.fillStyle = N.dawn ? '#fff2d8' : '#ffffff'; g.fillRect(x0 - 3, y - fs + 1, 1, 1); g.fillRect(x0 + w + 2, y - 3, 1, 1); } }
+  if (N.rainbow || N.dawn || N.star){ g.fillStyle = N.dawn ? '#fff2d8' : '#ffffff'; g.fillRect(x0 - 3, y - fs + 1, 1, 1); g.fillRect(x0 + w + 2, y - 3, 1, 1); } }
 // 장착한 외형 미리보기 그림
 const _drawNpcs = drawNpcs;
-drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.nmC').forEach(nmPrev); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, skinKey(c.dataset.cos)), 0, 0); }); };
+drawNpcs = function(){ _drawNpcs(); document.querySelectorAll('canvas.nmC').forEach(nmPrev); document.querySelectorAll('canvas.pxI').forEach(c => { const a = pxC(c.dataset.px); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); }); document.querySelectorAll('canvas.cosC').forEach(c => { const k = heroSpr(P) + '_idle_anim_f0', g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 28); g.drawImage(hueC(k, skinKey(c.dataset.cos)), 0, 0); }); };
 const skinKey = id => COS_PAL[id] ? 'p:' + id : COS[id].hue;
 const skinHue = () => P.cos && P.cos.skin && COS[P.cos.skin] ? skinKey(P.cos.skin) : CLASSES[P.cls].hue;
 // 날개 그림 (한쪽 · 도트 · 오른쪽 끝이 등에 붙음 · 영웅 그림과 같은 픽셀 크기로)
@@ -5160,13 +5207,14 @@ const WG_PX = {
     '...#vvvv#.....',
     '....####......' ] } };
 const WGC = {};
-function wingC(id){ if (WGC[id]) return WGC[id]; const W = WG_PX[id], c = document.createElement('canvas'); c.width = 14; c.height = W.m.length; const g = c.getContext('2d');
+function wingC(id){ if (PXA[id]) return pxC(id); if (WGC[id]) return WGC[id]; const W = WG_PX[id], c = document.createElement('canvas'); c.width = 14; c.height = W.m.length; const g = c.getContext('2d');
   W.m.forEach((row, y) => [...row].forEach((ch, x) => { if (W.c[ch]){ g.fillStyle = W.c[ch]; g.fillRect(x, y, 1, 1); } }));
   return WGC[id] = c; }
 function drawCosBack(){ const cs = P.cos || {};
+  if (cs.step && COS[cs.step] && !LITE) drawSteps(cs.step);
   if (cs.aura && !LITE){ const A = COS[cs.aura]; cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y, 80 + Math.sin(T * 4) * 6, 28); glowAt(glow(A.c[0], 'rgba(0,0,0,0)'), P.x, P.y - 60, 60, 80); cx.restore(); }
-  if (cs.wing){ const w = wingC(cs.wing), sc = 3.6, ww = 14 * sc, wh = w.height * sc, fl = Math.sin(T * (P.run ? 12 : 4.5)) * 0.14, y0 = P.y - 50; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(P.x, y0);
-    for (const sd of [-1, 1]){ cx.save(); cx.scale(sd, 1); cx.translate(-4, 0); cx.rotate(fl); cx.drawImage(w, -ww, -wh * 0.38, ww, wh); cx.restore(); } cx.restore(); }
+  if (cs.wing){ const w = wingC(cs.wing), big = !!PXA[cs.wing], sc = big ? 3.2 : 3.6, ww = w.width * sc, wh = w.height * sc, fl = Math.sin(T * (P.run ? 12 : 4.5)) * 0.14, y0 = P.y - 50; cx.save(); cx.imageSmoothingEnabled = false; cx.translate(P.x, y0);
+    for (const sd of [-1, 1]){ cx.save(); cx.scale(sd, 1); cx.translate(-4, 0); cx.rotate(fl); cx.drawImage(w, -ww, -wh * (big ? 0.52 : 0.38), ww, wh); cx.restore(); } cx.restore(); }
 }
 function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){ P.reapT -= dt; if (P.reapT <= 0) P.reap = 0; }
   if (mythOn('wrath')){ P.wrT = (P.wrT ?? 3) - dt; if (P.wrT <= 0){ const ts = mobs.filter(m => !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 520).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 5);
@@ -5174,7 +5222,7 @@ function mythTick(dt){ if (!MAP || MAP.town || P.dead) return; if (P.reapT > 0){
   if (mythOn('storm')){ P.stT = (P.stT ?? 1) - dt; if (P.stT <= 0){ P.stT = 3; if (nearestMob(P.x, P.y, 340)){ addFx({ k:'whirl', x:P.x, y:P.y - 30, life:0.4 }); addFx({ k:'ring', x:P.x, y:P.y - 20, r0:30, r1:340, life:0.4, c:'180,230,255' }); aoeAt(P.x, P.y, 340, 1.8 * mm('storm'), { el:'phys' }); sfx('swing'); } } }
 }
 function auraTick(dt){ const cs = P.cos || {}; if (!cs.aura || Math.random() > dt * 14) return; const A = COS[cs.aura]; fx.push({ k:'p', x:P.x + rnd(-40, 40), y:P.y - rnd(0, 30), vx:rnd(-10, 10), vy:-rnd(60, 140), ng:true, t:0, life:rnd(0.6, 1.1), c:A.rainbow ? 'hsl(' + Math.floor(rnd(0, 360)) + ',95%,72%)' : A.c[1], r:rnd(2, 4) }); }
-function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360 / 12) * 12 + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round((22 + 14 * Math.sin(T * 1.6)) / 4) * 4 + ',100%,' + Math.round((74 + 6 * Math.sin(T * 2.3)) / 3) * 3 + '%)' : c.col; }   // 1214-65 색 단계를 묶어 이름 그림을 다시 써요
+function nameCol(){ const cs = P.cos || {}; if (!cs.name) return '#9fe0ff'; const c = COS[cs.name]; return c.star ? ['#a8c4ff', '#cfdcff', '#fff4c0', '#ffe27a'][Math.floor((Math.sin(T * 1.8) + 1) * 1.99)] : c.rainbow ? 'hsl(' + Math.floor(T * 120 % 360 / 12) * 12 + ',90%,70%)' : c.dawn ? 'hsl(' + Math.round((22 + 14 * Math.sin(T * 1.6)) / 4) * 4 + ',100%,' + Math.round((74 + 6 * Math.sin(T * 2.3)) / 3) * 3 + '%)' : c.col; }   // 1214-65 색 단계를 묶어 이름 그림을 다시 써요
 
 // =================== 쿠폰 ===================
 // 1207 비공개 테스트 전용 쿠폰 10개 (각 💠10,000 · 2026-12-31 자정까지) · 번호는 공개 파일에 적지 않음(sha256만)
