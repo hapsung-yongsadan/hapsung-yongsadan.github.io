@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-17">1216-17 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-18">1216-18 · 12월 25일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -828,7 +828,7 @@ function iconTo(canvas, icon){
   if (!icon || !ATL) return;
   if (icon[0] === 'd'){ const f = ATL.f[icon.slice(2)]; if (!f) return; const s = Math.min(canvas.width / f[2], canvas.height / f[3]); const w = f[2]*s, h = f[3]*s; g.drawImage(IMD, f[0], f[1], f[2], f[3], (canvas.width - w)/2, (canvas.height - h)/2, w, h); }
   else if (icon[0] === 'i'){ const n = ATL.items[icon.slice(2)]; if (n == null) return; const c = ATL.icell, col = ATL.icols; g.drawImage(IMI, (n % col) * c, Math.floor(n / col) * c, c, c, 0, 0, canvas.width, canvas.height); }
-  else if (icon[0] === 'p'){ const pc = petCanvas(icon.slice(2)); g.drawImage(pc, 0, 0, pc.width, pc.height, 0, 0, canvas.width, canvas.height); }
+  else if (icon[0] === 'p'){ const pc = petCanvas(icon.slice(2)); if (pc.hd && pc.width > canvas.width){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; } g.drawImage(pc, 0, 0, pc.width, pc.height, 0, 0, canvas.width, canvas.height); }
 }
 const ICV = (icon, w, h) => { const c = document.createElement('canvas'); c.width = w || 56; c.height = h || 56; iconTo(c, icon); return c; };
 // HTML 안에 아이콘 캔버스를 넣기 위한 자리표시
@@ -967,8 +967,17 @@ function petShape(shape, k, f, g, sz, C, E, T3){
     T3([[0.74, 0.22], [0.78, 0.06 - 0.02*k], [0.8, 0.22]], k >= 2 ? glow : belly); eyeAt(0.76, 0.25);
     if (k >= 4){ E(0.4, 0.52, 0.03, 0.03, glow); E(0.5, 0.5, 0.03, 0.03, glow); E(0.58, 0.54, 0.03, 0.03, glow); } }
 }
+// 새 신수 그림: 역할 번호가 적힌 그림(pets.png) + PET_EL 5색 → 속성 색
+const PETS = {"dragon":[[0,28],[28,44],[72,52],[124,72],[196,88]],"turtle":[null,null,null,null,[284,88]],"bird":[null,null,null,null,[372,94]],"kirin":[null,null,null,null,[466,88]],"wolf":[null,null,null,null,[554,88]]}, PIM = new Image(); let PETD = null;
+PIM.onload = () => { const c = document.createElement('canvas'); c.width = PIM.width; c.height = PIM.height; const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(PIM, 0, 0); PETD = g.getImageData(0, 0, c.width, c.height); for (const k in PETC) delete PETC[k]; }; PIM.src = 'assets/pets.png?v=1216p';
+const PETP = {};
+function petPal(el){ if (PETP[el]) return PETP[el]; const h = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16)), m = (a, b, t) => a.map((v, i) => v * (1-t) + b[i] * t), [b, d, l, e, g] = PET_EL[el].c.map(h), k = h('#120e1c'), w = [255,255,255];
+  return PETP[el] = [[0,0,0], m(d,k,.8), m(d,k,.42), m(d,k,.08), m(d,b,.38), m(d,b,.74), b, m(b,l,.52), m(l,d,.5), m(l,d,.14), m(l,w,.45), m(g,d,.48), g, m(g,w,.62), e, w, h('#0c0912'), h('#6e5a46'), h('#b0946c'), h('#e2d0a4'), h('#fdf7e2'), h('#8a5418'), h('#e0a030'), h('#ffe88a'), m(m(d,h('#7a1420'),.7),k,.15)].map(q => q.map(v => Math.floor(v + .5))); }
+function petSprite(key){ const [st, el, fr, sp] = key.split('_'), t = PETS[sp] && PETS[sp][+st]; if (!PETD || !t) return null; const [y, z] = t, c = document.createElement('canvas'); c.width = c.height = z; const g = c.getContext('2d'), I = g.createImageData(z, z), P2 = petPal(PET_EL[el] ? el : 'fire'), x0 = (+fr || 0) * z;
+  for (let j = 0; j < z; j++) for (let i = 0; i < z; i++){ const a = ((y + j) * PETD.width + x0 + i) * 4; if (!PETD.data[a+3]) continue; const q = P2[Math.round(PETD.data[a] / 10)], o = (j * z + i) * 4; I.data[o] = q[0]; I.data[o+1] = q[1]; I.data[o+2] = q[2]; I.data[o+3] = 255; }
+  g.putImageData(I, 0, 0); c.hd = +st === 4 ? 2.2 : 2; return PETC[key] = c; }
 function petCanvas(key){   // key = stage_el_frame
-  if (PETC[key]) return PETC[key];
+  if (PETC[key]) return PETC[key]; if (!window.PET_OLD){ const n = petSprite(key); if (n) return n; }
   const [st, el, fr, sp] = key.split('_'); const S = +st, P2 = PET_EL[el] || PET_EL.fire, sz = PET_STAGE[S].sz, f = +fr || 0, shape = SPECIES[sp] ? (SPECIES[sp].shape || sp) : 'dragon';
   const c = document.createElement('canvas'); c.width = c.height = sz; const g = c.getContext('2d');
   const [body, dark, belly, eye, glow] = P2.c;
@@ -2801,7 +2810,7 @@ function drawPlayer(){
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
 }
 function drawPet(){
-  const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, st === 0 ? Math.floor(T*3) % 2 : Math.floor(T*7) % 4)), aw = pt.lv >= 60, s = st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0);
+  const pt = P.pet, st = petStage(pt), c = petCanvas(petKey(pt, st, st === 0 ? Math.floor(T*3) % 2 : Math.floor(T*7) % 4)), aw = pt.lv >= 60, s = (st === 0 ? 3.5 : 3 + st * 0.3 + (aw ? 0.25 : 0)) / (c.hd || 1);
   const bob = st === 0 ? Math.abs(Math.sin(T*2)) * 4 : Math.sin(T*4) * 8 + 26, w = c.width * s, h = c.height * s;
   shadow(pet.x, pet.y, w * 0.3);
   if (st >= 4 && !LITE){ cx.save(); cx.globalCompositeOperation = 'lighter'; glowAt(glow('rgba(255,230,150,.5)', 'rgba(255,230,150,0)'), pet.x, pet.y - h/2 - bob, w); cx.restore(); }
@@ -3347,7 +3356,7 @@ function openPet(){
       (ow.raw > OWN_CAP ? '• <span style="color:#ffd060">이미 최대예요 · 쉬는 신수를 더 키워도 공격력 보유 효과는 오르지 않아요</span><br>' : '') +
       (P.pets.filter(q => q.hatched && q !== P.pet).sort((x, y) => petAtkOf(y) - petAtkOf(x)).slice(0, 6).map(q => '<span style="color:#c8d8a0">· ' + esc(petName(q)) + ' Lv.' + q.lv + ' → +' + (petAtkOf(q) * OWN_K * 100).toFixed(1) + '%</span>').join('<br>')) +
       '</div>' : '') + '</div></div>';
-  h += '<div style="text-align:center"><canvas id="petBig" width="160" height="160" style="width:40cqw;height:40cqw;image-rendering:pixelated;filter:drop-shadow(0 0 12px ' + (pt.hatched ? PET_EL[pt.el].c[4] : '#fff8') + ')"></canvas>';
+  h += '<div style="text-align:center"><canvas id="petBig" width="320" height="320" style="width:40cqw;height:40cqw;image-rendering:pixelated;filter:drop-shadow(0 0 12px ' + (pt.hatched ? PET_EL[pt.el].c[4] : '#fff8') + ')"></canvas>';
   if (!pt.hatched){
     h += '<div class="serif" style="font-size:5cqw;color:#ffd88a">신비한 알</div><div class="note">몬스터를 잡을 때마다 알이 따뜻해져요. 다 데워지면 부화해요!</div><div style="height:3cqw;background:#000;border:1px solid #5a4a2a;margin:2cqw 6cqw;position:relative"><i style="position:absolute;inset:0;width:' + ((pt.heat||0)/60*100) + '%;background:linear-gradient(90deg,#c84a1a,#ffd060)"></i></div><div class="note">' + (pt.heat||0) + ' / 60 · 부화하면 자질(평범·우수·희귀·전설)과 속성(화염·냉기·번개·암흑)이 정해져요</div></div>';
   } else {
@@ -3373,7 +3382,7 @@ function openPet(){
   modal(pt.hatched ? '🐉 신수' : '🥚 신수', h);
   $('modB').querySelectorAll('[data-pi]').forEach(el => el.onclick = () => { P.pet = P.pets[+el.dataset.pi]; P.petI = +el.dataset.pi; ST = calc(); save(); openPet(); });
   $('modB').querySelectorAll('[data-powni]').forEach(b => b.onclick = () => { petOwnOpen = !petOwnOpen; keepScroll(openPet); });
-  const c = $('petBig'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const pc = petCanvas(key), s = Math.floor(150 / pc.width); g.drawImage(pc, (160 - pc.width*s)/2, (160 - pc.height*s)/2, pc.width*s, pc.height*s);
+  const c = $('petBig'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const pc = petCanvas(key), s = Math.floor(300 / pc.width); g.drawImage(pc, (320 - pc.width*s)/2, (320 - pc.height*s)/2, pc.width*s, pc.height*s);
   const feed = n => { let c = 0; while (c < n && (P.food || 0) > 0 && P.pet.lv < PET_MAX){ P.food--; c++; petGain(Math.round(petXpNeed(P.pet.lv) * 0.25)); } if (c){ daily('feed', c); if (c > 1) toast('🍖 먹이 ' + c + '개를 먹였어요 · Lv.' + P.pet.lv); ST = calc(); sfx('pick'); save(); keepScroll(openPet); } };
   if ($('feedB')) $('feedB').onclick = () => feed(1); $('modB').querySelectorAll('[data-feed]').forEach(b => b.onclick = () => feed(+b.dataset.feed));
   if ($('petQ')) $('petQ').onclick = () => { const pt = P.pet, c = [100, 300, 1000][pt.q]; if (pt.q >= 3 || (P.food || 0) < c) return; P.food -= c; pt.q++; ST = calc(); banner('✨ ' + petName(pt), PET_Q[pt.q].n + ' 자질이 됐어요!'); flashScreen('rgba(255,220,120,.4)'); sfx('hatch'); save(); keepScroll(openPet); };
@@ -3677,12 +3686,14 @@ function testCheat(k){ if (!TEST_SRV || !P) return;
     if (k === 'myth') for (const lv of T_MYTH) P.bag.push(mkItem(pick(SLOTS), P.cls, lv, 4, { known:true }));
     else P.bag.push(mkItem('weapon', P.cls, 110, 6, { known:true }));
     toast(k === 'myth' ? '✦ 신화 장비 ' + need + '개 (Lv.' + T_MYTH[0] + '~' + T_MYTH[T_MYTH.length - 1] + ') 가방에 넣었어요' : '✧ 초월 무기 Lv.110을 가방에 넣었어요'); }
+  else if (k === 'pet'){ P.pets = P.pets || []; let n = 0; for (const [sp, el] of [['dragon','ice'],['turtle','dark'],['bird','fire'],['kirin','bolt'],['wolf','ice']]) if (!P.pets.some(x => x.sp === sp && x.el === el && x.lv >= 30)){ const t = { hatched:true, lv:30, xp:0, q:3, el, sp, heat:60 }; P.pets.push(t); n++; if (sp === 'dragon'){ P.pet = t; P.petI = P.pets.length - 1; } } toast(n ? '🐉 새 그림 신수 ' + n + '마리를 받았어요 · ☰ › 신수에서 바꿔 보세요' : '이미 다 받았어요'); }
   else return;
   ST = calc(); save(true); keepScroll(openTestTools); }
 function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
   const row = (em, t, d, k, b) => '<div class="row"><div class="ic">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div><button class="btn' + (k === 'imp' ? ' gold' : '') + '" data-tc="' + k + '">' + b + '</button></div>';
   modal('🧪 테스트 도구', '<div class="note" style="margin-bottom:2cqw">시험 주소에서만 보여요 · 여기서 바뀐 건 본 게임과 상관없어요</div>' +
     row('📥', '본 게임 캐릭터 불러오기', lv ? esc(lv.nick) + ' Lv.' + lv.lv + ' · 본 게임 저장은 바뀌지 않아요' : '이 브라우저에 본 게임 캐릭터가 없어요', 'imp', '불러오기') +
+    row('🐉', '새 그림 신수 5마리', 'Lv.30 용·현무·봉황·기린·천랑 · ☰ › 신수에서 바꿔 보기', 'pet', '받기') +
     row('⚡', '레벨 ' + MAX_LV, '능력치·기술 점수도 같이 받아요', 'lv', '올리기') +
     row('💰', '골드·재료 넉넉히', '골드 1억 · 가루·결정·정수 각 5,000 · 💠10만 · 감정서 500 · 물약 200', 'res', '받기') +
     row('✦', '높은 레벨 신화 장비 8개', 'Lv.' + T_MYTH.join(' · ') + ' · 부위 무작위 · 초월 레벨 올리기 재료로', 'myth', '받기') +
