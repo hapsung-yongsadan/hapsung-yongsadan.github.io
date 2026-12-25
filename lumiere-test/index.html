@@ -5462,6 +5462,12 @@ function cpxUse(h, list, done){ list = cpxParse(list); if (!list.length){ toast(
   if (!t.length){ P.usedC = P.usedC.filter(x => x !== h); toast('이 게임 버전에서 받을 수 있는 보상이 없어요'); sfx('fail'); return false; }
   ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; mercSpawn(); save();
   const msg = t.join(' · '); if (done) done(msg); else { cpKeep(msg + ' 받았어요'); } banner('🎟 쿠폰 사용', t.slice(0, 3).join(' · ') + (t.length > 3 ? ' 외 ' + (t.length - 3) + '개' : '')); sfx(got.length ? 'drop4' : 'lvl'); flashScreen('rgba(140,200,255,.4)'); return true; }
+// 1216-15 근님: 관리자 쿠폰 「운영자 캐릭터」 · 이름 「루미에르」 · [운영자] 표시 · 랭킹 제외만 해요 (레벨·장비·재화는 그대로)
+function giftOpTag(h){ if (P.op){ toast('이미 운영자 캐릭터예요'); return; }
+  P.titles = P.titles || []; if (!P.titles.includes('운영자')) P.titles.unshift('운영자');
+  P.nick = OP_NICK; P.op = 1; (P.usedC = P.usedC || []).push(h); charList();
+  if (FB_ON() && !isAlt() && P.rankUid && fbAuth && P.rankUid === fbAuth.uid) (async () => { try { await fbToken(); const u = P.rankUid, r = await fbReq('/rank/' + u, { method:'DELETE' }); if (!r.ok) await fbReq('/rank/' + u, { method:'PATCH', body:JSON.stringify({ fields:{ ssn:{ integerValue:'0' }, nick:{ stringValue:'' }, lv:{ integerValue:'0' }, ts:{ integerValue:'0' } } }) }); } catch(e){} })();   // 이 캐릭터가 올렸던 랭킹 줄 지우기
+  save(true); cloudSave(true); closeModal(); banner('🛡 [운영자] ' + OP_NICK, '이름과 운영자 표시를 달았어요 · 랭킹에는 안 나와요'); sfx('lvl'); }
 let cpnBusy = false;
 async function cpnUse(h){ if (cpnBusy) return; cpnBusy = true; let d; try { d = COUPON_RT[h] || await cpnGet(h); } finally { cpnBusy = false; }
   if (!d || d.off){ toast('없는 쿠폰이에요'); sfx('fail'); return; }
@@ -5469,6 +5475,7 @@ async function cpnUse(h){ if (cpnBusy) return; cpnBusy = true; let d; try { d = 
   if (d.nick && d.nick !== P.nick){ toast('이 쿠폰은 「' + d.nick + '」 님 전용이에요'); sfx('fail'); return; }
   P.usedC = P.usedC || []; if (P.usedC.includes(h)){ toast('이미 쓴 쿠폰이에요'); return; }
   if (d.x){ cpxUse(h, d.x); return; }
+  if (d.gear === 'op'){ giftOpTag(h); return; }
   const gear = CPN_GEAR.includes(d.gear) ? d.gear : ''; let c = d.c; const g = d.g, rt = d.rt || 0;
   if (gear){ COUPON_G[h] = { nick:P.nick, gear, coin:gear === 'set' ? c : 0 }; if (gear === 'set') c = 0; try { giftCoupon(h); } finally { delete COUPON_G[h]; } if (!P.usedC.includes(h)) return; }
   else if (!c && !g && !rt){ toast('없는 쿠폰이에요'); sfx('fail'); return; }

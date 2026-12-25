@@ -208,7 +208,7 @@ function svView(P, up){
 // ===== 1214-55 🎟 쿠폰 만들기: Firestore cpn/{번호의 sha256} · 게임은 번호를 아는 사람만 문서 하나를 읽어요 =====
 // 운영자 구글로 로그인해야 만들기·목록·중지·지우기가 돼요 (서버 규칙에서 운영자 번호만 허용)
 const CP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CP_GEAR = [['', '없음'], ['set', '내 길 세트 4부위 + 나머지 신화 (받는 캐릭터 레벨)'], ['lvup', '장착 장비 전부 아이템 레벨 100으로'], ['pet', '키메라 신수 Lv.100 ★12 ◆5'], ['end2', '사제 태초 무기 + 태초 신발 (Lv.130)'], ['blood3', '피의 군주용 최상급 신화 3부위 (투구·신발·목걸이)'], ['luckyFull', '네크로맨서 장착 7부위 Lv.130 · +15 · 왕실의 보석']];
+const CP_GEAR = [['', '없음'], ['set', '내 길 세트 4부위 + 나머지 신화 (받는 캐릭터 레벨)'], ['lvup', '장착 장비 전부 아이템 레벨 100으로'], ['pet', '키메라 신수 Lv.100 ★12 ◆5'], ['end2', '사제 태초 무기 + 태초 신발 (Lv.130)'], ['blood3', '피의 군주용 최상급 신화 3부위 (투구·신발·목걸이)'], ['luckyFull', '네크로맨서 장착 7부위 Lv.130 · +15 · 왕실의 보석'], ['op', '운영자 캐릭터 (이름 루미에르 · [운영자] 표시 · 랭킹 제외)']];
 const cpGearN = k => (CP_GEAR.find(x => x[0] === k) || ['', k])[1];
 const cpNorm = v => String(v || '').trim().replace(/\s/g, '').normalize('NFC').toUpperCase();   // 게임 쿠폰 창과 같은 방식
 const cpRand = () => { const r = crypto.getRandomValues(new Uint8Array(8)); let o = ''; for (let i = 0; i < 8; i++){ if (i === 4) o += '-'; o += CP_ABC[r[i] % CP_ABC.length]; } return o; };
