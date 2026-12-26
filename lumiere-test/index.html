@@ -440,7 +440,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-33">1216-33 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-34">1216-34 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -923,7 +923,7 @@ const petKey = (pt, st, fr) => st + '_' + (pt.hatched ? pt.el : 'fire') + '_' + 
 const PET_Q = [ {n:'평범', m:1, c:'#c8c0b0'}, {n:'우수', m:1.25, c:'#6f9bff'}, {n:'희귀', m:1.55, c:'#ffe14a'}, {n:'전설', m:2, c:'#ff8a1e'} ];
 const PET_STAGE = [ {n:'신비한 알', lv:0, sz:14}, {n:'새끼 용', lv:1, sz:20}, {n:'어린 용', lv:10, sz:26}, {n:'성룡', lv:20, sz:32}, {n:'신수', lv:30, sz:36} ];
 const PETC = {};
-// 1216-33 새 도트 신수 (자체 그림): 종_단계 → 장면 4개(0 = 가만히) · 글자 = 색, 뒤 숫자 = 이어지는 칸 수
+// 1216-34 새 도트 신수 (자체 그림): 종_단계 → 장면 4개(0 = 가만히) · 글자 = 색, 뒤 숫자 = 이어지는 칸 수
 const PET_FX = { B:'46b8e8', H:'f4ead0', K:'222222', O:'e4b84c', P:'ff9c9c', R:'e03a3a', T:'58b868', W:'ffffff', Y:'fff0ac', h:'c0a888', o:'a87024', r:'8c1a24', t:'2f7c4c', u:'a4e88c', v:'ffb0a0' };
 const PET_PAL = { fire:'8f1f1c d8402a f4703a ffa85c ffe2ae eeb274 e07a14 ffb62e ffe884 7a2410', ice:'2a5a9c 4a9ce0 7cc8f4 bcecff f0fbff b4d6ec 7e9cdc c4dcff ffffff 1c4a8c', bolt:'a86a12 ecb424 ffd84c fff09a fffbe0 ecd69a 3a9cc4 6cdcf0 d4fbff 74440c', dark:'40226e 7444b4 9c6cdc caa2fa efe0ff bfa0dc b4348c f060b4 ffb4dc 4c1660', gold:'a8660c eeb01e ffd444 fff0a0 fffae0 f0d08c c4342c f0583c ffa070 8a2a10', holy:'d89a5c fbe6c4 fff6e2 ffffff ffffff f2d8ae f08020 ffb838 ffea8c b8540c', abyss:'2c1650 53308c 7a4cbc a87ce6 d8bcf4 a07ccc 7c1c6c c8348c ff7cb4 e02850' };   // 순서: dmlsbcGgie
 const PET_DOT = {
@@ -3800,7 +3800,7 @@ const collReady = () => !!P && COLL.some(x => collCnt() >= x.n && !(P.coll || {}
 function openChars(){ const l = charList(), me = accId(), mc = mainChar();
   let h = '<div class="note" style="margin-bottom:2cqw;line-height:1.6">직업마다 하나씩, 캐릭터는 ' + CHAR_MAX + '명까지 · 💠 희망코인 · 코스튬 · 쿠폰 · 출석부 · 희망 패키지 · 자석은 <b style="font-weight:400;color:#ffd060">모든 캐릭터가 함께</b> 써요<br>👑 대표(본캐)만 랭킹에 오르고 희망코인 보상을 받아요</div>';
   h += l.map(c => '<div class="row"' + (c.a === me ? ' style="border-color:#7ac8ff"' : '') + '><div class="ic" style="font-size:3cqw">' + (CLASSES[c.c] ? CLASSES[c.c].name : '?') + '</div><div class="tx">' + esc(c.n) + (c.a === mc.a ? ' <i class="ttl">👑 대표</i>' : ' <i class="ttl" style="color:#9aff7a">부캐</i>') + (hopeOn(c.c) ? ' <span style="color:#9aff7a;font-size:2.6cqw">✨희망</span>' : '') + '<small>Lv.' + c.lv + ' · ' + accFmt(c.a) + '</small></div>' + (c.a === me ? '<span class="note">지금</span>' : '<button class="btn gold" data-cs="' + c.a + '">바꾸기</button>') + '</div>').join('');
-  h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + (window.LumiAds && P && !P.noad ? '📺 광고 1번 · ' : '') + l.length + '/' + CHAR_MAX + ')</button><div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
+  h += l.length < CHAR_MAX ? '<button class="btn gold big" id="chNew">➕ 새 캐릭터 만들기 (' + (window.LumiAds && P && !P.noad ? '📺 광고 1번 · ' : '') + l.length + '/' + CHAR_MAX + ')</button>' + (hopeList().length ? '<div class="note" style="text-align:center;margin-top:1cqw">이번 주 희망의 직업: ' + hopeNames() + ' (경험치 · 아이템 발견 +30%)</div>' : '') + '' : '<div class="note" style="text-align:center">캐릭터 칸이 가득 찼어요</div>';
   const lt = linkTiers();
   h += '<div class="sec">🔗 연결 보너스 <span class="note">다른 캐릭터가 Lv.30 · 60 · 100이 되면 지금 캐릭터에 붙어요</span></div>';
   h += Object.entries(LINK).map(([k, L]) => { const t = lt[k] || 0; return '<div class="row" style="padding:1.4cqw 2cqw' + (t ? ';border-color:#9aff7a' : ';opacity:.6') + '"><div class="tx" style="font-size:3.2cqw">' + CLASSES[k].name + ' · ' + L.n + '<small>' + L.v.map((v, i) => '<span style="color:' + (i < t ? '#9aff7a' : '#8a7a5a') + '">Lv.' + LINK_LV[i] + ' +' + v + L.u + '</span>').join(' · ') + '</small></div><b style="font-weight:400;color:' + (t ? '#9aff7a' : '#8a7a5a') + ';font-size:3.4cqw">' + (t ? '+' + L.v[t - 1] + L.u : '-') + '</b></div>'; }).join('');
@@ -4988,7 +4988,7 @@ const COS = {
   sk_dawn:{ t:'skin', n:'여명의 개척자', d:'베타 테스터 전용 · 새벽빛으로 물든 몸', hue:1022, p:0, beta:true }, nm_dawn:{ t:'name', n:'여명의 이름표', d:'베타 테스터 전용 · 새벽빛으로 일렁이는 이름', col:'#ffc890', p:0, beta:true, dawn:true },
 };
 const COS_T = { skin:'외형', aura:'오라', wing:'날개', weapon:'무기 모양', step:'발자국', name:'이름표' };
-const COIN_PETS = { golden:{ p:2500, d:'황금빛 용 · 전설 자질로 태어나요' }, phoenix:{ p:3000, d:'성스러운 불사조 · 전설 자질 · 머리 위 빛의 고리' }, chimera:{ p:3500, d:'날개 달린 심연의 짐승 · 전설 자질' } };
+const COIN_PETS = { golden:{ p:2500, d:'황금빛 용 · 전설 자질로 태어나요' }, phoenix:{ p:3000, d:'성스러운 불사조 · 전설 자질 · 머리 위 빛의 고리' }, chimera:{ p:3500, d:'심연의 짐승 · 전설 자질' } };
 const CONV = [
   { k:'bag', n:'가방 확장 +6칸', d:'최대 5번 (지금 ' + '{b}' + '칸)', p:200, ok:() => (P.bagX || 0) < 5 }, { k:'scroll', n:'감정 주문서 ×10', d:'미확인 장비 감정', p:80 },
   { k:'luck', n:'행운의 주문서 ×3', d:'강화·홈 뚫기·보석 합성·각인·장비 제작·신수 별 각성·돌파 성공 확률 +10%p (도전 1번에 1개, 확률 100%일 땐 안 써요)', p:120 }, { k:'prot', n:'하락 방지 부적 ×3', d:'강화·별 각성에 실패해도 단계가 내려가지 않아요 (실제로 막았을 때만 1개 사용)', p:150 },
