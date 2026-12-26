@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-43">1216-43 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-44">1216-44 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5225,7 +5225,7 @@ function gachaShow(out, done){
   frame(); }
 function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.includes('sk_heir'), coin = P.coin || 0;
   let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">🧪 시험 주소 전용 · 실제 결제는 없어요</div>';
-  h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음 · 1회 100 = 약 1,000원</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
+  h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
   h += '<div class="note" style="text-align:center;margin-bottom:1.2cqw">지금 💠' + fmt(coin) + ' · 뽑기에 쓴 💠' + fmt(G.spent || 0) + ' · 중복으로 돌려받은 <b style="font-weight:400;color:#8ad8ff">💠' + fmt(G.back || 0) + '</b></div>';
   h += '<div class="acts2"><button class="btn gold" data-g="1"' + (coin >= 100 ? '' : ' disabled') + '>1회 뽑기<br>💠100</button><button class="btn gold" data-g="10"' + (coin >= 1000 ? '' : ' disabled') + '>10회 뽑기<br>💠1,000</button></div>';
   if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(o.back) + ' (' + (o.back / GACHA_PRICE) + '회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
