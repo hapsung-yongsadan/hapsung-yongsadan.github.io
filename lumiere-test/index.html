@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-40">1216-40 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-41">1216-41 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2380,7 +2380,8 @@ function update(dt){
       // 멀리 있는 목표로 가는 길에 쫓아와 때리는 몬스터가 있으면 그놈부터
       if (MAP.rift && !MAP.rift.done && !(P.target && P.target.boss)){ const rb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (rb) P.target = rb; }
       else if (!MAP.rift && !MAP.wb && !MAP.raid && MAP.zone && bossSeek() && !(P.target && P.target.boss)){ const bb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (bb && (nmOn() || a4On() || P.lv >= bb.lv - 3)) P.target = bb; }   // 1215-50 보스가 나오면 치던 몹(정예 포함)을 두고 보스에게 가요
-      if (P.target && !P.target.dead && !((MAP.rift || bossSeek()) && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
+      if (P.target && !P.target.dead && !((MAP.rift || bossSeek()) && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
+      eliteStall();
       if (!P.target || P.target.dead){ const late = MAP.rift && MAP.rift.done && T - (MAP.rift.doneAt || 0) > 10, okD = d => !(d.skip > T) && d.z < 4 && !(late && d.kind !== 'item') && walkDist(d.x, d.y) >= 0 && walkDist(d.x, d.y) <= 12; const d = drops.find(d => d.kind === 'item' && !d.full && okD(d)) || drops.find(d => d.kind !== 'item' && okD(d));
         if (d && !nearestMob(P.x, P.y, 200)){ goal = { x:d.x, y:d.y }; autoDrop = d; }
         else if (MAP.rift && MAP.rift.done && !MAP.rift.tower && MAP.exit){ autoDrop = null; const n = nearestMob(P.x, P.y, 220, m => m.st === 'chase' && walkDist(m.x, m.y) >= 0); if (n) P.target = n; else if (T - (MAP.rift.doneAt || 0) > 1.8){ goal = { x:MAP.exit.x, y:MAP.exit.y + 10 }; if (!MAP.rift.exitMsg){ MAP.rift.exitMsg = 1; toast('🪜 전리품을 다 주웠어요 · 사다리로 귀환해요'); } } }
@@ -4526,6 +4527,13 @@ function autoQuest(){
   else hunt(bestZone(), '신수와 함께 사냥 중');
 }
 $('qTrack').onclick = autoQuest;
+// 1216-41 근님: 못 녹이는 정예(흡혈 + 강철 피부 등)만 계속 때리지 않게 · 사정거리 안에서 12초 동안 체력을 5%도 못 깎으면 60초 동안 다른 몬스터부터 (칠 몬스터가 더 없으면 그대로)
+let eStall = null;
+function eliteStall(){ const m = P.target; if (!m || m.dead || !m.elite || m.boss) { eStall = null; return; } const r = m.hp / m.max;
+  if (!eStall || eStall.m !== m || r <= eStall.r - 0.05 || Math.hypot(m.x - P.x, m.y - P.y) > ST.range + m.r + 80){ eStall = { m, r, t:T }; return; }
+  if (T - eStall.t < 12) return; eStall = null;
+  if (!mobs.some(o => o !== m && !o.dead && !o.treasure && !(o.noReach > T) && walkDist(o.x, o.y) >= 0)) return;
+  m.noReach = T + 60; P.target = null; }
 function autoTarget(){
   const shy = !bossSeek(), ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0 && !(shy && shyMob(m));
   if (bossShyOn() && (P.autoBoss ?? true) && !bossLoseMsg && mobs.some(m => m.boss && !m.dead)){ bossLoseMsg = 1; toast('💀 보스가 아직 버거워요 · 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 다가오면 싸워요'); }
@@ -5150,7 +5158,7 @@ const CONV = [
 ];
 let coinTab = 'cos';
 // 1216-39 별의 상자 (시험 주소에서만 · 실제 결제 없음) · 1회 100코인 · 500회 안에 코스튬 확정 · 확률은 1000분의
-const GACHA_PRICE = 100, GACHA_PITY = 500, GACHA_DUP = 1000;   // 1216-40 근님: 중복 꾸미기는 10회분 코인 (시험에서 뽑아 보고 정함)
+const GACHA_PRICE = 100, GACHA_PITY = 500, GACHA_DUP = 1000, GACHA_DUP_C = 100;   // 1216-41 근님(추천대로): 중복 코스튬은 10회분, 중복 꾸미기(발자국·이름표·오라)는 1회분 코인
 const GACHA = [
   { k:'sk_heir', cos:true, w:2, n:'코스튬 「별의 계승자」', ic:'👑' },
   { k:'st_star', cos:true, w:40, n:'별빛 발자국', ic:'✨' }, { k:'nm_heir', cos:true, w:30, n:'계승자 이름표', ic:'🏷' }, { k:'au_star', cos:true, w:30, n:'별빛 오라', ic:'💫' },
@@ -5168,7 +5176,7 @@ function gachaDraw(n){ if (!TEST_SRV || (P.coin || 0) < GACHA_PRICE * n) return;
     if (!has && G.n + 1 >= GACHA_PITY) it = GACHA[0];
     else { let r = Math.random() * 1000; it = GACHA.find(g => (r -= g.w) < 0) || GACHA[GACHA.length - 1]; }
     if (it.k === 'sk_heir' && !has) G.n = 0; else if (!has) G.n++;
-    if (it.cos){ if (P.owned.includes(it.k)){ P.coin += GACHA_DUP; G.back = (G.back || 0) + GACHA_DUP; out.push({ it, dup:true }); } else { P.owned.push(it.k); out.push({ it, fresh:true }); } }
+    if (it.cos){ if (P.owned.includes(it.k)){ const bk = it.k === 'sk_heir' ? GACHA_DUP : GACHA_DUP_C; P.coin += bk; G.back = (G.back || 0) + bk; out.push({ it, dup:true, back:bk }); } else { P.owned.push(it.k); out.push({ it, fresh:true }); } }
     else { it.give(); out.push({ it }); } }
   gachaLast = out; save(); const big = out.find(o => o.fresh && o.it.k === 'sk_heir');
   if (big){ banner('👑 별의 계승자!', '희망 상점 코스튬 탭이나 아래에서 장착하세요'); flashScreen('rgba(255,225,140,.7)'); sfx('hatch'); } else sfx(out.some(o => o.fresh) ? 'lvl' : 'coin'); }
@@ -5177,9 +5185,9 @@ function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.inclu
   h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음 · 1회 100 = 약 1,000원</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
   h += '<div class="note" style="text-align:center;margin-bottom:1.2cqw">지금 💠' + fmt(coin) + ' · 뽑기에 쓴 💠' + fmt(G.spent || 0) + ' · 중복으로 돌려받은 <b style="font-weight:400;color:#8ad8ff">💠' + fmt(G.back || 0) + '</b></div>';
   h += '<div class="acts2"><button class="btn gold" data-g="1"' + (coin >= 100 ? '' : ' disabled') + '>1회 뽑기<br>💠100</button><button class="btn gold" data-g="10"' + (coin >= 1000 ? '' : ' disabled') + '>10회 뽑기<br>💠1,000</button></div>';
-  if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(GACHA_DUP) + ' (10회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
+  if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(o.back) + ' (' + (o.back / GACHA_PRICE) + '회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
   h += '<div class="sec">나올 확률</div>'; for (const g of GACHA) h += '<div class="row"><div class="ic">' + g.ic + '</div><div class="tx">' + g.n + '</div><b style="font-weight:400;color:#ffd060">' + (g.w / 10).toFixed(1) + '%</b></div>';
-  h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 꾸미기가 나오면 💠1,000(10회분)을 돌려드려요.</div>';
+  h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 코스튬이 나오면 💠1,000(10회분), 발자국·이름표·오라가 나오면 💠100(1회분)을 돌려드려요.</div>';
   h += '<button class="btn big" data-gc="1" style="margin-top:2cqw">🧪 시험용 코인 💠10,000 받기</button>';
   h += '<button class="btn big" data-gr="1" style="margin-top:1.2cqw">🧪 뽑기 기록·꾸미기 처음부터</button>';
   return h; }
