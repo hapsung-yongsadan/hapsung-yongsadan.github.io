@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-38">1216-38 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-42">1216-42 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2376,7 +2376,8 @@ function update(dt){
       // 멀리 있는 목표로 가는 길에 쫓아와 때리는 몬스터가 있으면 그놈부터
       if (MAP.rift && !MAP.rift.done && !(P.target && P.target.boss)){ const rb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (rb) P.target = rb; }
       else if (!MAP.rift && !MAP.wb && !MAP.raid && MAP.zone && bossSeek() && !(P.target && P.target.boss)){ const bb = mobs.find(m => m.boss && !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (bb && (nmOn() || a4On() || P.lv >= bb.lv - 3)) P.target = bb; }   // 1215-50 보스가 나오면 치던 몹(정예 포함)을 두고 보스에게 가요
-      if (P.target && !P.target.dead && !((MAP.rift || bossSeek()) && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
+      if (P.target && !P.target.dead && !((MAP.rift || bossSeek()) && P.target.boss) && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range + 140){ const n = nearestMob(P.x, P.y, 240, m => m.st === 'chase' && !m.treasure && !(m.noReach > T) && walkDist(m.x, m.y) >= 0); if (n) P.target = n; }
+      eliteStall();
       if (!P.target || P.target.dead){ const late = MAP.rift && MAP.rift.done && T - (MAP.rift.doneAt || 0) > 10, okD = d => !(d.skip > T) && d.z < 4 && !(late && d.kind !== 'item') && walkDist(d.x, d.y) >= 0 && walkDist(d.x, d.y) <= 12; const d = drops.find(d => d.kind === 'item' && !d.full && okD(d)) || drops.find(d => d.kind !== 'item' && okD(d));
         if (d && !nearestMob(P.x, P.y, 200)){ goal = { x:d.x, y:d.y }; autoDrop = d; }
         else if (MAP.rift && MAP.rift.done && !MAP.rift.tower && MAP.exit){ autoDrop = null; const n = nearestMob(P.x, P.y, 220, m => m.st === 'chase' && walkDist(m.x, m.y) >= 0); if (n) P.target = n; else if (T - (MAP.rift.doneAt || 0) > 1.8){ goal = { x:MAP.exit.x, y:MAP.exit.y + 10 }; if (!MAP.rift.exitMsg){ MAP.rift.exitMsg = 1; toast('🪜 전리품을 다 주웠어요 · 사다리로 귀환해요'); } } }
@@ -4520,6 +4521,13 @@ function autoQuest(){
   else hunt(bestZone(), '신수와 함께 사냥 중');
 }
 $('qTrack').onclick = autoQuest;
+// 1216-41 근님: 못 녹이는 정예(흡혈 + 강철 피부 등)만 계속 때리지 않게 · 사정거리 안에서 12초 동안 체력을 5%도 못 깎으면 60초 동안 다른 몬스터부터 (칠 몬스터가 더 없으면 그대로)
+let eStall = null;
+function eliteStall(){ const m = P.target; if (!m || m.dead || !m.elite || m.boss) { eStall = null; return; } const r = m.hp / m.max;
+  if (!eStall || eStall.m !== m || r <= eStall.r - 0.05 || Math.hypot(m.x - P.x, m.y - P.y) > ST.range + m.r + 80){ eStall = { m, r, t:T }; return; }
+  if (T - eStall.t < 12) return; eStall = null;
+  if (!mobs.some(o => o !== m && !o.dead && !o.treasure && !(o.noReach > T) && walkDist(o.x, o.y) >= 0)) return;
+  m.noReach = T + 60; P.target = null; }
 function autoTarget(){
   const shy = !bossSeek(), ok = m => !m.dead && !(m.noReach > T) && walkDist(m.x, m.y) >= 0 && !(shy && shyMob(m));
   if (bossShyOn() && (P.autoBoss ?? true) && !bossLoseMsg && mobs.some(m => m.boss && !m.dead)){ bossLoseMsg = 1; toast('💀 보스가 아직 버거워요 · 10분 동안(또는 레벨이 오를 때까지) 보스에게 먼저 가지 않아요 · 다가오면 싸워요'); }
