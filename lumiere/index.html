@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-46">1216-46 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-47">1216-47 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5187,7 +5187,10 @@ const gachaTier = out => out.some(o => o.it.k === 'sk_heir') ? 'heir' : out.some
 function gachaShow(out, done){
   const tier = gachaTier(out), [rgb, hex] = STAR_C[tier], box = document.createElement('div'); box.id = 'gShow';
   box.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:#000;overflow:hidden;touch-action:none';
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('disableremoteplayback', '');
+  // 1216-47 근님: 첫 화면에 재생 버튼이 보임 → 영상이 실제로 움직이기 전에는 안 보이게 (폰 기본 재생 버튼·회색 ▶ 그림을 가려요)
+  v.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none';
+  v.addEventListener('timeupdate', () => { if (!v.paused && v.currentTime > 0) v.style.opacity = 1; });
   const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
   const res = document.createElement('div'); res.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(6,6,16,.82);color:#f4ead6;overflow:auto';
   const skip = document.createElement('div'); skip.textContent = '누르면 건너뛰기 ▶'; skip.style.cssText = 'position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));color:#ffffffaa;font-size:13px';
@@ -5222,7 +5225,7 @@ function gachaShow(out, done){
   box.onclick = () => { if (!shown) reveal(); };
   v.addEventListener('loadedmetadata', () => { try { v.currentTime = 2.8; } catch(e){} });
   v.addEventListener('error', () => { t0 = 0; });
-  v.src = 'assets/opening.mp4'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { t0 = 0; });
+  v.src = 'assets/opening.mp4'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (!burst){ v.style.display = 'none'; t0 = 0; } });   // 폰이 영상을 막으면(저전력 모드 등) 영상 없이 별부터
   frame(); }
 function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.includes('sk_heir'), coin = P.coin || 0;
   let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">' + (TEST_SRV ? '🧪 시험 주소 · 실제 결제는 없어요' : '희망코인으로만 뽑아요 · 현금 결제는 없어요') + '</div>';
