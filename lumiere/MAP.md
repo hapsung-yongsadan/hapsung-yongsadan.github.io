@@ -20,6 +20,8 @@
 | 구글 로그인 | 구글 로그인 | 구역 안 `fbAuth` |
 | 랭킹·채팅·신고 | 랭킹 · 채팅 / 채팅 신고 · 차단 | 구역 참고 |
 | 확률 굴림·연출 | 신수 별 각성 | `aidRoll`, `rollFx` |
+| 직업 그림·무기 쥐기 | 그림 / 업데이트 | `HERO`, `heroLoad`(그림 `assets/heroes/dot/`), `HAND`(동작마다 주먹 자리·무기 각도), `heldImg`, `drawPlayer`의 `holdW` · 용병 그림은 `MERC_SPR` |
+| 신수 그림 | 신수(도트 그림) | `PET_DOT`, `PET_PAL`, `petCanvas` |
 | 용병 | AI 동료 (용병) | `MERCS`, `mercK`, `mercUpdate`, `openMerc`, `MJOB`/`MJOB3` |
 | 신수 | 신수 (세 곳) | `SPECIES`, `petAtkOf`, `openPet`, 별 각성, 돌파 |
 | 직업·기술 | 직업 / 4차 전직 / 기술 | `SK`, `JOBS` |
