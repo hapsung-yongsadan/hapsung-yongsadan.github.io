@@ -8,14 +8,14 @@
 <p class="toc"><a href="#collect">모으는 정보</a><a href="#ads">광고</a><a href="#delete">계정·데이터 삭제</a><a href="#contact">문의</a><a href="#en">English</a></p>
 
 <h2 id="collect">1. 모으는 정보</h2>
-<p>루미에르 온라인(이하 "게임")은 회원 가입 없이 플레이하며, 실명·전화번호·주소 같은 정보는 받지 않습니다. 게임을 시작하면 아래 정보가 서버에 저장됩니다.</p>
+<p>루미에르 온라인(이하 "게임")은 회원 가입 없이 플레이하며, 실명·전화번호·주소를 직접 입력받지 않습니다. 게임을 시작하면 아래 정보가 서버에 저장됩니다.</p>
 <ul>
 <li>익명 계정 번호: 기기마다 자동으로 만들어지는 임의의 번호 (Google Firebase 익명 인증)</li>
 <li>계정 코드: 다른 기기에서 내 캐릭터를 불러올 때 쓰는 임의의 10글자 코드</li>
 <li>게임 기록: 직접 정한 모험가 이름(닉네임), 직업·레벨·장비 등 진행 상황, 랭킹 기록(레벨·전투력·균열·탑·월드 보스 기록)</li>
 <li>채팅: 게임 안 채팅에 직접 쓴 글, 그때의 닉네임·직업·레벨, 쓴 시간</li>
 <li>신고: 채팅을 신고한 경우 신고한 사람·신고 대상·해당 글·사유</li>
-<li>구글 계정(선택): 「구글로 시작」 또는 「구글 계정 연결」을 고른 경우에만, 구글이 알려 주는 계정 고유 번호와 이메일 주소 (계정 확인, 캐릭터 이어하기, 부정행위 방지에 사용). 구글 로그인 처리 과정에서 구글 계정의 이름과 프로필 사진 주소도 로그인 기록(Firebase Authentication)에 함께 저장될 수 있으며, 게임 화면에는 쓰지 않습니다</li>
+<li>구글 계정(선택): 「구글로 시작」 또는 「구글 계정 연결」을 고른 경우에만, 구글이 알려 주는 계정 고유 번호와 이메일 주소 (계정 확인, 캐릭터 이어하기, 부정행위 방지에 사용). 구글로 로그인하면 구글 계정의 이름과 프로필 사진 주소도 로그인 기록에 남을 수 있습니다</li>
 <li>기기 번호: 한 기기에서 만든 캐릭터들을 묶어 보기 위해 게임이 기기에 만들어 두는 임의의 번호 (부정행위 방지에만 사용, 광고 ID와 다름)</li>
 <li>기기 종류 확인: 앱으로 하는지 웹 브라우저로 하는지 구분, 안드로이드 앱에서는 그래픽 칩 이름과 PC 앱 플레이어(에뮬레이터) 사용 여부 (부정행위 방지에만 사용)</li>
 <li>접속 확인: 한 캐릭터를 한 기기에서만 하도록, 접속할 때마다 만드는 임의의 접속 번호와 접속 시각</li>
@@ -54,7 +54,7 @@
 나라: 싱가포르(파티) · 시기와 방법: 파티 기능을 쓸 때 인터넷으로 수시 전송<br>
 목적: 파티 초대와 함께 사냥하기 · 보관: 4번의 파티 정보 기간과 같음(계정 삭제 때 함께 지움)</p>
 <p><b>Google LLC · Firebase Authentication (로그인)</b><br>
-옮기는 정보: 로그인 정보(익명 로그인 번호, 구글 로그인 시 이메일과 구글 계정 ID)<br>
+옮기는 정보: 로그인 정보(익명 로그인 번호, 구글 로그인 시 이메일과 구글 계정 ID, 이름, 프로필 사진 주소)<br>
 나라: 미국(로그인) · 시기와 방법: 로그인할 때 인터넷으로 전송<br>
 목적: 계정 확인 · 보관: 계정을 지울 때까지</p>
 <p><b>Google LLC · AdMob (안드로이드 앱)</b><br>
@@ -66,8 +66,8 @@
 
 <h2 id="delete">6. 계정·데이터 삭제 방법</h2>
 <p><b>게임 안에서 바로 지우기:</b> ☰ 더보기 → ⚙ 설정 → 🗑 계정 삭제. 모든 캐릭터(부캐릭터 포함)의 저장 기록, 랭킹, 내가 쓴 채팅, 로그인 정보(구글 연결 포함), 파티 기록(접속 중 목록·초대·파티와 파티용 익명 로그인)이 지워집니다.</p>
-<p><b>게임 없이 요청하기:</b> 앱을 지웠거나 게임에 들어갈 수 없으면 <a href="mailto:lumiere.online.help@gmail.com?subject=%EB%A3%A8%EB%AF%B8%EC%97%90%EB%A5%B4%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">lumiere.online.help@gmail.com</a>으로 「루미에르 계정 삭제 요청」이라고 보내 주세요. 계정 코드(게임 ☰ 설정에서 확인)나 닉네임, 또는 구글로 로그인한 이메일 주소를 함께 적어 주시면 확인 후 7일 안에 지우고 답장드립니다.</p>
-<p><b>계정은 두고 일부만 지우기:</b> 채팅 글, 랭킹 기록처럼 일부 정보만 지우고 싶으면 위 이메일로 계정 코드와 지울 항목을 적어 보내 주세요. 확인 후 7일 안에 지우고 답장드립니다. 게임 진행에 꼭 필요한 정보는 계정을 삭제해야 지워집니다.</p>
+<p><b>게임 없이 요청하기:</b> 앱을 지웠거나 게임에 들어갈 수 없으면 <a href="mailto:lumiere.online.help@gmail.com?subject=%EB%A3%A8%EB%AF%B8%EC%97%90%EB%A5%B4%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">lumiere.online.help@gmail.com</a>으로 「루미에르 계정 삭제 요청」이라고 보내 주세요. 계정 코드(게임 ☰ 더보기 → ⚙ 설정에서 확인)나 닉네임, 또는 구글로 로그인한 이메일 주소를 함께 적어 주시면 확인 후 7일 안에 지우고 답장드립니다.</p>
+<p><b>계정은 두고 일부만 지우기:</b> 채팅 글이나 랭킹 기록처럼 일부 정보만 지우고 싶으면 문의 이메일로 「루미에르 일부 데이터 삭제 요청」이라고 보내 주세요. 지울 정보와 계정 코드나 닉네임을 적어 주시면 확인 후 7일 안에 지우고 답장드립니다.</p>
 <p>채팅 신고 기록은 4번처럼 처리가 끝날 때까지 보관한 뒤 지웁니다.</p>
 
 <h2>7. 어린이</h2>
@@ -88,6 +88,6 @@
 이메일: <a href="mailto:lumiere.online.help@gmail.com">lumiere.online.help@gmail.com</a></p>
 
 <h2 id="en">English summary</h2>
-<p>Lumiere Online stores an anonymous account ID, a 10-character account code, your in-game nickname and progress, ranking records, chat messages you write, chat reports, and, only if you choose Google sign-in, your Google account ID and email address (your Google name and profile photo address may also be stored in the sign-in record; the game does not display them). To prevent cheating, the game also stores a random device number, a random session number with its time, whether you play in the app or a web browser, and (in the Android app) the graphics chip name and whether an emulator is used. If you use parties, it also stores a separate anonymous party ID, your nickname, class, class tier, level, power and title, and your online status, invites and party records (including raid progress). Display and sound settings and your block list stay on your device; game settings such as auto-hunt are saved with your progress. This data is stored with Google Firebase (database in Seoul, South Korea; party data in Singapore; sign-in processed in the United States by Google LLC) and used to save your progress, run rankings and chat, and prevent abuse. The Android app shows rewarded ads from Google AdMob only when you tap to watch one; Google may receive your advertising ID, app set ID, IP address (approximate location), app interactions and diagnostics. All data is encrypted in transit.</p>
-<p><b>Delete your account:</b> in the game, go to ☰ More (더보기) → ⚙ Settings → 🗑 Delete account. To delete only some data (such as chat messages or ranking records) and keep your account, email us your account code and what to delete. Without the app, email <a href="mailto:lumiere.online.help@gmail.com">lumiere.online.help@gmail.com</a> with your account code, nickname or Google sign-in email; we delete it within 7 days. Chat reports are kept until reviewed, then deleted. Party data is short-lived: your online status is hidden from others about a minute after its last update and replaced the next time you open the party window; invites can't be used after 30 seconds and are deleted once answered or when the game checks for old invites; a party is deleted when its leader leaves. Deleting your account also deletes your saves, rankings, chat messages, sign-in (including Google link), and any remaining party data and party sign-in. Tapping Delete account removes your data from our server databases right away; email requests are deleted within 7 days after we confirm them. Deleted records cannot be restored in the game. For privacy complaints or counseling in Korea, contact the Personal Information Infringement Report Center (118, no area code) or the Personal Information Dispute Mediation Committee (1833-6972). The game is intended for users aged 14 and over. We do not knowingly collect information from children under 14, and we delete it if we find out.</p>
+<p>Lumiere Online stores an anonymous account ID, a 10-character account code, your in-game nickname and progress, ranking records, chat messages you write, chat reports, and, only if you choose Google sign-in, your Google account ID and email address. If you use Google sign-in, your Google name and profile photo URL may also be kept in the sign-in record. To prevent cheating, the game also stores a random device number, a random session number with its time, whether you play in the app or a web browser, and (in the Android app) the graphics chip name and whether an emulator is used. If you use parties, it also stores a separate anonymous party ID, your nickname, class, class tier, level, power and title, and your online status, invites and party records (including raid progress). Display and sound settings and your block list stay on your device; game settings such as auto-hunt are saved with your progress. This data is stored with Google Firebase (database in Seoul, South Korea; party data in Singapore; sign-in processed in the United States by Google LLC) and used to save your progress, run rankings and chat, and prevent abuse. The Android app shows rewarded ads from Google AdMob only when you tap to watch one; Google may receive your advertising ID, app set ID, IP address (approximate location), app interactions and diagnostics. All data is encrypted in transit.</p>
+<p><b>Delete your account:</b> in the game, go to ☰ 더보기 (More) → ⚙ Settings → 🗑 Delete account. Delete only some data: to keep your account but delete some data, such as chat messages or ranking records, email us with "Lumiere partial data deletion request", what to delete, and your account code or nickname. We delete it within 7 days after we confirm the request. Without the app, email <a href="mailto:lumiere.online.help@gmail.com">lumiere.online.help@gmail.com</a> with your account code, nickname or Google sign-in email; we delete it within 7 days. Chat reports are kept until reviewed, then deleted. Party data is short-lived: your online status is hidden from others about a minute after its last update and replaced the next time you open the party window; invites can't be used after 30 seconds and are deleted once answered or when the game checks for old invites; a party is deleted when its leader leaves. Deleting your account also deletes your saves, rankings, chat messages, sign-in (including Google link), and any remaining party data and party sign-in. Tapping Delete account removes your data from our server databases right away; email requests are deleted within 7 days after we confirm them. Deleted records cannot be restored in the game. For privacy complaints or counseling in Korea, contact the Personal Information Infringement Report Center (118, no area code) or the Personal Information Dispute Mediation Committee (1833-6972). The game is intended for users aged 14 and over. We do not knowingly collect information from children under 14, and we delete it if we find out.</p>
 </main></body></html>
