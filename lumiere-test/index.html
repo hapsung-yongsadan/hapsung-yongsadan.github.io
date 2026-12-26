@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-45">1216-45 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-46">1216-46 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -767,16 +767,16 @@ const HERO = { knight:{ b:'swordsman', A:'guardian', B:'dragonknight' }, wizard:
 // 1214-13 영웅 시트 뒤쪽에 새로 그린 동작: 공격 3장(144~) · 시전 2장(192~) · 쓰러짐 3장(224 무릎, 240·268 넘어짐 28칸)
 // 새 도트(assets/heroes/dot)는 캐릭터용 · 용병은 예전 그림(assets/heroes) 그대로라 이름을 따로 씀(merc_*)
 const MERC_SPR = ['merc_guardian', 'merc_saint', 'merc_archmage', 'merc_nightcrow', 'merc_holyblade', 'merc_starshot', 'merc_bard'];
-function heroLoad(){ const base = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))], ids = [...base, ...MERC_SPR, ...(TEST_SRV ? base.map(n => 'star_' + n) : [])];
+function heroLoad(){ const base = [...new Set(Object.values(HERO).flatMap(h => [h.b, h.A, h.B]))], ids = [...base, ...MERC_SPR, ...base.map(n => 'star_' + n)];
   return Promise.all(ids.map(id => new Promise(r => { const i = new Image(); i.onload = () => r([id, i]); i.onerror = () => r(null); i.src = id.startsWith('star_') ? 'assets/heroes/star/' + id.slice(5) + '.png?v=1216-39' : id.startsWith('merc_') ? 'assets/heroes/' + id.slice(5) + '.png?v=1214m' : 'assets/heroes/dot/' + id + '.png?v=1216-37'; }))).then(list => {
     list = list.filter(Boolean); if (!list.length || !IMD) return; const H = IMD.height, c = document.createElement('canvas'); c.width = Math.max(IMD.width, 144, ...list.map(([, im]) => im.width)); c.height = H + list.length * 28;
     const g = c.getContext('2d'); g.drawImage(IMD, 0, 0);
     list.forEach(([id, im], k) => { const y = H + k * 28; g.drawImage(im, 0, y); for (let q = 0; q < 4; q++){ ATL.f['hero_' + id + '_idle_anim_f' + q] = [q * 16, y, 16, 28]; ATL.f['hero_' + id + '_run_anim_f' + q] = [(4 + q) * 16, y, 16, 28]; } ATL.f['hero_' + id + '_hit_anim_f0'] = [128, y, 16, 28];
       if (im.width >= 296){ for (let q = 0; q < 3; q++) ATL.f['hero_' + id + '_atk_f' + q] = [144 + q * 16, y, 16, 28]; for (let q = 0; q < 2; q++) ATL.f['hero_' + id + '_cast_f' + q] = [192 + q * 16, y, 16, 28]; ATL.f['hero_' + id + '_die_f0'] = [224, y, 16, 28]; ATL.f['hero_' + id + '_die_f1'] = [240, y, 28, 28]; ATL.f['hero_' + id + '_die_f2'] = [268, y, 28, 28]; } });
-    if (TEST_SRV) for (const n of base){ if (HAND[n]) HAND['star_' + n] = HAND[n]; if (HTOP[n] != null) HTOP['star_' + n] = HTOP[n]; }
+    for (const n of base){ if (HAND[n]) HAND['star_' + n] = HAND[n]; if (HTOP[n] != null) HTOP['star_' + n] = HTOP[n]; }
     IMD = c; for (const [k, h] of Object.entries(HERO)) if (ATL.f['hero_' + h.b + '_idle_anim_f0']){ CLASSES[k].spr = { m:'hero_' + h.b, f:'hero_' + h.b }; delete CLASSES[k].hue; } });
 }
-const heroSpr = p => { const s = heroBase(p); return TEST_SRV && p.cos && p.cos.skin === 'sk_heir' && ATL && ATL.f['hero_star_' + s.slice(5) + '_idle_anim_f0'] ? 'hero_star_' + s.slice(5) : s; };
+const heroSpr = p => { const s = heroBase(p); return p.cos && p.cos.skin === 'sk_heir' && ATL && ATL.f['hero_star_' + s.slice(5) + '_idle_anim_f0'] ? 'hero_star_' + s.slice(5) : s; };
 const heroBase = p => { const h = HERO[p.cls], C = CLASSES[p.cls]; if (h && p.job && ATL && ATL.f['hero_' + h[p.job] + '_idle_anim_f0']) return 'hero_' + h[p.job]; return C.spr[p.g || 'm'] || C.spr.m; };
 const has = n => ATL && ATL.f[n];
 // 프레임 이름 찾기: name_idle_anim_f0 / name_anim_f0 / name
@@ -1928,7 +1928,7 @@ const PATH_UP = { rangerB:{ b:2.4, t:0.6, m:1.3, mt:0.8 }, necroA:{ b:1.6, t:0.5
 // 1216-26 근님 「다 진행해」: 언데드는 (신성) 기술 피해 1.3배
 const UNDEAD_RX = /해골|구울|망자|좀비|리치|망령|유령|언데드|미라/, HOLY_WEAK = 1.3;
 const isUndead = m => UNDEAD_RX.test(m.n || '');
-const heirOn = () => TEST_SRV && !!(P && P.cos && P.cos.skin === 'sk_heir');
+const heirOn = () => !!(P && P.cos && P.cos.skin === 'sk_heir');
 function hitMob(m, mult, o){
   if (heirOn() && !(o && o.merc)) mult *= 1.5;
   if (!m || m.dead) return; o = o || {};
@@ -2892,7 +2892,7 @@ function drawPlayer(){
   drawStar(C.ps || PX, P.x + kx, P.y);
   if (heirOn() && !P.dead) heirHalo(C.ps || PX, face, P.x + kx, P.y);
   if (P.cos && P.cos.aura === 'au_star' && !LITE) starRing(true);
-  if (TEST_SRV && P.cos && P.cos.name === 'nm_heir') heirPlate(P.nick || '', P.x, P.y + 28); else label(P.nick, P.x, P.y + 28, nameCol(), 20);
+  if (P.cos && P.cos.name === 'nm_heir') heirPlate(P.nick || '', P.x, P.y + 28); else label(P.nick, P.x, P.y + 28, nameCol(), 20);
   { const tt = titleOn(); if (tt) label('「' + tt + '」', P.x, P.y + 46, TITLE_COL[tt] || '#ffd060', 14); }
 }
 function drawPet(){
@@ -5157,7 +5157,7 @@ const CONV = [
   { k:'sreset', n:'기술 초기화', d:'기술 점수를 모두 돌려받아요', p:300 }, { k:'preset', n:'능력치 초기화', d:'능력치 점수를 모두 돌려받아요', p:300 },
 ];
 let coinTab = 'cos';
-// 1216-39 별의 상자 (시험 주소에서만 · 실제 결제 없음) · 1회 100코인 · 500회 안에 코스튬 확정 · 확률은 1000분의
+// 1216-39 별의 상자 (1216-46 본 게임에도 · 희망코인으로만 · 현금 결제를 켜면 본 게임에서는 자동으로 닫힘: 서버에서 결제·확률을 확인하기 전에는 팔지 않아요) · 1회 100코인 · 500회 안에 코스튬 확정 · 확률은 1000분의
 const GACHA_PRICE = 100, GACHA_PITY = 500, GACHA_DUP = 1000, GACHA_DUP_C = 100;   // 1216-41 근님(추천대로): 중복 코스튬은 10회분, 중복 꾸미기(발자국·이름표·오라)는 1회분 코인
 const GACHA = [
   { k:'sk_heir', cos:true, w:2, n:'코스튬 「별의 계승자」', ic:'👑' },
@@ -5170,8 +5170,9 @@ const GACHA = [
   { k:'food', w:200, n:'신수 먹이 ×5', ic:'🍖', give:() => P.food = (P.food || 0) + 5 },
   { k:'scroll', w:198, n:'감정 주문서 ×5', ic:'📜', give:() => P.scrolls = (P.scrolls || 0) + 5 },
 ];
+const gachaOn = () => TEST_SRV || !CASH_ON;
 let gachaLast = null;
-function gachaDraw(n){ if (!TEST_SRV || (P.coin || 0) < GACHA_PRICE * n) return; P.coin -= GACHA_PRICE * n; const G = P.gacha = P.gacha || { n:0, total:0 }, out = []; G.spent = (G.spent || 0) + GACHA_PRICE * n;
+function gachaDraw(n){ if (!gachaOn() || (P.coin || 0) < GACHA_PRICE * n) return; P.coin -= GACHA_PRICE * n; const G = P.gacha = P.gacha || { n:0, total:0 }, out = []; G.spent = (G.spent || 0) + GACHA_PRICE * n;
   for (let i = 0; i < n; i++){ G.total++; let it, has = P.owned.includes('sk_heir');
     if (!has && G.n + 1 >= GACHA_PITY) it = GACHA[0];
     else { let r = Math.random() * 1000; it = GACHA.find(g => (r -= g.w) < 0) || GACHA[GACHA.length - 1]; }
@@ -5224,16 +5225,18 @@ function gachaShow(out, done){
   v.src = 'assets/opening.mp4'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { t0 = 0; });
   frame(); }
 function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.includes('sk_heir'), coin = P.coin || 0;
-  let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">🧪 시험 주소 전용 · 실제 결제는 없어요</div>';
+  let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">' + (TEST_SRV ? '🧪 시험 주소 · 실제 결제는 없어요' : '희망코인으로만 뽑아요 · 현금 결제는 없어요') + '</div>';
   h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
   h += '<div class="note" style="text-align:center;margin-bottom:1.2cqw">지금 💠' + fmt(coin) + ' · 뽑기에 쓴 💠' + fmt(G.spent || 0) + ' · 중복으로 돌려받은 <b style="font-weight:400;color:#8ad8ff">💠' + fmt(G.back || 0) + '</b></div>';
   h += '<div class="acts2"><button class="btn gold" data-g="1"' + (coin >= 100 ? '' : ' disabled') + '>1회 뽑기<br>💠100</button><button class="btn gold" data-g="10"' + (coin >= 1000 ? '' : ' disabled') + '>10회 뽑기<br>💠1,000</button></div>';
   if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(o.back) + ' (' + (o.back / GACHA_PRICE) + '회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
   h += '<div class="sec">나올 확률</div>'; for (const g of GACHA) h += '<div class="row"><div class="ic">' + g.ic + '</div><div class="tx">' + g.n + '</div><b style="font-weight:400;color:#ffd060">' + (g.w / 10).toFixed(1) + '%</b></div>';
   h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 코스튬이 나오면 💠1,000(10회분), 발자국·이름표·오라가 나오면 💠100(1회분)을 돌려드려요.</div>';
+  if (TEST_SRV){
   h += '<div class="acts2" style="margin-top:2cqw"><button class="btn" data-gp="sk_heir">🧪 빨간 별 미리보기</button><button class="btn" data-gp="st_star">🧪 파란 별 미리보기</button></div>';
   h += '<button class="btn big" data-gc="1" style="margin-top:2cqw">🧪 시험용 코인 💠10,000 받기</button>';
   h += '<button class="btn big" data-gr="1" style="margin-top:1.2cqw">🧪 뽑기 기록·꾸미기 처음부터</button>';
+  }
   return h; }
 // 텔레포트 자동 사용: 체력이 절반 아래인데 몹이 붙었거나, 원거리 직업이 6마리 이상에게 둘러싸였을 때 빠져나감
 function teleDanger(){ let n = 0; for (const o of mobs) if (!o.dead && Math.hypot(o.x - P.x, o.y - P.y) < 140) n++;
@@ -5339,9 +5342,9 @@ function premShop(){ payLoad(); let h = '<div class="note" style="margin-bottom:
   return h; }
 function openCoinShop(){
   if (coinTab === 'prem' && !CASH_ON) coinTab = 'cos';
-  if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰 · 광고로 모을 수 있어요. ' + (TEST_SRV ? '「별의 계승자」 말고는 코스튬이 모습만 바꿔요.' : '코스튬은 모습만 바꾸고 능력치에는 영향이 없어요.') + '<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
+  if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰 · 광고로 모을 수 있어요. ' + '「별의 계승자」 말고는 코스튬이 모습만 바꿔요.' + '<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
   h += adCoinRow();
-  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (TEST_SRV ? '<button data-t="gacha"' + (coinTab === 'gacha' ? ' class="on"' : '') + '>🌟 별의 상자</button>' : '') + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
+  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (gachaOn() ? '<button data-t="gacha"' + (coinTab === 'gacha' ? ' class="on"' : '') + '>🌟 별의 상자</button>' : '') + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','weapon','step','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         const no = c.kind && c.kind !== wpKind();
@@ -5354,10 +5357,10 @@ function openCoinShop(){
           '<div class="acts2" style="margin-top:1.2cqw"><button class="btn" data-pa="no">취소</button><button class="btn gold" data-pa="yes" style="background:linear-gradient(#c8323a,#7a1018);border-color:#ff6a6a;color:#fff">💠' + fmt(pr) + ' 구매</button></div></div>'; } }
       h += '<div class="note" style="margin-top:1.4cqw">이미 가진 신수는 <b style="font-weight:400;color:#ffd060">돌파 재료</b>로 60% 가격에 하나 더 살 수 있어요 (신수 창 → 🔥 신수 돌파에서 흡수)</div>'; }
   else if (coinTab === 'prem' && CASH_ON) h += premShop();
-  else if (coinTab === 'gacha' && TEST_SRV) h += gachaHtml();
+  else if (coinTab === 'gacha' && gachaOn()) h += gachaHtml();
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 · 용병단장 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
   if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
-  if (coinTab !== 'gacha') h += '<div class="note" style="text-align:center;margin-top:2cqw">무작위 뽑기 상품은 팔지 않아요 · 모든 상품은 표시된 그대로 받아요</div>';
+  if (coinTab !== 'gacha') h += '<div class="note" style="text-align:center;margin-top:2cqw">현금으로 파는 무작위 뽑기 상품은 없어요 · 별의 상자는 희망코인으로만 뽑아요</div>';
   modal('💠 희망 상점', h); drawNpcs();
   adCoinBind(() => keepScroll(openCoinShop));
   const B = $('modB'), pay = (p, nm) => { if ((P.coin || 0) < p) return false; P.coin -= p; sfx('coin'); if (nm) buyMark(nm, p, '💠'); return true; }, re = () => { save(); keepScroll(openCoinShop); };
