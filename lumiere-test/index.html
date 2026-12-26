@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-41">1216-41 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-43">1216-43 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5178,8 +5178,51 @@ function gachaDraw(n){ if (!TEST_SRV || (P.coin || 0) < GACHA_PRICE * n) return;
     if (it.k === 'sk_heir' && !has) G.n = 0; else if (!has) G.n++;
     if (it.cos){ if (P.owned.includes(it.k)){ const bk = it.k === 'sk_heir' ? GACHA_DUP : GACHA_DUP_C; P.coin += bk; G.back = (G.back || 0) + bk; out.push({ it, dup:true, back:bk }); } else { P.owned.push(it.k); out.push({ it, fresh:true }); } }
     else { it.give(); out.push({ it }); } }
-  gachaLast = out; save(); const big = out.find(o => o.fresh && o.it.k === 'sk_heir');
-  if (big){ banner('👑 별의 계승자!', '희망 상점 코스튬 탭이나 아래에서 장착하세요'); flashScreen('rgba(255,225,140,.7)'); sfx('hatch'); } else sfx(out.some(o => o.fresh) ? 'lvl' : 'coin'); }
+  gachaLast = out; save(); return out; }
+// 1216-43 근님: 뽑기 연출 = 로딩화면 영상의 「빛줄기 → 별」 부분. 별 색이 먼저 결과를 알려줘요 (코스튬 빨강 · 꾸미기 파랑 · 그 밖 금색)
+// 뽑기 결과는 연출 전에 이미 저장돼요 (중간에 꺼도 안 없어져요). 누르면 건너뛰어요.
+const STAR_C = { heir:['255,40,50', '#ff2432'], cos:['70,170,255', '#4aa8ff'], item:['255,205,90', '#ffd060'] };
+const gachaTier = out => out.some(o => o.it.k === 'sk_heir') ? 'heir' : out.some(o => o.it.cos) ? 'cos' : 'item';
+function gachaShow(out, done){
+  const tier = gachaTier(out), [rgb, hex] = STAR_C[tier], box = document.createElement('div'); box.id = 'gShow';
+  box.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:#000;overflow:hidden;touch-action:none';
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  const res = document.createElement('div'); res.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(6,6,16,.82);color:#f4ead6;overflow:auto';
+  const skip = document.createElement('div'); skip.textContent = '누르면 건너뛰기 ▶'; skip.style.cssText = 'position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));color:#ffffffaa;font-size:13px';
+  box.append(v, c, skip, res); document.body.appendChild(box);
+  const W = c.width = box.clientWidth, H = c.height = box.clientHeight, g = c.getContext('2d');
+  // 영상 속 별 자리 (cover 로 잘린 만큼 옮겨요)
+  const k = Math.max(W / 720, H / 1280), sx = (W - 720 * k) / 2 + 0.528 * 720 * k, sy = (H - 1280 * k) / 2 + 0.175 * 1280 * k;
+  let burst = 0, t0 = Date.now(), shown = false, closed = false;
+  const star = (r, w, fill) => { g.fillStyle = fill; g.beginPath(); for (let i = 0; i < 8; i++){ const a = -Math.PI / 2 + i * Math.PI / 4, d = i % 2 ? w : i % 4 ? r * 0.7 : r; g.lineTo(sx + Math.cos(a) * d, sy + Math.sin(a) * d); } g.closePath(); g.fill(); };
+  function frame(){ if (closed) return;
+    if (!burst && (v.currentTime >= 5.5 || v.ended || Date.now() - t0 > 4500)){ burst = Date.now(); v.pause(); sfx(tier === 'heir' ? 'hatch' : tier === 'cos' ? 'lvl' : 'coin'); }
+    g.clearRect(0, 0, W, H);
+    if (burst){ const e = (Date.now() - burst) / 1000, grow = Math.min(1, e / 0.35), pulse = 1 + 0.06 * Math.sin(e * 9), big = tier === 'heir' ? 1.5 : 1;
+      const R = W * 0.55 * big * grow * pulse, gr = g.createRadialGradient(sx, sy, 0, sx, sy, R || 1); gr.addColorStop(0, 'rgba(' + rgb + ',.95)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',.45)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      star(W * 0.34 * big * grow * pulse, W * 0.035 * grow, hex); star(W * 0.13 * big * grow, W * 0.016 * grow, '#fff');
+      for (let i = 0; i < 26; i++){ const a = i * 2.4, d = ((e * (0.5 + (i % 5) * 0.12) + i * 0.07) % 1) * W * 0.7 * big; g.fillStyle = 'rgba(' + rgb + ',' + Math.max(0, 1 - d / (W * 0.7 * big)) + ')'; g.fillRect(sx + Math.cos(a) * d, sy + Math.sin(a) * d, 4, 4); }
+      if (!shown && e > (tier === 'heir' ? 1.7 : 1.0)) reveal(); }
+    requestAnimationFrame(frame); }
+  function reveal(){ if (shown) return; shown = true; skip.remove();
+    if (!burst){ burst = Date.now() - 2000; v.pause(); }
+    const one = out.length === 1; res.style.display = 'flex';
+    res.innerHTML = '<div style="font-size:19px;color:' + hex + '">' + (tier === 'heir' ? '👑 별의 계승자!' : tier === 'cos' ? '✨ 꾸미기가 나왔어요' : '별의 상자') + '</div>';
+    const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + (one ? 1 : 2) + ',minmax(0,1fr));gap:8px;width:100%;max-width:' + (one ? 220 : 360) + 'px';
+    out.forEach((o, i) => { const col = o.it.k === 'sk_heir' ? STAR_C.heir[1] : o.it.cos ? STAR_C.cos[1] : '#5a5040', d = document.createElement('div');
+      d.style.cssText = 'border:2px solid ' + col + ';border-radius:10px;background:#14121c;padding:' + (one ? '22px 10px' : '8px 6px') + ';text-align:center;font-size:' + (one ? 17 : 12) + 'px;line-height:1.45;opacity:0;transform:scale(.6);transition:opacity .22s,transform .22s' + (o.it.cos ? ';box-shadow:0 0 14px ' + col : '');
+      d.innerHTML = '<div style="font-size:' + (one ? 46 : 24) + 'px">' + o.it.ic + '</div>' + o.it.n + (o.dup ? '<div style="color:#8ad8ff">중복 · 💠' + fmt(o.back) + '</div>' : o.fresh ? '<div style="color:#9aff7a">새로 얻음</div>' : '');
+      grid.appendChild(d); setTimeout(() => { d.style.opacity = 1; d.style.transform = 'scale(1)'; if (o.it.cos) sfx('pick'); }, 90 + i * 110); });
+    const ok = document.createElement('button'); ok.className = 'btn gold'; ok.textContent = '확인'; ok.style.cssText = 'min-width:160px;font-size:16px;padding:11px 24px';
+    ok.onclick = e => { e.stopPropagation(); closed = true; v.removeAttribute('src'); v.load(); box.remove(); done && done(); };
+    res.append(grid, ok); }
+  box.onclick = () => { if (!shown) reveal(); };
+  v.addEventListener('loadedmetadata', () => { try { v.currentTime = 2.8; } catch(e){} });
+  v.addEventListener('error', () => { t0 = 0; });
+  v.src = 'assets/opening.mp4'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => { t0 = 0; });
+  frame(); }
 function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.includes('sk_heir'), coin = P.coin || 0;
   let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">🧪 시험 주소 전용 · 실제 결제는 없어요</div>';
   h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음 · 1회 100 = 약 1,000원</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
@@ -5188,6 +5231,7 @@ function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.inclu
   if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(o.back) + ' (' + (o.back / GACHA_PRICE) + '회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
   h += '<div class="sec">나올 확률</div>'; for (const g of GACHA) h += '<div class="row"><div class="ic">' + g.ic + '</div><div class="tx">' + g.n + '</div><b style="font-weight:400;color:#ffd060">' + (g.w / 10).toFixed(1) + '%</b></div>';
   h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 코스튬이 나오면 💠1,000(10회분), 발자국·이름표·오라가 나오면 💠100(1회분)을 돌려드려요.</div>';
+  h += '<div class="acts2" style="margin-top:2cqw"><button class="btn" data-gp="sk_heir">🧪 빨간 별 미리보기</button><button class="btn" data-gp="st_star">🧪 파란 별 미리보기</button></div>';
   h += '<button class="btn big" data-gc="1" style="margin-top:2cqw">🧪 시험용 코인 💠10,000 받기</button>';
   h += '<button class="btn big" data-gr="1" style="margin-top:1.2cqw">🧪 뽑기 기록·꾸미기 처음부터</button>';
   return h; }
@@ -5318,7 +5362,8 @@ function openCoinShop(){
   adCoinBind(() => keepScroll(openCoinShop));
   const B = $('modB'), pay = (p, nm) => { if ((P.coin || 0) < p) return false; P.coin -= p; sfx('coin'); if (nm) buyMark(nm, p, '💠'); return true; }, re = () => { save(); keepScroll(openCoinShop); };
   B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { coinTab = b.dataset.t; openCoinShop(); });
-  B.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gachaDraw(+b.dataset.g); keepScroll(openCoinShop); });
+  B.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if ($('gShow')) return; const out = gachaDraw(+b.dataset.g); if (out) gachaShow(out, () => keepScroll(openCoinShop)); });
+  B.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { if (!TEST_SRV || $('gShow')) return; const it = GACHA.find(q => q.k === b.dataset.gp); gachaShow([{ it, fresh:true }]); });
   B.querySelectorAll('[data-gw]').forEach(b => b.onclick = () => { P.cos.skin = P.cos.skin === 'sk_heir' ? null : 'sk_heir'; sfx('pick'); ST = calc(); re(); });
   B.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; const ids = GACHA.filter(g => g.cos).map(g => g.k); P.owned = P.owned.filter(x => !ids.includes(x)); for (const t in P.cos) if (ids.includes(P.cos[t])) P.cos[t] = null; P.gacha = { n:0, total:0 }; gachaLast = null; ST = calc(); toast('뽑기를 처음 상태로 돌렸어요'); re(); });
   B.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; P.coin = (P.coin || 0) + 10000; sfx('coin'); re(); });
