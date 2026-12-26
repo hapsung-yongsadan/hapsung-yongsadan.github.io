@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-39">1216-39 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-40">1216-40 · 12월 26일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5150,7 +5150,7 @@ const CONV = [
 ];
 let coinTab = 'cos';
 // 1216-39 별의 상자 (시험 주소에서만 · 실제 결제 없음) · 1회 100코인 · 500회 안에 코스튬 확정 · 확률은 1000분의
-const GACHA_PRICE = 100, GACHA_PITY = 500;
+const GACHA_PRICE = 100, GACHA_PITY = 500, GACHA_DUP = 1000;   // 1216-40 근님: 중복 꾸미기는 10회분 코인 (시험에서 뽑아 보고 정함)
 const GACHA = [
   { k:'sk_heir', cos:true, w:2, n:'코스튬 「별의 계승자」', ic:'👑' },
   { k:'st_star', cos:true, w:40, n:'별빛 발자국', ic:'✨' }, { k:'nm_heir', cos:true, w:30, n:'계승자 이름표', ic:'🏷' }, { k:'au_star', cos:true, w:30, n:'별빛 오라', ic:'💫' },
@@ -5163,23 +5163,25 @@ const GACHA = [
   { k:'scroll', w:198, n:'감정 주문서 ×5', ic:'📜', give:() => P.scrolls = (P.scrolls || 0) + 5 },
 ];
 let gachaLast = null;
-function gachaDraw(n){ if (!TEST_SRV || (P.coin || 0) < GACHA_PRICE * n) return; P.coin -= GACHA_PRICE * n; const G = P.gacha = P.gacha || { n:0, total:0 }, out = [];
+function gachaDraw(n){ if (!TEST_SRV || (P.coin || 0) < GACHA_PRICE * n) return; P.coin -= GACHA_PRICE * n; const G = P.gacha = P.gacha || { n:0, total:0 }, out = []; G.spent = (G.spent || 0) + GACHA_PRICE * n;
   for (let i = 0; i < n; i++){ G.total++; let it, has = P.owned.includes('sk_heir');
     if (!has && G.n + 1 >= GACHA_PITY) it = GACHA[0];
     else { let r = Math.random() * 1000; it = GACHA.find(g => (r -= g.w) < 0) || GACHA[GACHA.length - 1]; }
     if (it.k === 'sk_heir' && !has) G.n = 0; else if (!has) G.n++;
-    if (it.cos){ if (P.owned.includes(it.k)){ P.scrolls = (P.scrolls || 0) + 5; out.push({ it, dup:true }); } else { P.owned.push(it.k); out.push({ it, fresh:true }); } }
+    if (it.cos){ if (P.owned.includes(it.k)){ P.coin += GACHA_DUP; G.back = (G.back || 0) + GACHA_DUP; out.push({ it, dup:true }); } else { P.owned.push(it.k); out.push({ it, fresh:true }); } }
     else { it.give(); out.push({ it }); } }
   gachaLast = out; save(); const big = out.find(o => o.fresh && o.it.k === 'sk_heir');
   if (big){ banner('👑 별의 계승자!', '희망 상점 코스튬 탭이나 아래에서 장착하세요'); flashScreen('rgba(255,225,140,.7)'); sfx('hatch'); } else sfx(out.some(o => o.fresh) ? 'lvl' : 'coin'); }
 function gachaHtml(){ const G = P.gacha || { n:0, total:0 }, has = P.owned.includes('sk_heir'), coin = P.coin || 0;
   let h = '<div class="note" style="text-align:center;color:#ffd060;margin-bottom:1.6cqw">🧪 시험 주소 전용 · 실제 결제는 없어요</div>';
   h += '<div class="row" style="border-color:#ffd060"><div class="ic"><canvas class="cosC" data-cos="sk_heir" width="16" height="28" style="height:13cqw;width:auto;image-rendering:pixelated"></canvas></div><div class="tx">🌟 별의 상자<small>' + (has ? '<span style="color:#9aff7a">별의 계승자를 가졌어요</span>' : '코스튬 확정까지 <b style="font-weight:400;color:#ffd060">' + (GACHA_PITY - G.n) + '회</b>') + '<br>지금까지 ' + G.total + '회 뽑음 · 1회 100 = 약 1,000원</small></div>' + (has ? '<button class="btn gold" data-gw="1">' + (P.cos.skin === 'sk_heir' ? '벗기' : '장착') + '</button>' : '') + '</div>';
+  h += '<div class="note" style="text-align:center;margin-bottom:1.2cqw">지금 💠' + fmt(coin) + ' · 뽑기에 쓴 💠' + fmt(G.spent || 0) + ' · 중복으로 돌려받은 <b style="font-weight:400;color:#8ad8ff">💠' + fmt(G.back || 0) + '</b></div>';
   h += '<div class="acts2"><button class="btn gold" data-g="1"' + (coin >= 100 ? '' : ' disabled') + '>1회 뽑기<br>💠100</button><button class="btn gold" data-g="10"' + (coin >= 1000 ? '' : ' disabled') + '>10회 뽑기<br>💠1,000</button></div>';
-  if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small>이미 있어서 감정 주문서 ×5로 받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
+  if (gachaLast){ h += '<div class="sec">이번에 나온 것</div>'; for (const o of gachaLast) h += '<div class="row"' + (o.it.cos ? ' style="border-color:' + (o.it.k === 'sk_heir' ? '#ffd060' : '#8ad8ff') + '"' : '') + '><div class="ic">' + o.it.ic + '</div><div class="tx">' + o.it.n + (o.dup ? '<small style="color:#8ad8ff">이미 있어서 💠' + fmt(GACHA_DUP) + ' (10회분)으로 돌려받았어요</small>' : o.fresh ? '<small style="color:#9aff7a">새로 얻었어요 · 코스튬 탭에서 장착</small>' : '') + '</div></div>'; }
   h += '<div class="sec">나올 확률</div>'; for (const g of GACHA) h += '<div class="row"><div class="ic">' + g.ic + '</div><div class="tx">' + g.n + '</div><b style="font-weight:400;color:#ffd060">' + (g.w / 10).toFixed(1) + '%</b></div>';
-  h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 꾸미기가 나오면 감정 주문서 ×5를 드려요.</div>';
+  h += '<div class="note" style="line-height:1.6;margin-top:1.6cqw">· 코스튬 「별의 계승자」는 최종 피해가 1.5배가 돼요.<br>· 코스튬이 안 나오면 500번째에 반드시 나와요. 먼저 나오면 횟수는 다시 세요.<br>· 이미 가진 꾸미기가 나오면 💠1,000(10회분)을 돌려드려요.</div>';
   h += '<button class="btn big" data-gc="1" style="margin-top:2cqw">🧪 시험용 코인 💠10,000 받기</button>';
+  h += '<button class="btn big" data-gr="1" style="margin-top:1.2cqw">🧪 뽑기 기록·꾸미기 처음부터</button>';
   return h; }
 // 텔레포트 자동 사용: 체력이 절반 아래인데 몹이 붙었거나, 원거리 직업이 6마리 이상에게 둘러싸였을 때 빠져나감
 function teleDanger(){ let n = 0; for (const o of mobs) if (!o.dead && Math.hypot(o.x - P.x, o.y - P.y) < 140) n++;
@@ -5310,6 +5312,7 @@ function openCoinShop(){
   B.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { coinTab = b.dataset.t; openCoinShop(); });
   B.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gachaDraw(+b.dataset.g); keepScroll(openCoinShop); });
   B.querySelectorAll('[data-gw]').forEach(b => b.onclick = () => { P.cos.skin = P.cos.skin === 'sk_heir' ? null : 'sk_heir'; sfx('pick'); ST = calc(); re(); });
+  B.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; const ids = GACHA.filter(g => g.cos).map(g => g.k); P.owned = P.owned.filter(x => !ids.includes(x)); for (const t in P.cos) if (ids.includes(P.cos[t])) P.cos[t] = null; P.gacha = { n:0, total:0 }; gachaLast = null; ST = calc(); toast('뽑기를 처음 상태로 돌렸어요'); re(); });
   B.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; P.coin = (P.coin || 0) + 10000; sfx('coin'); re(); });
   B.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { premAsk = premAsk === b.dataset.pm ? null : b.dataset.pm; sfx('pick'); keepScroll(openCoinShop); });
   B.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => payBuy(b.dataset.pay));
