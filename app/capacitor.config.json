@@ -10,5 +10,13 @@
   "android": {
     "backgroundColor": "#0b0a10",
     "adjustMarginsForEdgeToEdge": "force"
+  },
+  "plugins": {
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false
+      }
+    }
   }
 }
