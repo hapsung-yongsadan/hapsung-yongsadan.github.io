@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-57">1216-57 · 12월 28일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-58">1216-58 · 12월 28일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5347,13 +5347,13 @@ function openGearChg(){ const op = gcOp || (gcOp = { old:null, swap:null, off:ne
   const flip = (g, sw) => sw ? (g === 'A' ? 'B' : 'A') : g, ways = [...new Set(all.filter(gcWay).map(r => r.it.set && r.it.set !== r.to.set ? 's' + r.it.set : 'j' + gcSkCls(r.it.skl.id) + gcWay(r)))].sort((a, b) => a < b ? 1 : -1);
   if (ways.length){ const mp = sw => ways.map(w => { const id = w.slice(1), g = id.slice(-1), c = id.slice(0, -1), n = flip(g, sw); return w[0] === 's' ? SETS[id].n + ' → ' + SETS[P.cls + n].n : JOBS[c][g].n1 + ' 기술 → ' + JOBS[P.cls][n].n1 + ' 기술'; }).join('<br>'); h += '<div class="sec">◈ 세트·전직 기술 고르기 <small>' + JOBS[P.cls].A.n1 + ' 또는 ' + JOBS[P.cls].B.n1 + '</small></div>' + [false, true].map(sw => '<div class="row" data-gs="' + (sw ? 1 : 0) + '" style="cursor:pointer' + (op.swap === sw ? ';border-color:#ffd060;box-shadow:0 0 0 1px #ffd060' : '') + '"><div class="tx"><small style="font-size:3.2cqw">' + mp(sw) + '</small></div></div>').join(''); }
   if (!all.length) h += '<div class="row"><div class="tx" style="text-align:center">지금 바꿀 장비가 없어요<small>모두 ' + cn + '에 맞는 장비예요 · 희망코인은 쓰지 않아요</small></div></div>';
-  else { const [a, b] = gcPeek(ls), up = (n, x, y) => n + ' ' + fmt(x) + ' → <b style="font-weight:400;color:' + (y > x ? '#9aff7a' : '#ffd060') + '">' + fmt(y) + '</b>', w = gcWpn(ls);
+  else { const [a, b] = gcPeek(ls), up = (n, x, y) => n + ' ' + fmt(x) + ' → <b style="font-weight:400;color:' + (y > x ? '#9aff7a' : y < x ? '#ffd060' : 'inherit') + '">' + fmt(y) + '</b>', w = gcWpn(ls);
     if (ls.some(r => r.on) || w) h += '<div class="row" style="border-color:#9aff7a"><div class="tx" style="text-align:center">' + up('공격력', a.atk, b.atk) + ' · ' + up('체력', a.maxHp, b.maxHp) + '<small>착용한 장비 기준' + (w ? ' · 바꾼 무기는 바로 끼워 드려요' : '') + '</small></div></div>';
     h += '<div class="sec">바뀌는 장비 ' + ls.length + '개 <small>누르면 빼거나 다시 넣어요</small></div>';
     all.forEach((r, i) => { const off = op.off.has(r.it); h += '<div class="row" data-gi="' + i + '" style="cursor:pointer' + (off ? ';opacity:.45' : '') + '"><div class="ic">' + iconPH(r.to.icon, 40, 40) + '</div><div class="tx"><span class="r' + r.it.rar + '">' + esc(itemName(r.to)) + '</span> <span class="note">Lv.' + r.it.ilvl + ' ' + SLOTN[r.it.slot] + (r.on ? ' · 착용 중' : '') + '</span><small>' + r.ch.map(c => c[0] + ': ' + esc(c[1]) + ' → <span style="color:#9aff7a">' + esc(c[2]) + '</span>').join('<br>') + '</small></div><div style="font-size:4.4cqw">' + (off ? '⬜' : '✅') + '</div></div>'; });
     if (all.some(r => r.it.cls !== r.to.cls)) h += '<div class="note" style="margin-top:1cqw">무기 공격력은 직업마다 기준이 달라요. 바꾼 뒤에는 같은 품질의 ' + cn + ' 무기와 똑같아요.</div>'; }
   const c = P.coin || 0;
-  if (op.sure && ls.length) h += '<div class="row" style="display:block;border:2px solid #ffd060"><div class="tx" style="text-align:center;font-size:3.5cqw">장비 ' + ls.length + '개를 ' + cn + ' 장비로 바꿀까요?<small>💠' + GC_P + ' 사용 · 지금 💠' + fmt(c) + ' → 남는 코인 ' + gd('💠' + fmt(c - GC_P)) + '</small></div><div class="acts2" style="margin-top:1.2cqw"><button class="btn" id="gcNo">취소</button><button class="btn gold" id="gcYes">💠' + GC_P + ' 바꾸기</button></div></div>';
+  if (op.sure && ls.length) h += '<div class="row" style="display:block;border:2px solid #ffd060"><div class="tx" style="text-align:center;font-size:3.5cqw">장비 ' + ls.length + '개를 ' + cn + ' 장비로 바꿀까요?<small>💠' + GC_P + ' 사용 · 지금 💠' + c.toLocaleString() + ' → 남는 코인 ' + gd('💠' + (c - GC_P).toLocaleString()) + '</small></div><div class="acts2" style="margin-top:1.2cqw"><button class="btn" id="gcNo">취소</button><button class="btn gold" id="gcYes">💠' + GC_P + ' 바꾸기</button></div></div>';
   else h += '<button class="btn gold big" id="gcGo"' + (ls.length && c >= GC_P ? '' : ' disabled') + '>' + (!all.length ? '바꿀 장비가 없어요' : !ls.length ? '바꿀 장비를 골라 주세요' : '🧰 장비 ' + ls.length + '개 바꾸기 · 💠' + GC_P) + '</button>';
   modal('🧰 장비 변경권', h); const B = $('modB');
   B.querySelectorAll('[data-go]').forEach(e => e.onclick = () => { op.old = e.dataset.go || null; op.sure = false; draw(); });
@@ -5481,7 +5481,7 @@ function openCoinShop(){
   function buyPet2(sp){ if (!pay(Math.round(COIN_PETS[sp].p * 0.6), SPECIES[sp].n + ' 돌파 재료')) return re(); P.pets.push({ hatched:true, lv:1, xp:0, q:3, el:SPECIES[sp].el, sp, heat:60 }); P.petI = P.pets.indexOf(P.pet); banner('🔥 돌파 재료', SPECIES[sp].n + ' 한 마리가 왔어요 · 신수 창에서 흡수하세요'); sfx('hatch'); ST = calc(); re(); }
   function buyPet(sp){ if (!pay(COIN_PETS[sp].p, SPECIES[sp].n)) return re(); const pt = { hatched:true, lv:1, xp:0, q:3, el:SPECIES[sp].el, sp, heat:60 }; P.pets.push(pt); P.pet = pt; P.petI = P.pets.length - 1; banner('🐉 ' + SPECIES[sp].n, '새 신수가 함께해요'); flashScreen('rgba(255,230,160,.6)'); sfx('hatch'); ST = calc(); re(); }
   B.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CONV.find(x => x.k === b.dataset.c); if (c.ok && !c.ok()) return;
-    if (c.k === 'clsChg'){ if ((P.coin || 0) < c.p) return; openClsChg(); return; } if (c.k === 'gearChg'){ if ((P.coin || 0) < c.p) return; gcOp = null; openGearChg(); return; } if (c.k === 'pathChg'){ if ((P.coin || 0) < c.p) return; openPathChg(); return; }
+    if (c.k === 'clsChg'){ if ((P.coin || 0) < c.p) return; openClsChg(); return; } if (c.k === 'gearChg'){ if ((P.coin || 0) < c.p) return; gcOp = null; openGearChg(); $('modB').scrollTop = 0; return; } if (c.k === 'pathChg'){ if ((P.coin || 0) < c.p) return; openPathChg(); return; }
     if (!pay(c.p, c.n)) return;
     if (c.k === 'bag') P.bagX = (P.bagX || 0) + 1; else if (c.k === 'medal') P.medal = (P.medal || 0) + 1; else if (c.k === 'eprot') P.eprot = (P.eprot || 0) + 1; else if (c.k === 'scroll') P.scrolls = (P.scrolls || 0) + 10; else if (c.k === 'food') P.food = (P.food || 0) + 10; else if (c.k === 'luck'){ P.luck = (P.luck || 0) + 3; P.useLuck = true; } else if (c.k === 'prot'){ P.prot = (P.prot || 0) + 3; P.useProt = true; }
     else if (c.k === 'xp') P.xpBoost = Math.max(Date.now(), P.xpBoost || 0) + 30 * 60000;
