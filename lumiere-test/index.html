@@ -463,7 +463,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-56">1216-56 · 12월 28일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-57">1216-57 · 12월 28일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3106,7 +3106,7 @@ let bagSel = -1, bagSort = 'new', bagPick = null;
 const STASH_MAX = 80; let stSel = -1, stPick = null;   // 1215-28 근님: 창고에서 여러 개 골라 한 번에 꺼내기
 const stashL = () => P.stash || (P.stash = []);
 function stashPut(L){ if (!MAP.town){ toast('🏦 창고는 성채에서만 쓸 수 있어요'); return false; } const S = stashL(); if (!L.length) return false; if (S.length + L.length > STASH_MAX){ toast('창고 자리가 ' + Math.max(0, STASH_MAX - S.length) + '칸 남았어요'); return false; }
-  for (const x of L){ const i = P.bag.indexOf(x); if (i >= 0){ P.bag.splice(i, 1); S.push(x); } } toast('🏦 창고에 ' + L.length + '개 넣었어요 · 창고 ' + S.length + '/' + STASH_MAX); return true; }
+  for (const x of L){ const i = P.bag.indexOf(x); if (i >= 0){ P.bag.splice(i, 1); if (!x.gc) x.gc = P.cls; S.push(x); } } toast('🏦 창고에 ' + L.length + '개 넣었어요 · 창고 ' + S.length + '/' + STASH_MAX); return true; }
 function openStash(){ const S = stashL(), town = !!MAP.town, order = S.map((x, i) => i).sort((a, b) => S[b].rar - S[a].rar || S[b].ilvl - S[a].ilvl);
   let h = '<div class="note" style="margin-bottom:1.4cqw">' + (town ? '칸을 누르면 꺼낼 수 있어요 · 넣을 때는 가방에서 장비를 누르고 「🏦 창고에 넣기」' : '창고는 성채에서만 넣고 뺄 수 있어요 · 지금은 보기만 돼요') + '</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:3cqw;color:#bba888;margin-bottom:1.4cqw"><span>창고 ' + S.length + ' / ' + STASH_MAX + '</span><span>가방 ' + P.bag.length + ' / ' + bagMax() + '</span></div><div class="grid">';
@@ -4271,7 +4271,7 @@ function openSmith(){
     // 수치 좋은 옵션(품질 85% 이상)은 한 번 더 눌러야 바꿔요
     if (qOf(it.aff[k], it) >= 0.85 && !b.dataset.sure){ b.dataset.sure = 1; b.classList.add('red'); b.innerHTML = '⚠ 정말 바꿀까요? 한 번 더 누르면 굴려요'; toast('⚠ ' + affTxt(it.aff[k]) + ' · 품질 ' + Math.round(qOf(it.aff[k], it) * 100) + '%의 좋은 옵션이에요 · 한 번 더 누르면 바꿔요'); sfx('fail'); return; } gUse(c.gold, '옵션 재설정'); M.crys -= c.crys;
     const used = new Set(it.aff.map(a => a.k)); used.delete(it.aff[k].k); const oc = it.cls || P.cls, bad = (it.rar === 7 || it.rar === 9) && CLASSES[oc] ? (CLASSES[oc].main === 'int' ? 'str' : 'int') : '', pool = Object.keys(AFF).filter(x => AFF[x].s.includes(it.slot) && !used.has(x) && x !== bad && (x !== 'int' || it.slot !== 'weapon' || ['wizard','cleric','necro','bard'].includes(oc)) && (x !== 'holy' || holyCls(oc)));   /* 1215-40 재련 후보 = 떨어질 때와 같게: 반지·목걸이 신성(사제·기사), 힘 직업 무기엔 지능 안 나옴 */ const nk = pick(pool), A = AFF[nk], roll = affQ(it.rar), v = A.v(it.ilvl) * roll * affH(nk, it.slot);   // 1214-12 재련 품질 = 떨어질 때와 같은 등급별 범위
-    const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
+    const old = affTxt(it.aff[k]); it.aff[k] = { k:nk, v: A.d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v)), q:roll }; if (!it.cls && it.gc && it.gc !== P.cls && ['str','dex','int'].includes(nk)) it.aff[k].so = [P.cls, nk, nk]; sfx(roll > 0.95 ? 'drop3' : 'flip'); if (smithTab === 'rer') rrLast = { it, o:old, n:affTxt(it.aff[k]), pf:roll > 0.95 }; else toast(old + ' → <span class="r1">' + affTxt(it.aff[k]) + '</span>' + (roll > 0.95 ? ' ✦완벽!' : ''));
     ST = calc(); save(); keepScroll(openSmith); });
 }
 let smithList = [];
@@ -5168,7 +5168,8 @@ const CONV = [
   { k:'bag', n:'가방 확장 +6칸', d:'최대 5번 (지금 ' + '{b}' + '칸)', p:200, ok:() => (P.bagX || 0) < 5 }, { k:'scroll', n:'감정 주문서 ×10', d:'미확인 장비 감정', p:80 },
   { k:'luck', n:'행운의 주문서 ×3', d:'강화·홈 뚫기·보석 합성·각인·장비 제작·신수 별 각성·돌파 성공 확률 +10%p (도전 1번에 1개, 확률 100%일 땐 안 써요)', p:120 }, { k:'prot', n:'하락 방지 부적 ×3', d:'강화·별 각성에 실패해도 단계가 내려가지 않아요 (실제로 막았을 때만 1개 사용)', p:150 },
   { k:'food', n:'신수 먹이 ×10', d:'신수 경험치', p:100 }, { k:'eprot', n:'태초의 가호 ×1', d:'태초 제작에 실패해도 초월 장비가 사라지지 않아요 (실제로 막았을 때만 1개 사용)', p:500 }, { k:'medal', n:'영웅의 훈장 ×1', d:'용병 2차 전직 재료 (도전 1번에 5개 · 보스·탑에서 아주 드물게 나와요)', p:300 }, { k:'xp', n:'경험치 2배 30분', d:'사냥 경험치가 두 배 (시간 누적)', p:120 },
-  { k:'clsChg', n:'직업 변경권', d:'다른 직업으로 바꿔요 · 레벨·장비·신수는 그대로, 능력치·기술 점수는 돌려받고 전직은 다시 골라요', p:800 },
+  { k:'clsChg', n:'직업 변경권', d:'다른 직업으로 바꿔요 · 레벨·장비·신수는 그대로, 능력치·기술 점수는 돌려받고 전직은 다시 골라요 · 장비는 「장비 변경권」으로 새 직업에 맞출 수 있어요', p:800 },
+  { k:'gearChg', n:'장비 변경권', d:'장비를 지금 직업에 맞게 변경해드립니다 · 무기·주 능력치·세트·기술 옵션이 바뀌고 등급·레벨·강화·보석은 그대로예요 · 바뀌는 모습을 먼저 보고 정해요', p:800 },
   { k:'pathChg', n:'전직 길 변경권', d:'같은 직업 안에서 다른 길로 바꿔요 (예: 수호기사 ↔ 광전사) · 기술 점수는 돌려받아요', p:400, ok:() => !!P.job },
   { k:'sreset', n:'기술 초기화', d:'기술 점수를 모두 돌려받아요', p:300 }, { k:'preset', n:'능력치 초기화', d:'능력치 점수를 모두 돌려받아요', p:300 },
 ];
@@ -5280,18 +5281,92 @@ function openPack(){ if (!packOn()){ toast('희망 패키지 기간이 끝났어
     openNpc(NPCS.find(n => n.id === k)); }); }
 // 직업 바꾸기: 레벨·장비·신수·코스튬은 그대로 · 능력치/기술 점수 환급 · 전직은 다시 고름 (이미 Lv.45면 2차까지 바로)
 function openClsChg(){ let pick = null; const draw = () => {
-    let h = '<div class="note" style="margin-bottom:2cqw">지금: <b style="font-weight:400;color:#ffd060">' + CLASSES[P.cls].name + ' · ' + jobTitle() + '</b><br>바꾸면 능력치 점수와 기술 점수를 모두 돌려받고, 전직을 다시 골라요. 이전 직업 무기는 가방으로 옮겨져요.</div>';
+    let h = '<div class="note" style="margin-bottom:2cqw">지금: <b style="font-weight:400;color:#ffd060">' + CLASSES[P.cls].name + ' · ' + jobTitle() + '</b><br>바꾸면 능력치 점수와 기술 점수를 모두 돌려받고, 전직을 다시 골라요. 이전 직업 무기는 가방으로 옮겨져요.<br>쓰던 장비는 <b style="font-weight:400;color:#ffd060">🧰 장비 변경권</b>(💠800)으로 새 직업에 맞게 바꿀 수 있어요.</div>';
     for (const k of Object.keys(CLASSES)) if (k !== P.cls){ const C = CLASSES[k]; h += '<div class="row" data-k="' + k + '" style="cursor:pointer' + (pick === k ? ';border-color:#ffd060;box-shadow:0 0 0 1px #ffd060' : '') + '"><div class="ic" style="font-size:3cqw">' + C.name + '</div><div class="tx">' + C.name + (hopeOn(k) ? ' <span style="color:#9aff7a;font-size:3cqw">✨ 이번 주 희망의 직업 +30%</span>' : '') + '<small>' + C.desc.replace('<br>', ' · ') + '<br>전직: ' + JOBS[k].A.n1 + ' / ' + JOBS[k].B.n1 + '</small></div></div>'; }
     h += '<button class="btn gold big" id="ccGo"' + (pick ? '' : ' disabled') + '>' + (pick ? '🔄 ' + CLASSES[pick].name + '(으)로 바꾸기 · 💠800' : '바꿀 직업을 골라 주세요') + '</button>';
     modal('🔄 직업 변경권', h); $('modB').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { pick = el.dataset.k; keepScroll(draw); });
     if (pick) $('ccGo').onclick = () => { if ((P.coin || 0) < 800) return; P.coin -= 800;
       const w = P.eq.weapon; if (w && w.cls !== pick){ P.bag.push(w); P.eq.weapon = null; }
+      gcStamp();
       P.cls = pick; allies = []; corpses = []; P.st = { ...CLASSES[pick].base }; P.pts = (P.lv - 1) * 2; P.job = null; P.job2 = false; P.skl = {}; P.deck = []; P.sp = P.lv - 1; P.cd = [0,0,0,0]; P.buff = {}; skSync(false);
-      ST = calc(); save(); closeModal(); banner('🔄 ' + CLASSES[pick].name + '(으)로 전환!', P.lv >= 20 ? '☰ 더보기 → 캐릭터에서 전직을 다시 골라 주세요' : '새 직업으로 모험을 이어가요'); flashScreen('rgba(200,180,255,.5)'); sfx('hatch'); }; };
+      ST = calc(); save(); closeModal(); banner('🔄 ' + CLASSES[pick].name + '(으)로 전환!', P.lv >= 20 ? '☰ 더보기 → 캐릭터에서 전직을 다시 골라 주세요 · 장비는 🧰 장비 변경권으로 맞출 수 있어요' : '새 직업으로 모험을 이어가요 · 장비는 🧰 장비 변경권으로 맞출 수 있어요'); flashScreen('rgba(200,180,255,.5)'); sfx('hatch'); }; };
   draw(); }
 function openPathChg(){ const JB = JOBS[P.cls], other = P.job === 'A' ? 'B' : 'A', J = JB[other];
   modal('🔀 전직 길 변경권', '<div class="note" style="margin-bottom:2cqw">지금 <b style="font-weight:400;color:#ffd060">' + JB[P.job].n1 + '</b> → <b style="font-weight:400;color:#7aff7a">' + J.n1 + (P.job2 ? ' · ' + J.n2 : '') + '</b>(으)로 바꿔요. 이전 길 기술에 쓴 기술 점수는 돌려받아요.</div>' + J.sk.map(id => '<div class="row"><div class="ic">' + SK[id].em + '</div><div class="tx">' + SK[id].n + ' <span class="note">Lv.' + SK[id].lv + '</span><small>' + skDesc(id, 1) + '</small></div></div>').join('') + '<button class="btn gold big" id="pcGo">🔀 바꾸기 · 💠400</button>');
   $('pcGo').onclick = () => { if ((P.coin || 0) < 400) return; P.coin -= 400; for (const id of JB[P.job].sk){ if (P.skl[id]){ P.sp = (P.sp || 0) + P.skl[id] - 1; delete P.skl[id]; } } P.job = other; skSync(false); ST = calc(); save(); closeModal(); banner('🔀 ' + J[P.job2 ? 'n2' : 'n1'], '새 길의 기술을 스킬덱에 장착하세요'); flashScreen('rgba(200,180,255,.5)'); sfx('hatch'); }; }
+// ===== 장비 변경권 (1216-57 근님): 장비를 지금 직업에 맞게 바꿔요 =====
+// 다시 굴리지 않고 1대1로만 바꿔요 → 여러 번 써도 좋아지지 않고, 원래 직업으로 돌아와 다시 쓰면 처음과 같아요. 아이템 번호·등급·레벨·강화·보석·전설 능력·옵션 품질은 그대로
+// it.gc = 이 장비를 쓰던 직업 (직업 변경권을 쓸 때와 창고에 넣을 때 붙음 · 창고는 여러 캐릭터가 같이 씀) · it.wo = 무기의 처음 모습 [직업, 공격력 비율] · a.so = 주 능력치 줄의 처음 모습 [직업, 옵션, 지금 옵션] · a.o = 신성 옵션의 처음 모습 [직업, 수치, 지금 옵션, 지금 수치, 레벨] · skl.so = 기술 옵션의 처음 모습 [기술, 지금 기술] · P.gcOn = 예전 직업을 따로 묻지 않아도 되는 저장
+const GC_P = 800, GC_ST = { str:['str','dex','int'], dex:['dex','str','int'], int:['int','dex','str'] }, GC_EL = ['fire','frost','shock','atkP','critD','atk','crit','aspd','pen'];
+let gcOp = null;
+const gcSkG = c => [CLASSES[c].sk, JOBS[c].A.sk, JOBS[c].B.sk].map(g => g.filter(id => SK[id] && !SK[id].ult));   // 기본 · A길 · B길 기술
+const gcSkCls = id => Object.keys(CLASSES).find(c => sklPool(c).includes(id)) || null;
+const gcW = (c, k) => { const m = CLASSES[c].main; return (k === m ? 2.4 : 0) + (m === 'int' ? (k === 'str' ? 0 : 0.3) : k === 'str' ? 0.3 : k === 'dex' ? 0.4 : 0); };   // calc()의 공격력 계산과 같은 무게
+const gcAll = () => SLOTS.map(s => P.eq[s]).concat(P.bag || []).filter(Boolean);
+function gcStamp(){ for (const it of gcAll()) if (!it.gc) it.gc = P.cls; }
+function gcConv(src, cls, op){ if (!src || src.unid || !src.aff || !CLASSES[cls]) return null;
+  op = op || {}; const it = JSON.parse(JSON.stringify(src)), ch = [], L = it.ilvl, wpn = it.slot === 'weapon', num = (k, v) => AFF[k].d ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v));
+  const line = a => AFF[a.k].n.replace('{v}', it.enh ? affVal(a, it) : affB(a)), stC = it.set ? setCls(it.set) : null, skC = it.skl && it.skl.id !== '*' ? gcSkCls(it.skl.id) : null;
+  const from = wpn ? it.cls : op.old || it.gc || stC || skC || null, own = !!from && !(op.old && !wpn);
+  // 1) 무기: 종류·이름·그림 · 공격력은 새 직업 기준 (같은 품질의 그 직업 무기와 똑같게)
+  if (wpn && it.cls && it.cls !== cls){ const B = 8 + L * 3.4, d0 = it.dmg; let bk = it.bk; if (bk == null || Math.abs(Math.round(bk * B) - d0) > 1) bk = d0 / B;
+    const w0 = it.wo && Math.abs(it.wo[1] * clsDm(it.cls) / clsDm(it.wo[0]) / bk - 1) < 1e-9 ? it.wo : [it.cls, bk];
+    it.bk = w0[0] === cls ? w0[1] : w0[1] * clsDm(cls) / clsDm(w0[0]); it.dmg = Math.round(it.bk * B); if (w0[0] === cls) delete it.wo; else it.wo = w0; const li = BASES[cls], b = li[clamp(Math.floor(L / 60 * li.length), 0, li.length - 1)];
+    ch.push(['무기', CLASSES[it.cls].name + ' ' + it.bn, CLASSES[cls].name + ' ' + b[0]]); if (it.dmg !== d0) ch.push(['공격력', fmt(Math.round(d0 * enhMul(it))), fmt(Math.round(it.dmg * enhMul(it)))]);
+    it.cls = cls; it.bn = b[0]; it.icon = b[1]; }
+  // 2) 주 능력치: 힘·민첩·지능 줄을 새 직업에 좋은 순서대로 (수치·품질 그대로 · 지금 직업에 손해면 그대로 둠)
+  { const t = GC_ST[CLASSES[cls].main], ls = it.aff.filter(a => t.includes(a.k)); for (const a of ls) if (a.so && a.so[2] !== a.k) delete a.so;
+    const src2 = u => ls.map(a => u && a.so ? a.so : [from, a.k]), to = S => S.map(([c, k]) => c ? t[GC_ST[CLASSES[c].main].indexOf(k)] : k), ok = K => new Set(K).size === K.length, sum = K => ls.reduce((n, a, i) => n + a.v * gcW(cls, K[i]), 0);
+    let S = src2(true), K = to(S); if (!ok(K)){ S = src2(false); K = to(S); }
+    const s0 = sum(ls.map(a => a.k)), s1 = sum(K), go = ok(K) && (S.every(x => x[0] === cls) || (own ? s1 >= s0 : s1 > s0));
+    ls.forEach((a, i) => { const nk = K[i]; if (go && nk !== a.k){ const o = line(a); a.k = nk; ch.push(['옵션', o, line(a)]); } if (S[i][0] && S[i][0] !== cls) a.so = [S[i][0], S[i][1], a.k]; else delete a.so; }); }
+  // 3) 신성 추가 피해: 사제·기사만 쓰는 옵션 → 다른 직업은 화염·냉기·번개 (품질 그대로 · 원래 직업으로 돌아오면 원래 수치로)
+  for (const a of it.aff){ if (a.o && a.k !== a.o[2]) delete a.o; if (a.k !== 'holy' && !a.o) continue;
+    const og = a.o ? a.o[0] : from || (holyCls(cls) ? cls : 'cleric'), holy = og === cls || cls === 'cleric'; if (holy === (a.k === 'holy')){ if (og === cls) delete a.o; else if (!a.o && a.k === 'holy') a.o = [og, a.v, 'holy', a.v, L]; continue; }
+    const nk = holy ? 'holy' : GC_EL.find(k => AFF[k].s.includes(it.slot) && !it.aff.some(b => b.k === k)); if (!nk) continue;
+    const o = line(a), v0 = a.v, back = holy && a.v === a.o[3] && L === a.o[4], q = a.q > 0 ? a.q : a.v / (AFF[a.k].v(L) * affH(a.k, it.slot)), og0 = a.o;
+    a.k = nk; a.v = back ? og0[1] : num(nk, AFF[nk].v(L) * q * affH(nk, it.slot)); if (og === cls) delete a.o; else a.o = holy ? [og, v0, 'holy', a.v, L] : [og, v0, nk, a.v, L]; if (holy && og !== cls) a.o[1] = a.v;
+    ch.push(['옵션', o, line(a)]); }
+  // 4) 기술 레벨 옵션: 다른 직업 기술 → 지금 직업의 같은 자리 기술 (레벨 그대로)
+  if (skC && skC !== cls){ const o = sklTxt(it.skl), A = gcSkG(skC), g = A.findIndex(x => x.includes(it.skl.id)), B = gcSkG(cls)[op.swap && g ? 3 - g : g]; const o0 = it.skl.so && it.skl.so[1] === it.skl.id ? it.skl.so[0] : it.skl.id, back = gcSkCls(o0) === cls; it.skl.id = back ? o0 : B[A[g].indexOf(it.skl.id) % B.length]; if (back) delete it.skl.so; else it.skl.so = [o0, it.skl.id]; ch.push(['기술', o, sklTxt(it.skl)]); }
+  // 5) 세트: 같은 수의 지금 직업 세트로 (두 세트를 하나로 합치지는 않아요)
+  if (stC && stC !== cls){ const o = SETS[it.set].n, g = it.set.slice(-1); it.set = cls + (op.swap ? (g === 'A' ? 'B' : 'A') : g); it.name = SETS[it.set].n + ' ' + SLOTN[it.slot]; ch.push(['세트', o, SETS[it.set].n]); }
+  if (!ch.length) return null;
+  if (it.rar === 0) it.name = it.bn; else if (it.rar === 1) it.name = (it.aff[0] && MAG_P[it.aff[0].k] ? MAG_P[it.aff[0].k] + ' ' : '') + it.bn;
+  delete it.gc; return { it:src, to:it, ch, on:SLOTS.some(s => P.eq[s] === src) }; }
+const gcWay = r => r.it.set && r.it.set !== r.to.set ? r.it.set.slice(-1) : r.it.skl && r.to.skl.id !== r.it.skl.id ? ['', 'A', 'B'][gcSkG(gcSkCls(r.it.skl.id)).findIndex(g => g.includes(r.it.skl.id))] : '';   // 세트·전직 기술이 어느 길 것인지
+const gcList = op => gcAll().map(x => gcConv(x, P.cls, op)).filter(Boolean).sort((a, b) => b.on - a.on || (b.it.slot === 'weapon') - (a.it.slot === 'weapon') || b.it.rar - a.it.rar || b.it.ilvl - a.it.ilvl);
+// 바꾼 무기 가운데 가장 좋은 것 (지금 손에 든 무기가 없을 때만 바로 끼워 줘요)
+const gcWpn = ls => P.eq.weapon ? null : ls.filter(r => r.it.slot === 'weapon').sort((a, b) => itemScore(b.to) - itemScore(a.to))[0] || null;
+function gcPeek(ls){ const eq = P.eq; try { const n = { ...eq }; for (const s of SLOTS){ const r = ls.find(q => q.it === eq[s]); if (r) n[s] = r.to; } const w = gcWpn(ls); if (w) n.weapon = w.to; const a = calc(); P.eq = n; const b = calc(); return [a, b]; } finally { P.eq = eq; } }
+function openGearChg(){ const op = gcOp || (gcOp = { old:null, swap:null, off:new Set(), sure:false }), cn = CLASSES[P.cls].name, draw = () => keepScroll(openGearChg);
+  if (op.swap == null){ const w = gcList(op).filter(gcWay), st = w.filter(r => r.it.set), u = st.length ? st : w, on = u.filter(r => r.on), cnt = (on.length ? on : u).reduce((n, r) => n + (gcWay(r) === 'A' ? 1 : -1), 0); op.swap = !!(P.job && cnt && (cnt > 0 ? 'A' : 'B') !== P.job); }
+  const all = gcList(op), ls = all.filter(r => !op.off.has(r.it)), unid = (P.bag || []).filter(x => x.unid).length, chip = (on, d, t) => '<button class="btn' + (on ? ' gold' : '') + '" ' + d + ' style="padding:1.2cqw 2cqw;font-size:3.1cqw">' + t + '</button>', gd = t => '<b style="font-weight:400;color:#ffd060">' + t + '</b>';
+  let h = '<div class="note" style="margin-bottom:2cqw">착용한 장비와 가방 장비를 지금 직업 ' + gd(cn) + '에 맞게 바꿔요.<br>등급·레벨·강화·보석·전설 능력·옵션 품질은 그대로예요. 창고 장비는 가방으로 옮겨 두면 같이 바꿔요.' + (unid ? '<br>미확인 장비 ' + unid + '개는 감정한 뒤에 바꿀 수 있어요.' : '') + '</div>';
+  if (!P.gcOn) h += '<div class="note" style="margin-bottom:1cqw">이 이용권이 생기기 전에 직업을 바꿨다면 예전 직업을 골라 주세요. 방어구와 장신구의 주 능력치까지 바꿔 드려요.</div><div style="display:flex;flex-wrap:wrap;gap:1cqw;margin-bottom:2cqw">' + chip(!op.old, 'data-go=""', '바꾼 적 없음') + Object.keys(CLASSES).filter(k => k !== P.cls).map(k => chip(op.old === k, 'data-go="' + k + '"', CLASSES[k].name)).join('') + '</div>';
+  const flip = (g, sw) => sw ? (g === 'A' ? 'B' : 'A') : g, ways = [...new Set(all.filter(gcWay).map(r => r.it.set && r.it.set !== r.to.set ? 's' + r.it.set : 'j' + gcSkCls(r.it.skl.id) + gcWay(r)))].sort((a, b) => a < b ? 1 : -1);
+  if (ways.length){ const mp = sw => ways.map(w => { const id = w.slice(1), g = id.slice(-1), c = id.slice(0, -1), n = flip(g, sw); return w[0] === 's' ? SETS[id].n + ' → ' + SETS[P.cls + n].n : JOBS[c][g].n1 + ' 기술 → ' + JOBS[P.cls][n].n1 + ' 기술'; }).join('<br>'); h += '<div class="sec">◈ 세트·전직 기술 고르기 <small>' + JOBS[P.cls].A.n1 + ' 또는 ' + JOBS[P.cls].B.n1 + '</small></div>' + [false, true].map(sw => '<div class="row" data-gs="' + (sw ? 1 : 0) + '" style="cursor:pointer' + (op.swap === sw ? ';border-color:#ffd060;box-shadow:0 0 0 1px #ffd060' : '') + '"><div class="tx"><small style="font-size:3.2cqw">' + mp(sw) + '</small></div></div>').join(''); }
+  if (!all.length) h += '<div class="row"><div class="tx" style="text-align:center">지금 바꿀 장비가 없어요<small>모두 ' + cn + '에 맞는 장비예요 · 희망코인은 쓰지 않아요</small></div></div>';
+  else { const [a, b] = gcPeek(ls), up = (n, x, y) => n + ' ' + fmt(x) + ' → <b style="font-weight:400;color:' + (y > x ? '#9aff7a' : '#ffd060') + '">' + fmt(y) + '</b>', w = gcWpn(ls);
+    if (ls.some(r => r.on) || w) h += '<div class="row" style="border-color:#9aff7a"><div class="tx" style="text-align:center">' + up('공격력', a.atk, b.atk) + ' · ' + up('체력', a.maxHp, b.maxHp) + '<small>착용한 장비 기준' + (w ? ' · 바꾼 무기는 바로 끼워 드려요' : '') + '</small></div></div>';
+    h += '<div class="sec">바뀌는 장비 ' + ls.length + '개 <small>누르면 빼거나 다시 넣어요</small></div>';
+    all.forEach((r, i) => { const off = op.off.has(r.it); h += '<div class="row" data-gi="' + i + '" style="cursor:pointer' + (off ? ';opacity:.45' : '') + '"><div class="ic">' + iconPH(r.to.icon, 40, 40) + '</div><div class="tx"><span class="r' + r.it.rar + '">' + esc(itemName(r.to)) + '</span> <span class="note">Lv.' + r.it.ilvl + ' ' + SLOTN[r.it.slot] + (r.on ? ' · 착용 중' : '') + '</span><small>' + r.ch.map(c => c[0] + ': ' + esc(c[1]) + ' → <span style="color:#9aff7a">' + esc(c[2]) + '</span>').join('<br>') + '</small></div><div style="font-size:4.4cqw">' + (off ? '⬜' : '✅') + '</div></div>'; });
+    if (all.some(r => r.it.cls !== r.to.cls)) h += '<div class="note" style="margin-top:1cqw">무기 공격력은 직업마다 기준이 달라요. 바꾼 뒤에는 같은 품질의 ' + cn + ' 무기와 똑같아요.</div>'; }
+  const c = P.coin || 0;
+  if (op.sure && ls.length) h += '<div class="row" style="display:block;border:2px solid #ffd060"><div class="tx" style="text-align:center;font-size:3.5cqw">장비 ' + ls.length + '개를 ' + cn + ' 장비로 바꿀까요?<small>💠' + GC_P + ' 사용 · 지금 💠' + fmt(c) + ' → 남는 코인 ' + gd('💠' + fmt(c - GC_P)) + '</small></div><div class="acts2" style="margin-top:1.2cqw"><button class="btn" id="gcNo">취소</button><button class="btn gold" id="gcYes">💠' + GC_P + ' 바꾸기</button></div></div>';
+  else h += '<button class="btn gold big" id="gcGo"' + (ls.length && c >= GC_P ? '' : ' disabled') + '>' + (!all.length ? '바꿀 장비가 없어요' : !ls.length ? '바꿀 장비를 골라 주세요' : '🧰 장비 ' + ls.length + '개 바꾸기 · 💠' + GC_P) + '</button>';
+  modal('🧰 장비 변경권', h); const B = $('modB');
+  B.querySelectorAll('[data-go]').forEach(e => e.onclick = () => { op.old = e.dataset.go || null; op.sure = false; draw(); });
+  B.querySelectorAll('[data-gs]').forEach(e => e.onclick = () => { op.swap = e.dataset.gs === '1'; op.sure = false; draw(); });
+  B.querySelectorAll('[data-gi]').forEach(e => e.onclick = () => { const x = all[+e.dataset.gi].it; if (op.off.has(x)) op.off.delete(x); else op.off.add(x); op.sure = false; draw(); });
+  if ($('gcGo')) $('gcGo').onclick = () => { op.sure = true; draw(); B.scrollTop = B.scrollHeight; };
+  if ($('gcNo')) $('gcNo').onclick = () => { op.sure = false; draw(); };
+  if ($('gcYes')) $('gcYes').onclick = () => { if (gcOp !== op) return; gcOp = null; gearChgRun(op); }; }
+function gearChgRun(op){ const ls = gcList(op).filter(r => !op.off.has(r.it)); if (!ls.length || (P.coin || 0) < GC_P) return 0;
+  const w = gcWpn(ls); P.coin -= GC_P; for (const r of ls){ for (const k in r.it) delete r.it[k]; Object.assign(r.it, r.to); }
+  if (w){ const i = P.bag.indexOf(w.it); if (i >= 0){ P.bag.splice(i, 1); P.eq.weapon = w.it; } }
+  if (op.old){ P.gcOn = 1; for (const it of op.off) if (!it.gc && it.slot !== 'weapon') it.gc = op.old; }   // 이번에 뺀 장비도 다음에 바꿀 수 있게
+  ST = calc(); save(); closeModal(); banner('🧰 장비 변경 완료!', '장비 ' + ls.length + '개를 ' + CLASSES[P.cls].name + '에 맞게 바꿨어요'); flashScreen('rgba(255,230,160,.5)'); sfx('hatch'); return ls.length; }
 let petAsk = null, premAsk = null;
 // 1213-03 프리미엄(현금) 상품: 화면과 구성만. 실제 결제는 아직 없어요(앱 출시 때 Google Play 결제를 붙여요). 무작위 상품은 없어요.
 const PREM = [
@@ -5382,7 +5457,7 @@ function openCoinShop(){
   else if (coinTab === 'prem' && CASH_ON) h += premShop();
   else if (coinTab === 'gacha' && gachaOn()) h += gachaHtml();
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 · 용병단장 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
-  if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
+  if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', gearChg:'🧰', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
   if (coinTab !== 'gacha') h += '<div class="note" style="text-align:center;margin-top:2cqw">현금으로 파는 무작위 뽑기 상품은 없어요 · 별의 상자는 희망코인으로만 뽑아요</div>';
   modal('💠 희망 상점', h); drawNpcs();
   adCoinBind(() => keepScroll(openCoinShop));
@@ -5406,7 +5481,7 @@ function openCoinShop(){
   function buyPet2(sp){ if (!pay(Math.round(COIN_PETS[sp].p * 0.6), SPECIES[sp].n + ' 돌파 재료')) return re(); P.pets.push({ hatched:true, lv:1, xp:0, q:3, el:SPECIES[sp].el, sp, heat:60 }); P.petI = P.pets.indexOf(P.pet); banner('🔥 돌파 재료', SPECIES[sp].n + ' 한 마리가 왔어요 · 신수 창에서 흡수하세요'); sfx('hatch'); ST = calc(); re(); }
   function buyPet(sp){ if (!pay(COIN_PETS[sp].p, SPECIES[sp].n)) return re(); const pt = { hatched:true, lv:1, xp:0, q:3, el:SPECIES[sp].el, sp, heat:60 }; P.pets.push(pt); P.pet = pt; P.petI = P.pets.length - 1; banner('🐉 ' + SPECIES[sp].n, '새 신수가 함께해요'); flashScreen('rgba(255,230,160,.6)'); sfx('hatch'); ST = calc(); re(); }
   B.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = CONV.find(x => x.k === b.dataset.c); if (c.ok && !c.ok()) return;
-    if (c.k === 'clsChg'){ if ((P.coin || 0) < c.p) return; openClsChg(); return; } if (c.k === 'pathChg'){ if ((P.coin || 0) < c.p) return; openPathChg(); return; }
+    if (c.k === 'clsChg'){ if ((P.coin || 0) < c.p) return; openClsChg(); return; } if (c.k === 'gearChg'){ if ((P.coin || 0) < c.p) return; gcOp = null; openGearChg(); return; } if (c.k === 'pathChg'){ if ((P.coin || 0) < c.p) return; openPathChg(); return; }
     if (!pay(c.p, c.n)) return;
     if (c.k === 'bag') P.bagX = (P.bagX || 0) + 1; else if (c.k === 'medal') P.medal = (P.medal || 0) + 1; else if (c.k === 'eprot') P.eprot = (P.eprot || 0) + 1; else if (c.k === 'scroll') P.scrolls = (P.scrolls || 0) + 10; else if (c.k === 'food') P.food = (P.food || 0) + 10; else if (c.k === 'luck'){ P.luck = (P.luck || 0) + 3; P.useLuck = true; } else if (c.k === 'prot'){ P.prot = (P.prot || 0) + 3; P.useProt = true; }
     else if (c.k === 'xp') P.xpBoost = Math.max(Date.now(), P.xpBoost || 0) + 30 * 60000;
@@ -6468,7 +6543,7 @@ function setBonus(A){ const cnt = {}, out = { sk:{}, dr:0, cnt, rs:0 }; for (con
   return out; }
 const setCls = id => CLASSES[String(id).slice(0, -1)] ? String(id).slice(0, -1) : null;
 function setTip(id){ const sc = setCls(id), S = SETS[id], have = SLOTS.filter(k => P.eq[k] && !P.eq[k].unid && P.eq[k].set === id).length, b2 = Object.entries(S.b2).map(([k, v]) => AFF[k].n.replace('{v}', v)).join(' · ');
-  return '<div class="tl" style="color:#3aff8a">◈ ' + S.n + ' (' + have + ' / 4)' + (sc && P && sc !== P.cls ? ' <span style="color:#ffb060">· ' + CLASSES[sc].name + ' 세트</span>' : '') + '</div><div class="note" style="line-height:1.6">' + S.sl.map(k => '<span style="color:' + (P.eq[k] && P.eq[k].set === id ? '#3aff8a' : '#6a7a6a') + '">' + SLOTN[k] + '</span>').join(' · ') +
+  return '<div class="tl" style="color:#3aff8a">◈ ' + S.n + ' (' + have + ' / 4)' + (sc && P && sc !== P.cls ? ' <span style="color:#ffb060">· ' + CLASSES[sc].name + ' 세트</span>' : '') + '</div><div class="note" style="line-height:1.6">' + S.sl.concat(SLOTS.filter(k => !S.sl.includes(k) && P.eq[k] && P.eq[k].set === id)).map(k => '<span style="color:' + (P.eq[k] && P.eq[k].set === id ? '#3aff8a' : '#6a7a6a') + '">' + SLOTN[k] + '</span>').join(' · ') +
     '<br><span style="color:' + (have >= 2 ? '#3aff8a' : '#7a8a7a') + '">(2세트) ' + b2 + '</span><br><span style="color:' + (have >= 4 ? '#3aff8a' : '#7a8a7a') + '">(4세트) ' + S.b4.d + '</span></div>'; }
 ach('rift10', '균열 10단계', '심연의 균열 10단계 돌파', () => (P.riftMax || 0) >= 10, 15); ach('rift25', '균열 25단계', '심연의 균열 25단계 돌파', () => (P.riftMax || 0) >= 25, 30); ach('rift50', '균열 50단계', '심연의 균열 50단계 돌파', () => (P.riftMax || 0) >= 50, 60);
 ach('set4', '세트 완성', '세트 장비 4부위를 모두 착용', () => ST && ST.setCnt && Object.values(ST.setCnt).some(v => v >= 4), 30); ach('gob', '고블린 사냥꾼', '보물 고블린 잡기', () => (P.stat.gob || 0) >= 1, 5); ach('chest', '저주 해제', '저주받은 상자 열기', () => (P.stat.chest || 0) >= 1, 5);
@@ -6476,7 +6551,7 @@ ach('set4', '세트 완성', '세트 장비 4부위를 모두 착용', () => ST 
 function newPlayer(cls, g, nick){
   const C = CLASSES[cls], w = mkItem('weapon', cls, 1, 0, { known:true }), a = mkItem('armor', cls, 1, 0, { known:true });
   return { v:2, ssn:SEASON, nick, cls, g, lv:1, xp:0, gold:120, pts:0, st:{ ...C.base }, hp:9999, mp:9999, eq:{ weapon:w, armor:a }, bag:[], pots:{ hp:5, mp:3 }, scrolls:1, food:0, mat:{ dust:0, crys:0, ess:0 },
-    q:{ i:0, c:0, done:false, acc:false }, qv:2, sp:0, skl:{}, deck:[], job:null, cd:[0,0,0,0], buff:{}, where:'town', lastHunt:null, ts:Date.now() };
+    q:{ i:0, c:0, done:false, acc:false }, qv:2, sp:0, skl:{}, deck:[], job:null, cd:[0,0,0,0], buff:{}, where:'town', lastHunt:null, gcOn:1, ts:Date.now() };
 }
 
 // =================== 시작 화면 ===================
