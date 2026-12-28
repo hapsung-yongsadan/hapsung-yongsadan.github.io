@@ -472,7 +472,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-66">1216-66 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-68">1216-68 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -7722,11 +7722,13 @@ function immUp(it){ const r = it.slot === 'armor' ? 1.6 : 0.8, L = it.ilvl;
   if (it.dmg){ if (it.bk == null) it.bk = it.dmg / (8 + L * 3.4); it.bk *= 1.25; it.dmg = Math.round(it.bk * (8 + L * 3.4)); }
   if (it.arm){ if (it.bk == null) it.bk = it.arm / (2 + L * r); it.bk *= 1.25; it.arm = Math.round(it.bk * (2 + L * r)); }
   it.rar = 10; it.rs = 1; it.lock = true; it.name = '불멸의 ' + EPIC[it.slot].n; return it; }
+// 불멸 만들기 줄이 보이는 곳: 새벽나루 대장간 + 새벽누리에 들어가 본 캐릭터가 여는 모든 대장간(성채·원격 상점) · 입구를 닫으면 새벽나루 밖에서는 숨어요
+const immOpen = () => !!((MAP && MAP.nwk === 'town') || (NWX.open && P && P.nwSeen));
 { const c0 = calc; calc = function(){ const S = c0(); if (P && P.eq){ const n = immN(); if (n) S.maxHp = Math.round(S.maxHp * Math.pow(1 + IMM.hp, n)); } return S; };
   const s0 = salvageOf; salvageOf = it => it.rar === 10 ? { crys:300, ess:300 } : s0(it);
   // 새 사냥터 보스가 여명석을 떨어뜨려요
   const k0 = killMob; killMob = function(m){ const ok = MAP && MAP.nwd && !MAP.town && m.boss && m.nwK && !m.minion && !m.dead; const q = k0(m); if (ok && Math.random() < IMM.drop) dstGet(1, m.x, m.y - 90); return q; };
-  const o0 = openSmith; openSmith = function(){ o0(); if (!(MAP && MAP.nwk === 'town')) return; const b = $('modB'); if (!b || !b.insertAdjacentHTML) return;
+  const o0 = openSmith; openSmith = function(){ o0(); if (!immOpen()) return; const b = $('modB'); if (!b || !b.insertAdjacentHTML) return;
     b.insertAdjacentHTML('afterbegin', '<div class="row" style="border-color:#ffc890;background:linear-gradient(90deg,rgba(255,200,140,.2),rgba(255,140,120,.12))"><div class="ic">' + dstIc(8) + '</div><div class="tx" style="color:#ffe6b8">불멸 만들기<small>영원 장비를 ' + IMM.n + '으로 한 번 더 키워요</small></div><button class="btn gold" id="immGo">열기</button></div>'); $('immGo').onclick = () => immWin(); }; }
 function dstGet(n, x, y){ P.dst = (P.dst || 0) + n; if (x != null) num(x, y, IMM.n + ' +' + n, '#ffc890', false, true); sfx('drop3'); toast('🌅 ' + IMM.n + ' +' + n + ' <small>(' + P.dst + ')</small>'); save(); }
 function immWin(sl){ if (sl) imSl = sl; else if (!immOf(imSl)) imSl = SLOTS.find(s => immOf(s)) || imSl; const s = imSl, it = immOf(s), done = immHas(s), nD = P.dst || 0, rate = immP(s), fail = (P.nwF || {})[s] || 0, jew = s === 'ring' || s === 'amulet';
@@ -7744,7 +7746,8 @@ function immWin(sl){ if (sl) imSl = sl; else if (!immOf(imSl)) imSl = SLOTS.find
   h += '<div class="row"><div class="ic">' + dstIc(8) + '</div><div class="tx">' + IMM.n + ' ' + red(okM, fmt(nD) + ' / ' + IMM.need) + '<small>새벽누리 사냥터의 보스가 떨어뜨려요 · 실패하면 ' + IMM.back + '개가 돌아와요</small></div></div>' +
     '<div class="row"><div class="ic">💰</div><div class="tx">골드 ' + red(okG, fmt(P.gold) + ' / ' + fmt(IMM.gold)) + '<small>골드는 실패해도 돌아오지 않아요</small></div></div>' + (it && rate < 100 ? aidBar(true) : '') +
     '<button class="btn gold big" id="immB"' + (it && okM && okG ? '' : ' disabled') + '>🌅 ' + (it ? '불멸로 달구기' : done ? '이미 불멸이에요' : '영원 장비가 필요해요') + '</button><div class="note" style="text-align:center">재료 수와 확률, 능력은 정해지기 전이에요</div>';
-  modal('🌅 불멸 만들기', h); drawNpcs(); $('modB').querySelectorAll('[data-im]').forEach(b => b.onclick = () => { imSl = b.dataset.im; keepScroll(() => immWin(b.dataset.im)); }); aidBind(() => immWin(s)); $('immB').onclick = () => immTry(s, it); }
+  modal('🌅 불멸 만들기', h); drawNpcs(); if (!nwRdy) nwLoad().then(() => { const c = $('modB').querySelector('canvas.npcC[data-k="nw_dalgum"]'); if (c){ c.outerHTML = npcPH('nw_dalgum'); drawNpcs(); } }).catch(() => {});   // 새벽누리 밖에서 처음 열면 달굼이 그림을 그때 받아요
+  $('modB').querySelectorAll('[data-im]').forEach(b => b.onclick = () => { imSl = b.dataset.im; keepScroll(() => immWin(b.dataset.im)); }); aidBind(() => immWin(s)); $('immB').onclick = () => immTry(s, it); }
 function immTry(s, it){ if (rollBusy || !it || immOf(s) !== it || (P.dst || 0) < IMM.need || P.gold < IMM.gold) return; P.nwF = P.nwF || {};
   P.dst -= IMM.need; gUse(IMM.gold, '불멸 만들기'); const R = aidRoll(immP(s), 0);
   if (R.ok){ immUp(it); P.nwF[s] = 0; stat('immortal', 1); brag('🌅 불멸 장비 「' + it.name + '」를 만들었어요!!!'); } else { P.nwF[s] = (P.nwF[s] || 0) + 1; P.dst += IMM.back; }
