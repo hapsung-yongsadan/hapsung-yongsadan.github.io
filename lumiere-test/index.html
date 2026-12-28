@@ -472,7 +472,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-64">1216-64 · 12월 28일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-65">1216-65 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3815,7 +3815,7 @@ function testCheat(k){ if (!TEST_SRV || !P) return;
     else P.bag.push(mkItem('weapon', P.cls, 110, 6, { known:true }));
     toast(k === 'myth' ? '✦ 신화 장비 ' + need + '개 (Lv.' + T_MYTH[0] + '~' + T_MYTH[T_MYTH.length - 1] + ') 가방에 넣었어요' : '✧ 초월 무기 Lv.110을 가방에 넣었어요'); }
   else return;
-  ST = calc(); save(true); keepScroll(openTestTools); }
+  gdOk(); ST = calc(); save(true); keepScroll(openTestTools); }
 function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
   const row = (em, t, d, k, b) => '<div class="row"><div class="ic">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div><button class="btn' + (k === 'imp' ? ' gold' : '') + '" data-tc="' + k + '">' + b + '</button></div>';
   modal('🧪 테스트 도구', '<div class="note" style="margin-bottom:2cqw">시험 주소에서만 보여요 · 여기서 바뀐 건 본 게임과 상관없어요</div>' +
@@ -4785,7 +4785,7 @@ const BAK_KEY = 'lumi_save_bak_s1', PREV_KEY = 'lumi_save_prev_s1'; let bakT = 0
 const cyrb = (str, seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
 const SG_S = '\u2726lumiere\u00b7686\u00b7s1\u2726', sgH = j => cyrb(j + SG_S, 686).toString(36) + cyrb(SG_S + j, 1214).toString(36);
 function sgChk(s){ const m = /,"_h":"([0-9a-z]+)"\}$/.exec(s || ''); if (!m) return 0; return sgH(s.slice(0, m.index) + '}') === m[1] ? 1 : -1; }   // 1 맞음 · 0 검사값 없음 · -1 안 맞음
-function sgMark(o, s, why){ const c = sgChk(s); delete o._h; if (c < 0 || (c === 0 && o.sg)){ const S = o.susp || (o.susp = { n:0 }); S.n++; S.t = Date.now(); S.why = (c < 0 ? 'sig' : 'nosig') + ':' + why; S.v = PATCH.v; } return o; }
+function sgMark(o, s, why){ const c = sgChk(s); delete o._h; if (c < 0 || (c === 0 && o.sg)){ const S = o.susp || (o.susp = { n:0 }); S.n++; S.t = Date.now(); const w = (c < 0 ? 'sig' : 'nosig') + ':' + why; S.why = [w, ...String(S.why || '').split('|').filter(x => x && x !== w)].join('|').slice(0, 160); S.v = PATCH.v; } return o; }
 function saveStr(){ P.ts = clkOk ? nowT() : Math.max(P.ts || 0, Date.now()); P.sg = 1; const o = Object.assign({}, P); delete o.target; o.buff = {}; o.cd = [0,0,0,0]; o.x = Math.round(P.x); o.y = Math.round(P.y); o.dead = false; return sgStr(o); }
 function sgStr(o){ const c = Object.assign({}, o); delete c._h; c.sg = 1; const j = JSON.stringify(c); return j.slice(0, -1) + ',"_h":"' + sgH(j) + '"}'; }   // 확인을 거친 저장을 다시 쓸 때도 검사값을 붙여요
 function save(bak){ if (!P || sessFrz) return; try { charList(); } catch(e){} try { xpzKeep(); } catch(e){} try { const r = xpmRate(); if (r != null) P.xpm = { r:+r.toFixed(3), k:XPM.key, t:Date.now() }; } catch(e){}   /* 1215-21 관리자 화면에서 유저별 분당 경험치 보기 */ let s; try { s = saveStr(); } catch(e){ return; } lsSet(SAVE_KEY, s); if (bak === true || Date.now() - bakT > 60000){ bakT = Date.now(); lsSet(BAK_KEY, s); } }
@@ -4944,7 +4944,8 @@ function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b
 async function pushRank(force){
   if (!FB_ON() || !P || isAlt() || isOp() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
-    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:{ nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), ab:I(P.abMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() } }) });
+    const F = { nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), ab:I(P.abMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() }, me = {}; for (const k in F) me[k] = fv(F[k]); if (!rkOk(me)) return;
+    await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:F }) });
     if (P.xpm && Date.now() - P.xpm.t < 3600e3) fbReq('/rank/' + fbAuth.uid + '?updateMask.fieldPaths=xpm&updateMask.fieldPaths=xpmK', { method:'PATCH', body:JSON.stringify({ fields:{ xpm:{ doubleValue:P.xpm.r }, xpmK:{ stringValue:P.xpm.k } } }) }).catch(() => {});   /* 1215-22 관리자 화면 분당 경험치(최근 1시간 안에 잰 값만) · 따로 보내서 서버가 거절해도 순위 기록은 그대로 */
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
     if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
@@ -4955,7 +4956,9 @@ async function runQ(q){ const t = await fbToken(); const r = await fetch(FB_DOC 
 // 1202 랭킹 중복 정리: 기기를 바꾸거나 계정 코드로 옮기면 서버 아이디(uid)가 새로 생겨 같은 닉네임이 두 줄로 남음 → 닉네임마다 가장 최근(ts) 기록만 남김
 // 1202 안 하는 사람 숨김(서버 기록은 그대로, 다시 하면 자동으로 다시 보임): Lv.10 미만으로 3일 이상 접속 없음 · 또는 30일 이상 접속 없음
 const rankAlive = r => { const age = Date.now() - (r.ts || 0); return !(((r.lv || 0) < 10 && age > 3 * 864e5) || age > 30 * 864e5); };
-function rankDedupe(list){ const best = {}; list = list.filter(r => +r.ssn === SEASON && rankAlive(r) && !BAN_U.includes(r.id)); for (const r of list){ const k = (r.nick || '').trim(); if (!k) continue; if (!best[k] || (r.ts || 0) > (best[k].ts || 0)) best[k] = r; } return list.filter(r => best[(r.nick || '').trim()] === r); }
+// 1216-65 근님: 게임에서 나올 수 없는 값이 적힌 기록은 순위에서만 안 보여요 (서버 기록은 그대로)
+const rkOk = r => { const n = k => r[k] == null ? 0 : +r[k], lv = n('lv'), par = n('par'), d = v => wbDec(v).d; return Number.isInteger(lv) && lv >= 0 && lv <= MAX_LV && par >= 0 && par <= 20000 && n('ab') >= 0 && n('ab') <= 150 && n('rift') >= 0 && n('rift') <= 400 && n('tw') % 10000 <= 400 && n('sn') % 1000 <= 400 && d(r.wb) <= 1e14 && d(r.wbp) <= 1e14 && n('pow') >= 0 && n('pow') <= 2.6e8 * (1 + par * 0.005) * (1 + par * 0.01); };
+function rankDedupe(list){ const best = {}; list = list.filter(r => +r.ssn === SEASON && rankAlive(r) && rkOk(r) && !BAN_U.includes(r.id)); for (const r of list){ const k = (r.nick || '').trim(); if (!k) continue; if (!best[k] || (r.ts || 0) > (best[k].ts || 0)) best[k] = r; } return list.filter(r => best[(r.nick || '').trim()] === r); }
 async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.at < 180000) return c.list;
   const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:250 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
@@ -5504,7 +5507,7 @@ function openCoinShop(){
   B.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { if (!TEST_SRV || $('gShow')) return; const it = GACHA.find(q => q.k === b.dataset.gp); gachaShow([{ it, fresh:true }]); });
   B.querySelectorAll('[data-gw]').forEach(b => b.onclick = () => { P.cos.skin = P.cos.skin === 'sk_heir' ? null : 'sk_heir'; sfx('pick'); ST = calc(); re(); });
   B.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; const ids = GACHA.filter(g => g.cos).map(g => g.k); P.owned = P.owned.filter(x => !ids.includes(x)); for (const t in P.cos) if (ids.includes(P.cos[t])) P.cos[t] = null; P.gacha = { n:0, total:0 }; gachaLast = null; P.titles = (P.titles || []).filter(x => x !== GACHA_TTL); ST = calc(); toast('뽑기를 처음 상태로 돌렸어요'); re(); });
-  B.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; P.coin = (P.coin || 0) + 10000; sfx('coin'); re(); });
+  B.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; P.coin = (P.coin || 0) + 10000; gdOk(); sfx('coin'); re(); });
   B.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { premAsk = premAsk === b.dataset.pm ? null : b.dataset.pm; sfx('pick'); keepScroll(openCoinShop); });
   B.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => payBuy(b.dataset.pay));
   B.querySelectorAll('[data-mgb]').forEach(b => b.onclick = () => { if (!pay(1200, '자석 신수')) return; P.magnet = true; P.magOn = true; banner('🧲 자석 신수', '신수가 주변 전리품을 끌어와요'); re(); });
@@ -6637,6 +6640,35 @@ function legChange(it){ const opts = Object.keys(P.codex || {}).filter(k => k !=
   const done = k => { if (!(P.legTk > 0)) return; P.legTk--; const o = it.leg; it.leg = k; ST = calc(); save(); closeModal(); banner('🔄 전설 능력 변경', LEG[k].n.slice(0, 34) + (LEG[k].n.length > 34 ? '…' : '')); sfx('hatch'); };
   $('modB').querySelectorAll('[data-lc]').forEach(b => b.onclick = () => done(b.dataset.lc));
   $('lcR').onclick = () => done(pick(Object.keys(LEG).filter(k => k !== it.leg && k !== 'nova'))); }
+// =================== 저장 값 살펴보기 (1216-65 근님) ===================
+// 이상한 값은 저장 안의 확인 기록(susp)에 표시만 남겨요 · 저장을 지우거나 되돌리거나 접속을 막지 않아요 (판단은 운영자가)
+const GD_BIG = 5000, GD_DAY = 10000; let gdL = null, gdT = null;
+const gdN = (v, lo, hi) => v == null || (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi);
+function gdMark(k){ if (!P) return; const S = P.susp || (P.susp = { n:0 }), W = String(S.why || '').split('|').filter(Boolean); if (!W.includes(k)){ S.n = (+S.n || 0) + 1; S.why = [k, ...W].join('|').slice(0, 160); } S.t = Date.now(); S.v = PATCH.v; }
+function gdItem(it){ if (!it || typeof it !== 'object') return true; if (!SLOTS.includes(it.slot) || !RAR[it.rar] || !gdN(it.ilvl, 0, 200) || !gdN(it.enh, 0, 15)) return false;
+  const L = Math.max(1, it.ilvl || 1), lm = baseLm(it.rar);
+  if (!gdN(it.dmg, 0, (8 + L * 3.4) * lm * 5) || !gdN(it.arm, 0, (2 + L * 1.6) * lm * 5)) return false;
+  for (const a of (Array.isArray(it.aff) ? it.aff : [])){ const A = a && AFF[a.k]; if (A && !gdN(a.v, 0, A.v(L) * 4 + 5)) return false; }
+  for (const g of (Array.isArray(it.sock) ? it.sock : [])) if (g && !(gemOf(String(g)).g >= 1 && gemOf(String(g)).g <= GEM_G.length)) return false;
+  return !it.skl || gdN(it.skl.v, 0, 5); }
+function gdBad(o){ const B = [], R = o.par || {}, sum = Object.values(R.pts || {}).reduce((a, b) => a + (+b || 0), 0);
+  if (!Number.isInteger(o.lv) || o.lv < 1 || o.lv > MAX_LV) B.push('lv');
+  if (!gdN(o.coin, 0, 1e9)) B.push('coin'); if (o.gold != null && (typeof o.gold !== 'number' || o.gold < -1 || o.gold === Infinity)) B.push('gold');
+  if (!gdN(R.lv, 0, 1e6) || !Number.isFinite(sum) || sum > (+R.lv || 0) + 20) B.push('par');
+  if (Object.values(o.st || {}).some(v => !gdN(v, 0, 1e6)) || !gdN(o.pts, -1, 1e6) || !gdN(o.sp, -1, 1e6)) B.push('stat');
+  if (Object.values(o.eq || {}).concat(o.bag || [], o.stash || []).some(it => !gdItem(it))) B.push('item');
+  if ((o.pets || []).some(q => q && (!gdN(q.lv, 0, PET_MAX) || !gdN(q.star, 0, STAR_MAX) || !gdN(q.bt, 0, BT_MAX)))) B.push('pet');
+  if (Object.values(o.mercUp || {}).some(v => !gdN(v, 0, MERC_MAX))) B.push('merc');
+  if (!gdN(o.riftMax, 0, 400) || !gdN(o.abMax, 0, 150)) B.push('rec');
+  return B; }
+const gdKey = () => { const e = a => Array.isArray(a) ? a.length + ':' + a[a.length - 1] : ''; return e(P.usedC) + '|' + e(P.payTok) + '|' + e(P.premBuy); };
+const gdSnap = () => ({ p:P, k:gdKey(), c:+P.coin || 0, b:+((P.gacha || {}).back) || 0, l:+P.lv || 0, a:+((P.par || {}).lv) || 0, r:+P.riftMax || 0, d:gdL && gdL.p === P ? gdL.d : 0, t:gdL && gdL.p === P ? gdL.t : Date.now() });
+const gdOk = () => { if (P) gdL = gdSnap(); };
+function gdTick(){ if (!P || sessFrz) return; const o = gdL, n = gdSnap(); if (!o || o.p !== P || o.k !== n.k){ gdL = n; return; }
+  const up = n.c - o.c - Math.max(0, n.b - o.b); if (up > 0) n.d += up; if (Date.now() - n.t > 864e5){ n.t = Date.now(); n.d = Math.max(0, up); }
+  if (up > GD_BIG) gdMark('coinUp'); else if (n.d > GD_DAY){ gdMark('coinUp'); n.d = 0; }
+  if (n.l - o.l > 80 || n.a - o.a > 150 || n.r - o.r > 5) gdMark('jump'); gdL = n; }
+function gdStart(){ try { const W = String((P.susp || {}).why || '').split('|'); for (const k of gdBad(P)) if (!W.includes(k)) gdMark(k); gdL = null; gdTick(); if (!gdT) gdT = setInterval(() => { try { gdTick(); } catch(e){} }, 1000); } catch(e){} }
 function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   setTimeout(() => { if (P) sessStart(); }, 2500);   // 1214-24 같은 캐릭터 동시 접속 막기
   setTimeout(() => { if (P) ltCheck(); }, 7000);
@@ -6650,7 +6682,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
   if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else { P.seenPatch = PATCH.v; clockSync(); }
   setTimeout(() => payRestore(false), 6000);   // 1213-09 끝나지 않은 Google Play 결제 마저 받기
-  enterTown(); mercSpawn(); ctrDraw();
+  enterTown(); mercSpawn(); ctrDraw(); gdStart();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
 // 시작 화면 배경: 어두운 던전 + 불씨

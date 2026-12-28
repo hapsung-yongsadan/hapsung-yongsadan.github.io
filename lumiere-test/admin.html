@@ -138,7 +138,7 @@ function render(){
   L.innerHTML = list.length ? list.map(o => {
     const d = now - o.ts, st = o.dup ? ['gone', '예전 기기 기록'] : d < 10*60e3 ? ['on-now','접속 중'] : kday(o.ts) === today ? ['today','오늘'] : d < 3*864e5 ? ['away','최근'] : ['gone', Math.floor(d/864e5) + '일째 안 옴'];
     const tw = o.tw ? (Math.floor(o.tw / 10000) === w ? o.tw % 10000 : 0) : 0, wb = o.wb ? (wbDec(o.wb).w === w ? wbDec(o.wb).d : 0) : 0;
-    return '<div class="p' + (o.dup ? ' dup' : '') + '"><div class="n">' + esc(o.nick || '(이름 없음)') + uidTag(o.id) + '<i class="' + st[0] + '">' + st[1] + '</i>' + (!o.dup && hidden(o) ? '<i class="hid">랭킹 숨김</i>' : '') + '</div><div class="t">' + ago(o.ts) + '</div>' +
+    return '<div class="p' + (o.dup ? ' dup' : '') + '"><div class="n">' + esc(o.nick || '(이름 없음)') + uidTag(o.id) + '<i class="' + st[0] + '">' + st[1] + '</i>' + (!o.dup && hidden(o) ? '<i class="hid">랭킹 숨김</i>' : '') + (o.dup ? '' : rkBad(o) ? '<i class="hid">🛡 순위에서 가림</i>' : rkOdd(o) ? '<i class="hid" style="background:rgba(255,200,90,.15);color:#ffd060">🛡 확인해 볼 기록</i>' : '') + '</div><div class="t">' + ago(o.ts) + '</div>' +
       '<div class="d"><span><b>Lv.' + o.lv + '</b>' + (o.par ? ' ✦' + o.par : '') + '</span>' + (o.xpm != null ? '<span title="' + esc(o.xpmK || '') + '">분당 ' + (+o.xpm >= 10 ? (+o.xpm).toFixed(0) : (+o.xpm).toFixed(2)) + '%</span>' : '') + '<span>' + (CLS[o.cls] || '?') + ' · ' + esc(o.title || '') + '</span><span>전투력 ' + fmt(o.pow || 0) + '</span><span>균열 ' + (o.rift || 0) + '단계</span>' +
       '<span>탑 ' + (tw ? tw + '층' : '이번 주 안 함') + '</span><span>월드 보스 ' + (wb ? fmt(wb) : '이번 주 안 함') + '</span></div></div>'; }).join('')
     : '<div class="msg">아직 기록이 없어요</div>';
@@ -196,12 +196,35 @@ async function svOpen(id){ const el = document.getElementById('sv_' + id); if (!
     const f = j.fields || {}, raw = f.data && f.data.stringValue; let P = null; try { P = raw ? JSON.parse(raw) : null; } catch(e){}
     if (!P){ el.innerHTML = '<div class="msg">저장 내용이 비어 있거나 읽을 수 없어요</div>'; return; }
     svCache[id] = P; el.innerHTML = svView(P, j.updateTime); } catch(e){ el.innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; } }
+// ===== 1216-65 근님: 🛡 확인해 볼 저장 · 이상한 값이 있으면 쉬운 말로 보여만 줘요 (저장은 안 건드려요 · 판단은 근님이) =====
+const GD_N = { lv:'레벨이 게임에 없는 값', coin:'희망코인이 나올 수 없을 만큼 많음', gold:'골드 값이 이상함', par:'찍은 각인 점수가 각인 레벨보다 많음', stat:'능력치·점수가 나올 수 없는 값', item:'게임에 없는 수치의 장비가 있음', pet:'신수 단계가 최대를 넘음', merc:'용병 단계가 최대를 넘음', rec:'균열·칠흑 기록이 나올 수 없는 값', coinUp:'쿠폰·결제 없이 희망코인이 갑자기 늘어남', jump:'쿠폰 없이 레벨·각인·균열이 갑자기 뜀', cpn:'쿠폰을 쓴 적이 없는데 희망코인이 아주 많음' };
+const gdN = (v, lo, hi) => v == null || (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi);
+const GD_AFF = { atk:[3,1.6], atkP:[6,.35], aspd:[5,.2], crit:[3,.12], critD:[12,1], hp:[15,7], hpP:[5,.3], def:[3,1.1], regen:[1,.4], mana:[8,2], mspd:[6,.15], lok:[4,1.5], gold:[10,.8], xp:[5,.3], mf:[8,.6], fire:[8,.5], frost:[8,.5], shock:[8,.5], holy:[12,.75], cdr:[4,.12], str:[2,.35], dex:[2,.35], int:[2,.35], vit:[2,.35], luk:[2,.3], res:[4,.35], pen:[4,.25] };
+function gdItem(it){ if (!it || typeof it !== 'object') return true; if (!(it.rar >= 0 && it.rar <= 10) || !gdN(it.ilvl, 0, 200) || !gdN(it.enh, 0, 15)) return false; const L = Math.max(1, it.ilvl || 1), lm = it.rar === 10 ? 2.72 : it.rar === 9 ? 2.18 : 1.75;
+  if (!gdN(it.dmg, 0, (8 + L * 3.4) * lm * 5) || !gdN(it.arm, 0, (2 + L * 1.6) * lm * 5)) return false;
+  for (const a of (Array.isArray(it.aff) ? it.aff : [])){ const A = a && GD_AFF[a.k]; if (A && !gdN(a.v, 0, (A[0] + A[1] * L) * 4 + 5)) return false; }
+  for (const g of (Array.isArray(it.sock) ? it.sock : [])) if (g && !/^[a-z]+[1-7]$/.test(String(g))) return false; return true; }
+function gdBad(o){ const B = [], R = o.par || {}, sum = Object.values(R.pts || {}).reduce((a, b) => a + (+b || 0), 0);
+  if (!Number.isInteger(o.lv) || o.lv < 1 || o.lv > 100) B.push('lv'); if (!gdN(o.coin, 0, 1e9)) B.push('coin'); else if ((+o.coin || 0) > 2e6 && !(o.usedC || []).length && !(o.payTok || []).length) B.push('cpn');
+  if (o.gold != null && (typeof o.gold !== 'number' || o.gold < -1)) B.push('gold'); if (!gdN(R.lv, 0, 1e6) || sum > (+R.lv || 0) + 20) B.push('par');
+  if (Object.values(o.st || {}).some(v => !gdN(v, 0, 1e6)) || !gdN(o.pts, -1, 1e6) || !gdN(o.sp, -1, 1e6)) B.push('stat');
+  if (Object.values(o.eq || {}).concat(o.bag || [], o.stash || []).some(it => !gdItem(it))) B.push('item');
+  if ((o.pets || []).some(q => q && (!gdN(q.lv, 0, 100) || !gdN(q.star, 0, 15) || !gdN(q.bt, 0, 5)))) B.push('pet'); if (Object.values(o.mercUp || {}).some(v => !gdN(v, 0, 10))) B.push('merc');
+  if (!gdN(o.riftMax, 0, 400) || !gdN(o.abMax, 0, 150)) B.push('rec'); return B; }
+const gdT = v => +v > 0 && +v < 4e12 ? svKst(+v) : '-';
+function gdHtml(P){ let L = []; try { L = gdBad(P).map(k => '지금 저장: ' + GD_N[k]); } catch(e){ L = ['지금 저장: 값의 모양이 이상해서 살펴보지 못함']; } const S = P.susp && typeof P.susp === 'object' ? P.susp : {};
+  const W = String(S.why || '').split('|').filter(Boolean), was = [...new Set(W.map(k => /^(sig|nosig):/.test(k) ? '저장 글자를 게임 밖에서 고친 흔적' : GD_N[k] || esc(k)))];
+  for (const x of was) L.push('남은 표시: ' + x); if (+S.n > 0) L.push('표시 ' + (+S.n) + '번 · 마지막 ' + gdT(S.t));
+  return L.length ? '<div style="margin-top:6px;border:1px solid var(--warn);border-radius:8px;padding:6px 8px"><b style="color:var(--warn)">🛡 확인해 볼 점</b><br>' + L.join('<br>') + '<br><small style="color:var(--sub)">표시가 있어도 핵이라는 뜻은 아니에요 · 저장과 접속은 그대로예요</small></div>' : '<div style="margin-top:6px"><small style="color:#9dff9a">🛡 이상한 값이 없어요</small></div>'; }
+// 플레이어 목록: 나올 수 없는 기록 = 랭킹에서 안 보임 · 보기 드문 기록 = 확인해 볼 기록
+const rkBad = r => { const n = k => r[k] == null ? 0 : +r[k], lv = n('lv'), par = n('par'), d = v => wbDec(v).d; return !(Number.isInteger(lv) && lv >= 0 && lv <= 100 && par >= 0 && par <= 20000 && n('ab') >= 0 && n('ab') <= 150 && n('rift') >= 0 && n('rift') <= 400 && n('tw') % 10000 <= 400 && n('sn') % 1000 <= 400 && d(r.wb) <= 1e14 && d(r.wbp) <= 1e14 && n('pow') >= 0 && n('pow') <= 2.6e8 * (1 + par * 0.005) * (1 + par * 0.01)); };
+const rkOdd = r => { const n = k => +r[k] || 0; return n('par') > 3000 || (n('par') > 0 && n('lv') < 100) || n('ab') > 40 || n('rift') > 200 || (n('lv') < 60 && n('pow') > 5e6) || n('pow') > 4e7 * (1 + n('par') * 0.005); };
 function svView(P, up){
   const kv = (k, v) => '<span><small style="color:var(--sub)">' + k + '</small> <b>' + v + '</b></span>';
   const eq = P.eq ? Object.entries(P.eq).filter(([k, it]) => it).map(([k, it]) => esc(k) + ': ' + esc(it.name || it.bn || '?') + ' (등급 ' + it.rar + ' · Lv.' + it.ilvl + ' · +' + (it.enh || 0) + ')').join('<br>') : '-';
   const gems = P.gems ? Object.entries(P.gems).filter(([k, n]) => n).map(([k, n]) => esc(k) + ' ×' + n).join(' · ') : '-';
   const chars = Array.isArray(P.chars) ? P.chars.map(c => esc(c.n || '?') + ' Lv.' + (c.lv || 0) + ' ' + (CLS[c.c] || '') + (c.m ? ' 👑' : '') + ' <small style="color:var(--sub)">' + accF(c.a || '') + '</small>').join('<br>') : '-';
-  const top = '<div style="display:flex;flex-wrap:wrap;gap:4px 14px">' + kv('이름', esc(P.nick || '')) + kv('레벨', P.lv) + kv('직업', CLS[P.cls] || esc(P.cls || '')) + kv('💰 골드', svShort(+P.gold || 0)) + kv('희망코인', svShort(+P.coin || 0)) + kv('저장 시각', svKst(P.ts)) + kv('서버 받은 시각', up ? svKst(Date.parse(up)) : '-') + kv('가방', (P.bag || []).length + '개') + kv('창고', (P.stash || []).length + '개') + kv('신수', (P.pets || []).length + '마리') + kv('용병', esc(P.merc || '없음')) + '</div>';
+  const top = '<div style="display:flex;flex-wrap:wrap;gap:4px 14px">' + kv('이름', esc(P.nick || '')) + kv('레벨', P.lv) + kv('직업', CLS[P.cls] || esc(P.cls || '')) + kv('💰 골드', svShort(+P.gold || 0)) + kv('희망코인', svShort(+P.coin || 0)) + kv('저장 시각', svKst(P.ts)) + kv('서버 받은 시각', up ? svKst(Date.parse(up)) : '-') + kv('가방', (P.bag || []).length + '개') + kv('창고', (P.stash || []).length + '개') + kv('신수', (P.pets || []).length + '마리') + kv('용병', esc(P.merc || '없음')) + '</div>' + gdHtml(P);
   const gl = Array.isArray(P.glog) && P.glog.length ? P.glog.map(x => svKst(x.t).replace(/ \(.*\)$/, '') + ' · ' + esc(x.w || '?') + (x.n > 1 ? ' ' + x.n + '번' : '') + ' · <b>-' + fmt(+x.v || 0) + '</b> → 남은 ' + fmt(+x.g || 0)).join('<br>') : '<span style="color:var(--sub)">기록 없음 (1215-31부터 쌓여요)</span>';
   const keys = Object.keys(P).sort();
   const all = '<details style="margin-top:6px"><summary style="cursor:pointer">모든 항목 ' + keys.length + '개 보기</summary><div style="font-size:12px;line-height:1.6">' + keys.map(k => { const v = P[k], big = v && typeof v === 'object';
