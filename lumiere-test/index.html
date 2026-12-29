@@ -450,7 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-72">1216-72 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-73">1216-73 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3494,7 +3494,9 @@ function openPet(){
 // 1211 패치마다 날짜(d)를 적어요 · 지난 패치는 OLD 목록으로 옮기면 「지난 업데이트」에 접혀서 보여요
 // 1215-24 근님: 업데이트 소식 맨 위 공지(크게) · 공지를 바꾸려면 NOTICE만 고쳐요 (비우면 안 보여요)
 const NOTICE = ''; // 1216-07 근님: 출시 판은 공지 상자 비움
-const PATCH = { v:'1216-61', d:'2026-12-28', t:'🌅 새벽누리 · 장비 변경권', list:[
+const PATCH = { v:'1216-73', d:'2026-12-29', t:'🌅 새벽누리 난이도 조정', list:[
+  ['🌅','새벽누리 난이도','새벽누리의 난이도가 올라가고 보상이 조정됩니다.'] ] };
+const PATCH_1216_61 = { v:'1216-61', d:'2026-12-28', t:'🌅 새벽누리 · 장비 변경권', list:[
   ['🌅','새벽누리','새로운 세계 「새벽누리」와 5차 전직을 시험으로 엽니다. 종말의 문 보스를 잡으면 들어갈 수 있습니다. 이름과 수치는 바뀔 수 있고, 정식 오픈 때 닫히고 초기화됩니다.'],
   ['🎫','장비 변경권','희망상점에 「장비 변경권」을 추가합니다. 직업을 바꾼 뒤 쓰던 장비를 새 직업에 맞게 변경해드립니다.'] ] };
 const PATCH_1216_38 = { v:'1216-38', d:'2026-12-26', t:'✨ 새 캐릭터·신수 그림 · 파티 지원', list:[
@@ -3700,7 +3702,7 @@ const PATCH_1211_02 = { v:'1211-02', d:'2026-12-11', t:'배경음악 · 타격�
   ['🔤', '글꼴', '도트 그림에 어울리는 갈무리 글꼴로 바꿨어요'],
   ['🐉', '신수·외형', '신수가 숨을 쉬고 날개를 더 부드럽게 퍼덕여요 · 외형(코스튬)을 영웅 그림에 맞게 다시 칠했어요'],
   ['🏰', '성채로 귀환 버튼', '메뉴 안에 있던 귀환을 화면 오른쪽 ☰ 더보기 버튼 아래로 꺼냈어요 · 사냥터에서만 보이고, 실수 방지로 두 번 눌러야 돌아가요'] ] };
-const PATCH_OLD = [ PATCH_1216_38, PATCH_1215_53, PATCH_1215_47, PATCH_1215_45, PATCH_1215_40, PATCH_1215_38, PATCH_1215_32, PATCH_1215_24, PATCH_1215_15, PATCH_1215_08, PATCH_1214_63, PATCH_1214_57, PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
+const PATCH_OLD = [ PATCH_1216_61, PATCH_1216_38, PATCH_1215_53, PATCH_1215_47, PATCH_1215_45, PATCH_1215_40, PATCH_1215_38, PATCH_1215_32, PATCH_1215_24, PATCH_1215_15, PATCH_1215_08, PATCH_1214_63, PATCH_1214_57, PATCH_1214_54, PATCH_1214_46, PATCH_1214_37, PATCH_1214_26, PATCH_1214_05, PATCH_1214_02, PATCH_1214_01, PATCH_1213_10, PATCH_1213_08, PATCH_1213_07, PATCH_1213_06, PATCH_1213_05, PATCH_1213_04, PATCH_1213_02, PATCH_1213_01, PATCH_1212_08, PATCH_1212_07, PATCH_1212_06, PATCH_1212_05, PATCH_1212_04, PATCH_1212_03, PATCH_1212_02, PATCH_1212_01, PATCH_1211_05, PATCH_1211_04, PATCH_1211_03, PATCH_1211_02, { v:'1211-01', d:'2026-12-11', t:'직업별 새 기술 · 스킬레벨 장비', list:[
   ['📯', '직업마다 새 기술 19개', '직업마다 기본 기술 1개(Lv.16) · 2차 전직 길마다 Lv.60 기술 1개 · 기술 창에서 확인하고 덱에 넣어 보세요'],
   ['✦', '장비 옵션 「스킬레벨 +」', '전설 이상 장비에 새로 붙는 옵션 · 특정 기술 +1~2 또는 모든 기술 +1 · 장비로 올리는 레벨은 기술마다 +5까지'],
   ['⚖', '최고 장비 착용 개선', '강화 전 기본 수치와 옵션으로 비교 · 같으면 강화가 더 된 쪽 · 스킬레벨 옵션도 점수에 넣어요'],
@@ -6706,7 +6708,7 @@ const NWT = {   // 조절하는 값은 전부 여기 (확정 아님)
   wake:12,                  // 가까이 있는 무리만 덤벼요 (걸어서 12칸)
   waveT:4.5, waveN:4,       // 물결: 4.5초마다 무리 4개가 줄지어 내려와요
   lampR:330, lampAtk:1.15, lampDef:0.85,   // 켜진 등불 곁: 주는 피해 +15% · 받는 피해 -15%
-  gold:0.78, xp:0.80, drop:0.75, bossK:500,   // 사냥이 빨라진 만큼 낮춰 1시간 버는 양을 지금 사냥터와 맞춤
+  gold:1.25, xp:1.40, drop:0.75, dn:2, bossK:350, xs:1,   // 사냥이 빨라진 만큼 낮춰 1시간 버는 양을 지금 사냥터와 맞춤
   hogT:4.2, hogCurl:1.1, hogDef:0.45,
   king:{ t:6.5, t2:4.5, r:180, mul:2.2, waveR:640, waveV:430, waveMul:0.8 },
 };
@@ -6872,7 +6874,7 @@ function nwGate(){ closeModal(); const R1 = (ic, t, s, b, dis) => '<div class="r
   const h0 = hitMob; hitMob = function(m, mult, o){ if (MAP && MAP.nwk && m && !m.dead){ if (m.curl > 0) mult *= m.curlDef || NWT.hogDef; if (MAP.nwLit) mult *= NWT.lampAtk; if (MAP.nwAtk) mult *= MAP.nwAtk; } return h0(m, mult, o); };
   const p0 = playerHurt; playerHurt = function(v, lv, el){ if (MAP && MAP.nwk && MAP.nwLit) v *= NWT.lampDef; return p0(v, lv, el); };
   const k0 = killMob; killMob = function(m){ const sp = MAP && MAP.nwk && m.role === 'nwsplit' && !m.minion && !m.selfKill && !m.dead; nwDrop = !!(MAP && MAP.nwk && !m.boss); try { k0(m); } finally { nwDrop = false; } if (sp && mobs.length < MOB_CAP + 10) for (let q = 0; q < (m.elite ? 4 : 2); q++){ const st = { lv:m.lv, hp:Math.round(m.max * (m.elite ? 0.08 : 0.3)), max:Math.round(m.max * (m.elite ? 0.08 : 0.3)), atk:Math.round(m.atk * 0.6), def:m.def, xp:Math.round(m.xp * (m.elite ? 0.05 : 0.2)), gold:Math.round(m.gold * (m.elite ? 0.03 : 0.1)) }; const x = m.x + rnd(-40, 40), y = m.y + rnd(-24, 24), ok = walk(x, y); const mm = mkMob(st, { k:'nw_drops', n:'작은 이슬방울', el:'frost', res:{ frost:40, shock:-25 } }, { minion:true, gid:m.gid, x:ok ? x : m.x, y:ok ? y : m.y, zi:0 }); mm.s = 4.4; mobs.push(mm); } };
-  const di = dropItem; dropItem = function(...a){ if (nwDrop && Math.random() > nwT().drop) return; return di(...a); }; const dm = dropMisc; dropMisc = function(...a){ if (nwDrop && Math.random() > nwT().drop) return; return dm(...a); };
+  let nwMf = 0; const rr = rollRar; rollRar = function(mf){ if (nwDrop) nwMf = mf; return rr(mf); }; const di = dropItem; dropItem = function(...a){ if (!nwDrop) return di(...a); const o = a[2], N = nwT().dn || 1; for (let q = 0; q < N; q++){ if (Math.random() > nwT().drop) continue; if (!q) di(...a); else di(a[0] + rnd(-50, 50), a[1] + rnd(-24, 24), mkItem(pickSlot(), dropCls(), o.ilvl, rr(nwMf))); } }; const dm = dropMisc; dropMisc = function(...a){ if (nwDrop && Math.random() > nwT().drop) return; return dm(...a); };
   const b0 = bossPat; bossPat = function(m, dt){ if (!m.nwK) return b0(m, dt); nwDef().king(m, dt); };
   const f0 = dieFx; dieFx = function(m){ if (!(MAP && MAP.nwk)) return f0(m); if (dying.length >= 30) dying.shift(); dying.push({ nw:true, fr:frameOf(m.k, 'idle', 0), x:m.x, y:m.y, s:m.s, face:m.face || 1, hue:0, boss:m.boss, t:0, life:m.boss ? 2.2 : 0.75, n:0 }); };
   const q0 = drawDying; drawDying = function(d){ if (!d.nw) return q0(d); const k = d.t / d.life, f = ATL.f[d.fr]; if (!f) return; const hh = f[3] * d.s; spr(d.fr, d.x, d.y - k * 26, { s:d.s, flip:d.face < 0, a:Math.max(0, 1 - k * 1.35), flash:Math.min(1, 0.35 + k * 1.6), fc:'#fffbe0' });
@@ -6920,7 +6922,7 @@ function nwGround(sx, sy){   // 땅 위 · 캐릭터 아래
   const km = killMob; killMob = function(m){ const nx = NWX.open && m.boss && MAP && MAP.zone && MAP.zone.id === 15 && !MAP.rift && !P.nwSeen && !NWO && nwCan(); km(m); if (nx) setTimeout(() => { if (!P.nwSeen) nwGo(nwOpening); }, 2600); };
 }
 
-NWD.nwz = { z:NWZ, t:NWT, fl:NW_FL, ic:'🦌', d:'이슬 맺힌 언덕', sub:['이슬 맺힌 언덕을 밟고 빛 쪽으로 올라가요', '언덕 위로 해가 올라와요', '가장 밝은 언덕 · 사슴왕이 기다려요'], build:nwField, king:nwKing };
+NWD.nwz = { ab:9, z:NWZ, t:NWT, fl:NW_FL, ic:'🦌', d:'이슬 맺힌 언덕', sub:['이슬 맺힌 언덕을 밟고 빛 쪽으로 올라가요', '언덕 위로 해가 올라와요', '가장 밝은 언덕 · 사슴왕이 기다려요'], build:nwField, king:nwKing };
 
 // ---------- 첫 장면: 문 너머로 (한 번만 · 건너뛰기 가능) ----------
 const NWS = [2.9, 5.2, 8.4, 9.6];   // 문이 열림 · 어둠 · 먼 빛 · 하얗게
@@ -6955,7 +6957,7 @@ function nwoOver(){ const g = NWO.g, sc = cv.width / W; cx.setTransform(sc, 0, 0
 // 바닥에 둥근 빛이 1초 보이고 그 자리에 몹이 떨어져요 · 물 위도 몹의 길이에요
 // ================================================================================================
 const NST = {   // 조절하는 값 (확정 아님)
-  gold:0.74, xp:0.75, drop:0.9, bossK:420,
+  gold:0.93, xp:1.05, drop:0.9, dn:2, bossK:420, xs:1,
   waveT:4.5, waveN:4, fewN:16, fewK:1.8, lead:1.0, spMin:3, spMax:12, spPx:230,   // 별이 떨어지는 간격 · 한 번에 몇 곳 · 빛이 먼저 보이는 시간
   water:0.3,                // 네 곳 가운데 물 위로 떨어지는 몫 (별가오리)
   clam:0.25,                // 뭍에 떨어지는 무리에서 조개별 몫 (한자리에서 쏘는 몹은 셋 중 하나 아래로)
@@ -7065,7 +7067,7 @@ function nsOver(sx, sy){ if (LITE) return; cx.save(); cx.globalCompositeOperatio
   for (const f of MAP.nwHit){ if (f.t > 0.5) continue; const p = 1 - f.t / 0.5, y = f.y - 760 * (1 - p); cx.globalAlpha = 0.9; cx.fillStyle = '#fff3c0'; cx.fillRect(Math.round(f.x) - 6, y - 260, 12, 240); glowAt(glow('rgba(255,244,190,.9)', 'rgba(255,230,140,0)'), f.x, y, 70); } cx.restore(); for (const f of MAP.nwHit) if (f.t < 0.5) spr(frameOf('nw_star', 'idle', T), f.x, f.y - 760 * f.t / 0.5, { s:4 }); }
 function nsTick(dt){ for (let i = MAP.nwHit.length - 1; i >= 0; i--) if ((MAP.nwHit[i].t -= dt) <= 0) MAP.nwHit.splice(i, 1); if (autoOn && P.target && !P.target.dead && walkDist(P.target.x, P.target.y) < 0) P.target = null; }
 
-NWD.nws = { z:NWZ2, t:NST, fl:NS_FL, ic:'🌠', d:'별이 떨어져 고인 못', sub:['둥근 빛이 비치면 그 자리로 별이 떨어져요', '은하수가 못에 비쳐요', '달이 가장 가까운 밤 · 온달이 기다려요'], any:true, packs:7, wet:true, pale:0.4, beam:0.35, mote:['#ffe37a', '#ffffff'], mini:(k, v) => v === 1 ? '#e2d8f1' : '#4967bb',
+NWD.nws = { ab:9, z:NWZ2, t:NST, fl:NS_FL, ic:'🌠', d:'별이 떨어져 고인 못', sub:['둥근 빛이 비치면 그 자리로 별이 떨어져요', '은하수가 못에 비쳐요', '달이 가장 가까운 밤 · 온달이 기다려요'], any:true, packs:7, wet:true, pale:0.4, beam:0.35, mote:['#ffe37a', '#ffffff'], mini:(k, v) => v === 1 ? '#e2d8f1' : '#4967bb',
   size:{ nw_ray:4.2, nw_clam:4, nw_skip:3.8, nw_star:4.4 }, build:nsField, enter:() => { MAP.nwFall = []; MAP.nwHit = []; }, bossAt:nsBossAt, wave:nsWave, born:nsBorn, role:nsRole, king:nsKing, bg:nsBg, ground:nsGround, over:nsOver, tick:nsTick };
 
 // ================================================================================================
@@ -7073,7 +7075,7 @@ NWD.nws = { z:NWZ2, t:NST, fl:NS_FL, ic:'🌠', d:'별이 떨어져 고인 못',
 // 몹은 위쪽에서 물살을 타고 내려오고, 안 잡으면 그대로 지나가요 · 강은 얕아서 어디든 걸어요
 // ================================================================================================
 const NRT = {   // 조절하는 값 (확정 아님)
-  gold:0.7, xp:0.7, drop:0.9, bossK:390,
+  gold:1.47, xp:1.47, drop:0.9, dn:2, bossK:300, xs:1,
   waveT:4.2, waveN:4, fewN:16, fewK:1.3, up:[8, 13],     // 떠내려오는 간격 · 한 번에 몇 무리 · 몇 칸 위에서
   flow:{ nw_jel:78, nw_stur:62, nw_otter:190 }, see:330, lose:470, gone:720,   // 물살 빠르기 · 덤비는 거리 · 놓아주는 거리 · 지나가 사라지는 거리
   otter:0.22, crane:0.2, tur:0.25,       // 무리 몫 (나머지는 등불해파리)
@@ -7142,7 +7144,7 @@ function nrRole(m, d, dt){ const R0 = m.role; if (!R0 || R0[0] !== 'n' || R0[1] 
   if (R0 === 'nrcra'){ m.st = d < 700 ? 'chase' : 'idle'; m.run = false; if (d > 900){ m.far = (m.far || 0) + dt; if (m.far > 4) m.dead = true; return true; } m.far = 0; const TG = m.taunt > 0 ? (m.tauntBy && !m.tauntBy.dead ? m.tauntBy : merc && !(merc.down > 0) ? merc : P) : P; m.face = TG.x >= m.x ? 1 : -1;
     if (m.open > 0){ m.open -= dt; m.k = 'nw_craneo'; if (!m.shot && m.open < 0.25){ m.shot = true; if (!P.dead && (TG !== P || nwSlot())) shots.push({ t:0, x:m.x, y:m.y - 60, tg:TG, sp:460, kind:'mob', nrf:true, dmg:mAtk(m), lv:m.lv, el:m.el, src:m }); } if (m.open <= 0) m.k = 'nw_crane'; return true; }
     if (m.acd <= 0 && !P.dead && d < NRT.crR){ m.acd = NRT.crT * rnd(0.9, 1.15); m.open = 0.6; m.shot = false; } return true; }
-  if (m.y > (MAP.h - 4.2) * TS || m.y - P.y > NRT.gone){ m.dead = true; return true; }   // 지나가 버려요
+  if ((m.y > (MAP.h - 4.2) * TS && !(m.hp < m.max && d < NRT.lose + 160)) || m.y - P.y > NRT.gone){ m.dead = true; return true; }   // 지나가 버려요
   m.hx = m.x; m.hy = m.y; const hurt = m.hp < m.max, seen = d < (hurt ? NRT.lose + 160 : m.en ? NRT.lose : NRT.see) && (m.en || hurt || m.y < P.y + 90) && !P.dead;
   if (R0 !== 'nrott' || m.taunt > 0){ if (seen || m.taunt > 0){ m.en = true; m.st = 'chase'; return; } }
   else { m.en = d < 520;   // 수달: 한 번 스치고 지나가요
@@ -7182,7 +7184,7 @@ function nrTick(dt){ if (MAP.nrT > 0){ MAP.nrT -= dt; if (MAP.nrT <= 0){ MAP.nrS
   for (const m of mobs) if (!m.boss && !m.en && m.role && m.role[1] === 'r' && m.y - P.y > 240) m.noReach = T + 0.6;   // 지나간 몹은 자동 사냥이 쫓아가지 않아요
   if (autoOn && P.target && !P.target.dead && P.target.noReach > T) P.target = null; }
 
-NWD.nwr = { z:NWZ3, t:NRT, fl:NR_FL, ic:'🏮', d:'등불이 떠내려오는 얕은 강', sub:['물살을 거슬러 올라가요 · 몹이 위에서 떠내려와요', '강이 크게 굽이쳐요 · 다 쫓아가지 않아도 돼요', '불 꺼진 등대가 물가에 서 있어요'], packs:4, pale:0.45, beam:0.7, mote:['#ffd98a', '#fff8dc'], mini:(k, v) => k === 3 ? '#57bab6' : k === 1 ? '#f0d08c' : null,
+NWD.nwr = { ab:10, z:NWZ3, t:NRT, fl:NR_FL, ic:'🏮', d:'등불이 떠내려오는 얕은 강', sub:['물살을 거슬러 올라가요 · 몹이 위에서 떠내려와요', '강이 크게 굽이쳐요 · 다 쫓아가지 않아도 돼요', '불 꺼진 등대가 물가에 서 있어요'], packs:4, pale:0.45, beam:0.7, mote:['#ffd98a', '#fff8dc'], mini:(k, v) => k === 3 ? '#57bab6' : k === 1 ? '#f0d08c' : null,
   size:{ nw_jel:4.2, nw_otter:4, nw_crane:4, nw_craneo:4, nw_stur:4.3 }, build:nrField, enter:() => { MAP.nrS = 0; MAP.nrT = 0; }, bossAt:nrBossAt, wave:nrWave, born:nrBorn, role:nrRole, king:nrKing, bg:nrBg, ground:nrGround, over:nrOver, tick:nrTick };
 
 // ================================================================================================
@@ -7190,7 +7192,7 @@ NWD.nwr = { z:NWZ3, t:NRT, fl:NR_FL, ic:'🏮', d:'등불이 떠내려오는 얕
 // 몹은 꽃봉오리로 이미 자리에 있어요 · 다가가면 한 송이씩 피어나고, 한 꽃밭을 다 피우면 체력이 돌아와요
 // ================================================================================================
 const SKT = {   // 조절하는 값 (확정 아님)
-  gold:0.64, xp:0.80, drop:1.1, bossK:360, slot:3, xs:1,
+  gold:1.66, xp:1.76, drop:1, dn:3, bossK:300, slot:3, xs:1,
   open:3, packs:9, packN:8, cd:7, el:0.12,             // 봉오리가 맺혀 있는 꽃밭 수 · 한 꽃밭의 무리 · 무리 크기 · 다시 맺히는 시간
   wake:360, gap:0.06, keep:38, reach:1350,             // 피어나는 거리 · 한 송이씩 피는 간격
   heal:0.25, left:6,                          // 꽃밭을 다 피우면 돌아오는 체력 · 이만큼 남으면 다 핀 것으로
@@ -7294,13 +7296,13 @@ function skOver(sx, sy){   // 떨어지는 꽃잎 (보스) · 바람에 날리�
   if (LITE) return; for (let k = 0; k < 12; k++){ const v = 46 + k % 4 * 16, sX = W + 200, sY = H + 200, x = sx - 100 + ((((k * 211.3 + T * v * 0.7 - sx) % sX) + sX) % sX), y = sy - 100 + ((((k * 331.7 + T * v - sy) % sY) + sY) % sY), z = Math.sin(T * 2.4 + k * 1.7); cx.globalAlpha = 0.9; cx.fillStyle = ['#ffb8d0', '#ffffff', '#e4d2f6'][k % 3]; cx.fillRect(Math.round(x + z * 18), Math.round(y), 8, z > 0 ? 8 : 4); cx.fillRect(Math.round(x + z * 18) + 4, Math.round(y) - 4, 8, 4); } cx.globalAlpha = 1; }
 function skTick(dt){ const L = MAP.skFall; for (let i = L.length - 1; i >= 0; i--) if ((L[i].t -= dt) <= 0) L.splice(i, 1); for (const m of mobs) if (m.pop > 0) m.pop -= dt; if (autoOn && P.target && !P.target.dead && walkDist(P.target.x, P.target.y) < 0 && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range) P.target = null; }
 
-NWD.nwf = { z:NWZ4, t:SKT, fl:SK_FL, ic:'🌸', d:'꽃이 아래로 피는 하늘 정원', sub:['봉오리에 다가가면 몹이 피어나요 · 깨울 꽃밭을 골라요', '꽃밭 하나를 다 피우면 체력이 돌아와요', '하늘에서 큰 꽃이 내려와요'], any:true, packs:0.5, ab:9, wet:true, pale:0.45, beam:0.6, mote:['#ffc4d8', '#fffbe8'], mini:(k, v) => k === 6 || k === 5 ? '#b3da88' : k === 1 ? '#f3abc6' : null,
+NWD.nwf = { z:NWZ4, t:SKT, fl:SK_FL, ic:'🌸', d:'꽃이 아래로 피는 하늘 정원', sub:['봉오리에 다가가면 몹이 피어나요 · 깨울 꽃밭을 골라요', '꽃밭 하나를 다 피우면 체력이 돌아와요', '하늘에서 큰 꽃이 내려와요'], any:true, packs:0.5, ab:11, wet:true, pale:0.45, beam:0.6, mote:['#ffc4d8', '#fffbe8'], mini:(k, v) => k === 6 || k === 5 ? '#b3da88' : k === 1 ? '#f3abc6' : null,
   size:{ nw_gk:4.2, nw_gko:4.2, nw_vine:4, nw_bees:4, nw_seed:4 }, build:skField, enter:() => { MAP.skFall = []; MAP.hordeT = 0; }, bossAt:skBossAt, wave:skWave, born:skBorn, role:skRole, king:skKing, bg:skBg, ground:skGround, over:skOver, tick:skTick };
 
 // =================== 새벽누리 2막 · 고래숨골 (사본에서만 · 값은 확정 아님) ===================
 // 하늘을 헤엄치던 고래가 잠든 골짜기. 노래가 울리면 갈비뼈 양옆에서 몹이 한꺼번에 나와요
 const WHT = {
-  gold:0.42, xp:0.46, drop:1, bossK:660, slot:3, xs:1,
+  gold:0.97, xp:0.94, drop:1, dn:3, bossK:400, slot:3, xs:1,
   cyc:15, early:9.5, few:7, sing:6,           // 노래 사이 · 몹이 거의 없으면 이만큼 뒤 바로 · 울리는 시간
   ribs:10, packN:7, el:0.12, gap:0.28, wake:1500, // 노래 한 번에 나오는 갈비뼈 수 · 무리 크기 · 나오는 간격
   cdr:0.7,                                    // 노래가 울리는 동안 기술이 이만큼 더 빨리 돌아와요
@@ -7400,13 +7402,13 @@ function whOver(sx, sy){ for (const j of MAP.whJ){ const p = 1 - j.t / 0.6, h = 
 function whTick(dt){ const L = MAP.whR; for (let i = L.length - 1; i >= 0; i--){ const o = L[i], r0 = o.r; o.r += WHT.king.ringV * dt; if (o.r > WHT.king.ringR || o.m.dead){ L.splice(i, 1); continue; } if (!o.hit && !P.dead){ const d = Math.hypot(P.x - o.x, P.y - o.y); if (d > r0 - 14 && d < o.r + 14 && o.r > 20){ let a = Math.atan2(P.y - o.y, P.x - o.x) - o.a; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); o.hit = true; if (a > whGap) playerHurt(o.m.atk * WHT.king.ringMul, o.m.lv, 'shock'); } } }
   for (let i = MAP.whJ.length - 1; i >= 0; i--) if ((MAP.whJ[i].t -= dt) <= 0) MAP.whJ.splice(i, 1); for (const m of mobs) if (m.pop > 0) m.pop -= dt; if (autoOn && P.target && !P.target.dead && walkDist(P.target.x, P.target.y) < 0 && Math.hypot(P.target.x - P.x, P.target.y - P.y) > ST.range) P.target = null; }
 
-NWD.nww = { z:NWZ5, t:WHT, fl:WH_FL, ic:'🐋', d:'하늘을 헤엄치던 고래가 잠든 골짜기', sub:['노래가 울리면 갈비뼈 양옆에서 몹이 나와요 · 그사이 쉬어요', '노래가 울리는 동안 기술이 빨리 돌아와요', '뼈 위로 노래하는 고래 가온이 떠올라요'], any:true, packs:0.5, ab:10, wet:true, pale:0.45, beam:0.5, mote:['#e8fffa', '#ffe9b8'], mini:(k, v) => k === 1 ? '#ebdfc4' : k === 5 ? '#4fb4b8' : null,
+NWD.nww = { z:NWZ5, t:WHT, fl:WH_FL, ic:'🐋', d:'하늘을 헤엄치던 고래가 잠든 골짜기', sub:['노래가 울리면 갈비뼈 양옆에서 몹이 나와요 · 그사이 쉬어요', '노래가 울리는 동안 기술이 빨리 돌아와요', '뼈 위로 노래하는 고래 가온이 떠올라요'], any:true, packs:0.5, ab:12, wet:true, pale:0.45, beam:0.5, mote:['#e8fffa', '#ffe9b8'], mini:(k, v) => k === 1 ? '#ebdfc4' : k === 5 ? '#4fb4b8' : null,
   size:{ nw_bfish:4, nw_ebird:4, nw_ebirdo:4, nw_scrab:4.2, nw_spout:4, nw_spouth:4 }, build:whField, enter:() => { MAP.whS = { t:1.4, on:0, n:0, q:[] }; MAP.whR = []; MAP.whJ = []; }, bossAt:skBossAt, wave:whWave, born:whBorn, role:whRole, king:whKing, bg:whBg, ground:whGround, over:whOver, tick:whTick };
 
 // =================== 새벽누리 2막 · 첫빛요람 (사본에서만 · 값은 확정 아님) ===================
 // 빛이 처음 태어난 소용돌이. 작은 빛이 가운데로 모이고, 두면 합쳐져 큰 몹이 돼요
 const CRT = {
-  gold:0.42, xp:0.47, drop:1, bossK:800, slot:3, xs:1,
+  gold:1.43, xp:1.36, drop:1, dn:3, bossK:400, slot:3, xs:1,
   crowd:70, packN:8, el:0.1, gap:0.3,         // 곁에 두는 몹 수 · 무리 크기 · 나오는 간격
   near:0.3, nearR:24,                         // 가운데에서 공격 +30% · 이만큼(칸) 멀어지면 0
   join:5, joinR:95, joinT:3.2, eat:16, hp:0.2, plus:0.15,   // 합쳐지는 수 · 거리 · 안 맞고 있던 시간 · 가장 많이 합친 수 · 합친 체력 · 덤 보상
@@ -7512,7 +7514,7 @@ function crTick(dt){ const S = MAP.crS; MAP.nwAtk = 1 + CRT.near * clamp(1 - (cr
   const Z = MAP.crK; if (Z){ if (Z.m.dead){ MAP.crK = null; return; } const inn = Z.s.some(s => Math.hypot(P.x - s.x, P.y - s.y) < CRT.king.safe - 6); if (autoOn && !P.dead && !inn){ let b = null, bd = 1e9; for (const s of Z.s){ const d = Math.hypot(P.x - s.x, P.y - s.y); if (d < bd){ bd = d; b = s; } } const v = 230 * dt; moveEnt(P, (b.x - P.x) / bd * v, (b.y - P.y) / bd * v, 18); }
     if ((Z.t -= dt) <= 0){ MAP.crK = null; flashScreen('rgba(40,24,90,.55)'); shake = 10; if (!inn && !P.dead) playerHurt(Z.m.atk * CRT.king.mul, Z.m.lv, 'frost'); } } }
 
-NWD.nwc = { z:NWZ6, t:CRT, fl:CR_FL, ic:'🌟', d:'빛이 처음 태어난 소용돌이', sub:['작은 빛이 가운데로 모여요 · 두면 합쳐져 큰 몹이 돼요', '가운데에 가까울수록 공격이 세져요', '빛과 함께 태어난 첫 그늘이 깨어나요'], any:true, packs:0.5, ab:11, wet:true, pale:0.4, beam:0.7, mote:['#fffbe2', '#ffe58a'], mini:(k, v) => k === 1 ? '#f8e0a6' : k === 5 ? '#ffffff' : null,
+NWD.nwc = { z:NWZ6, t:CRT, fl:CR_FL, ic:'🌟', d:'빛이 처음 태어난 소용돌이', sub:['작은 빛이 가운데로 모여요 · 두면 합쳐져 큰 몹이 돼요', '가운데에 가까울수록 공격이 세져요', '빛과 함께 태어난 첫 그늘이 깨어나요'], any:true, packs:0.5, ab:13, wet:true, pale:0.4, beam:0.7, mote:['#fffbe2', '#ffe58a'], mini:(k, v) => k === 1 ? '#f8e0a6' : k === 5 ? '#ffffff' : null,
   size:{ nw_baby:3.6, nw_lfly:3.4, nw_lgiant:4, nw_shade:3.8 }, build:crField, enter:() => { MAP.crS = { t:0.5, j:1 }; MAP.crJ = []; MAP.crK = null; }, bossAt:skBossAt, wave:crWave, born:crBorn, role:crRole, king:crKing, bg:crBg, ground:crGround, over:crOver, tick:crTick };
 
 // =================== 새벽누리 : 5차 전직 「새벽 각성」 (안 2, 값·이름 모두 확정 아님) ===================
@@ -7735,7 +7737,7 @@ const V5 = (() => {
 
 // =================== 새벽누리 · 불멸 만들기와 여명석 (값은 모두 임시 · 근님 확정 전) ===================
 // 영원 장비를 바탕으로 키워요: 강화·보석·옵션·전설 능력·세트는 그대로, 기본 능력만 영원보다 25% 높게 + 부위마다 최대 체력 3%
-const IMM = { need:300, back:150, gold:200000000, p0:20, up:10, drop:0.10, hp:0.03, n:'여명석' };
+const IMM = { need:300, back:150, gold:200000000, p0:20, up:10, drop:0.15, drop2:0.30, hp:0.03, n:'여명석' };
 const immP = sl => Math.min(100, IMM.p0 + IMM.up * ((P.nwF || {})[sl] || 0));
 const immN = () => SLOTS.filter(s => P.eq[s] && !P.eq[s].unid && P.eq[s].rar === 10).length;
 const immOf = sl => etPick(sl, 9), immHas = sl => etPick(sl, 10);
@@ -7754,7 +7756,7 @@ const immOpen = () => !!((MAP && MAP.nwk === 'town') || (NWX.open && P && P.nwSe
 { const c0 = calc; calc = function(){ const S = c0(); if (P && P.eq){ const n = immN(); if (n) S.maxHp = Math.round(S.maxHp * Math.pow(1 + IMM.hp, n)); } return S; };
   const s0 = salvageOf; salvageOf = it => it.rar === 10 ? { crys:300, ess:300 } : s0(it);
   // 새 사냥터 보스가 여명석을 떨어뜨려요
-  const k0 = killMob; killMob = function(m){ const ok = MAP && MAP.nwd && !MAP.town && m.boss && m.nwK && !m.minion && !m.dead; const q = k0(m); if (ok && Math.random() < IMM.drop) dstGet(1, m.x, m.y - 90); return q; };
+  const k0 = killMob; killMob = function(m){ const ok = MAP && MAP.nwd && !MAP.town && m.boss && m.nwK && !m.minion && !m.dead; const q = k0(m); if (ok && Math.random() < (nwDef().act === 2 ? IMM.drop2 : IMM.drop)) dstGet(1, m.x, m.y - 90); return q; };
   const o0 = openSmith; openSmith = function(){ o0(); if (!immOpen()) return; const b = $('modB'); if (!b || !b.insertAdjacentHTML) return;
     b.insertAdjacentHTML('afterbegin', '<div class="row" style="border-color:#ffc890;background:linear-gradient(90deg,rgba(255,200,140,.2),rgba(255,140,120,.12))"><div class="ic">' + dstIc(8) + '</div><div class="tx" style="color:#ffe6b8">불멸 만들기<small>영원 장비를 ' + IMM.n + '으로 한 번 더 키워요</small></div><button class="btn gold" id="immGo">열기</button></div>'); $('immGo').onclick = () => immWin(); }; }
 function dstGet(n, x, y){ P.dst = (P.dst || 0) + n; if (x != null) num(x, y, IMM.n + ' +' + n, '#ffc890', false, true); sfx('drop3'); toast('🌅 ' + IMM.n + ' +' + n + ' <small>(' + P.dst + ')</small>'); save(); }
