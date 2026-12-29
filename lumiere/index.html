@@ -450,7 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-80">1216-80 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-82">1216-82 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -7653,7 +7653,7 @@ const banner5 = S => { if (!fxLo() || P.job5n !== S.n) num(P.x, P.y - 205, S.em 
   if ($('sk5')) $('sk5').onclick = () => { if (!P || !P.job) return; if (J5.cd > 0){ toast('🌅 ' + s5S().n + ' · ' + Math.ceil(J5.cd) + '초 뒤'); return; } J5.cast(true); }; }
 // ---------- 설명 ----------
 const s5Row = () => { const S = s5S(); return '<div class="row" style="border-color:#ffb878;box-shadow:0 0 10px rgba(255,170,110,.35)"><div class="ic" style="font-size:7cqw">' + S.em + '</div><div class="tx">' + S.n + '<small>' + S.d + '</small></div></div>'; };
-const s5How = '모인 새벽빛을 20초마다 한 번 터뜨려요. 새벽빛은 내가 준 피해의 10%씩 모여요 (최근 30초 · 다른 곳으로 가면 비워져요). 스킬 자동이 켜져 있으면 저절로 써요';
+const s5How = '모인 새벽빛을 20초마다 한 번 터뜨려요. 재사용 대기 감소가 적용되지 않습니다. 새벽빛은 내가 준 피해의 10%씩 모여요 (최근 30초 · 다른 곳으로 가면 비워져요). 스킬 자동이 켜져 있으면 저절로 써요';
 function s5Info(){ const S = s5S(); modal('🌅 ' + S.n, s5Row() + '<div class="note" style="margin:1.4cqw 0">' + s5How + '</div><div class="note">사냥터에서 버튼을 누르면 써요 · 이름과 값은 정해지기 전이에요</div>'); }
 { const o0 = openSkills; openSkills = function(){ o0(); if (!P || !P.job5 || !P.job) return; const b = $('modB'), s = b && b.querySelector ? b.querySelector('.sec') : null; if (s) s.insertAdjacentHTML('beforebegin', '<div class="sec">' + nw5Name() + ' · 새 스킬 <span style="color:#ffcf9a">전용 버튼</span></div>' + s5Row() + '<div class="note" style="margin-bottom:1.4cqw">' + s5How + '</div>'); }; }
 
