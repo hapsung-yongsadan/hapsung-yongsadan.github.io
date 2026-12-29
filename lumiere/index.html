@@ -450,7 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-79">1216-79 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-80">1216-80 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4911,12 +4911,15 @@ let rankAt = 0, rankCache = {}, rankTab = 'lv', socTab = 'rank';
 // 1130-41 랭킹 문서 추가 필드: tw(주차×10000+탑 층) · wb(주차×1조+월드 보스 피해) · wbp(지난주 wb) · sn(시즌×1000+시즌 균열)
 function rankExtra(){ weekRoll(); const w = weekNo(), b = P.wb, pv = b.prev && b.prev.w === w - 1 ? b.prev : { w:w - 1, dmg:0 };
   return { tw:{ integerValue:String(w * 10000 + (P.tower.best || 0)) }, wb:{ doubleValue:w * 1e12 + Math.round(b.dmg || 0) }, wbp:{ doubleValue:pv.w * 1e12 + Math.round(pv.dmg || 0) }, sn:{ integerValue:String(seasonNo() * 1000 + (P.season.rift || 0)) } }; }
+// 1216-80 근님: 관리자 화면에서 지금 어디서 사냥하는지 보기 · 사냥터(층까지)·마을·탑·균열·월드 보스·레이드·새벽누리를 짧은 글자로 (칸을 새로 안 만들고 xpmK에 「분당 잰 곳|지금 있는 곳」으로 함께 보내요)
+const whereNow = () => { try { if (!MAP) return ''; if (MAP.town) return MAP.nwk ? 'nwt' : 'town'; if (MAP.raid) return 'raid_' + (MAP.raid.n || 1) + '_' + (MAP.raid.d || 0); const k = XPM.key || ''; return /^z/.test(k) ? k + '_' + (MAP.floor || 1) : k; } catch(e){ return ''; } };
 async function pushRank(force){
   if (!FB_ON() || !P || isAlt() || isOp() || (!force && Date.now() - rankAt < 300000) || (force && Date.now() - rankAt < 60000)) return; rankAt = Date.now();
   try { await fbToken(); const I = v => ({ integerValue:String(Math.max(0, Math.round(v || 0))) });
     const F = { nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, title:{ stringValue:jobTitle() }, ttl:{ stringValue:titleOn() }, ssn:I(SEASON), lv:I(P.lv), par:I((P.par || {}).lv || 0), rift:I(P.riftMax || 0), ab:I(P.abMax || 0), pow:{ doubleValue:myPow() }, ts:I(Date.now()), ...rankExtra() }, me = {}; for (const k in F) me[k] = fv(F[k]); if (!rkOk(me)) return;
     await fbReq('/rank/' + fbAuth.uid, { method:'PATCH', body:JSON.stringify({ fields:F }) });
-    if (P.xpm && Date.now() - P.xpm.t < 3600e3) fbReq('/rank/' + fbAuth.uid + '?updateMask.fieldPaths=xpm&updateMask.fieldPaths=xpmK', { method:'PATCH', body:JSON.stringify({ fields:{ xpm:{ doubleValue:P.xpm.r }, xpmK:{ stringValue:P.xpm.k } } }) }).catch(() => {});   /* 1215-22 관리자 화면 분당 경험치(최근 1시간 안에 잰 값만) · 따로 보내서 서버가 거절해도 순위 기록은 그대로 */
+    const xr = P.xpm && Date.now() - P.xpm.t < 3600e3, xk = ((xr ? P.xpm.k || '' : '') + '|' + whereNow()).slice(0, 60);
+    fbReq('/rank/' + fbAuth.uid + '?updateMask.fieldPaths=xpmK' + (xr ? '&updateMask.fieldPaths=xpm' : ''), { method:'PATCH', body:JSON.stringify({ fields:Object.assign({ xpmK:{ stringValue:xk } }, xr ? { xpm:{ doubleValue:P.xpm.r } } : {}) }) }).catch(() => {});   /* 1215-22 관리자 화면 분당 경험치(최근 1시간 안에 잰 값만) · 따로 보내서 서버가 거절해도 순위 기록은 그대로 */
     // 예전 아이디로 올린 기록이 있으면 지워 봄 (서버 규칙상 안 지워져도 화면에서는 중복 정리로 한 줄만 보임)
     if (P.rankUid && P.rankUid !== fbAuth.uid){ const old = P.rankUid; fbReq('/rank/' + old, { method:'DELETE' }).catch(() => {}); } P.rankUid = fbAuth.uid; } catch(e){}
 }
