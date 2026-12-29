@@ -450,7 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-76">1216-76 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-79">1216-79 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -4901,7 +4901,9 @@ const MEDAL = i => i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
 const PW_M = { knightA:1.175, knightB:1.07, wizardA:1.121, wizardB:1.051, rangerA:0.865, rangerB:0.798, assassinA:0.783, assassinB:0.828, clericA:1.011, clericB:0.989, necroA:1.256, necroB:1.171, bardA:1.107, bardB:1.083 }, PW_K = 6.7;
 // 1216-76 근님 「둘 다 넣기」: 공격 속도·치명타·회피를 민첩만 올려 줘서 힘·지능 직업 숫자가 낮게 나오던 것 → 전투력 숫자에서만 힘·지능도 민첩의 PW_S배로 쳐 줘요 (피해량은 그대로 · 숫자가 내려가는 직업 없음)
 const PW_S = { knightA:0.4, knightB:0.6, wizardA:0.6, wizardB:0.75, clericA:0.6, clericB:0.8, necroA:0.55, necroB:0.6, bardA:0.65, bardB:0.7 };
-const myPow = () => { ST = calc(); const C = CLASSES[P.cls], x = C.main === 'dex' ? 0 : ST.s.str + ST.s.int, f = PW_S[P.cls + P.job] || 0.6; let atk = ST.atk, as = C.aspd / ST.aspd;
+// 1216-79 근님 「기사가 너무높게나오면 다시확인후 줄이자」: 무기를 그대로 두고 갑옷 쪽에 직업 세트를 끼는 수호기사·성기사만 세트를 섞으면 숫자가 높게 나오던 것 → 자기 직업 세트를 2부위부터 한 부위 늘 때마다 PW_S를 조금씩 덜 쳐 줘요 (전투력 숫자만 · 세트를 안 끼거나 1부위면 그대로 · 실제 세기 그대로)
+const PW_SET = { knightA:0.1, clericA:0.13 };
+const myPow = () => { ST = calc(); const C = CLASSES[P.cls], x = C.main === 'dex' ? 0 : ST.s.str + ST.s.int, jk = P.cls + P.job, f = Math.max(0, (PW_S[jk] || 0.6) - (PW_SET[jk] || 0) * Math.max(0, Math.min(4, (ST.setCnt && ST.setCnt[jk]) || 0) - 1)); let atk = ST.atk, as = C.aspd / ST.aspd;
   if (x > 0){ const v0 = ST.aspdOver || 0, cap = C.aspd / CAP.aspd, r = as * (1 + v0) + x * f * 0.012, v = Math.max(0, r / cap - 1); atk = atk / (1 + v0 * CAP_K) * (1 + v * CAP_K); as = Math.min(cap, r); }
   const off = atk * (1 + Math.min(1, ST.crit + x * f * 0.003) * (ST.critD - 1) * 0.3) * Math.sqrt(as), surv = (ST.maxHp + ST.def * 5) / (1 - Math.min(0.65, ST.dr || 0)) * (1 + Math.min(0.6, (ST.dodge || 0) + x * Math.max(0, f - SI_DODGE) * 0.002));
   return Math.round((off * (P.job ? PW_M[P.cls + P.job] || 1 : 1) + surv) * PW_K); };
