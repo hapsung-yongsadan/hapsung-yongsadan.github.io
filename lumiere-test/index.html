@@ -450,7 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-81">1216-81 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-83">1216-83 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3812,7 +3812,7 @@ function openMore(){ let lg = ''; modal('☰ 더보기', '<div class="moreG">' +
 let tkSeen = 0;
 function tickerDraw(){ const el = $('chatT'); if (!el) return; const ci = $('chatI');
   if (ci){ const on = FB_ON() && typeof P !== 'undefined' && P && lsGet('lumi_ticker') !== '1'; ci.style.display = on ? '' : 'none'; const seen = +(lsGet('lumi_chatSeen') || 0), n = chatVis().filter(r => !r.sys && r.ts > seen).length; $('chatN').classList.toggle('on', !!on && n > 0); $('chatN').textContent = n > 9 ? '9+' : n; }
-  if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = Date.now();
+  if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = chatNow();
   const rows = chatVis().filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
   el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + (opMsg(r) ? '[운영자] ' : ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 ' : '') + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
@@ -4952,11 +4952,31 @@ async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.
   const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:250 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
 let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
-async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse().filter(r => (+r.ts || 0) >= SEASON_T); }
-    else { const l = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN', value:{ integerValue:String(chatLast) } } }, orderBy:[{ field:{ fieldPath:'ts' }, direction:'ASCENDING' }], limit:30 }); chatRows = chatRows.concat(l).slice(-80); }
-    if (chatRows.length) chatLast = chatRows[chatRows.length - 1].ts; chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; } }
+// 채팅 빠짐 고침(12/29): 예전엔 글쓴이 휴대폰 시계(ts)로 '마지막 글 다음'만 받아서, 시계가 조금 다르거나 늦게 도착한 글을 건너뛰었어요
+// → 순서와 시각은 서버가 받은 때(createTime)로 · 지난번 확인보다 CHAT_LAP만큼 앞에서부터 다시 받아 글 아이디로 겹침을 걸러요 · 보내는 시각도 서버 시계에 맞춰요(chatOff)
+const CHAT_LAP = 30000; let chatOff = 0, chatBusy = 0, chatQ = [], chatRun = false;
+const chatNow = () => Date.now() + chatOff, srvT = v => Date.parse(String(v || '').replace(/(\.\d{3})\d+/, '$1')) || 0;
+function chatAdd(ds){ const has = new Set(chatRows.map(r => r.id));
+  for (const d of ds){ const r = docObj(d); r.ts = srvT(d.createTime) || +r.ts || 0; if (r.ts < SEASON_T || has.has(r.id)) continue; has.add(r.id); chatRows.push(r); }
+  chatRows.sort((a, b) => a.ts - b.ts); const keep = new Set([...chatRows.filter(r => !r.sys).slice(-80), ...chatRows.filter(r => r.sys).slice(-80)]); chatRows = chatRows.filter(r => keep.has(r)); }
+async function chatGet(q){ const t = await fbToken(), t0 = Date.now(), r = await fetch(FB_DOC + ':runQuery?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:{ from:[{ collectionId:'chat' }], ...q } }) }); if (!r.ok) throw new Error('q ' + r.status);
+  const t1 = Date.now(), j = await r.json(), at = srvT((j.find(x => x.readTime) || {}).readTime); if (at && t1 >= t0 && t1 - t0 < 10000) chatOff = Math.round(at - (t0 + t1) / 2); return { l:j.filter(x => x.document).map(x => x.document), at:at || chatNow() }; }
+async function chatPull(){ if (chatBusy && Math.abs(Date.now() - chatBusy) < 15000) return; const my = chatBusy = Date.now();
+  try { const by = d => [{ field:{ fieldPath:'ts' }, direction:d }];
+    if (!chatLast){ const r = await chatGet({ orderBy:by('DESCENDING'), limit:40 }); chatAdd(r.l); chatLast = Math.max(chatLast, r.at - CHAT_LAP); }
+    else { let from = chatLast, at = 0, full = true;
+      for (let i = 0; i < 4 && full; i++){ const r = await chatGet({ where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN_OR_EQUAL', value:{ integerValue:String(from) } } }, orderBy:by('ASCENDING'), limit:30 }); chatAdd(r.l); at = at || r.at; full = r.l.length >= 30; if (full){ const e = +docObj(r.l[r.l.length - 1]).ts || 0; from = e > from ? e : from + 1; } }
+      chatLast = Math.max(chatLast, full ? Math.min(from, at - CHAT_LAP) : at - CHAT_LAP); }
+    chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length && !chatQ.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; }
+  if (chatBusy === my) chatBusy = 0; }
+// 이어서 빨리 보낸 글은 버리지 않고 3초 간격으로 차례차례 보내요 (3개까지 기다림) · 못 보낸 글은 목록에 남아 눌러서 다시 보낼 수 있어요
+function chatPush(t){ if (chatQ.filter(q => !q.bad).length >= 3){ toast('조금 천천히 보내 주세요'); return false; } chatQ.push({ t:t.trim().slice(0, 80) }); chatDraw(); const el = $('chatL'); if (el) el.scrollTop = el.scrollHeight; chatFlush(); return true; }
+async function chatFlush(){ if (chatRun) return; chatRun = true;
+  try { for (let q; q = chatQ.find(x => !x.bad); ){ const w = 3000 - (Date.now() - chatSendAt); if (w > 0 && w <= 3000) await new Promise(r => setTimeout(r, w));
+    if (!await chatSend(q.t, false, q)){ q.bad = true; toast('보내지 못했어요'); chatDraw(); } } } finally { chatRun = false; } }
+const chatQHtml = () => chatQ.map((q, i) => '<div class="cm"' + (q.bad ? ' data-cq="' + i + '" style="cursor:pointer;color:#ff9a8a"' : ' style="opacity:.6"') + '><small>' + (q.bad ? '보내지 못했어요 · 누르면 다시 보내요' : '보내는 중…') + '</small> ' + esc(clean(q.t)) + '</div>').join('');
 let chatTab = 'chat';
-function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = null; lsSet('lumi_chatSeen', String(Date.now())); if ($('chatN')) $('chatN').classList.remove('on');
+function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = null; lsSet('lumi_chatSeen', String(chatNow())); if ($('chatN')) $('chatN').classList.remove('on');
   if (!FB_ON()){ modal('💬 채팅', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
   const tabs = '<div class="tabs"><button data-ct="chat"' + (chatTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button><button data-ct="sys"' + (chatTab === 'sys' ? ' class="on"' : '') + '>📣 시스템</button></div>';
   modal(chatTab === 'sys' ? '📣 시스템 소식' : '💬 채팅', tabs + (chatTab === 'chat' ? '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div class="note" style="margin-top:1cqw;font-size:2.6cqw">다른 사람 글을 누르면 🚫 차단 · 🚨 신고할 수 있어요</div>' : '<div class="note" style="margin-top:1.6cqw">아이템 획득 · 강화 성공 · 신수 각성 같은 자랑 소식이 여기에 모여요</div>') + '<div id="chatL" class="chatL"></div>');
@@ -4964,10 +4984,10 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
   if (chatTab === 'chat'){ chatBind(); } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
-  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + (+r.pl > 0 ? ' ✦빛각 ' + r.pl : ' Lv.' + r.lv)) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + (+r.pl > 0 ? ' ✦빛각 ' + r.pl : ' Lv.' + r.lv)) + '</small> ' + esc(clean(r.text)) + '</div>').join('') + (chatTab === 'sys' ? '' : chatQHtml()) || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   el.querySelectorAll('[data-ci]').forEach(d => d.onclick = () => chatAct(d.dataset.ci));
   if (atEnd) el.scrollTop = el.scrollHeight; }
-const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
+const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); const el = $('chatL'); if (el) el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const q = chatQ[+b.dataset.cq]; if (q){ q.bad = false; chatDraw(); chatFlush(); } }); };
 // =================== 채팅 신고 · 차단 (1208) ===================
 // 차단: 이 기기에서 그 사람 글이 안 보여요 · 신고: 서버 'report'에 남겨 운영자가 관리자 페이지에서 확인
 // BAN_U: 운영자가 숨긴 계정(uid) · 모든 사람에게 채팅·랭킹이 안 보여요 (관리자 페이지에서 uid 복사 → 여기에 넣고 배포)
@@ -4992,16 +5012,16 @@ function openBlocks(){ const bl = blockList();
 // 1214-22 채팅 입력: 보내자마자 칸을 비우고, 한글 조합 중 Enter로 마지막 글자가 다시 남는 문제를 막아요 (못 보내면 다시 채워요)
 function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
   const kr = () => { try { window.kbRedraw && kbRedraw(); } catch(e){} };
-  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150);
-    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; kr(); toast('보내지 못했어요'); } };
+  const go = () => { const v = el.value; if (!v.trim() || !chatPush(v)) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150); };
   $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
   el.oncompositionend = () => { if (wait){ wait = false; setTimeout(go, 0); } }; }
-async function chatSend(text, sys){
+async function chatSend(text, sys, q){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
-  if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
+  if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
-  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), ...(P.par && P.par.lv > 0 ? { pl:I(P.par.lv) } : {}), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
-    let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); return r.ok; } catch(e){ return false; }
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), ...(P.par && P.par.lv > 0 ? { pl:I(P.par.lv) } : {}), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(chatNow()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
+    let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); if (!r.ok) return false;
+    if (q) chatQ = chatQ.filter(x => x !== q); try { chatAdd([await r.json()]); chatDraw(); } catch(e){ chatPull(); } return true; } catch(e){ return false; }
 }
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
 const brag = t => chatSend(P.nick + '님이 ' + t, true);
