@@ -58,6 +58,14 @@
   #ptHud small{font-size:2.2cqw;color:#a8987a}
   #ptHud .hb{height:1cqw;background:#000a;margin-top:.3cqw;border-radius:1px}
   #ptHud .hb i{display:block;height:100%;background:#5adf7a}
+  .rdS{display:flex;align-items:center;gap:1.6cqw;margin:1.3cqw 0;font-size:3cqw;color:#e8d8b8}
+  .rdS .nm{width:33cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rdS small{font-size:2.4cqw;color:#a8987a}
+  .rdS .hb{flex:1;height:2cqw;background:#000a;border-radius:1px;overflow:hidden}
+  .rdS .hb i{display:block;height:100%;background:#7a9adf}
+  .rdS b{width:13cqw;text-align:right;font-weight:400;color:#fff;white-space:nowrap}
+  .rdS.me .nm,.rdS.me b{color:#ffd88a}
+  .rdS.me .hb i{background:#ffd88a}
   #tgInfo{position:absolute;left:2.4cqw;top:33cqw;max-width:66cqw;z-index:6;font-size:2.7cqw;line-height:1.4;padding:1.1cqw 2.2cqw;border-radius:4px;background:rgba(10,6,4,.72);border:1.5px solid #5a2a2a;color:#e8d8b8;display:none;pointer-events:none}
   #tgInfo.on{display:block}
   #tgInfo b{font-weight:400;color:#ff9a8a}
@@ -450,7 +458,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-83">1216-83 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-84">1216-84 · 12월 30일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -6266,7 +6274,7 @@ function raidTick(dt){ const R = MAP.raid; if (!R || R.done || R.fail) return; R
   R.rt -= dt; if (R.rt > 0) return; R.rt = 1;
   if (R.stage === 1 && raidAlive() < RAID_CAP - 5 && R.k + raidAlive() < RAID_K1 + 10) raidPack(5); }
 function raidGrade(t){ return RAID_GR.find(x => t <= x.t) || null; }
-function raidWin(m){ const R = MAP.raid; R.done = true; if (R.pt){ R.bd = m.max; ptSyncT = 0; }   /* 1216-09 마지막 일격까지 파티에 알려요 */ const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
+function raidWin(m){ const R = MAP.raid; R.done = true; if (R.pt){ R.rd = Math.round(Math.min(m.max, (R.bd || 0) + Math.max(0, R.lh == null ? m.max : R.lh))); R.bd = m.max; ptSyncT = 0; }   /* 1216-09 마지막 일격까지 파티에 알려요 */ const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
   MAP.bossUp = false; const bk = RAID_BK[R.d], D = RAID_DIF[R.d]; r.cl = (r.cl || 0) + 1; if (!r[bk] || R.el < r[bk]) r[bk] = Math.round(R.el); r.g = r.g || {}; r.g[G.g] = (r.g[G.g] || 0) + 1;
   const gold = Math.round(P.lv * P.lv * 100 * (D.gw || D.rw)), gk = gemDrop(D.gem || (R.d ? 3 : 2), '레이드'), got = [], ep = essTxt(G, D.rw); P.gold += gold; P.ess = P.ess || {};
   for (const e of ESS){ const k = essRoll(G, D.rw); if (k > 0){ P.ess[e.k] = (P.ess[e.k] || 0) + k; got.push(k > 1 ? Object.assign({}, e, { n:e.n + ' ×' + k }) : e); } }
@@ -6284,12 +6292,28 @@ function raidDie(){ const R = MAP.raid, au = autoOn; R.die++; P.dead = true; dea
 // 성채로 돌아올 때 (귀환·입구·시간 끝) · 결과 창
 function raidLeave(){ const R = MAP.raid; MAP.raid = null; if (!R) return;
   if (R.pt && PT){ rt('party/' + PT.id + '/g/' + ptUid() + '/l', 'PUT', 1).catch(() => {}); if (ptHost()) rt('party/' + PT.id + '/st', 'PUT', 'wait').catch(() => {}); }   // 1214-51 파티: 나갔다고 알리고 파티장은 대기로 if (!R.done && !R.fail){ R.fail = true; toast('⚔ 레이드를 포기했어요 · 티켓은 돌려주지 않아요'); }
-  if (R.res) setTimeout(() => raidResult(R.res), 400); }
+  if (R.res){ try { R.res.sh = raidShare(R); } catch(e){} setTimeout(() => raidResult(R.res), 400); } }
 function raidResult(o){ modal('⚔ 레이드 결과', '<div style="text-align:center"><div class="serif" style="font-size:9cqw;color:' + o.G.c + '">' + o.G.g + '</div><div class="note">' + Math.floor(o.tt / 60) + '분 ' + (o.tt % 60) + '초 · 절망의 군주 처치</div></div>'
   + '<div class="kv"><div>골드<b>💰' + fmt(o.gold) + '</b></div><div>보석<b>' + gemName(o.gk) + '</b></div></div>'
   + '<div class="sec">희망의 정수 (' + (o.dn || '') + ' · 종류마다 ' + (typeof o.ep === 'string' ? o.ep : (o.ep ?? o.G.p) + '%') + ')</div><div style="text-align:center;margin:1.5cqw 0">' + (o.got.length ? o.got.map(e => essIc(e, 6) + ' <span style="color:' + e.c + '">' + e.n + '</span>').join('<br>') : '<span class="note">이번엔 나오지 않았어요</span>') + '</div>'
   + (o.rg ? '<div class="sec">⚔ 레이드 장비 (S 등급 0.1%)</div><div style="text-align:center"><span class="r8">' + esc(o.rg.name) + '</span> Lv.' + o.rg.ilvl + '</div>' : '')
-  + '<button class="btn gold big" id="rdOk">좋아요</button>'); $('rdOk').onclick = () => { closeModal(); openRaid(); }; }
+  + raidShareH(o.sh) + '<button class="btn gold big" id="rdOk">좋아요</button>'); $('rdOk').onclick = () => { closeModal(); openRaid(); }; }
+// 1216-84 파티 레이드 결과: 파티원마다 보스에게 준 피해 비율 (보여 주기만 해요 · 피해·보상·등급에는 안 씀)
+// R.rd 내가 실제로 준 피해 · R.dm 파티원 것 { v 피해 · f 끝난 뒤 받은 정확한 값 · o 끝난 뒤 최대 체력만 적는 옛 버전 · l 도중에 나감 }
+function raidDmTake(R, u, o){ if (!o || typeof o !== 'object' || !o.n) return; const D = R.dm || (R.dm = {}), q = D[u] || (D[u] = { v:0 }), mx = R.boss ? R.boss.max : 0, b = +o.bd || 0; q.n = String(o.n); q.c = o.c;
+  if (typeof o.rd === 'number' && o.rd >= 0){ q.v = o.rd; q.f = 1; } else if (!q.f){ if (mx && b >= mx) q.o = 1; else if (!q.o) q.v = b; }
+  q.l = !!o.l && !q.f && !q.o; }
+function raidShare(R){ if (!R || !R.pt || !R.boss || R.rd == null) return null; const mx = R.boss.max, me = ptUid() || '', L = [{ u:me, n:P.nick, c:P.cls, v:R.rd, me:1 }];
+  for (const u in R.dm || {}){ const q = R.dm[u]; L.push({ u, n:q.n, c:q.c, v:q.f ? Math.min(mx, q.v) : q.v >= mx ? 0 : q.v, o:!q.f && (q.o || q.v >= mx) ? 1 : 0, l:q.l ? 1 : 0 }); }
+  if (L.length < 2) return null;
+  const old = L.filter(x => x.o), rest = mx - L.reduce((a, x) => a + x.v, 0);   // 옛 버전은 마지막 순간의 피해를 안 보내서, 남은 몫을 나눠 어림해요
+  if (old.length && rest > 0){ const s = old.reduce((a, x) => a + x.v, 0); for (const x of old) x.v += rest * (s ? x.v / s : 1 / old.length); }
+  const sum = L.reduce((a, x) => a + x.v, 0); if (!(sum > 0)) return null;
+  for (const x of L){ const r = x.v / sum * 100; x.p = Math.floor(r); x.r = r - x.p; }
+  const by = (a, b) => a.u < b.u ? -1 : 1; let k = 100 - L.reduce((a, x) => a + x.p, 0); for (const x of L.slice().sort((a, b) => b.r - a.r || by(a, b))) if (k-- > 0) x.p++;   // 합이 꼭 100이 되게
+  return L.sort((a, b) => b.v - a.v || by(a, b)); }
+function raidShareH(L){ if (!L || !L.length) return ''; return '<div class="sec">보스에게 준 피해</div>' + L.map(x => '<div class="rdS' + (x.me ? ' me' : '') + '"><span class="nm">' + esc(x.n) + ' <small>' + (CLASSES[x.c] ? CLASSES[x.c].name : '') + (x.l ? ' · 나감' : '') + '</small></span><span class="hb"><i style="width:' + x.p + '%"></i></span><b>' + (x.o ? '약 ' : '') + (x.p || !(x.v > 0) ? x.p + '%' : '1% 미만') + '</b></div>').join('')
+  + '<div class="note" style="text-align:center;margin-bottom:1.5cqw">용병과 소환수가 준 피해도 주인 몫으로 셉니다' + (L.some(x => x.o) ? '<br>「약」은 마지막 순간의 값을 받지 못해 어림한 값이에요' : '') + '</div>'; }
 function raidTrack(el){ const R = MAP.raid, left = Math.max(0, Math.ceil(RAID_T - R.el)), G = raidGrade(R.el);
   const s = R.done ? '<b style="color:#9aff7a">성공</b>' : R.fail ? '<b style="color:#ff7a7a">실패</b>' : R.stage === 1 ? '1단계 처치 <b>' + R.k + '/' + RAID_K1 + '</b>' : R.stage === 2 ? '2단계 정예 <b>' + R.e + '/' + RAID_E2 + '</b>' : '3단계 <b style="color:#ff8a8a">절망의 군주</b> ' + (R.boss ? Math.max(0, Math.ceil(R.boss.hp / R.boss.max * 100)) + '%' : '') + (R.pt ? ' · 👥 ' + (1 + (R.live || 0)) + '명' : '');
   el.innerHTML = '⚔ <b>레이드</b> · ' + s + ' · <span style="color:' + (left < 120 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span>' + (G && !R.done ? ' · <span style="color:' + G.c + '">' + G.g + '</span>' : ''); el.classList.add('on'); }
@@ -6301,10 +6325,11 @@ function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = 
   h += '<div class="sec">시간 등급 · 정수 (종류마다 따로)</div>' + RAID_GR.map(x => '<div class="row"><div class="tx"><span style="color:' + x.c + '">' + x.g + '</span><small>' + (x.t / 60) + '분 안</small></div><b style="font-weight:400">' + essTxt(x, D.rw) + '</b></div>').join('') + '<div class="note">골드·보석은 등급 상관없이 늘 받아요</div>';
   if (!ok) h += '<div class="note" style="text-align:center;color:#ff8a8a;margin-top:2cqw">Lv.' + RAID_LV + '부터 들어갈 수 있어요</div>';
   else { h += '<button class="btn gold big" id="rdPt" style="margin-top:2cqw">👥 ' + (PT ? '내 파티 보기 (' + ptMem().length + '명)' : '파티원 찾기 · 같이 하기') + '</button>';
-    h += tk > 0 ? '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
+    h += PT ? '<div class="note" id="rdSolo" style="text-align:center;margin:1.5cqw 0">파티 중에는 혼자 들어갈 수 없어요<br>혼자 하려면 「내 파티 보기」에서 파티를 먼저 나와 주세요</div>' : '';   // 1216-84 근님: 파티 중에는 혼자 하기 막기
+    h += tk > 0 ? PT ? '' : '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
   modal('⚔ 레이드', h);
   if ($('rdPt')) $('rdPt').onclick = openParty;
-  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0) return; raidUse(); save(); closeModal(); enterRaid(1, d); };
+  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (PT){ toast('👥 파티 중에는 혼자 들어갈 수 없어요'); openRaid(); return; } if (raidTk() <= 0) return; raidUse(); save(); closeModal(); enterRaid(1, d); };
   document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const v = +b.dataset.rd; if (v === 2 && !raidHellOk()){ toast('🔒 레이드 어려움을 한 번 깨면 지옥이 열려요'); sfx('fail'); return; } P.raid.sel = v; keepScroll(openRaid); });
   if ($('rdAd')) $('rdAd').onclick = () => watchAd('raid', () => { P.raid.tk.ad = (P.raid.tk.ad || 0) + 1; openRaid(); }); }
 
@@ -6384,7 +6409,7 @@ async function ptWipe(){ const clear = () => { ptAuth = null; PT = null; ptList 
 async function ptInvite(u){ if (!ptHost()){ toast('파티장만 초대할 수 있어요'); return; } if (ptMem().length >= PT_MAX){ toast('파티가 꽉 찼어요'); return; }
   try { await rt('inv/' + u + '/' + ptUid(), 'PUT', { p:PT.id, n:P.nick, c:P.cls, lv:P.lv, d:PT.d, t:PT_SV }); ptSentAdd(u); toast('👥 초대를 보냈어요 · 30초 안에 받으면 들어와요'); } catch(e){ ptErr(e); } }
 async function ptPoll(){ const id = PT.id, p = await rt('party/' + id); if (!PT || PT.id !== id) return;
-  if (!p || !p.m || !p.m[ptUid()]){ PT = null; toast(p ? '👥 파티에서 빠졌어요' : '👥 파티장이 파티를 끝냈어요'); if (ptWinOn()) openRaid(); return; }
+  if (!p || !p.m || !p.m[ptUid()]){ PT = null; toast(p ? '👥 파티에서 빠졌어요' : '👥 파티장이 파티를 끝냈어요'); if (ptWinOn() || document.getElementById('rdSolo')) openRaid(); return; }
   const was = JSON.stringify([PT.m, PT.st, PT.d]); PT = Object.assign({ id }, p);
   if (p.st === 'go' && p.s && p.s !== ptLastS){ ptLastS = p.s; ptGoIn(); return; }
   if (ptWinOn() && JSON.stringify([PT.m, PT.st, PT.d]) !== was) keepScroll(openParty); }
@@ -6432,11 +6457,12 @@ function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnli
 // 레이드 안: 내 진행(처치·정예·보스 피해·위치)을 올리고 파티 전체를 받아 합쳐요
 async function ptSync(){ const R = MAP.raid, id = PT.id; if (!R) return;
   const mine = { k:R.mk || 0, e:R.me2 || 0, bd:Math.round(R.bd || 0), x:Math.round(P.x), y:Math.round(P.y), f:P.face || 1, h:Math.round(P.hp / Math.max(1, ST.maxHp) * 100), dd:P.dead ? 1 : 0, l:R.done || R.fail ? 1 : 0, c:P.cls, jb:P.job || 0, n:P.nick, t:PT_SV };
-  if (R.sup && !ptNoSup){ try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ sp:R.sup }, mine)); } catch(e){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); ptNoSup = true; } }   // 서버가 새 칸을 막으면 지원 없이 예전처럼
+  if (R.done && R.rd != null && !R.noRd){ let ok = 1; try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ rd:R.rd }, R.sup && !ptNoSup ? { sp:R.sup } : {}, mine)); } catch(e){ ok = 0; } if (!ok){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); R.noRd = 1; } }   // 1216-84 끝난 뒤 내가 실제로 준 피해 · 서버가 새 칸을 막으면 예전처럼
+  else if (R.sup && !ptNoSup){ try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ sp:R.sup }, mine)); } catch(e){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); ptNoSup = true; } }   // 서버가 새 칸을 막으면 지원 없이 예전처럼
   else await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); const g = (await rt('party/' + id + '/g')) || {}; if (!PT || PT.id !== id || MAP.raid !== R) return;
   PT.g = g; const me = g[ptUid()]; if (me && me.t) ptMyT = me.t; let ok = 0, oe = 0, obd = 0, live = 0;
   for (const u in g){ if (u === ptUid()) continue; const o = g[u]; ok += o.k || 0; oe += o.e || 0; obd += o.bd || 0; if (!o.l && ptMyT - (o.t || 0) < PT_GONE) live++; }
-  for (const u in g) if (u !== ptUid()) ptSupTake(R, u, g[u]);
+  for (const u in g) if (u !== ptUid()){ ptSupTake(R, u, g[u]); raidDmTake(R, u, g[u]); }
   R.ok = ok = Math.max(ok, R.ok || 0); R.oe = oe = Math.max(oe, R.oe || 0); R.obd = Math.max(obd, R.obd || 0); R.live = live;
   if (R.done || R.fail) return;
   if (R.stage === 1){ R.k = (R.mk || 0) + ok; if (R.k >= RAID_K1) raidStage(2); }
@@ -7910,6 +7936,8 @@ loadAssets().then(() => {
   if (!load() && !parseSave(PREV_KEY)) $('title').classList.add('login');   // 처음이면 로그인 화면부터 (구글 / 게스트)
   $('gLogin').onclick = () => { audioInit(); gStart(); }; $('guestB').onclick = () => { audioInit(); sfx('flip'); loginDone(); };
   title(); requestAnimationFrame(frame);
+  if (TEST_SRV && /[?&]raidshare=1/.test(location.search)) setTimeout(() => { const q = (u, n, c, v, x) => Object.assign({ u, n, c, v }, x), L = [q('a', '예시닉네임하나', 'necro', 41, { p:41, me:1 }), q('b', '예시둘', 'assassin', 33, { p:33 }), q('c', '예시셋', 'knight', 18, { p:18 }), q('d', '예시넷', 'cleric', 8, { p:8, l:1 })];
+    raidResult({ G:RAID_GR[0], tt:421, gold:6500000, gk:Object.keys(GEMS)[0] + 3, got:[], ep:'예시', dn:'예시', rg:null, sh:L }); $('rdOk').onclick = closeModal; }, 1200);   // 시험 주소에서만: 지어낸 이름으로 결과 창 모양 보기 (서버 안 씀)
 });
 </script>
 </body>
