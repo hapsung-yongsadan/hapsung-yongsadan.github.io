@@ -36,7 +36,8 @@
   (D.p || []).forEach(function(r){ try {
     var parts = r[0].split(/⟨\d+⟩/), lit = parts.slice().sort(function(a, b){ return b.length - a.length; })[0] || '';
     var src = '^' + parts.map(function(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('(.+?)') + '$';
-    PAT.push({ re:new RegExp(src), v:r[1], h:lit, ord:(r[0].match(/⟨\d+⟩/g) || []).map(function(m){ return +m.slice(1, -1); }) });
+    var src2 = '^' + parts.map(function(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('([^\\uAC00-\\uD7A3]+?)') + '$';   // 먼저 한글 없는 자리(숫자)로 맞춰 보기
+    PAT.push({ re:new RegExp(src), re2:new RegExp(src2), v:r[1], h:lit, ord:(r[0].match(/⟨\d+⟩/g) || []).map(function(m){ return +m.slice(1, -1); }) });
   } catch(e){} });
   // 글 속 낱말 바꾸기용 (첫 글자 → 긴 말부터)
   var SUB = null;
@@ -66,10 +67,11 @@
       var bits = s.split(SEP);
       if (bits.length > 1 && bits.every(function(b){ return !HANG.test(b) || ex2(b.trim()) != null; }))   // 나눈 조각이 모두 사전에 있으면 그대로
         return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0]; return lead + ex2(b.trim()) + tail; }).join('');
-      for (var j = 0; j < PAT.length; j++){ var p = PAT[j]; if (p.h && s.indexOf(p.h) < 0) continue; var m = p.re.exec(s); if (!m) continue;
+      for (var pass = 0; pass < 2; pass++) for (var j = 0; j < PAT.length; j++){ var p = PAT[j]; if (p.h && s.indexOf(p.h) < 0) continue; var m = (pass ? p.re : p.re2).exec(s); if (!m) continue; if (pass && m.slice(1).some(function(x){ return /: | · /.test(x) && HANG.test(x); })) continue;
         var a = []; for (var q = 1; q < m.length; q++) a[p.ord[q - 1] - 1] = HANG.test(m[q]) ? tr(m[q].trim()) : m[q].replace(NUM, num);
         return fill(p.v, a); }
       var m0 = EDGE.exec(s); if (m0 && (m0[1] || m0[3]) && HANG.test(m0[2]) && m0[2] !== s) return (m0[1] || '') + tr(m0[2]) + (m0[3] || '');
+      var lc = /^([^:·]{1,24}): ([\s\S]+)$/.exec(s); if (lc && HANG.test(lc[2])) return tr(lc[1]) + ': ' + tr(lc[2]);   // 「다음 레벨: …」 앞 이름표 떼고 뒤는 한 덩어리로
       if (s.indexOf(' · ') > 0) return s.split(' · ').map(function(b){ return HANG.test(b) ? b.match(/^\s*/)[0] + tr(b.trim()) + b.match(/\s*$/)[0] : b; }).join(' · ');
       if (bits.length > 1){ return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0], c = b.trim(); return lead + tr(c) + tail; }).join(''); }
       return sub(s);
