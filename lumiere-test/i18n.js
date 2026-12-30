@@ -80,7 +80,7 @@
   function T(s){
     if (!s || !HANG.test(s)) return s;
     var c = CACHE.get(s); if (c != null) return c;
-    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim(), r = lead + tr(core).replace(NUM, num) + tail;
+    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim().replace(/\u00a0/g, ' '), r = lead + tr(core).replace(NUM, num) + tail;
     if (HANG.test(r) && MISS.size < 3000) MISS.add(core);
     if (CACHE.size > 20000) CACHE.clear(); CACHE.set(s, r); return r;
   }
@@ -123,4 +123,16 @@
     ['fillText', 'strokeText', 'measureText'].forEach(function(f){ var o = C[f]; C[f] = function(t){ if (typeof t === 'string' && HANG.test(t)){ var a = Array.prototype.slice.call(arguments); a[0] = T(t); return o.apply(this, a); } return o.apply(this, arguments); }; });
   } catch(e){}
   ['alert', 'confirm', 'prompt'].forEach(function(f){ var o = window[f]; if (!o) return; window[f] = function(t){ var a = Array.prototype.slice.call(arguments); if (typeof t === 'string') a[0] = T(t); return o.apply(window, a); }; });
+})();
+
+// 시험용: 주소 끝에 ?i18nmiss=1 을 붙이면 아직 못 옮긴 글을 화면 아래에 보여 줘요
+(function(){
+  if (!/i18nmiss/.test(location.search)) return;
+  setInterval(function(){
+    var d = document.getElementById('i18nMiss');
+    if (!d){ d = document.createElement('pre'); d.id = 'i18nMiss'; d.setAttribute('data-noi18n', '');
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;margin:0;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px monospace;white-space:pre-wrap;pointer-events:none';
+      document.body.appendChild(d); }
+    var a = Array.from(window.LUMI_MISS || []); d.textContent = 'MISS ' + a.length + '\n' + a.slice(-60).join('\n');
+  }, 2000);
 })();
