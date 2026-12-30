@@ -51,16 +51,26 @@
     if (i && E[s] != null) return E[s];
     return null;
   }
-  function tr(s){
+  var EDGE = /^([^\uAC00-\uD7A3A-Za-z0-9⟨「『(\[]+)?([\s\S]*?)([^\uAC00-\uD7A3A-Za-z0-9.!?%)\]」』]+)?$/;
+  function ex2(s){   // 앞뒤 그림 글자(☀ 👤 등)를 떼고도 찾아봐요
     var r = exact(s); if (r != null) return r;
+    var m = EDGE.exec(s); if (!m || (!m[1] && !m[3]) || !HANG.test(m[2])) return null;
+    r = exact(m[2]); return r == null ? null : (m[1] || '') + r + (m[3] || '');
+  }
+  function tr(s){
+    var r = ex2(s); if (r != null) return r;
     if (depth > 6) return s;
     if (/^[\uAC00-\uD7A3]{1,8}$/.test(s)) return s;   // 짧은 한 낱말(닉네임일 수 있음)은 사전에 있을 때만 바꿔요
     depth++;
     try {
+      var bits = s.split(SEP);
+      if (bits.length > 1 && bits.every(function(b){ return !HANG.test(b) || ex2(b.trim()) != null; }))   // 나눈 조각이 모두 사전에 있으면 그대로
+        return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0]; return lead + ex2(b.trim()) + tail; }).join('');
       for (var j = 0; j < PAT.length; j++){ var p = PAT[j]; if (p.h && s.indexOf(p.h) < 0) continue; var m = p.re.exec(s); if (!m) continue;
         var a = []; for (var q = 1; q < m.length; q++) a[p.ord[q - 1] - 1] = HANG.test(m[q]) ? tr(m[q].trim()) : m[q].replace(NUM, num);
         return fill(p.v, a); }
-      var bits = s.split(SEP);
+      var m0 = EDGE.exec(s); if (m0 && (m0[1] || m0[3]) && HANG.test(m0[2]) && m0[2] !== s) return (m0[1] || '') + tr(m0[2]) + (m0[3] || '');
+      if (s.indexOf(' · ') > 0) return s.split(' · ').map(function(b){ return HANG.test(b) ? b.match(/^\s*/)[0] + tr(b.trim()) + b.match(/\s*$/)[0] : b; }).join(' · ');
       if (bits.length > 1){ return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0], c = b.trim(); return lead + tr(c) + tail; }).join(''); }
       return sub(s);
     } finally { depth--; }
@@ -127,12 +137,12 @@
 
 // 시험용: 주소 끝에 ?i18nmiss=1 을 붙이면 아직 못 옮긴 글을 화면 아래에 보여 줘요
 (function(){
-  if (!/i18nmiss/.test(location.search)) return;
+  if (typeof location === 'undefined' || !/i18nmiss/.test(location.search)) return;
   setInterval(function(){
     var d = document.getElementById('i18nMiss');
     if (!d){ d = document.createElement('pre'); d.id = 'i18nMiss'; d.setAttribute('data-noi18n', '');
       d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;margin:0;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px monospace;white-space:pre-wrap;pointer-events:none';
       document.body.appendChild(d); }
-    var a = Array.from(window.LUMI_MISS || []); d.textContent = 'MISS ' + a.length + '\n' + a.slice(-60).join('\n');
+    var a = Array.from(window.LUMI_MISS || []); d.textContent = 'MISS ' + a.length + '\n' + a.join('\n');
   }, 2000);
 })();
