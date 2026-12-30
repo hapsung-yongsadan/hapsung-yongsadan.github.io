@@ -58,6 +58,20 @@
     var m = EDGE.exec(s); if (!m || (!m[1] && !m[3]) || !HANG.test(m[2])) return null;
     r = exact(m[2]); return r == null ? null : (m[1] || '') + r + (m[3] || '');
   }
+  // 틀(⟨1⟩ 자리)로 바꾸기. 못 찾으면 null. 먼저 숫자 자리만, 다음에 한글 자리도(「 · 」나 「: 」가 든 자리는 빼고)
+  function pat(s){
+    for (var pass = 0; pass < 2; pass++) for (var j = 0; j < PAT.length; j++){ var p = PAT[j]; if (p.h && s.indexOf(p.h) < 0) continue; var m = (pass ? p.re : p.re2).exec(s); if (!m) continue;
+      if (m.slice(1).some(function(x){ return / · /.test(x) || (pass && /: /.test(x) && HANG.test(x)); })) continue;
+      var a = []; for (var q = 1; q < m.length; q++) a[p.ord[q - 1] - 1] = HANG.test(m[q]) ? tr(m[q].trim()) : m[q].replace(NUM, num);
+      return fill(p.v, a); }
+    return null;
+  }
+  // 「 · 」로 이은 글: 앞에서부터 가장 길게 사전·틀에 맞는 덩어리로 묶기
+  function dots(s){ var b = s.split(' · '), out = [], i = 0;
+    while (i < b.length){ var done = false;
+      for (var k = b.length; k > i + 1; k--){ var c = b.slice(i, k).join(' · '); if (!HANG.test(c)) continue; var r = ex2(c.trim()); if (r == null) r = pat(c.trim()); if (r != null && !HANG.test(r)){ out.push(c.match(/^\s*/)[0] + r + c.match(/\s*$/)[0]); i = k; done = true; break; } }
+      if (!done){ var x = b[i]; out.push(HANG.test(x) ? x.match(/^\s*/)[0] + tr(x.trim()) + x.match(/\s*$/)[0] : x); i++; } }
+    return out.join(' · '); }
   function tr(s){
     var r = ex2(s); if (r != null) return r;
     if (depth > 6) return s;
@@ -67,12 +81,10 @@
       var bits = s.split(SEP);
       if (bits.length > 1 && bits.every(function(b){ return !HANG.test(b) || ex2(b.trim()) != null; }))   // 나눈 조각이 모두 사전에 있으면 그대로
         return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0]; return lead + ex2(b.trim()) + tail; }).join('');
-      for (var pass = 0; pass < 2; pass++) for (var j = 0; j < PAT.length; j++){ var p = PAT[j]; if (p.h && s.indexOf(p.h) < 0) continue; var m = (pass ? p.re : p.re2).exec(s); if (!m) continue; if (pass && m.slice(1).some(function(x){ return /: | · /.test(x) && HANG.test(x); })) continue;
-        var a = []; for (var q = 1; q < m.length; q++) a[p.ord[q - 1] - 1] = HANG.test(m[q]) ? tr(m[q].trim()) : m[q].replace(NUM, num);
-        return fill(p.v, a); }
+      var pr = pat(s); if (pr != null) return pr;
       var m0 = EDGE.exec(s); if (m0 && (m0[1] || m0[3]) && HANG.test(m0[2]) && m0[2] !== s) return (m0[1] || '') + tr(m0[2]) + (m0[3] || '');
       var lc = /^([^:·]{1,24}): ([\s\S]+)$/.exec(s); if (lc && HANG.test(lc[2])) return tr(lc[1]) + ': ' + tr(lc[2]);   // 「다음 레벨: …」 앞 이름표 떼고 뒤는 한 덩어리로
-      if (s.indexOf(' · ') > 0) return s.split(' · ').map(function(b){ return HANG.test(b) ? b.match(/^\s*/)[0] + tr(b.trim()) + b.match(/\s*$/)[0] : b; }).join(' · ');
+      if (s.indexOf(' · ') > 0) return dots(s);
       if (bits.length > 1){ return bits.map(function(b){ if (!HANG.test(b)) return b; var lead = b.match(/^\s*/)[0], tail = b.match(/\s*$/)[0], c = b.trim(); return lead + tr(c) + tail; }).join(''); }
       return sub(s);
     } finally { depth--; }
