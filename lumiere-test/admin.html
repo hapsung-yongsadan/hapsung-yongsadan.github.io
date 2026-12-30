@@ -259,18 +259,20 @@ const cpNorm = v => String(v || '').trim().replace(/\s/g, '').normalize('NFC').t
 const cpRand = () => { const r = crypto.getRandomValues(new Uint8Array(8)); let o = ''; for (let i = 0; i < 8; i++){ if (i === 4) o += '-'; o += CP_ABC[r[i] % CP_ABC.length]; } return o; };
 async function cpHash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const cpRule = () => 'match /cpn/{h} {\n  allow get: if true;\n  allow list, create, update, delete: if request.auth != null && request.auth.uid == \'' + (ga ? ga.uid : '운영자번호') + '\';\n}';
+let cpDemo = [];   // 시험 주소 ?demo=1: 만든 쿠폰은 이 화면에만 보이고 서버에는 안 가요
 let cpList = null, cpErr = '', cpMsg = '', cpBusy = false;
-async function cpReq(path, opt){ const t = await gTok(); if (!t) throw new Error('구글 로그인이 풀렸어요 · 다시 로그인해 주세요'); opt = opt || {};
+async function cpReq(path, opt){ if (DEMO){ if (opt && opt.method === 'POST'){ const f = JSON.parse(opt.body).fields, o = { h:'demo' }; for (const k in f) o[k] = fv(f[k]); cpDemo = [o].concat(cpDemo); return { ok:true, status:200 }; } throw new Error('보기용 화면이라 바꾸지 않아요'); }
+  const t = await gTok(); if (!t) throw new Error('구글 로그인이 풀렸어요 · 다시 로그인해 주세요'); opt = opt || {};
   const r = await fetch(D + '/' + path + (path.includes('?') ? '&' : '?') + 'key=' + K, Object.assign({}, opt, { headers:Object.assign({ 'Authorization':'Bearer ' + t, 'Content-Type':'application/json' }, opt.headers || {}) }));
   if (r.status === 403) throw new Error('NORULE'); return r; }
-async function cpLoad(){ cpErr = ''; try { const out = []; let page = '';
+async function cpLoad(){ cpErr = ''; if (DEMO){ cpList = cpDemo.slice(); if (view === 'cpn') cpnRender(document.getElementById('list')); return; } try { const out = []; let page = '';
     do { const r = await cpReq('cpn?pageSize=300' + (page ? '&pageToken=' + page : '')), j = await r.json(); if (!r.ok) throw new Error('목록을 못 읽었어요 (' + r.status + ')');
       for (const d of (j.documents || [])){ const o = {}; for (const k in d.fields) o[k] = fv(d.fields[k]); o.h = d.name.split('/').pop(); out.push(o); } page = j.nextPageToken || ''; } while (page);
     cpList = out.sort((a, b) => (+b.ts || 0) - (+a.ts || 0)); } catch(e){ cpErr = e.message; cpList = []; }
   if (view === 'cpn') cpnRender(document.getElementById('list')); }
 const cpDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 function cpRow(o){ const now = Date.now(), until = +o.until || 0, end = until && now > until, off = +o.off;
-  let xl = null; if (o.x){ try { xl = JSON.parse(o.x); } catch(e){} }
+  let xl = null; if (o.x2 || o.x){ try { xl = JSON.parse(o.x2 || o.x); } catch(e){} }
   const rw = xl ? xl.map(e => esc(cpxTxt(e))).join(' · ') : [o.c ? '💠 ' + fmt(+o.c) : '', o.g ? '💰 ' + fmt(+o.g) : '', +o.rt ? '⚔ 레이드 티켓 ' + o.rt + '장' : '', o.gear ? '🎁 ' + esc(cpGearN(o.gear)) : ''].filter(Boolean).join(' · ') || '(보상 없음)';
   const st = off ? ['gone', '중지'] : end ? ['gone', '기간 끝'] : ['on-now', '사용 가능'];
   return '<div class="p" style="display:block"><div class="n">' + (o.k ? '<code style="font-size:17px;cursor:pointer" title="누르면 복사" onclick="navigator.clipboard.writeText(\'' + esc(o.k) + '\');this.style.color=\'#9dff9a\'">' + esc(o.k) + '</code>' : '(번호 모름)') + '<i class="' + st[0] + '">' + st[1] + '</i></div>'
@@ -278,7 +280,7 @@ function cpRow(o){ const now = Date.now(), until = +o.until || 0, end = until &&
     + '<div style="margin-top:6px;display:flex;gap:6px"><button onclick="cpOff(\'' + o.h + '\',' + (off ? 0 : 1) + ')">' + (off ? '다시 켜기' : '중지') + '</button><button onclick="cpDel(\'' + o.h + '\')" style="color:#ff9a9a">지우기</button></div></div>'; }
 // 1215-33 근님 요청: 쿠폰에 넣을 보상을 종류별로 골라 여러 개 담아요 (게임 쪽 cpxGive와 짝) · 담은 게 있으면 위 💠·💰·⚔ 칸도 목록에 같이 들어가요
 const CPX_CLS = [['me','받는 캐릭터 직업'],['knight','기사'],['wizard','마법사'],['ranger','레인저'],['assassin','암살자'],['cleric','사제'],['necro','네크로맨서'],['bard','음유시인']];
-const CPX_RAR = [['0','일반'],['1','마법'],['2','희귀'],['3','전설'],['4','신화'],['5','세트 (받는 직업 세트 · 세트 없는 부위는 신화)'],['6','초월'],['7','태초'],['8','레이드'],['9','영원']];
+const CPX_RAR = [['0','일반'],['1','마법'],['2','희귀'],['3','전설'],['4','신화'],['5','세트 (받는 직업 세트 · 세트 없는 부위는 신화)'],['6','초월'],['7','태초'],['8','레이드'],['9','영원'],['10','불멸']];
 const CPX_SL = [['all','7부위 모두'],['weapon','무기'],['helm','투구'],['armor','갑옷'],['gloves','장갑'],['boots','신발'],['ring','반지'],['amulet','목걸이']];
 const CPX_GEMT = [['ruby','🔴 루비 (공격력%)'],['sapph','🔵 사파이어 (체력%)'],['emer','🟢 에메랄드 (치명타 확률)'],['topaz','🟡 토파즈 (아이템 발견)'],['ameth','🟣 자수정 (재사용 대기시간)'],['diam','⚪ 다이아몬드 (치명타 피해)']];
 const CPX_TIER = [['1','1 조각난'],['2','2 흐릿한'],['3','3 빛나는'],['4','4 완벽한'],['5','5 왕실의'],['6','6 황제의'],['7','7 루미에르의']];
@@ -291,7 +293,7 @@ const CPX_F = { n:['개수', null, 1], k:null, g:['보석 단계', CPX_TIER, '5'
   aff:['옵션', [['best','좋은 옵션 골라서 (10번 굴려 제일 좋은 것)'],['rand','그냥 무작위']], 'best'], qx:['옵션 수치', [['1','최대치 (품질 100%)'],['0','무작위']], '1'], eq:['받자마자 장착', [['1','장착 (원래 장비는 가방으로)'],['0','가방에만']], '0'], lock:['잠금', [['1','잠금 (실수로 안 팔리게)'],['0','안 잠금']], '1'] };
 const CPX_T = [
   ['gold','💰 골드',['n']], ['coin','💠 희망코인',['n']], ['rt','⚔ 레이드 티켓 (최대 99장)',['n']],
-  ['mat','🧱 재료',[['k', [['crys','빛의 결정'],['ess','전설 정수'],['dust','마력 가루']]], 'n']], ['hope','💎 희망의 정수 (레이드 재료)',[['k', [['all','4종 모두'],['r','붉은'],['b','푸른'],['y','황금'],['g','초록']]], 'n']],
+  ['mat','🧱 재료',[['k', [['crys','빛의 결정'],['ess','전설 정수'],['dust','마력 가루']]], 'n']], ['dst','🌅 불멸 재료 · 여명석',['n']], ['hope','💎 희망의 정수 (레이드 재료)',[['k', [['all','4종 모두'],['r','붉은'],['b','푸른'],['y','황금'],['g','초록']]], 'n']],
   ['gem','💎 보석',[['k', [['all','6종 모두']].concat(CPX_GEMT)], 'g', 'n']], ['pot','🧪 물약',[['k', [['hp','❤ 체력 물약'],['mp','💧 마나 물약']]], 'n']],
   ['scroll','📜 감정 주문서',['n']], ['food','🍖 신수 먹이',['n']], ['luck','🍀 행운의 주문서 (성공 확률 +10%p)',['n']], ['prot','🛡 하락 방지 부적',['n']], ['legTk','🔄 전설 능력 변경권',['n']], ['eprot','🕊 태초의 가호 (태초 제작 실패 보호)',['n']], ['medal','🎖 영웅의 훈장 (용병 전직·태초 재료)',['n']],
   ['xp2','⏫ 경험치 2배 (시간 · 최대 720)',['n']], ['par','✦ 빛의 각인 레벨 (1레벨 = 각인 점수 1점)',['n']], ['pts','📈 능력치 점수',['n']], ['sp','📘 기술 점수',['n']], ['bag','🎒 가방 확장 (1번 = 6칸 · 최대 5번)',['n']],
@@ -299,6 +301,7 @@ const CPX_T = [
   ['pet','🐉 신수',[['k', CPX_PET], 'q', ['lv', 100], 'star', 'bt']], ['merc','🛡 용병 (강화·전직 단계)',[['k', CPX_MERC], 'j', ['lv', 0, '강화 (0~10)']]],
   ['item','🎁 장비 (등급·부위·직업·레벨·강화·보석·옵션)',['r','sl','c',['lv', 130, '아이템 레벨 (1~130)'],'e','gk','gg','aff','qx','eq','lock',['n', 1, '부위마다 개수 (1~7)']]] ];
 let cpX = [], cpXT = 'item';
+const cpxImm = e => e.t === 'dst' || (e.t === 'item' && +e.r === 10);   // 1216-85 불멸이 든 쿠폰은 목록을 x2에 넣어요 · 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아서 영원으로 잘못 받거나 재료만 빠지는 일이 없어요
 const cpxOpt = (L, v) => L.map(x => '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
 function cpxFields(t){ const T = CPX_T.find(x => x[0] === t), inp = 'font:inherit;font-size:14px;background:#150e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%';
   return T[2].map(f => { let key, list, def, name; if (Array.isArray(f)){ key = f[0]; if (key === 'k'){ list = f[1]; name = '종류'; def = list === 'text' ? '' : list[0][0]; } else { const F = CPX_F[key]; name = f[2] || F[0]; list = F[1]; def = f[1]; } } else { key = f; const F = CPX_F[key]; name = F[0]; list = F[1]; def = F[2]; }
@@ -325,17 +328,17 @@ function cpxAdd(){ const e = { t:cpXT }; document.querySelectorAll('#cpXF [data-
   for (const k of ['r','g','gg','e','lv','star','bt','j','eq','lock']) if (e[k] != null) e[k] = +e[k]; if (e.t === 'pet') e.q = +e.q;
   if ('n' in e && !e.n) return alert('개수를 1 이상 넣어 주세요'); if (e.t === 'title' && !String(e.k || '').trim()) return alert('칭호 글자를 넣어 주세요');
   if (e.t === 'rt' && e.n > 99) return alert('레이드 티켓은 99장까지예요'); if (e.t === 'item' && (e.lv < 1 || e.lv > 130)) return alert('아이템 레벨은 1~130이에요'); if (e.t === 'item' && e.e > 15) return alert('강화는 15까지예요');
-  if (e.t === 'gold' && e.n > 1e15 || e.t === 'coin' && e.n > 1e8) return alert('숫자가 너무 커요');
+  if (e.t === 'gold' && e.n > 1e15 || e.t === 'coin' && e.n > 1e8 || e.t === 'dst' && e.n > 1e6) return alert('숫자가 너무 커요');
   if (cpX.length >= 40) return alert('한 쿠폰에 40개까지 담을 수 있어요'); cpX.push(e); document.getElementById('cpXL').innerHTML = cpxList(); }
 function cpnRender(L){
   const head = '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><button onclick="cpOut()" style="margin-left:auto">로그아웃</button>'
     : '쿠폰은 운영자 구글 계정으로 로그인해야 만들 수 있어요 <button onclick="gIn()" style="margin-left:auto;font-family:Jua;font-size:15px;padding:6px 14px;border-radius:9px;background:#fff;color:#222;border:0"><b style="color:#4285f4">G</b> 구글로 로그인</button>') + '</div>';
-  if (!ga){ L.innerHTML = '<div id="cpnBox">' + head + '</div>'; return; }
+  if (!ga && !DEMO){ L.innerHTML = '<div id="cpnBox">' + head + '</div>'; return; }
   const inp = 'font:inherit;font-size:15px;background:#150e14;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%';
   const lab = t => '<div style="font-size:12px;color:var(--sub);margin:8px 0 3px">' + t + '</div>';
   const rule = cpErr === 'NORULE' ? '<div class="c" style="border-color:var(--warn)"><b style="color:var(--warn)">서버 규칙이 아직 없어요</b> (또는 운영자 구글이 아니에요) · 아래 글을 복사해서 Firebase → Firestore Database → 규칙의 <code>match /who</code> 줄 바로 위에 붙이고 「게시」를 눌러 주세요<pre id="cpRuleT" style="white-space:pre-wrap;font-size:12px;background:#150e14;padding:8px;border-radius:8px;margin:6px 0">' + esc(cpRule()) + '</pre><button onclick="navigator.clipboard.writeText(cpRule());this.textContent=\'복사됨\'">규칙 복사</button> <button onclick="cpList=null;cpnRender(document.getElementById(\'list\'))">다시 확인</button></div>'
     : cpErr ? '<div class="msg">' + esc(cpErr) + '</div>' : '';
-  L.innerHTML = '<div id="cpnBox">' + head + rule
+  L.innerHTML = '<div id="cpnBox">' + (DEMO ? '<div class="c">👀 보기용 화면이에요 · 여기서 만든 쿠폰은 서버에 저장되지 않아요</div>' : head) + rule
     + '<div class="p" style="display:block"><div class="n">🎟 새 쿠폰 만들기</div>'
     + lab('쿠폰 번호 (띄어쓰기는 빼고 대문자로 저장돼요)') + '<div style="display:flex;gap:6px"><input id="cpK" maxlength="30" style="' + inp + '" value="' + cpRand() + '"><button onclick="document.getElementById(\'cpK\').value=cpRand()">🎲</button></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + '<div>' + lab('💠 희망코인') + '<input id="cpC" type="number" min="0" step="1" value="0" style="' + inp + '"></div><div>' + lab('💰 골드') + '<input id="cpG" type="number" min="0" step="1" value="0" style="' + inp + '"></div></div>'
@@ -361,7 +364,7 @@ async function cpMake(){ const out = document.getElementById('cpOut'), say = (t,
   const sum = X ? X.map(cpxTxt).join('\n· ') : [c ? '💠 ' + fmt(c) : '', g ? '💰 ' + fmt(g) : '', rt ? '⚔ 레이드 티켓 ' + rt + '장' : '', gear ? '🎁 ' + cpGearN(gear) : ''].filter(Boolean).join(' · ');
   if (!confirm('이 쿠폰을 만들까요?\n\n번호: ' + k + '\n보상: ' + (X ? '\n· ' : '') + sum + '\n대상: ' + (nick || '모든 캐릭터') + '\n기간: ' + (until ? ud + '까지' : '없음'))) return;
   try { const h = await cpHash(k), I = v => ({ integerValue:String(v) }), S = v => ({ stringValue:v });
-    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:Object.assign({ k:S(k), c:I(X ? 0 : c), g:I(X ? 0 : g), rt:I(X ? 0 : rt), gear:S(X ? 'x' : gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) }, X ? { x:S(JSON.stringify(X)) } : {}) }) });   // 1215-33 담은 보상은 x에 · gear 'x'라 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아요
+    const r = await cpReq('cpn?documentId=' + h, { method:'POST', body:JSON.stringify({ fields:Object.assign({ k:S(k), c:I(X ? 0 : c), g:I(X ? 0 : g), rt:I(X ? 0 : rt), gear:S(X ? 'x' : gear), nick:S(nick), until:I(until), memo:S(memo), off:I(0), ts:I(Date.now()) }, X ? { [X.some(cpxImm) ? 'x2' : 'x']:S(JSON.stringify(X)) } : {}) }) });   // 1215-33 담은 보상은 x에 · gear 'x'라 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아요
     if (r.status === 409) return say('같은 번호의 쿠폰이 이미 있어요'); if (!r.ok) return say('만들지 못했어요 (' + r.status + ')');
     cpMsg = '<span style="color:var(--ok)">✅ 만들었어요 · <b style="cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(k) + '\');this.textContent=\'복사됨\'">' + esc(k) + '</b> (누르면 복사)</span>'; cpList = null; cpX = []; cpnRender(document.getElementById('list'));
   } catch(e){ if (e.message === 'NORULE'){ cpErr = 'NORULE'; cpMsg = ''; cpnRender(document.getElementById('list')); } else say(e.message); } }

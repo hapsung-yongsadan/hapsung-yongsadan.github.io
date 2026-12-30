@@ -458,7 +458,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-84">1216-84 · 12월 30일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-85">1216-85 · 12월 30일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -5746,7 +5746,7 @@ function cpKeep(msg){ const el = $('cpIn'); if (!el){ closeModal(); return; } el
 const CPN_URL = 'https://firestore.googleapis.com/v1/projects/lumiere-online-e0a53/databases/(default)/documents/cpn/', CPN_GEAR = ['set','lvup','pet','end2','blood3','luckyFull'];
 async function cpnGet(h){ try { const r = await fetch(CPN_URL + h + '?key=' + PT_KEY, { cache:'no-store' }); if (!r.ok) return null; const f = (await r.json()).fields || {};
     const v = x => x == null ? null : x.integerValue != null ? +x.integerValue : x.doubleValue != null ? +x.doubleValue : x.stringValue != null ? x.stringValue : x.booleanValue != null ? +x.booleanValue : null;
-    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), rt:clamp(Math.floor(v(f.rt) || 0), 0, RAID_XT_MAX), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0, x:String(v(f.x) || '') }; } catch(e){ return null; } }
+    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), rt:clamp(Math.floor(v(f.rt) || 0), 0, RAID_XT_MAX), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0, x:String(v(f.x2) || v(f.x) || '') }; } catch(e){ return null; } }
 // 1214-67 근님 요청 배포 쿠폰: 레이드 티켓 5장 · 캐릭터마다 한 번 · 2026-12-31 자정까지 (번호는 sha256만)
 const COUPON_RT = {};   // 1215-57 근님: 레이드 티켓 쿠폰도 없앰
 // 1215-33 근님 요청: 쿠폰 보상 목록(x) · 관리자에서 종류를 골라 여러 개 넣어요 · 예전 게임은 이 쿠폰을 「없는 쿠폰」으로 보고 쓰지 않아요(gear:'x')
@@ -5755,7 +5755,8 @@ const CPX_GEM_AUTO = ['ruby','diam','ruby'];
 function cpxNum(v, lo, hi){ v = Math.floor(+v || 0); return Math.max(lo, Math.min(hi, v)); }
 function cpxParse(s){ try { const a = typeof s === 'string' ? JSON.parse(s) : s; return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && typeof e.t === 'string').slice(0, 40) : []; } catch(e){ return []; } }
 function cpxItemN(e){ return e.t !== 'item' ? 0 : (e.sl === 'all' ? SLOTS.length : 1) * cpxNum(e.n || 1, 1, 7); }
-function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = cpxNum(e.r, 0, 9), L = cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX);
+// 1216-85 근님: 불멸 장비(등급 10)와 불멸 재료(여명석)도 쿠폰으로 · 이 둘이 든 쿠폰은 목록이 x2에 들어 있어서 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아요
+function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, imm = cpxNum(e.r, 0, 10) === 10, r = cpxNum(e.r, 0, 9), L = cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX);
   let rar = r, opt = { known:true };
   if (r === 5){ const sid = cls + (cls === P.cls && P.job === 'B' ? 'B' : 'A'), S = SETS[sid]; if (S && S.sl.includes(sl)) opt.set = sid; else rar = 4; }
   let best = null; const tries = e.aff === 'rand' ? 1 : 10;
@@ -5767,6 +5768,7 @@ function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = 
   it.enh = cpxNum(e.e, 0, ENH_P.length); it.efail = 0;
   const gg = cpxNum(e.gg, 0, 7), sm = SOCK_MAX(it); if (gg && sm){ it.sock = []; for (let j = 0; j < sm; j++){ const t = e.gk === 'auto' || !GEMS[e.gk] ? CPX_GEM_AUTO[j % CPX_GEM_AUTO.length] : e.gk; it.sock.push(gemKey(t, gg)); } }
   else if (+e.so && sm) it.sock = new Array(sm).fill(null);
+  if (imm){ immUp(it); it.lock = false; }   // 영원으로 다 만든 뒤 「불멸 만들기」와 같은 방식으로 키워요
   if (+e.lock) it.lock = true; return it; }
 // 보상 하나 주기 · 돌려주는 글은 받은 내용
 function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
@@ -5775,6 +5777,7 @@ function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
     case 'coin': if (n) { P.coin = (P.coin || 0) + Math.min(n, 1e8); return '💠 희망코인 +' + fmt(n); } return '';
     case 'rt': { if (!n) return ''; raidTk(); const r = P.raid, g = Math.max(0, Math.min(n, RAID_XT_MAX - (r.xt || 0))); r.xt = (r.xt || 0) + g; return '⚔ 레이드 티켓 +' + g + '장' + (g < n ? ' (최대 ' + RAID_XT_MAX + '장)' : ''); }
     case 'mat': { const N = { dust:'마력 가루', crys:'빛의 결정', ess:'전설 정수' }; if (!N[e.k] || !n) return ''; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M[e.k] = (M[e.k] || 0) + n; return N[e.k] + ' +' + fmt(n); }
+    case 'dst': if (n) { P.dst = (P.dst || 0) + Math.min(n, 1e6); return '🌅 ' + IMM.n + ' +' + fmt(n); } return '';
     case 'hope': { if (!n) return ''; P.ess = P.ess || {}; const L = e.k === 'all' ? ESS : ESS.filter(x => x.k === e.k); if (!L.length) return ''; for (const x of L) P.ess[x.k] = (P.ess[x.k] || 0) + n; return (e.k === 'all' ? '희망의 정수 4종 각' : L[0].n) + ' +' + fmt(n); }
     case 'gem': { const g = cpxNum(e.g, 1, 7), ks = e.k === 'all' ? Object.keys(GEMS) : GEMS[e.k] ? [e.k] : []; if (!ks.length || !n) return ''; for (const k of ks) gemAdd(gemKey(k, g), n); return (e.k === 'all' ? '💎 ' + GEM_G[g - 1] + ' 보석 6종 각 ' : gemName(gemKey(ks[0], g)) + ' ×') + n; }
     case 'pot': { if (!n || (e.k !== 'hp' && e.k !== 'mp')) return ''; P.pots = P.pots || { hp:0, mp:0 }; P.pots[e.k] = (P.pots[e.k] || 0) + n; return (e.k === 'hp' ? '❤ 체력' : '💧 마나') + ' 물약 +' + n; }
@@ -5799,7 +5802,7 @@ function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
     case 'item': { const sls = e.sl === 'all' ? SLOTS : SLOTS.includes(e.sl) ? [e.sl] : []; const cnt = cpxNum(e.n || 1, 1, 7); let k = 0, eqN = 0;
       for (const sl of sls) for (let i = 0; i < cnt; i++){ const it = cpxMkItem(e, sl); k++;
         if (+e.eq && i === 0 && (!CPX_CLS.includes(e.c) || e.c === P.cls)){ const old = P.eq[sl]; if (old) P.bag.push(old); P.eq[sl] = it; eqN++; } else P.bag.push(it); got.push(it); }
-      if (!k) return ''; const r = cpxNum(e.r, 0, 9); return '🎁 ' + RAR[r].n + ' 장비 ' + k + '개 · Lv.' + cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX) + (+e.e ? ' · +' + cpxNum(e.e, 0, 15) : '') + (cpxNum(e.gg, 0, 7) ? ' · ' + GEM_G[cpxNum(e.gg, 1, 7) - 1] + ' 보석' : '') + (eqN ? ' · ' + eqN + '부위 바로 장착' : ''); }
+      if (!k) return ''; const r = cpxNum(e.r, 0, 10); return '🎁 ' + RAR[r].n + ' 장비 ' + k + '개 · Lv.' + cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX) + (+e.e ? ' · +' + cpxNum(e.e, 0, 15) : '') + (cpxNum(e.gg, 0, 7) ? ' · ' + GEM_G[cpxNum(e.gg, 1, 7) - 1] + ' 보석' : '') + (eqN ? ' · ' + eqN + '부위 바로 장착' : ''); }
   } return ''; }
 // 보상 목록 주기 · 가방이 모자라면 아무것도 안 주고 false
 function cpxUse(h, list, done){ list = cpxParse(list); if (!list.length){ toast('없는 쿠폰이에요'); sfx('fail'); return false; }
