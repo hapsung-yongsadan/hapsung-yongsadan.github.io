@@ -170,7 +170,14 @@ document.getElementById('q').oninput = e => { q = e.target.value.trim(); render(
 // ===== 1214-22 🔐 계정·기기: 운영자 구글로 로그인해야 읽혀요 (서버 규칙에서 운영자 번호만 읽기 허용) =====
 const GCID = '903404904513-s0gmiocbba7sccemtrivo7ui8hj3nqpp.apps.googleusercontent.com';
 let ga = null; try { ga = JSON.parse(localStorage.getItem('lumi_admin_g') || 'null'); } catch(e){}
-let who = null, whoErr = '', whoQ = '', whoBusy = false;
+// 시험 주소 ?demo=1: 계정·기기 칸도 지어낸 사람과 지어낸 저장으로 보여요 (서버 안 읽음)
+const demoWho = () => ['예시하나','예시둘','예시셋'].map((nick, i) => ({ id:'DEMO0000000' + (i + 1), nick, cls:['knight','wizard','necro'][i], lv:100, em:'', dev:'보기용' + (i + 1), ts:Date.now() - i * 60e3 }));
+function demoSave(id){ const i = +id.slice(-1) - 1, n = Date.now(), r = (m, w, v, k, g, x) => ({ t:n - m * 60e3, e:n - m * 60e3 + 30e3, w, v, n:k, g, ...(x ? { r:x } : {}) });
+  const G = [[ r(12, '보석 합성', 5e8, 5, 32.4e8, [['🔴 황제의 루비', 1, 3, 0], ['⚪ 황제의 다이아몬드', 0, 1, 0]]), r(40, '초월 제작', 4.5e8, 3, 37.4e8, [['투구', 1, 2, 0, ['초월한 새벽의 투구']]]), r(75, '태초 제작', 10e8, 2, 41.9e8, [['장갑 (창세의 손)', 0, 1, 1]]), r(130, '영원 제작', 5e8, 1, 51.9e8, [['무기 (영원한 태초의 무구 「루미에르」)', 1, 0, 0]]), r(1500, '보석 합성', 3e8, 3, 56.9e8) ],
+    [ r(5, '불멸 만들기', 6e8, 3, 8.1e8, [['무기 (불멸의 태초의 무구 「루미에르」)', 1, 2, 0]]), r(22, '보석 합성', 4e8, 4, 14.1e8, [['🟣 황제의 자수정', 0, 2, 0]]), r(2900, '태초 제작', 5e8, 1, 18.1e8) ],
+    [ r(3000, '초월 제작', 1.5e8, 1, 2.2e8) ]][i];
+  return { nick:['예시하나','예시둘','예시셋'][i], cls:['knight','wizard','necro'][i], lv:100, gold:G[0].g, coin:1200, ts:n, par:{ lv:120, xp:0, pts:{} }, eq:{}, bag:[], pets:[], glog:G }; }
+let who = DEMO ? demoWho() : null, whoErr = '', whoQ = '', whoBusy = false;
 async function gTok(){ if (!ga) return null; if (ga.exp > Date.now() + 60e3) return ga.token;
   const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + K, { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(ga.refresh) });
   const d = await r.json(); if (!r.ok){ ga = null; localStorage.removeItem('lumi_admin_g'); return null; }
@@ -191,9 +198,9 @@ async function whoLoad(){ if (whoBusy) return; whoBusy = true; whoErr = '';
   whoBusy = false; if (view === 'who') render(); }
 const accF = a => a ? a.slice(0, 4) + '-' + a.slice(4, 8) + '-' + a.slice(8) : '';
 function whoRender(L){
-  const head = '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><small>운영자 번호(서버 규칙용): </small><code style="font-size:12px;cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(ga.uid) + '\');this.textContent=\'복사됨\'">' + esc(ga.uid) + '</code><button onclick="whoLoad()" style="margin-left:auto">새로고침</button><button onclick="gOut()">로그아웃</button>'
+  const head = DEMO ? '<div class="c">👀 보기용 화면이에요 · 사람도 저장도 모두 지어낸 거예요</div>' : '<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (ga ? '🔐 <b>' + esc(ga.email || '') + '</b><small>운영자 번호(서버 규칙용): </small><code style="font-size:12px;cursor:pointer" onclick="navigator.clipboard.writeText(\'' + esc(ga.uid) + '\');this.textContent=\'복사됨\'">' + esc(ga.uid) + '</code><button onclick="whoLoad()" style="margin-left:auto">새로고침</button><button onclick="gOut()">로그아웃</button>'
     : '운영자 구글 계정으로 로그인해야 볼 수 있어요 <button onclick="gIn()" style="margin-left:auto;font-family:Jua;font-size:15px;padding:6px 14px;border-radius:9px;background:#fff;color:#222;border:0"><b style="color:#4285f4">G</b> 구글로 로그인</button>') + '</div>';
-  if (!ga){ L.innerHTML = head; return; }
+  if (!ga && !DEMO){ L.innerHTML = head; return; }
   if (whoErr){ L.innerHTML = head + '<div class="msg">' + esc(whoErr) + '</div>'; return; }
   if (!who){ L.innerHTML = head + '<div class="msg">불러오는 중…</div>'; if (!whoBusy) whoLoad(); return; }
   const qq = whoQ.toLowerCase(), hit = o => !qq || (o.nick || '').toLowerCase().includes(qq) || (o.em || '').toLowerCase().includes(qq) || (o.id || '').toLowerCase().includes(qq.replace(/-/g, ''));
@@ -209,6 +216,7 @@ const svKst = ms => { if (!ms) return '-'; const d = new Date(+ms + 9*3600e3); r
 const svShort = v => v == null ? '-' : typeof v === 'number' ? (Math.abs(v) >= 1e4 ? fmt(v) + ' <small style="color:var(--sub)">' + v.toLocaleString() + '</small>' : String(v)) : typeof v === 'string' ? esc(v.length > 80 ? v.slice(0, 80) + '…' : v) : typeof v === 'boolean' ? (v ? '예' : '아니오') : Array.isArray(v) ? v.length + '개' : Object.keys(v).length + '칸';
 const svCache = {};
 async function svOpen(id){ const el = document.getElementById('sv_' + id); if (!el) return; if (el.innerHTML){ el.innerHTML = ''; return; }
+  if (DEMO){ el.innerHTML = svView(demoSave(id), new Date().toISOString()); return; }
   el.innerHTML = '<div class="msg">서버 저장 불러오는 중…</div>';
   try { const t = await gTok(); if (!t){ el.innerHTML = '<div class="msg">구글 로그인이 풀렸어요 · 다시 로그인해 주세요</div>'; return; }
     const r = await fetch(D + '/saves/' + encodeURIComponent(id) + '?key=' + K, { headers:{ 'Authorization':'Bearer ' + t } }); const j = await r.json();
@@ -239,17 +247,26 @@ function gdHtml(P){ let L = []; try { L = gdBad(P).map(k => '지금 저장: ' + 
 // 플레이어 목록: 나올 수 없는 기록 = 랭킹에서 안 보임 · 보기 드문 기록 = 확인해 볼 기록
 const rkBad = r => { const n = k => r[k] == null ? 0 : +r[k], lv = n('lv'), par = n('par'), d = v => wbDec(v).d; return !(Number.isInteger(lv) && lv >= 0 && lv <= 100 && par >= 0 && par <= 20000 && n('ab') >= 0 && n('ab') <= 150 && n('rift') >= 0 && n('rift') <= 400 && n('tw') % 10000 <= 400 && n('sn') % 1000 <= 400 && d(r.wb) <= 1e14 && d(r.wbp) <= 1e14 && n('pow') >= 0 && n('pow') <= 2.6e8 * (1 + par * 0.005) * (1 + par * 0.01)); };
 const rkOdd = r => { const n = k => +r[k] || 0; return n('par') > 3000 || (n('par') > 0 && n('lv') < 100) || n('ab') > 40 || n('rift') > 200 || (n('lv') < 60 && n('pow') > 5e6) || n('pow') > 4e7 * (1 + n('par') * 0.005); };
+// ===== 1216-86 근님: 골드를 쓴 뒤 나온 결과 · 게임이 glog 줄의 r에 [[무엇, 성공, 실패, 가호로 지킴, [만든 장비]]]로 적어요 · 저장에서 온 글자는 모두 esc =====
+const GR_NO = { '초월 제작':'재료 일부가 사라지고 메인과 재료 1개는 남음', '태초 제작':'재료 초월 1개가 사라지고 메인은 남음', '영원 제작':'장비는 그대로, 정수 절반 돌려받음', '보석 합성':'보석 3개 중 1개만 남음', '불멸 만들기':'장비는 그대로, 여명석 절반 돌려받음' };
+const glNum = v => { v = Math.floor(+v); return v > 0 && v < 1e6 ? v : 0; };
+function glRes(x){ const n = glNum(x.n) || 1, R = (Array.isArray(x.r) ? x.r : []).filter(a => Array.isArray(a)).slice(0, 12), c = (col, s) => '<b style="color:' + col + '">' + s + '</b>', no = Object.hasOwn(GR_NO, x.w) ? GR_NO[x.w] : ""; let sum = 0, bad = 0;
+  const L = R.map(a => { const o = glNum(a[1]), f = glNum(a[2]), s = glNum(a[3]), all = o + f + s, m = (w, v) => all > 1 ? w + ' ' + v + '번' : w; sum += all; bad += f; if (!all) return '';
+    return esc(String(a[0]).slice(0, 40)) + ' · ' + [o ? c('#7dff8a', '✅ ' + m('성공', o)) : '', f ? c('#ff8a8a', '❌ ' + m('실패', f)) : '', s ? c('#8fd0ff', '🕊 ' + m('실패, 태초의 가호가 재료를 지킴', s)) : ''].filter(Boolean).join(' · ') + (Array.isArray(a[4]) && a[4].length ? ' → 만든 장비: ' + a[4].slice(0, 3).map(g => esc(String(g).slice(0, 40))).join(', ') + (o > a[4].length ? ' 외 ' + (o - a[4].length) + '개' : '') : ''); }).filter(Boolean);
+  if (bad && no) L.push('<small style="color:var(--sub)">실패하면 ' + no + '</small>');
+  if (!L.length) L.push('<span style="color:var(--off)">결과 기록 없음</span>'); else if (n > sum) L.push('<span style="color:var(--off)">나머지 ' + (n - sum) + '번은 결과 기록 없음</span>');
+  return '<div style="padding:1px 0 1px 12px;border-left:2px solid var(--line);margin:2px 0 7px 2px">' + L.join('<br>') + '</div>'; }
 function svView(P, up){
   const kv = (k, v) => '<span><small style="color:var(--sub)">' + k + '</small> <b>' + v + '</b></span>';
   const eq = P.eq ? Object.entries(P.eq).filter(([k, it]) => it).map(([k, it]) => esc(k) + ': ' + esc(it.name || it.bn || '?') + ' (등급 ' + it.rar + ' · Lv.' + it.ilvl + ' · +' + (it.enh || 0) + ')').join('<br>') : '-';
   const gems = P.gems ? Object.entries(P.gems).filter(([k, n]) => n).map(([k, n]) => esc(k) + ' ×' + n).join(' · ') : '-';
   const chars = Array.isArray(P.chars) ? P.chars.map(c => esc(c.n || '?') + ' Lv.' + (c.lv || 0) + ' ' + (CLS[c.c] || '') + (c.m ? ' 👑' : '') + ' <small style="color:var(--sub)">' + accF(c.a || '') + '</small>').join('<br>') : '-';
   const top = '<div style="display:flex;flex-wrap:wrap;gap:4px 14px">' + kv('이름', esc(P.nick || '')) + kv('레벨', P.lv) + kv('직업', CLS[P.cls] || esc(P.cls || '')) + kv('💰 골드', svShort(+P.gold || 0)) + kv('희망코인', svShort(+P.coin || 0)) + kv('저장 시각', svKst(P.ts)) + kv('서버 받은 시각', up ? svKst(Date.parse(up)) : '-') + kv('가방', (P.bag || []).length + '개') + kv('창고', (P.stash || []).length + '개') + kv('신수', (P.pets || []).length + '마리') + kv('용병', esc(P.merc || '없음')) + '</div>' + gdHtml(P);
-  const gl = Array.isArray(P.glog) && P.glog.length ? P.glog.map(x => svKst(x.t).replace(/ \(.*\)$/, '') + ' · ' + esc(x.w || '?') + (x.n > 1 ? ' ' + x.n + '번' : '') + ' · <b>-' + fmt(+x.v || 0) + '</b> → 남은 ' + fmt(+x.g || 0)).join('<br>') : '<span style="color:var(--sub)">기록 없음 (1215-31부터 쌓여요)</span>';
+  const gl = Array.isArray(P.glog) && P.glog.length ? P.glog.filter(x => x && typeof x === 'object').map(x => svKst(x.t).replace(/ \(.*\)$/, '') + ' · ' + esc(x.w || '?') + (x.n > 1 ? ' ' + x.n + '번' : '') + ' · <b>-' + fmt(+x.v || 0) + '</b> → 남은 ' + fmt(+x.g || 0) + glRes(x)).join('') + '<small style="color:var(--sub)">결과는 1216-86부터 적혀요 · 그 전에 쓴 골드는 결과가 저장된 적이 없어서 알 수 없어요</small>' : '<span style="color:var(--sub)">기록 없음 (1215-31부터 쌓여요)</span>';
   const keys = Object.keys(P).sort();
   const all = '<details style="margin-top:6px"><summary style="cursor:pointer">모든 항목 ' + keys.length + '개 보기</summary><div style="font-size:12px;line-height:1.6">' + keys.map(k => { const v = P[k], big = v && typeof v === 'object';
     return big ? '<details><summary><code>' + esc(k) + '</code> ' + svShort(v) + '</summary><pre style="white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;background:rgba(0,0,0,.25);padding:6px;border-radius:6px">' + esc(JSON.stringify(v, null, 1).slice(0, 30000)) + '</pre></details>' : '<div><code>' + esc(k) + '</code> ' + svShort(v) + '</div>'; }).join('') + '</div></details>';
-  return '<div class="p" style="display:block;margin:4px 0 8px;font-size:13px">' + top + '<div style="margin-top:6px"><small style="color:var(--sub)">💎 보석</small><br>' + gems + '</div><div style="margin-top:6px"><small style="color:var(--sub)">👥 캐릭터 목록</small><br>' + chars + '</div><div style="margin-top:6px"><small style="color:var(--sub)">🗡 장착 장비</small><br>' + eq + '</div>' + '<div style="margin-top:6px"><small style="color:var(--sub)">💰 큰 골드 사용 기록 (1천만 이상 · 최근 30개)</small><br>' + gl + '</div>' + all + '<div style="font-size:11px;color:var(--sub);margin-top:4px">보기만 하는 화면이에요 · 여기서 바꾸거나 지울 수 없어요</div></div>'; }
+  return '<div class="p" style="display:block;margin:4px 0 8px;font-size:13px">' + top + '<div style="margin-top:6px"><small style="color:var(--sub)">💎 보석</small><br>' + gems + '</div><div style="margin-top:6px"><small style="color:var(--sub)">👥 캐릭터 목록</small><br>' + chars + '</div><div style="margin-top:6px"><small style="color:var(--sub)">🗡 장착 장비</small><br>' + eq + '</div>' + '<div style="margin-top:6px"><small style="color:var(--sub)">💰 큰 골드 사용 기록과 결과 (1천만 이상 · 최근 30개)</small><br>' + gl + '</div>' + all + '<div style="font-size:11px;color:var(--sub);margin-top:4px">보기만 하는 화면이에요 · 여기서 바꾸거나 지울 수 없어요</div></div>'; }
 // ===== 1214-55 🎟 쿠폰 만들기: Firestore cpn/{번호의 sha256} · 게임은 번호를 아는 사람만 문서 하나를 읽어요 =====
 // 운영자 구글로 로그인해야 만들기·목록·중지·지우기가 돼요 (서버 규칙에서 운영자 번호만 허용)
 const CP_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
