@@ -87,10 +87,13 @@
     out = out.replace(PART, '$1').replace(NUM, num);
     return out;
   }
+  // 1st·2nd·3rd·4th: 숫자가 바뀌어도 맞는 끝말로
+  var ORD = /\b(\d+)(st|nd|rd|th)\b/g;
+  function ordf(m, n){ var k = +n % 100, e = (k > 10 && k < 14) ? 'th' : ['th','st','nd','rd'][+n % 10] || 'th'; return n + e; }
   function T(s){
     if (!s || !HANG.test(s)) return s;
     var c = CACHE.get(s); if (c != null) return c;
-    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim().replace(/\u00a0/g, ' '), r = lead + tr(core).replace(NUM, num) + tail;
+    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim().replace(/\u00a0/g, ' '), r = lead + tr(core).replace(NUM, num).replace(ORD, ordf) + tail;
     if (HANG.test(r) && MISS.size < 3000) MISS.add(core);
     if (CACHE.size > 20000) CACHE.clear(); CACHE.set(s, r); return r;
   }
@@ -111,7 +114,12 @@
   var SET = new WeakMap();
   function pxWill(n, v){   // 게임이 이 글자를 그림 글자 앞뒤로 나눌 거면, 나뉜 조각을 바꿔요(사전이 조각으로 되어 있어서)
     try { return typeof UI_RX1 !== 'undefined' && typeof pxText === 'function' && UI_RX1.test(v) && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|CANVAS)$/.test(n.parentNode.nodeName); } catch(e){ return false; } }
-  function doText(n){ var v = n.nodeValue; if (!v || !HANG.test(v) || SET.get(n) === v || skip(n) || pxWill(n, v)) return; var r = T(v); SET.set(n, r); if (r !== v) n.nodeValue = r; }
+  function doText(n){ var v = n.nodeValue; if (!v || !HANG.test(v) || SET.get(n) === v || skip(n) || pxWill(n, v)) return; var r = T(v); if (r !== v) r = gap(n, v, r); SET.set(n, r); if (r !== v) n.nodeValue = r; }
+  // 한국어는 「3개</b>나」처럼 붙여 쓰지만 영어는 띄어야 해서, 옆 글과 붙는 곳에 빈칸 넣기
+  function gap(n, v, r){ try { var p = n.previousSibling, q = n.nextSibling;
+    if (p && p.nodeType === 1 && /^[\uAC00-\uD7A3]/.test(v) && /^[A-Za-z(]/.test(r) && /[A-Za-z0-9%)]$/.test(p.textContent || '')) r = ' ' + r;
+    if (q && q.nodeType === 1 && /[\uAC00-\uD7A3]$/.test(v) && /[A-Za-z0-9)]$/.test(r) && /^[A-Za-z0-9(]/.test(q.textContent || '')) r = r + ' ';
+  } catch(e){} return r; }
   var ATTR = ['placeholder', 'title', 'aria-label'];
   function doAttr(el){ for (var i = 0; i < ATTR.length; i++){ var a = el.getAttribute(ATTR[i]); if (a && HANG.test(a)){ var r = T(a); if (r !== a) el.setAttribute(ATTR[i], r); } }
     if (el.nodeName === 'INPUT' && /^(button|submit)$/i.test(el.type) && HANG.test(el.value)) el.value = T(el.value); }
