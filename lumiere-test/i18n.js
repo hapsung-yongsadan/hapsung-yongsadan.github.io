@@ -18,13 +18,7 @@
     try { if (typeof window.save === 'function') window.save(); } catch(e){}
     setTimeout(function(){ location.reload(); }, 150); };
   window.LUMI_T = function(s){ return s; };
-  if (LANG !== 'en') return;
-  document.documentElement.lang = 'en';
-  // 영어 글이 길어 둥근 기술 버튼 밖으로 잘리지 않게 (영어일 때만)
-  try { var st = document.createElement('style'); st.textContent = 'html[lang=en] .sk small{font-size:1.6cqw;line-height:1.05;white-space:normal;text-align:center;max-width:84%;word-break:normal}html[lang=en] .moreG{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] .moreG button small{white-space:normal;text-align:center;line-height:1.1}html[lang=en] .ptc>details{display:none}';
-    (document.head || document.documentElement).appendChild(st); } catch(e){}
-  // 영어판은 지난 업데이트 소식을 숨겨요(위 .ptc>details) · 맨 위 최신 소식만 보여요 (12/31 근님)
-  // 마을·새벽나루 사람 이름이 영어로 길어져 화면 끝에서 잘리지 않게, 화면 안쪽으로 당겨 그려요 (영어일 때만)
+  // 마을·새벽나루 사람 이름이 화면 끝에서 잘리지 않게, 화면 안쪽으로 당겨 그려요 (영어·한국어 모두, 12/31 근님)
   window.addEventListener('load', function(){ try {
     if (typeof label !== 'function' || typeof NPCS === 'undefined') return;
     var L0 = label, MG = null, WC = {};
@@ -37,6 +31,12 @@
         if (lo <= hi) x = Math.min(hi, Math.max(lo, x)); break; } } } catch(e){}
       return L0.call(this, txt, x, y, col, size, scl); };
   } catch(e){} });
+  if (LANG !== 'en') return;
+  document.documentElement.lang = 'en';
+  // 영어 글이 길어 둥근 기술 버튼 밖으로 잘리지 않게 (영어일 때만)
+  try { var st = document.createElement('style'); st.textContent = 'html[lang=en] .sk small{font-size:1.6cqw;line-height:1.05;white-space:normal;text-align:center;max-width:84%;word-break:normal}html[lang=en] .moreG{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] .moreG button small{white-space:normal;text-align:center;line-height:1.1}html[lang=en] .ptc>details{display:none}';
+    (document.head || document.documentElement).appendChild(st); } catch(e){}
+  // 영어판은 지난 업데이트 소식을 숨겨요(위 .ptc>details) · 맨 위 최신 소식만 보여요 (12/31 근님)
 
   var D = window.LUMI_EN || { e:{}, p:[] }, E = D.e;
   // 숫자: 억·만은 영어 단위로 (1.5억 → 150M, 12만 → 120K)
