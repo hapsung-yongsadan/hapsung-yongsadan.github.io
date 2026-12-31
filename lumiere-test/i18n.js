@@ -20,6 +20,9 @@
   window.LUMI_T = function(s){ return s; };
   if (LANG !== 'en') return;
   document.documentElement.lang = 'en';
+  // 영어 글이 길어 둥근 기술 버튼 밖으로 잘리지 않게 (영어일 때만)
+  try { var st = document.createElement('style'); st.textContent = 'html[lang=en] .sk small{font-size:1.6cqw;line-height:1.05;white-space:normal;text-align:center;max-width:84%;word-break:normal}html[lang=en] .moreG{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] .moreG button small{white-space:normal;text-align:center;line-height:1.1}';
+    (document.head || document.documentElement).appendChild(st); } catch(e){}
 
   var D = window.LUMI_EN || { e:{}, p:[] }, E = D.e;
   // 숫자: 억·만은 영어 단위로 (1.5억 → 150M, 12만 → 120K)
