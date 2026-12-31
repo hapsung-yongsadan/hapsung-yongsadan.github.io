@@ -132,7 +132,7 @@
   function doText(n){ var v = n.nodeValue; if (!v || !HANG.test(v) || SET.get(n) === v || skip(n) || pxWill(n, v)) return; var r = T(v); if (r !== v) r = gap(n, v, r); SET.set(n, r); if (r !== v) n.nodeValue = r; }
   // 한국어는 「3개</b>나」처럼 붙여 쓰지만 영어는 띄어야 해서, 옆 글과 붙는 곳에 빈칸 넣기
   function gap(n, v, r){ try { var p = n.previousSibling, q = n.nextSibling;
-    if (p && p.nodeType === 1 && /^[\uAC00-\uD7A3]/.test(v) && /^[A-Za-z(]/.test(r) && /[A-Za-z0-9%)]$/.test(p.textContent || '')) r = ' ' + r;
+    if (p && p.nodeType === 1 && /^[\uAC00-\uD7A3]/.test(v) && /^[A-Za-z(]/.test(r) && /[A-Za-z0-9%).]$/.test(p.textContent || '')) r = ' ' + r;
     if (q && q.nodeType === 1 && /[\uAC00-\uD7A3]$/.test(v) && /[A-Za-z0-9)]$/.test(r) && /^[A-Za-z0-9(]/.test(q.textContent || '')) r = r + ' ';
   } catch(e){} return r; }
   var ATTR = ['placeholder', 'title', 'aria-label'];
