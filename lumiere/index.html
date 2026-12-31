@@ -58,6 +58,14 @@
   #ptHud small{font-size:2.2cqw;color:#a8987a}
   #ptHud .hb{height:1cqw;background:#000a;margin-top:.3cqw;border-radius:1px}
   #ptHud .hb i{display:block;height:100%;background:#5adf7a}
+  .rdS{display:flex;align-items:center;gap:1.6cqw;margin:1.3cqw 0;font-size:3cqw;color:#e8d8b8}
+  .rdS .nm{width:33cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rdS small{font-size:2.4cqw;color:#a8987a}
+  .rdS .hb{flex:1;height:2cqw;background:#000a;border-radius:1px;overflow:hidden}
+  .rdS .hb i{display:block;height:100%;background:#7a9adf}
+  .rdS b{width:13cqw;text-align:right;font-weight:400;color:#fff;white-space:nowrap}
+  .rdS.me .nm,.rdS.me b{color:#ffd88a}
+  .rdS.me .hb i{background:#ffd88a}
   #tgInfo{position:absolute;left:2.4cqw;top:33cqw;max-width:66cqw;z-index:6;font-size:2.7cqw;line-height:1.4;padding:1.1cqw 2.2cqw;border-radius:4px;background:rgba(10,6,4,.72);border:1.5px solid #5a2a2a;color:#e8d8b8;display:none;pointer-events:none}
   #tgInfo.on{display:block}
   #tgInfo b{font-weight:400;color:#ff9a8a}
@@ -450,7 +458,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-82">1216-82 · 12월 29일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-88">1216-88 · 12월 31일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -2059,7 +2067,7 @@ function openPar(){ const R = P.par || (P.par = { lv:0, xp:0, pts:{} }), free = 
   const add = (k, n) => { const d = PAR.find(q => q.k === k); const c = Math.min(n, parFree(), d.max - (R.pts[k] || 0)); if (c <= 0) return; R.pts[k] = (R.pts[k] || 0) + c; ST = calc(); save(); keepScroll(openPar); };
   $('modB').querySelectorAll('[data-rn]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.rn.split('|'); P.rune = P.rune || {}; if (k && !P.rune[id] && [0,1,2,3].map(i => P.deck[i]).filter(x => x && P.rune[x]).length >= runeSlots()){ toast('룬 칸이 가득 찼어요 · 다른 기술의 룬을 먼저 빼세요'); return; } if (k) P.rune[id] = k; else delete P.rune[id]; sfx('magic'); save(); keepScroll(openPar); });
   $('modB').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => add(b.dataset.pk, 1)); $('modB').querySelectorAll('[data-p5]').forEach(b => b.onclick = () => add(b.dataset.p5, 5));
-  if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } gUse(cost, '✦ 재설정'); R.pts = {}; ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
+  if ($('parRe')) $('parRe').onclick = () => { if (P.gold < cost){ toast('골드가 부족해요 · 💰' + fmt(cost) + ' 필요'); return; } gUse(cost, '✦ 재설정'); R.pts = {}; gRes('각인 점수 되돌림', 1); ST = calc(); save(); toast('✦ 각인 점수를 되돌렸어요'); keepScroll(openPar); }; }
 // 1215-20 근님: 분당 경험치 보기 · 최근 5분 평균(10초 칸 30개) · 사냥터·난이도·단계를 바꾸면 새로 재요 · 1분 지나면 보여요
 const XPM = { key:'', t0:0, b:new Array(30).fill(0), bi:-1 };
 function xpmAdd(p){ const n = Math.floor(Date.now() / 10000); if (XPM.bi !== n){ if (XPM.bi < 0 || n - XPM.bi >= 30) XPM.b.fill(0); else for (let i = XPM.bi + 1; i <= n; i++) XPM.b[i % 30] = 0; XPM.bi = n; } XPM.b[n % 30] += p; }
@@ -3812,7 +3820,7 @@ function openMore(){ let lg = ''; modal('☰ 더보기', '<div class="moreG">' +
 let tkSeen = 0;
 function tickerDraw(){ const el = $('chatT'); if (!el) return; const ci = $('chatI');
   if (ci){ const on = FB_ON() && typeof P !== 'undefined' && P && lsGet('lumi_ticker') !== '1'; ci.style.display = on ? '' : 'none'; const seen = +(lsGet('lumi_chatSeen') || 0), n = chatVis().filter(r => !r.sys && r.ts > seen).length; $('chatN').classList.toggle('on', !!on && n > 0); $('chatN').textContent = n > 9 ? '9+' : n; }
-  if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = Date.now();
+  if (!FB_ON() || lsGet('lumi_ticker') !== '1' || typeof P === 'undefined' || !P){ el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; const now = chatNow();
   const rows = chatVis().filter(r => !r.sys).slice(-3); const top = rows.length ? rows[rows.length - 1].ts : 0;
   el.innerHTML = '<div class="ch"><span>💬 실시간 채팅</span><span>눌러서 대화하기 ›</span></div>' + (rows.length ? rows.map(r => '<div class="' + (now - r.ts > 10 * 60000 ? 'old' : '') + (tkSeen && r.ts > tkSeen ? ' nw' : '') + '"><b>' + (opMsg(r) ? '[운영자] ' : ttlOf(r) ? '「' + esc(ttlOf(r)) + '」 ' : '') + esc(clean(r.nick)) + '</b>' + esc(clean(r.text)) + '</div>').join('') : '<div class="old">아직 대화가 없어요 · 첫 인사를 남겨 보세요!</div>');
   if (top) tkSeen = top; }
@@ -4145,7 +4153,7 @@ function relicBind(B, M){
   B.querySelectorAll('[data-rtr]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'tr') return; rcSync(); const sl = relicSlot, mn = rcMain, mats = rcMats().my, g = trcGold();
     if (!mn || mats.length !== TRC_N - 1 || M.ess < TRC_MAT.ess || M.crys < TRC_MAT.crys || P.gold < g) return;
     M.ess -= TRC_MAT.ess; M.crys -= TRC_MAT.crys; gUse(g, '초월 제작'); const R = aidRoll(TRC_P, 0), lv = mn.ilvl;   // 1214-01 레벨 = 메인 장비 레벨
-    let made = null; if (R.ok){ [mn, ...mats].forEach(rid); made = mkItem(sl, P.cls, lv, 6, { known:true }); made.lock = true; P.bag.push(made); stat('trans', 1); brag('✧ 초월 장비를 제작했어요!! ✧'); } else mats.slice(0, TRC_N - 2).forEach(rid);   // 실패: 낮은 재료 3개만 사라지고 메인·가장 높은 재료는 남아요
+    let made = null; if (R.ok){ [mn, ...mats].forEach(rid); made = mkItem(sl, P.cls, lv, 6, { known:true }); made.lock = true; P.bag.push(made); stat('trans', 1); brag('✧ 초월 장비를 제작했어요!! ✧'); } else mats.slice(0, TRC_N - 2).forEach(rid); gRes(SLOTN[sl], R.ok ? 1 : 2, made && itemName(made));   // 실패: 낮은 재료 3개만 사라지고 메인·가장 높은 재료는 남아요
     rcKey = '';
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'✧', symOk:'✧', symNo:'💨', title:'초월 ' + SLOTN[sl] + ' 제작 중…', okT:'✧ 초월 제작 성공!<small>' + (made ? itemName(made) : '') + '</small>', noT:'제작 실패<small>메인과 재료 1개는 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
@@ -4153,7 +4161,7 @@ function relicBind(B, M){
     if (!mn || trm.length !== EPC_TR - 1 || my.length !== EPC_MYTH || (P.medal || 0) < EPC_MEDAL || P.gold < g) return;
     P.medal -= EPC_MEDAL; gUse(g, '태초 제작'); my.forEach(rid); const R = aidRoll(EPC_P, 0); let made = null, saved = false;
     if (R.ok){ [mn, ...trm].forEach(rid); made = mkItem(sl, P.cls, mn.ilvl, 7, { known:true }); made.lock = true; made.enh = mn.enh || 0; if (mn.sock && mn.sock.length) made.sock = mn.sock.slice(); if (mn.leg) made.leg = mn.leg; if (mn.skl) made.skl = mn.skl; /* 1215-05 근님 2번: 메인 초월의 강화·보석·전설 능력·기술은 이어받아요 */ P.bag.push(made); stat('epic', 1); brag('☀ 태초 장비 「' + EPIC[sl].n + '」를 제작했어요!!! ☀'); }   // 1214-01 레벨 = 메인 초월 레벨
-    else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(trm[0]);   // 실패: 재료 초월이 사라지고 메인은 지켜요
+    else if ((P.eprot || 0) > 0){ P.eprot--; saved = true; } else rid(trm[0]); gRes(SLOTN[sl] + ' (' + EPIC[sl].n + ')', R.ok ? 1 : saved ? 3 : 2);   // 실패: 재료 초월이 사라지고 메인은 지켜요
     rcKey = '';
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'☀', symOk:'☀', symNo:'💨', title:EPIC[sl].n + ' 제작 중…', okT:'☀ 태초 제작 성공!<small>' + EPIC[sl].n + '</small>', noT: saved ? '제작 실패<small>🕊 태초의 가호가 초월 장비를 지켜 줬어요 · 남은 가호 ' + P.eprot + '개</small>' : '제작 실패<small>재료 초월 1개가 사라졌어요 · 메인은 남았어요</small>', brk:!saved, after:() => keepScroll(openSmith) }); });
@@ -4193,7 +4201,7 @@ function raidCraftBind(B){
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'⚔', symOk:'⚔', symNo:'💨', title:RAIDG[sl].n + ' 제작 중…', okT:'⚔ 레이드 장비 제작 성공!<small>' + RAIDG[sl].n + (made ? ' Lv.' + made.ilvl : '') + '</small>', noT:'제작 실패<small>정수가 종류마다 ' + (RDC_N / 2) + '개씩 돌아왔어요</small>', after:() => keepScroll(openSmith) }); });
   B.querySelectorAll('[data-etc]').forEach(b => b.onclick = () => { if (rollBusy || rcMode !== 'et') return; const sl = relicSlot, ep = etPick(sl, 7), rd = etPick(sl, 8); if (!ep || !rd || !essAll(ETC_N) || P.gold < ETC_GOLD) return;
     essPay(ETC_N); gUse(ETC_GOLD, '영원 제작'); const R = aidRoll(ETC_P, 0); let made = null;
-    if (R.ok){ made = eternal(ep, rd); stat('eternal', 1); brag('♾ 영원 장비 「' + made.name + '」를 합성했어요!!! ♾'); } else for (const e of ESS) P.ess[e.k] += ETC_RET;   // 1214-52 실패하면 정수 종류마다 5개 돌려줌
+    if (R.ok){ made = eternal(ep, rd); stat('eternal', 1); brag('♾ 영원 장비 「' + made.name + '」를 합성했어요!!! ♾'); } else for (const e of ESS) P.ess[e.k] += ETC_RET; gRes(SLOTN[sl] + ' (영원한 ' + EPIC[sl].n + ')', R.ok ? 1 : 2);   // 1214-52 실패하면 정수 종류마다 5개 돌려줌
     ST = calc(); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:'♾', symOk:'♾', symNo:'💨', title:'영원 합성 중…', okT:'♾ 영원 합성 성공!<small>' + (made ? esc(made.name) : '') + '</small>', noT:'합성 실패<small>태초·레이드 장비는 그대로 · 정수가 종류마다 ' + ETC_RET + '개씩 돌아왔어요</small>', after:() => keepScroll(openSmith) }); }); }
 function salvageOf(it){ if (it.rar === 9) return { crys:300, ess:300 }; if (it.rar === 8) return { crys:150, ess:150 }; if (it.rar === 5) return { crys:3, ess:3 }; if (it.rar === 6) return { crys:40, ess:40 }; if (it.rar === 7) return { crys:150, ess:150 }; return it.rar <= 1 ? { dust: 2 + it.rar * 2 + Math.floor(it.ilvl / 6) } : it.rar === 2 ? { dust:4, crys:1 + Math.floor(it.ilvl / 15) } : { crys:2, ess:1 + (it.rar === 4 ? 2 : 0) }; }
@@ -4270,7 +4278,7 @@ function openSmith(){
   B.querySelectorAll('button[data-gin]').forEach(b => b.onclick = () => { const it = smithList[smithSel], k = b.dataset.gin, j = (it.sock || []).indexOf(null); if (j < 0 || !(P.gems[k] > 0)) return; P.gems[k]--; it.sock[j] = k; ST = calc(); sfx('magic'); toast('💎 ' + gemName(k) + ' 박음 · ' + gemTxt(k)); save(); keepScroll(openSmith); });
   B.querySelectorAll('button[data-gout]').forEach(b => b.onclick = () => { const it = smithList[smithSel], j = +b.dataset.gout, k = it.sock[j]; if (!k || P.gold < gemOutCost()) return; gUse(gemOutCost(), '보석 빼기'); gemAdd(k); it.sock[j] = null; ST = calc(); sfx('pick'); save(); keepScroll(openSmith); });
   B.querySelectorAll('button[data-gup]').forEach(b => b.onclick = () => { if (rollBusy) return; const k = b.dataset.gup, { t, g } = gemOf(k); if (g >= GEM_G.length || !(P.gems[k] >= 3)) return; const cg = GEM_GOLD[g - 1] || 0; if (P.gold < cg){ toast('💰 골드가 모자라요 · ' + fmt(cg) + ' 필요'); return; } gUse(cg, '보석 합성'); P.gems[k] -= 3; const R = aidRoll(GEM_UP[g - 1], 0, g >= 5), nk = gemKey(t, g + 1);
-    if (R.ok){ gemAdd(nk); if (g + 1 >= 4) brag(gemName(nk).slice(2) + ' 합성에 성공했어요!'); } else gemAdd(k, 1); save();
+    if (R.ok){ gemAdd(nk); if (g + 1 >= 4) brag(gemName(nk).slice(2) + ' 합성에 성공했어요!'); } else gemAdd(k, 1); gRes(gemName(nk), R.ok ? 1 : 2); save();
     rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:g + 1 >= 4, icon:true, sym:GEMS[t].em, symOk:'💎', symNo:'💨', title:GEM_G[g] + ' ' + GEMS[t].n + ' 합성 중…', okT:'<span style="color:' + GEMS[t].c + '">' + gemName(nk).slice(2) + '</span>!<small>' + gemTxt(nk) + (cg ? ' · 💰 ' + fmt(cg) + ' 사용' : '') + '</small>', noT:'합성 실패<small>보석 1개만 남았어요' + (cg ? ' · 💰 ' + fmt(cg) + ' 사용' : '') + '</small>', after:() => keepScroll(openSmith) }); });
   aidBind(openSmith);
   B.querySelectorAll('button[data-rr]').forEach(b => b.onclick = () => { const it = smithList[smithSel], c = rerollCost(it), k = +b.dataset.rr; if (P.gold < c.gold || M.crys < c.crys) return; 
@@ -4356,8 +4364,11 @@ const starCost = s => 30 + s * 20;
 const starRate = pt => Math.min(100, STAR_P[pt.star || 0]);   // 1215-08 실패 누적 보정 없앰 (근님)
 // 강화·각성 공용 연출: 게이지가 차오르며 흔들리다가 성공(금빛) / 실패(회색) / 하락(붉은 번쩍)
 // 1215-31 근님: 큰 골드 사용 기록 (1천만 이상 · 최근 30개 · 같은 일을 1분 안에 이어서 하면 한 줄로 묶음) · 관리자 저장 보기에서 보여요
-function gUse(v, w){ v = Math.max(0, +v || 0); P.gold -= v; if (v >= 1e7){ const L = Array.isArray(P.glog) ? P.glog : (P.glog = []), now = Date.now(), h = L[0];
-  if (h && h.w === w && now - h.e < 60000){ h.v += v; h.n = (h.n || 1) + 1; h.e = now; h.g = P.gold; } else { L.unshift({ t:now, e:now, w, v, n:1, g:P.gold }); if (L.length > 30) L.length = 30; } } return v; }
+// 1216-88 근님: 골드를 쓴 뒤 나온 결과도 같은 줄에 적어요 · gUse 다음, 저장하기 전에 불러요 · r: [[무엇, 성공, 실패, 가호로 지킴, [만든 장비]]] · 1천만보다 적게 쓴 건 줄이 없어서 안 적어요
+let gRow = null;
+function gRes(k, o, nm){ const h = gRow; gRow = null; if (!h) return; try { const R = Array.isArray(h.r) ? h.r : (h.r = []), s = String(k).slice(0, 30); let a = R.find(x => x[0] === s); if (!a){ if (R.length >= 12) return; R.push(a = [s, 0, 0, 0]); } a[o]++; if (nm){ const g = a[4] || (a[4] = []); if (g.length < 3) g.push(String(nm).slice(0, 30)); } } catch(e){} }
+function gUse(v, w){ v = Math.max(0, +v || 0); gRow = null; P.gold -= v; if (v >= 1e7){ const L = Array.isArray(P.glog) ? P.glog : (P.glog = []), now = Date.now(), h = L[0];
+  if (h && h.w === w && now - h.e < 60000){ h.v += v; h.n = (h.n || 1) + 1; h.e = now; h.g = P.gold; } else { L.unshift({ t:now, e:now, w, v, n:1, g:P.gold }); if (L.length > 30) L.length = 30; } gRow = L[0]; } return v; }
 let rollBusy = false;
 const pct = v => v.toFixed(1).replace('.0', '');
 // 희망코인 아이템: 🛡 하락 방지 부적 (실패해도 단계가 내려가지 않게 · 실제로 막았을 때만 1개 사용) · 🍀 행운의 주문서 (성공 확률 +10%p · 도전할 때 1개 사용)
@@ -4936,11 +4947,31 @@ async function loadRank(tab){ const c = rankCache[tab]; if (c && Date.now() - c.
   const list = rankDedupe(await runQ({ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:RANK_T[tab].f }, direction:'DESCENDING' }], limit:250 })); if (tab === 'lv') list.sort((a, b) => (b.lv - a.lv) || ((b.par || 0) - (a.par || 0))); rankCache[tab] = { at:Date.now(), list }; return list; }
 // 채팅: 창이 열려 있을 때만 3초마다 새 글 확인 (서버 사용량 아끼기)
 let chatRows = [], chatLast = 0, chatT = null, chatSendAt = 0, sysAt = 0;
-async function chatPull(){ try { if (!chatLast){ const l = await runQ({ from:[{ collectionId:'chat' }], orderBy:[{ field:{ fieldPath:'ts' }, direction:'DESCENDING' }], limit:40 }); chatRows = l.reverse().filter(r => (+r.ts || 0) >= SEASON_T); }
-    else { const l = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN', value:{ integerValue:String(chatLast) } } }, orderBy:[{ field:{ fieldPath:'ts' }, direction:'ASCENDING' }], limit:30 }); chatRows = chatRows.concat(l).slice(-80); }
-    if (chatRows.length) chatLast = chatRows[chatRows.length - 1].ts; chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; } }
+// 채팅 빠짐 고침(12/29): 예전엔 글쓴이 휴대폰 시계(ts)로 '마지막 글 다음'만 받아서, 시계가 조금 다르거나 늦게 도착한 글을 건너뛰었어요
+// → 순서와 시각은 서버가 받은 때(createTime)로 · 지난번 확인보다 CHAT_LAP만큼 앞에서부터 다시 받아 글 아이디로 겹침을 걸러요 · 보내는 시각도 서버 시계에 맞춰요(chatOff)
+const CHAT_LAP = 30000; let chatOff = 0, chatBusy = 0, chatQ = [], chatRun = false;
+const chatNow = () => Date.now() + chatOff, srvT = v => Date.parse(String(v || '').replace(/(\.\d{3})\d+/, '$1')) || 0;
+function chatAdd(ds){ const has = new Set(chatRows.map(r => r.id));
+  for (const d of ds){ const r = docObj(d); r.ts = srvT(d.createTime) || +r.ts || 0; if (r.ts < SEASON_T || has.has(r.id)) continue; has.add(r.id); chatRows.push(r); }
+  chatRows.sort((a, b) => a.ts - b.ts); const keep = new Set([...chatRows.filter(r => !r.sys).slice(-80), ...chatRows.filter(r => r.sys).slice(-80)]); chatRows = chatRows.filter(r => keep.has(r)); }
+async function chatGet(q){ const t = await fbToken(), t0 = Date.now(), r = await fetch(FB_DOC + ':runQuery?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }, body:JSON.stringify({ structuredQuery:{ from:[{ collectionId:'chat' }], ...q } }) }); if (!r.ok) throw new Error('q ' + r.status);
+  const t1 = Date.now(), j = await r.json(), at = srvT((j.find(x => x.readTime) || {}).readTime); if (at && t1 >= t0 && t1 - t0 < 10000) chatOff = Math.round(at - (t0 + t1) / 2); return { l:j.filter(x => x.document).map(x => x.document), at:at || chatNow() }; }
+async function chatPull(){ if (chatBusy && Math.abs(Date.now() - chatBusy) < 15000) return; const my = chatBusy = Date.now();
+  try { const by = d => [{ field:{ fieldPath:'ts' }, direction:d }];
+    if (!chatLast){ const r = await chatGet({ orderBy:by('DESCENDING'), limit:40 }); chatAdd(r.l); chatLast = Math.max(chatLast, r.at - CHAT_LAP); }
+    else { let from = chatLast, at = 0, full = true;
+      for (let i = 0; i < 4 && full; i++){ const r = await chatGet({ where:{ fieldFilter:{ field:{ fieldPath:'ts' }, op:'GREATER_THAN_OR_EQUAL', value:{ integerValue:String(from) } } }, orderBy:by('ASCENDING'), limit:30 }); chatAdd(r.l); at = at || r.at; full = r.l.length >= 30; if (full){ const e = +docObj(r.l[r.l.length - 1]).ts || 0; from = e > from ? e : from + 1; } }
+      chatLast = Math.max(chatLast, full ? Math.min(from, at - CHAT_LAP) : at - CHAT_LAP); }
+    chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length && !chatQ.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; }
+  if (chatBusy === my) chatBusy = 0; }
+// 이어서 빨리 보낸 글은 버리지 않고 3초 간격으로 차례차례 보내요 (3개까지 기다림) · 못 보낸 글은 목록에 남아 눌러서 다시 보낼 수 있어요
+function chatPush(t){ if (chatQ.filter(q => !q.bad).length >= 3){ toast('조금 천천히 보내 주세요'); return false; } chatQ.push({ t:t.trim().slice(0, 80) }); chatDraw(); const el = $('chatL'); if (el) el.scrollTop = el.scrollHeight; chatFlush(); return true; }
+async function chatFlush(){ if (chatRun) return; chatRun = true;
+  try { for (let q; q = chatQ.find(x => !x.bad); ){ const w = 3000 - (Date.now() - chatSendAt); if (w > 0 && w <= 3000) await new Promise(r => setTimeout(r, w));
+    if (!await chatSend(q.t, false, q)){ q.bad = true; toast('보내지 못했어요'); chatDraw(); } } } finally { chatRun = false; } }
+const chatQHtml = () => chatQ.map((q, i) => '<div class="cm"' + (q.bad ? ' data-cq="' + i + '" style="cursor:pointer;color:#ff9a8a"' : ' style="opacity:.6"') + '><small>' + (q.bad ? '보내지 못했어요 · 누르면 다시 보내요' : '보내는 중…') + '</small> ' + esc(clean(q.t)) + '</div>').join('');
 let chatTab = 'chat';
-function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = null; lsSet('lumi_chatSeen', String(Date.now())); if ($('chatN')) $('chatN').classList.remove('on');
+function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = null; lsSet('lumi_chatSeen', String(chatNow())); if ($('chatN')) $('chatN').classList.remove('on');
   if (!FB_ON()){ modal('💬 채팅', '<div class="note" style="text-align:center;padding:6cqw 0">서버를 준비하고 있어요 · 곧 열려요!</div>'); return; }
   const tabs = '<div class="tabs"><button data-ct="chat"' + (chatTab === 'chat' ? ' class="on"' : '') + '>💬 채팅</button><button data-ct="sys"' + (chatTab === 'sys' ? ' class="on"' : '') + '>📣 시스템</button></div>';
   modal(chatTab === 'sys' ? '📣 시스템 소식' : '💬 채팅', tabs + (chatTab === 'chat' ? '<div style="display:flex;gap:2cqw;margin-top:2cqw"><input id="chatIn" maxlength="80" placeholder="메시지 (80자)" style="flex:1;min-width:0;font:inherit;font-size:3.6cqw;padding:2.4cqw;border-radius:4px;border:2px solid #6a5232;background:#0c0806;color:#fff"><button class="btn gold" id="chatGo">보내기</button></div><div class="note" style="margin-top:1cqw;font-size:2.6cqw">다른 사람 글을 누르면 🚫 차단 · 🚨 신고할 수 있어요</div>' : '<div class="note" style="margin-top:1.6cqw">아이템 획득 · 강화 성공 · 신수 각성 같은 자랑 소식이 여기에 모여요</div>') + '<div id="chatL" class="chatL"></div>');
@@ -4948,10 +4979,10 @@ function openChat(tab){ if (tab) chatTab = tab; clearInterval(chatT); chatT = nu
   chatDraw(); chatPull(); chatT = setInterval(() => { if (!$('mod').classList.contains('on') || !$('chatL')) { clearInterval(chatT); chatT = null; return; } chatPull(); }, 4000);
   if (chatTab === 'chat'){ chatBind(); } }
 function chatDraw(){ const el = $('chatL'); if (!el) return; const atEnd = el.scrollTop + el.clientHeight > el.scrollHeight - 30, me = fbAuth && fbAuth.uid;
-  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + (+r.pl > 0 ? ' ✦빛각 ' + r.pl : ' Lv.' + r.lv)) + '</small> ' + esc(clean(r.text)) + '</div>').join('') || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
+  el.innerHTML = chatVis().filter(r => chatTab === 'sys' ? r.sys : !r.sys).map(r => r.sys ? '<div class="cs">📣 ' + esc(clean(r.text)) + '</div>' : '<div class="cm"' + (r.uid && r.uid !== me ? ' data-ci="' + esc(r.id) + '" style="cursor:pointer"' : '') + '>' + opTag(r) + ttlTag(r) + '<b' + (opMsg(r) ? ' style="color:#ffb0a0"' : '') + '>' + esc(clean(r.nick)) + '</b><small>' + (opMsg(r) ? '' : (CLASSES[r.cls] ? CLASSES[r.cls].name : '') + (+r.pl > 0 ? ' ✦빛각 ' + r.pl : ' Lv.' + r.lv)) + '</small> ' + esc(clean(r.text)) + '</div>').join('') + (chatTab === 'sys' ? '' : chatQHtml()) || (chatTab === 'sys' ? '<div class="note" style="text-align:center">아직 소식이 없어요</div>' : '<div class="note" style="text-align:center">첫 인사를 남겨 보세요!</div>');
   el.querySelectorAll('[data-ci]').forEach(d => d.onclick = () => chatAct(d.dataset.ci));
   if (atEnd) el.scrollTop = el.scrollHeight; }
-const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); };
+const _chatDraw0 = chatDraw; chatDraw = function(){ tickerDraw(); _chatDraw0(); const el = $('chatL'); if (el) el.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const q = chatQ[+b.dataset.cq]; if (q){ q.bad = false; chatDraw(); chatFlush(); } }); };
 // =================== 채팅 신고 · 차단 (1208) ===================
 // 차단: 이 기기에서 그 사람 글이 안 보여요 · 신고: 서버 'report'에 남겨 운영자가 관리자 페이지에서 확인
 // BAN_U: 운영자가 숨긴 계정(uid) · 모든 사람에게 채팅·랭킹이 안 보여요 (관리자 페이지에서 uid 복사 → 여기에 넣고 배포)
@@ -4976,16 +5007,16 @@ function openBlocks(){ const bl = blockList();
 // 1214-22 채팅 입력: 보내자마자 칸을 비우고, 한글 조합 중 Enter로 마지막 글자가 다시 남는 문제를 막아요 (못 보내면 다시 채워요)
 function chatBind(){ const el = $('chatIn'); if (!el) return; let wait = false;
   const kr = () => { try { window.kbRedraw && kbRedraw(); } catch(e){} };
-  const go = async () => { const v = el.value; if (!v.trim()) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150);
-    if (await chatSend(v)) chatPull(); else { if (!el.value) el.value = v; kr(); toast('보내지 못했어요'); } };
+  const go = () => { const v = el.value; if (!v.trim() || !chatPush(v)) return; el.value = ''; kr(); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 0); setTimeout(() => { if (el.value && v.endsWith(el.value)) el.value = ''; kr(); }, 150); };
   $('chatGo').onclick = go; el.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229){ wait = true; setTimeout(() => { if (wait){ wait = false; go(); } }, 90); return; } go(); };
   el.oncompositionend = () => { if (wait){ wait = false; setTimeout(go, 0); } }; }
-async function chatSend(text, sys){
+async function chatSend(text, sys, q){
   text = (text || '').trim().slice(0, 80); if (!text || !FB_ON() || !P) return false; if (sys && isOp()) return false;
-  if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (!sys && Date.now() - chatSendAt < 3000){ toast('조금 천천히 보내 주세요'); return false; } if (sys && Date.now() - sysAt < 30000) return false;
+  if (!sys && isBad(text)){ text = clean(text); toast('고운 말을 써 주세요 · 거친 말은 가려져서 보내져요'); } if (sys && Date.now() - sysAt < 30000) return false;
   if (sys) sysAt = Date.now(); else chatSendAt = Date.now();
-  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), ...(P.par && P.par.lv > 0 ? { pl:I(P.par.lv) } : {}), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(Date.now()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
-    let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); return r.ok; } catch(e){ return false; }
+  try { await fbToken(); const I = v => ({ integerValue:String(v) }); const F0 = { uid:{ stringValue:fbAuth.uid }, nick:{ stringValue:P.nick }, cls:{ stringValue:P.cls }, lv:I(P.lv), ...(P.par && P.par.lv > 0 ? { pl:I(P.par.lv) } : {}), text:{ stringValue:text }, sys:{ booleanValue:!!sys }, ts:I(chatNow()), ...(isOp() && !sys ? { op:{ booleanValue:true } } : {}) }, tt = !sys && titleOn() && titleOn() !== '운영자' ? titleOn() : '';
+    let r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields: tt ? { ...F0, ttl:{ stringValue:tt } } : F0 }) }); if (!r.ok && tt) r = await fbReq('/chat', { method:'POST', body:JSON.stringify({ fields:F0 }) }); if (!r.ok) return false;
+    if (q) chatQ = chatQ.filter(x => x !== q); try { chatAdd([await r.json()]); chatDraw(); } catch(e){ chatPull(); } return true; } catch(e){ return false; }
 }
 // 자랑 소식 (전설·신화·세트 줍기, 균열 기록)
 const brag = t => chatSend(P.nick + '님이 ' + t, true);
@@ -5702,7 +5733,7 @@ function cpKeep(msg){ const el = $('cpIn'); if (!el){ closeModal(); return; } el
 const CPN_URL = 'https://firestore.googleapis.com/v1/projects/lumiere-online-e0a53/databases/(default)/documents/cpn/', CPN_GEAR = ['set','lvup','pet','end2','blood3','luckyFull'];
 async function cpnGet(h){ try { const r = await fetch(CPN_URL + h + '?key=' + PT_KEY, { cache:'no-store' }); if (!r.ok) return null; const f = (await r.json()).fields || {};
     const v = x => x == null ? null : x.integerValue != null ? +x.integerValue : x.doubleValue != null ? +x.doubleValue : x.stringValue != null ? x.stringValue : x.booleanValue != null ? +x.booleanValue : null;
-    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), rt:clamp(Math.floor(v(f.rt) || 0), 0, RAID_XT_MAX), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0, x:String(v(f.x) || '') }; } catch(e){ return null; } }
+    return { c:Math.max(0, Math.floor(v(f.c) || 0)), g:Math.max(0, Math.floor(v(f.g) || 0)), rt:clamp(Math.floor(v(f.rt) || 0), 0, RAID_XT_MAX), until:+v(f.until) || 0, nick:String(v(f.nick) || ''), gear:String(v(f.gear) || ''), off:+v(f.off) || 0, x:String(v(f.x2) || v(f.x) || '') }; } catch(e){ return null; } }
 // 1214-67 근님 요청 배포 쿠폰: 레이드 티켓 5장 · 캐릭터마다 한 번 · 2026-12-31 자정까지 (번호는 sha256만)
 const COUPON_RT = {};   // 1215-57 근님: 레이드 티켓 쿠폰도 없앰
 // 1215-33 근님 요청: 쿠폰 보상 목록(x) · 관리자에서 종류를 골라 여러 개 넣어요 · 예전 게임은 이 쿠폰을 「없는 쿠폰」으로 보고 쓰지 않아요(gear:'x')
@@ -5711,7 +5742,8 @@ const CPX_GEM_AUTO = ['ruby','diam','ruby'];
 function cpxNum(v, lo, hi){ v = Math.floor(+v || 0); return Math.max(lo, Math.min(hi, v)); }
 function cpxParse(s){ try { const a = typeof s === 'string' ? JSON.parse(s) : s; return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && typeof e.t === 'string').slice(0, 40) : []; } catch(e){ return []; } }
 function cpxItemN(e){ return e.t !== 'item' ? 0 : (e.sl === 'all' ? SLOTS.length : 1) * cpxNum(e.n || 1, 1, 7); }
-function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = cpxNum(e.r, 0, 9), L = cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX);
+// 1216-88 근님: 불멸 장비(등급 10)와 불멸 재료(여명석)도 쿠폰으로 · 이 둘이 든 쿠폰은 목록이 x2에 들어 있어서 예전 게임은 「없는 쿠폰」으로 보고 쓰지 않아요
+function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, imm = cpxNum(e.r, 0, 10) === 10, r = cpxNum(e.r, 0, 9), L = cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX);
   let rar = r, opt = { known:true };
   if (r === 5){ const sid = cls + (cls === P.cls && P.job === 'B' ? 'B' : 'A'), S = SETS[sid]; if (S && S.sl.includes(sl)) opt.set = sid; else rar = 4; }
   let best = null; const tries = e.aff === 'rand' ? 1 : 10;
@@ -5723,6 +5755,7 @@ function cpxMkItem(e, sl){ const cls = CPX_CLS.includes(e.c) ? e.c : P.cls, r = 
   it.enh = cpxNum(e.e, 0, ENH_P.length); it.efail = 0;
   const gg = cpxNum(e.gg, 0, 7), sm = SOCK_MAX(it); if (gg && sm){ it.sock = []; for (let j = 0; j < sm; j++){ const t = e.gk === 'auto' || !GEMS[e.gk] ? CPX_GEM_AUTO[j % CPX_GEM_AUTO.length] : e.gk; it.sock.push(gemKey(t, gg)); } }
   else if (+e.so && sm) it.sock = new Array(sm).fill(null);
+  if (imm){ immUp(it); it.lock = false; }   // 영원으로 다 만든 뒤 「불멸 만들기」와 같은 방식으로 키워요
   if (+e.lock) it.lock = true; return it; }
 // 보상 하나 주기 · 돌려주는 글은 받은 내용
 function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
@@ -5731,6 +5764,7 @@ function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
     case 'coin': if (n) { P.coin = (P.coin || 0) + Math.min(n, 1e8); return '💠 희망코인 +' + fmt(n); } return '';
     case 'rt': { if (!n) return ''; raidTk(); const r = P.raid, g = Math.max(0, Math.min(n, RAID_XT_MAX - (r.xt || 0))); r.xt = (r.xt || 0) + g; return '⚔ 레이드 티켓 +' + g + '장' + (g < n ? ' (최대 ' + RAID_XT_MAX + '장)' : ''); }
     case 'mat': { const N = { dust:'마력 가루', crys:'빛의 결정', ess:'전설 정수' }; if (!N[e.k] || !n) return ''; const M = P.mat || (P.mat = { dust:0, crys:0, ess:0 }); M[e.k] = (M[e.k] || 0) + n; return N[e.k] + ' +' + fmt(n); }
+    case 'dst': if (n) { P.dst = (P.dst || 0) + Math.min(n, 1e6); return '🌅 ' + IMM.n + ' +' + fmt(n); } return '';
     case 'hope': { if (!n) return ''; P.ess = P.ess || {}; const L = e.k === 'all' ? ESS : ESS.filter(x => x.k === e.k); if (!L.length) return ''; for (const x of L) P.ess[x.k] = (P.ess[x.k] || 0) + n; return (e.k === 'all' ? '희망의 정수 4종 각' : L[0].n) + ' +' + fmt(n); }
     case 'gem': { const g = cpxNum(e.g, 1, 7), ks = e.k === 'all' ? Object.keys(GEMS) : GEMS[e.k] ? [e.k] : []; if (!ks.length || !n) return ''; for (const k of ks) gemAdd(gemKey(k, g), n); return (e.k === 'all' ? '💎 ' + GEM_G[g - 1] + ' 보석 6종 각 ' : gemName(gemKey(ks[0], g)) + ' ×') + n; }
     case 'pot': { if (!n || (e.k !== 'hp' && e.k !== 'mp')) return ''; P.pots = P.pots || { hp:0, mp:0 }; P.pots[e.k] = (P.pots[e.k] || 0) + n; return (e.k === 'hp' ? '❤ 체력' : '💧 마나') + ' 물약 +' + n; }
@@ -5755,7 +5789,7 @@ function cpxGive(e, got){ const n = Math.max(0, Math.floor(+e.n || 0));
     case 'item': { const sls = e.sl === 'all' ? SLOTS : SLOTS.includes(e.sl) ? [e.sl] : []; const cnt = cpxNum(e.n || 1, 1, 7); let k = 0, eqN = 0;
       for (const sl of sls) for (let i = 0; i < cnt; i++){ const it = cpxMkItem(e, sl); k++;
         if (+e.eq && i === 0 && (!CPX_CLS.includes(e.c) || e.c === P.cls)){ const old = P.eq[sl]; if (old) P.bag.push(old); P.eq[sl] = it; eqN++; } else P.bag.push(it); got.push(it); }
-      if (!k) return ''; const r = cpxNum(e.r, 0, 9); return '🎁 ' + RAR[r].n + ' 장비 ' + k + '개 · Lv.' + cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX) + (+e.e ? ' · +' + cpxNum(e.e, 0, 15) : '') + (cpxNum(e.gg, 0, 7) ? ' · ' + GEM_G[cpxNum(e.gg, 1, 7) - 1] + ' 보석' : '') + (eqN ? ' · ' + eqN + '부위 바로 장착' : ''); }
+      if (!k) return ''; const r = cpxNum(e.r, 0, 10); return '🎁 ' + RAR[r].n + ' 장비 ' + k + '개 · Lv.' + cpxNum(e.lv || LVUP_MAX, 1, LVUP_MAX) + (+e.e ? ' · +' + cpxNum(e.e, 0, 15) : '') + (cpxNum(e.gg, 0, 7) ? ' · ' + GEM_G[cpxNum(e.gg, 1, 7) - 1] + ' 보석' : '') + (eqN ? ' · ' + eqN + '부위 바로 장착' : ''); }
   } return ''; }
 // 보상 목록 주기 · 가방이 모자라면 아무것도 안 주고 false
 function cpxUse(h, list, done){ list = cpxParse(list); if (!list.length){ toast('없는 쿠폰이에요'); sfx('fail'); return false; }
@@ -6230,7 +6264,7 @@ function raidTick(dt){ const R = MAP.raid; if (!R || R.done || R.fail) return; R
   R.rt -= dt; if (R.rt > 0) return; R.rt = 1;
   if (R.stage === 1 && raidAlive() < RAID_CAP - 5 && R.k + raidAlive() < RAID_K1 + 10) raidPack(5); }
 function raidGrade(t){ return RAID_GR.find(x => t <= x.t) || null; }
-function raidWin(m){ const R = MAP.raid; R.done = true; if (R.pt){ R.bd = m.max; ptSyncT = 0; }   /* 1216-09 마지막 일격까지 파티에 알려요 */ const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
+function raidWin(m){ const R = MAP.raid; R.done = true; if (R.pt){ R.rd = Math.round(Math.min(m.max, (R.bd || 0) + Math.max(0, R.lh == null ? m.max : R.lh))); R.bd = m.max; ptSyncT = 0; }   /* 1216-09 마지막 일격까지 파티에 알려요 */ const G = raidGrade(R.el), r = P.raid; for (const o of mobs) if (!o.dead && o !== m){ o.dead = true; burst(o.x, o.y - 30, 8, '#8a7aff'); }
   MAP.bossUp = false; const bk = RAID_BK[R.d], D = RAID_DIF[R.d]; r.cl = (r.cl || 0) + 1; if (!r[bk] || R.el < r[bk]) r[bk] = Math.round(R.el); r.g = r.g || {}; r.g[G.g] = (r.g[G.g] || 0) + 1;
   const gold = Math.round(P.lv * P.lv * 100 * (D.gw || D.rw)), gk = gemDrop(D.gem || (R.d ? 3 : 2), '레이드'), got = [], ep = essTxt(G, D.rw); P.gold += gold; P.ess = P.ess || {};
   for (const e of ESS){ const k = essRoll(G, D.rw); if (k > 0){ P.ess[e.k] = (P.ess[e.k] || 0) + k; got.push(k > 1 ? Object.assign({}, e, { n:e.n + ' ×' + k }) : e); } }
@@ -6248,12 +6282,28 @@ function raidDie(){ const R = MAP.raid, au = autoOn; R.die++; P.dead = true; dea
 // 성채로 돌아올 때 (귀환·입구·시간 끝) · 결과 창
 function raidLeave(){ const R = MAP.raid; MAP.raid = null; if (!R) return;
   if (R.pt && PT){ rt('party/' + PT.id + '/g/' + ptUid() + '/l', 'PUT', 1).catch(() => {}); if (ptHost()) rt('party/' + PT.id + '/st', 'PUT', 'wait').catch(() => {}); }   // 1214-51 파티: 나갔다고 알리고 파티장은 대기로 if (!R.done && !R.fail){ R.fail = true; toast('⚔ 레이드를 포기했어요 · 티켓은 돌려주지 않아요'); }
-  if (R.res) setTimeout(() => raidResult(R.res), 400); }
+  if (R.res){ try { R.res.sh = raidShare(R); } catch(e){} setTimeout(() => raidResult(R.res), 400); } }
 function raidResult(o){ modal('⚔ 레이드 결과', '<div style="text-align:center"><div class="serif" style="font-size:9cqw;color:' + o.G.c + '">' + o.G.g + '</div><div class="note">' + Math.floor(o.tt / 60) + '분 ' + (o.tt % 60) + '초 · 절망의 군주 처치</div></div>'
   + '<div class="kv"><div>골드<b>💰' + fmt(o.gold) + '</b></div><div>보석<b>' + gemName(o.gk) + '</b></div></div>'
   + '<div class="sec">희망의 정수 (' + (o.dn || '') + ' · 종류마다 ' + (typeof o.ep === 'string' ? o.ep : (o.ep ?? o.G.p) + '%') + ')</div><div style="text-align:center;margin:1.5cqw 0">' + (o.got.length ? o.got.map(e => essIc(e, 6) + ' <span style="color:' + e.c + '">' + e.n + '</span>').join('<br>') : '<span class="note">이번엔 나오지 않았어요</span>') + '</div>'
   + (o.rg ? '<div class="sec">⚔ 레이드 장비 (S 등급 0.1%)</div><div style="text-align:center"><span class="r8">' + esc(o.rg.name) + '</span> Lv.' + o.rg.ilvl + '</div>' : '')
-  + '<button class="btn gold big" id="rdOk">좋아요</button>'); $('rdOk').onclick = () => { closeModal(); openRaid(); }; }
+  + raidShareH(o.sh) + '<button class="btn gold big" id="rdOk">좋아요</button>'); $('rdOk').onclick = () => { closeModal(); openRaid(); }; }
+// 1216-88 파티 레이드 결과: 파티원마다 보스에게 준 피해 비율 (보여 주기만 해요 · 피해·보상·등급에는 안 씀)
+// R.rd 내가 실제로 준 피해 · R.dm 파티원 것 { v 피해 · f 끝난 뒤 받은 정확한 값 · o 끝난 뒤 최대 체력만 적는 옛 버전 · l 도중에 나감 }
+function raidDmTake(R, u, o){ if (!o || typeof o !== 'object' || !o.n) return; const D = R.dm || (R.dm = {}), q = D[u] || (D[u] = { v:0 }), mx = R.boss ? R.boss.max : 0, b = +o.bd || 0; q.n = String(o.n); q.c = o.c;
+  if (typeof o.rd === 'number' && o.rd >= 0){ q.v = o.rd; q.f = 1; } else if (!q.f){ if (mx && b >= mx) q.o = 1; else if (!q.o) q.v = b; }
+  q.l = !!o.l && !q.f && !q.o; }
+function raidShare(R){ if (!R || !R.pt || !R.boss || R.rd == null) return null; const mx = R.boss.max, me = ptUid() || '', L = [{ u:me, n:P.nick, c:P.cls, v:R.rd, me:1 }];
+  for (const u in R.dm || {}){ const q = R.dm[u]; L.push({ u, n:q.n, c:q.c, v:q.f ? Math.min(mx, q.v) : q.v >= mx ? 0 : q.v, o:!q.f && (q.o || q.v >= mx) ? 1 : 0, l:q.l ? 1 : 0 }); }
+  if (L.length < 2) return null;
+  const old = L.filter(x => x.o), rest = mx - L.reduce((a, x) => a + x.v, 0);   // 옛 버전은 마지막 순간의 피해를 안 보내서, 남은 몫을 나눠 어림해요
+  if (old.length && rest > 0){ const s = old.reduce((a, x) => a + x.v, 0); for (const x of old) x.v += rest * (s ? x.v / s : 1 / old.length); }
+  const sum = L.reduce((a, x) => a + x.v, 0); if (!(sum > 0)) return null;
+  for (const x of L){ const r = x.v / sum * 100; x.p = Math.floor(r); x.r = r - x.p; }
+  const by = (a, b) => a.u < b.u ? -1 : 1; let k = 100 - L.reduce((a, x) => a + x.p, 0); for (const x of L.slice().sort((a, b) => b.r - a.r || by(a, b))) if (k-- > 0) x.p++;   // 합이 꼭 100이 되게
+  return L.sort((a, b) => b.v - a.v || by(a, b)); }
+function raidShareH(L){ if (!L || !L.length) return ''; return '<div class="sec">보스에게 준 피해</div>' + L.map(x => '<div class="rdS' + (x.me ? ' me' : '') + '"><span class="nm">' + esc(x.n) + ' <small>' + (CLASSES[x.c] ? CLASSES[x.c].name : '') + (x.l ? ' · 나감' : '') + '</small></span><span class="hb"><i style="width:' + x.p + '%"></i></span><b>' + (x.o ? '약 ' : '') + (x.p || !(x.v > 0) ? x.p + '%' : '1% 미만') + '</b></div>').join('')
+  + '<div class="note" style="text-align:center;margin-bottom:1.5cqw">용병과 소환수가 준 피해도 주인 몫으로 셉니다' + (L.some(x => x.o) ? '<br>「약」은 마지막 순간의 값을 받지 못해 어림한 값이에요' : '') + '</div>'; }
 function raidTrack(el){ const R = MAP.raid, left = Math.max(0, Math.ceil(RAID_T - R.el)), G = raidGrade(R.el);
   const s = R.done ? '<b style="color:#9aff7a">성공</b>' : R.fail ? '<b style="color:#ff7a7a">실패</b>' : R.stage === 1 ? '1단계 처치 <b>' + R.k + '/' + RAID_K1 + '</b>' : R.stage === 2 ? '2단계 정예 <b>' + R.e + '/' + RAID_E2 + '</b>' : '3단계 <b style="color:#ff8a8a">절망의 군주</b> ' + (R.boss ? Math.max(0, Math.ceil(R.boss.hp / R.boss.max * 100)) + '%' : '') + (R.pt ? ' · 👥 ' + (1 + (R.live || 0)) + '명' : '');
   el.innerHTML = '⚔ <b>레이드</b> · ' + s + ' · <span style="color:' + (left < 120 ? '#ff7a7a' : '#ffd88a') + '">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span>' + (G && !R.done ? ' · <span style="color:' + G.c + '">' + G.g + '</span>' : ''); el.classList.add('on'); }
@@ -6265,10 +6315,11 @@ function openRaid(){ const ok = P.lv >= RAID_LV, tk = raidTk(), r = P.raid, e = 
   h += '<div class="sec">시간 등급 · 정수 (종류마다 따로)</div>' + RAID_GR.map(x => '<div class="row"><div class="tx"><span style="color:' + x.c + '">' + x.g + '</span><small>' + (x.t / 60) + '분 안</small></div><b style="font-weight:400">' + essTxt(x, D.rw) + '</b></div>').join('') + '<div class="note">골드·보석은 등급 상관없이 늘 받아요</div>';
   if (!ok) h += '<div class="note" style="text-align:center;color:#ff8a8a;margin-top:2cqw">Lv.' + RAID_LV + '부터 들어갈 수 있어요</div>';
   else { h += '<button class="btn gold big" id="rdPt" style="margin-top:2cqw">👥 ' + (PT ? '내 파티 보기 (' + ptMem().length + '명)' : '파티원 찾기 · 같이 하기') + '</button>';
-    h += tk > 0 ? '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
+    h += PT ? '<div class="note" id="rdSolo" style="text-align:center;margin:1.5cqw 0">파티 중에는 혼자 들어갈 수 없어요<br>혼자 하려면 「내 파티 보기」에서 파티를 먼저 나와 주세요</div>' : '';   // 1216-88 근님: 파티 중에는 혼자 하기 막기
+    h += tk > 0 ? PT ? '' : '<button class="btn gold big" id="rdGo">⚔ 혼자 입장 · ' + D.n + '</button>' : '<div class="note" style="text-align:center">오늘 티켓을 다 썼어요</div>' + adBtn('rdAd', '광고 보고 티켓 1장 더', 'raid'); }
   modal('⚔ 레이드', h);
   if ($('rdPt')) $('rdPt').onclick = openParty;
-  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (raidTk() <= 0) return; raidUse(); save(); closeModal(); enterRaid(1, d); };
+  if ($('rdGo')) $('rdGo').onclick = () => { if (!MAP.town){ toast('성채에서 출발할 수 있어요'); return; } if (PT){ toast('👥 파티 중에는 혼자 들어갈 수 없어요'); openRaid(); return; } if (raidTk() <= 0) return; raidUse(); save(); closeModal(); enterRaid(1, d); };
   document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const v = +b.dataset.rd; if (v === 2 && !raidHellOk()){ toast('🔒 레이드 어려움을 한 번 깨면 지옥이 열려요'); sfx('fail'); return; } P.raid.sel = v; keepScroll(openRaid); });
   if ($('rdAd')) $('rdAd').onclick = () => watchAd('raid', () => { P.raid.tk.ad = (P.raid.tk.ad || 0) + 1; openRaid(); }); }
 
@@ -6348,7 +6399,7 @@ async function ptWipe(){ const clear = () => { ptAuth = null; PT = null; ptList 
 async function ptInvite(u){ if (!ptHost()){ toast('파티장만 초대할 수 있어요'); return; } if (ptMem().length >= PT_MAX){ toast('파티가 꽉 찼어요'); return; }
   try { await rt('inv/' + u + '/' + ptUid(), 'PUT', { p:PT.id, n:P.nick, c:P.cls, lv:P.lv, d:PT.d, t:PT_SV }); ptSentAdd(u); toast('👥 초대를 보냈어요 · 30초 안에 받으면 들어와요'); } catch(e){ ptErr(e); } }
 async function ptPoll(){ const id = PT.id, p = await rt('party/' + id); if (!PT || PT.id !== id) return;
-  if (!p || !p.m || !p.m[ptUid()]){ PT = null; toast(p ? '👥 파티에서 빠졌어요' : '👥 파티장이 파티를 끝냈어요'); if (ptWinOn()) openRaid(); return; }
+  if (!p || !p.m || !p.m[ptUid()]){ PT = null; toast(p ? '👥 파티에서 빠졌어요' : '👥 파티장이 파티를 끝냈어요'); if (ptWinOn() || document.getElementById('rdSolo')) openRaid(); return; }
   const was = JSON.stringify([PT.m, PT.st, PT.d]); PT = Object.assign({ id }, p);
   if (p.st === 'go' && p.s && p.s !== ptLastS){ ptLastS = p.s; ptGoIn(); return; }
   if (ptWinOn() && JSON.stringify([PT.m, PT.st, PT.d]) !== was) keepScroll(openParty); }
@@ -6396,11 +6447,12 @@ function openParty(){ ptStart(); if (!ptOnT || Date.now() - ptOnT > 15e3) ptOnli
 // 레이드 안: 내 진행(처치·정예·보스 피해·위치)을 올리고 파티 전체를 받아 합쳐요
 async function ptSync(){ const R = MAP.raid, id = PT.id; if (!R) return;
   const mine = { k:R.mk || 0, e:R.me2 || 0, bd:Math.round(R.bd || 0), x:Math.round(P.x), y:Math.round(P.y), f:P.face || 1, h:Math.round(P.hp / Math.max(1, ST.maxHp) * 100), dd:P.dead ? 1 : 0, l:R.done || R.fail ? 1 : 0, c:P.cls, jb:P.job || 0, n:P.nick, t:PT_SV };
-  if (R.sup && !ptNoSup){ try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ sp:R.sup }, mine)); } catch(e){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); ptNoSup = true; } }   // 서버가 새 칸을 막으면 지원 없이 예전처럼
+  if (R.done && R.rd != null && !R.noRd){ let ok = 1; try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ rd:R.rd }, R.sup && !ptNoSup ? { sp:R.sup } : {}, mine)); } catch(e){ ok = 0; } if (!ok){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); R.noRd = 1; } }   // 1216-88 끝난 뒤 내가 실제로 준 피해 · 서버가 새 칸을 막으면 예전처럼
+  else if (R.sup && !ptNoSup){ try { await rt('party/' + id + '/g/' + ptUid(), 'PUT', Object.assign({ sp:R.sup }, mine)); } catch(e){ await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); ptNoSup = true; } }   // 서버가 새 칸을 막으면 지원 없이 예전처럼
   else await rt('party/' + id + '/g/' + ptUid(), 'PUT', mine); const g = (await rt('party/' + id + '/g')) || {}; if (!PT || PT.id !== id || MAP.raid !== R) return;
   PT.g = g; const me = g[ptUid()]; if (me && me.t) ptMyT = me.t; let ok = 0, oe = 0, obd = 0, live = 0;
   for (const u in g){ if (u === ptUid()) continue; const o = g[u]; ok += o.k || 0; oe += o.e || 0; obd += o.bd || 0; if (!o.l && ptMyT - (o.t || 0) < PT_GONE) live++; }
-  for (const u in g) if (u !== ptUid()) ptSupTake(R, u, g[u]);
+  for (const u in g) if (u !== ptUid()){ ptSupTake(R, u, g[u]); raidDmTake(R, u, g[u]); }
   R.ok = ok = Math.max(ok, R.ok || 0); R.oe = oe = Math.max(oe, R.oe || 0); R.obd = Math.max(obd, R.obd || 0); R.live = live;
   if (R.done || R.fail) return;
   if (R.stage === 1){ R.k = (R.mk || 0) + ok; if (R.k >= RAID_K1) raidStage(2); }
@@ -7771,7 +7823,7 @@ function immWin(sl){ if (sl) imSl = sl; else if (!immOf(imSl)) imSl = SLOTS.find
   $('modB').querySelectorAll('[data-im]').forEach(b => b.onclick = () => { imSl = b.dataset.im; keepScroll(() => immWin(b.dataset.im)); }); aidBind(() => immWin(s)); $('immB').onclick = () => immTry(s, it); }
 function immTry(s, it){ if (rollBusy || !it || immOf(s) !== it || (P.dst || 0) < IMM.need || P.gold < IMM.gold) return; P.nwF = P.nwF || {};
   P.dst -= IMM.need; gUse(IMM.gold, '불멸 만들기'); const R = aidRoll(immP(s), 0);
-  if (R.ok){ immUp(it); P.nwF[s] = 0; stat('immortal', 1); brag('🌅 불멸 장비 「' + it.name + '」를 만들었어요!!!'); } else { P.nwF[s] = (P.nwF[s] || 0) + 1; P.dst += IMM.back; }
+  if (R.ok){ immUp(it); P.nwF[s] = 0; stat('immortal', 1); brag('🌅 불멸 장비 「' + it.name + '」를 만들었어요!!!'); } else { P.nwF[s] = (P.nwF[s] || 0) + 1; P.dst += IMM.back; } gRes(SLOTN[s] + ' (불멸의 ' + EPIC[s].n + ')', R.ok ? 1 : 2);
   ST = calc(); save();   // 결과는 연출보다 먼저 저장해요
   rollFx({ rate:R.r, ok:R.ok, lk:R.lk, big:true, icon:true, sym:dstIc(22), symOk:'🌅', symNo:'💨', title:'새벽빛에 달구는 중…', okT:'🌅 불멸이 되었어요!<small>' + esc(it.name) + '</small>', noT:'아직 덜 달궈졌어요<small>장비는 그대로 · ' + IMM.n + ' ' + IMM.back + '개가 돌아왔어요 · 다음 확률 ' + immP(s) + '%</small>', after:() => keepScroll(() => immWin(s)) }); }
 
