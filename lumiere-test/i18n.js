@@ -21,8 +21,22 @@
   if (LANG !== 'en') return;
   document.documentElement.lang = 'en';
   // 영어 글이 길어 둥근 기술 버튼 밖으로 잘리지 않게 (영어일 때만)
-  try { var st = document.createElement('style'); st.textContent = 'html[lang=en] .sk small{font-size:1.6cqw;line-height:1.05;white-space:normal;text-align:center;max-width:84%;word-break:normal}html[lang=en] .moreG{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] .moreG button small{white-space:normal;text-align:center;line-height:1.1}';
+  try { var st = document.createElement('style'); st.textContent = 'html[lang=en] .sk small{font-size:1.6cqw;line-height:1.05;white-space:normal;text-align:center;max-width:84%;word-break:normal}html[lang=en] .moreG{grid-template-columns:repeat(3,minmax(0,1fr))}html[lang=en] .moreG button small{white-space:normal;text-align:center;line-height:1.1}html[lang=en] .ptc>details{display:none}';
     (document.head || document.documentElement).appendChild(st); } catch(e){}
+  // 영어판은 지난 업데이트 소식을 숨겨요(위 .ptc>details) · 맨 위 최신 소식만 보여요 (12/31 근님)
+  // 마을·새벽나루 사람 이름이 영어로 길어져 화면 끝에서 잘리지 않게, 화면 안쪽으로 당겨 그려요 (영어일 때만)
+  window.addEventListener('load', function(){ try {
+    if (typeof label !== 'function' || typeof NPCS === 'undefined') return;
+    var L0 = label, MG = null, WC = {};
+    function wOf(t, sz){ var k = t + '|' + sz; if (WC[k] != null) return WC[k]; MG = MG || document.createElement('canvas').getContext('2d'); MG.font = '400 ' + sz + 'px Galmuri11, Jua, sans-serif'; return (WC[k] = MG.measureText(t).width + 10); }
+    label = function(txt, x, y, col, size, scl){
+      try { if (typeof txt === 'string' && MAP && MAP.town && !scl){ for (var i = 0; i < NPCS.length; i++){ var n = NPCS[i];
+        if (n.n !== txt && '[' + n.role + ']' !== txt) continue;
+        var cx0 = n.c * TS; if (Math.abs(x - cx0) > 1) break;
+        var w = Math.max(wOf(n.n, 20), wOf('[' + n.role + ']', 16)), lo = cam.x + 8 + w / 2, hi = cam.x + W - 8 - w / 2;
+        if (lo <= hi) x = Math.min(hi, Math.max(lo, x)); break; } } } catch(e){}
+      return L0.call(this, txt, x, y, col, size, scl); };
+  } catch(e){} });
 
   var D = window.LUMI_EN || { e:{}, p:[] }, E = D.e;
   // 숫자: 억·만은 영어 단위로 (1.5억 → 150M, 12만 → 120K)
