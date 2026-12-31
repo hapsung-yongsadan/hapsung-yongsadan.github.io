@@ -102,12 +102,13 @@
     return out;
   }
   // 1st·2nd·3rd·4th: 숫자가 바뀌어도 맞는 끝말로
+  var ONE = /\b(1) (item|slot|time|day|kill|piece|copy|egg)s\b/g;
   var ORD = /\b(\d+)(st|nd|rd|th)\b/g;
   function ordf(m, n){ var k = +n % 100, e = (k > 10 && k < 14) ? 'th' : ['th','st','nd','rd'][+n % 10] || 'th'; return n + e; }
   function T(s){
     if (!s || !HANG.test(s)) return s;
     var c = CACHE.get(s); if (c != null) return c;
-    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim().replace(/\u00a0/g, ' '), r = lead + tr(core).replace(NUM, num).replace(ORD, ordf) + tail;
+    var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim().replace(/\u00a0/g, ' '), r = lead + tr(core).replace(NUM, num).replace(ORD, ordf).replace(ONE, "$1 $2") + tail;
     if (HANG.test(r) && MISS.size < 3000) MISS.add(core);
     if (CACHE.size > 20000) CACHE.clear(); CACHE.set(s, r); return r;
   }
