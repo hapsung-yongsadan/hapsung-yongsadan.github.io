@@ -41,7 +41,7 @@
   var D = window.LUMI_EN || { e:{}, p:[] }, E = D.e;
   // 숫자: 억·만은 영어 단위로 (1.5억 → 150M, 12만 → 120K)
   var NUM = /\d(?:[\d,]*\d)?(?:\.\d+)?(?:억|만(?!들|큼|약|원|족|나|남|점 ?만))?/g;
-  function sig(v){ return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, ''); }
+  function sig(v){ return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); }
   function num(t){
     var u = t.slice(-1); if (u !== '억' && u !== '만') return t;
     var n = parseFloat(t.slice(0, -1).replace(/,/g, '')) * (u === '억' ? 1e8 : 1e4);
