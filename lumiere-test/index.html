@@ -460,7 +460,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-89">1216-89 · 12월 31일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-91">1216-91 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3990,6 +3990,7 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
     for (const a of new Set([accClean(acc), ...charList().map(c => c.a)])){
       await wipe('/who/' + a, { del:{ booleanValue:true }, nick:S(''), cls:S(''), lv:I(0), em:S(''), g:{ booleanValue:false }, dev:S(''), app:{ booleanValue:false }, emu:{ booleanValue:false }, gpu:S(''), uid:S(uid), ts:I(0) });
       await wipe('/sess/' + a, { s:S(''), t:I(0), u:S(uid) }); }
+    if (gLinked() || lsGet('lumi_glink')) await wipe('/sess/g_' + uid, { s:S(''), t:I(0), u:S(uid) });
     for (const u of [uid, P && P.rankUid].filter((x, i, a) => x && a.indexOf(x) === i)) await del('/rank/' + u, { ssn:I(0), nick:S(''), lv:I(0), ts:I(0) });
     try { const mine = await runQ({ from:[{ collectionId:'chat' }], where:{ fieldFilter:{ field:{ fieldPath:'uid' }, op:'EQUAL', value:S(uid) } }, limit:500 });
       for (const m of mine) await del('/chat/' + m.id, { uid:S(uid), nick:S(''), cls:S(''), lv:I(0), text:S(''), sys:{ booleanValue:!!m.sys }, ts:I(+m.ts || 0) }); } catch(e){ fail++; }
@@ -4802,7 +4803,7 @@ async function fbToken(){
   if (fbAuth && fbAuth.token && fbAuth.exp > Date.now() + 60e3) return fbAuth.token;
   let r, d;
   if (fbAuth && fbAuth.refresh){ r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(fbAuth.refresh) });
-    d = await r.json(); if (r.ok) fbAuth = { uid:d.user_id, refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000 }; }
+    d = await r.json(); if (r.ok) fbAuth = { uid:d.user_id, refresh:d.refresh_token, token:d.id_token, exp:Date.now() + (+d.expires_in) * 1000, g:fbAuth.g }; }   // 1216-91 로그인이 새로 돼도 구글 연결 표시(g)는 그대로
   if (!r || !r.ok){ r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{"returnSecureToken":true}' });
     d = await r.json(); if (!r.ok) throw new Error('login ' + r.status); fbAuth = { uid:d.localId, refresh:d.refreshToken, token:d.idToken, exp:Date.now() + (+d.expiresIn) * 1000 }; }
   lsSet('lumi_auth2', JSON.stringify(fbAuth)); return fbAuth.token;
@@ -4859,9 +4860,9 @@ async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구�
       const who = o ? esc(o.nick) + ' Lv.' + o.lv : '계정 코드 ' + accFmt(code), em = gd && gd.email ? esc(gd.email) : '이 구글 계정';
       modal('🔗 이미 연결된 구글', '<div class="note" style="font-size:3.4cqw;line-height:1.6;text-align:center"><b style="font-weight:400;color:#bcd8ff">' + em + '</b>은(는)<br><b style="font-weight:400;color:#ffd88a">' + who + '</b>에 연결돼 있어요.<br><br>지금 캐릭터 <b style="font-weight:400;color:#ffd88a">' + esc(P.nick) + ' Lv.' + P.lv + '</b>(으)로 옮길까요?<br><small style="color:#aab">옮기면 원래 캐릭터는 구글 로그인으로는 못 불러오고, 계정 코드로만 불러올 수 있어요</small></div><button class="btn gold big" id="gmY">이 캐릭터로 옮기기</button><button class="btn big" id="gmN">그대로 두기</button>');
       $('gmN').onclick = () => { back(); closeModal(); toast('그대로 뒀어요'); };
-      $('gmY').onclick = async () => { try { await gAccSet(accId()); } catch(e){ back(); closeModal(); toast(gWhy(e), 6000); return; } save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 이 캐릭터를 구글 로그인으로 불러올 수 있어요'); sfx('lvl'); };
+      $('gmY').onclick = async () => { try { await gAccSet(accId()); } catch(e){ back(); closeModal(); toast(gWhy(e), 6000); return; } sessStart(); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 이 캐릭터를 구글 로그인으로 불러올 수 있어요'); sfx('lvl'); };
       return; }
-    await gAccSet(accId()); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
+    await gAccSet(accId()); sessStart(); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
   } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); } }
 function loginDone(){ $('title').classList.remove('login'); title(); }
 
@@ -4875,11 +4876,33 @@ let cloudAt = 0, cloudBusy = false, cloudOk = null, cloudWhen = 0;
 // 1214-24 같은 캐릭터 동시 접속 막기: 접속할 때마다 sess/계정코드에 이 기기 번호를 적고, 1분마다·광고 보기 전에 확인해요 · 다른 기기가 나중에 들어오면 여기는 멈춰요 (서버 규칙에 sess가 없으면 아무것도 안 해요)
 let sessId = '', sessOff = false, sessAt = 0, sessNewAt = 0, sessFrz = false;
 // 1215-25 근님 「한 계정에 한 기기」: 캐릭터마다가 아니라 계정(구글 연결이면 구글, 아니면 첫 캐릭터 코드)마다 한 기기 · 다른 폰에서 부캐로 바꿔 들어와도 먼저 켠 폰은 멈춰요
-const sessKey = () => { if (gLinked() && fbAuth.uid) return 'g_' + fbAuth.uid; const l = Array.isArray(P && P.chars) && P.chars.length ? P.chars : null; return (l && l[0].a) || accId(); };
-async function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; try { const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessAt = Date.now(); await fbToken();
-  await fbReq('/sess/' + sessKey(), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:sessId }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) }); } catch(e){} }
-async function sessCheck(){ if (sessOff){ sessKick(); return false; } if (!sessId || !FB_ON() || !P || TEST_SRV) return true; sessAt = Date.now();
-  try { const r = await fbReq('/sess/' + sessKey()); if (!r.ok) return true; const d = await r.json(), s = d.fields && d.fields.s && d.fields.s.stringValue; if (s && s !== sessId){ sessNewAt = Number(d.fields.t && d.fields.t.integerValue) || 0; sessOff = true; sessKick(); return false; } } catch(e){} return true; }
+// 1216-91 근님 「같은 계정 동시 접속이 약 5분」: 확인이 실패했을 때만 5초 뒤 다시 봐요(이어서 6번까지, 그 뒤엔 다시 1분마다) · 평소 1분마다 보는 횟수는 그대로
+//   sessK = 이번 접속에서 보는 문서(켤 때 정하고 도중에 안 바꿈) · sessC = 첫 캐릭터 코드 문서 · sessTodo = 아직 못 적은 문서 (null이면 아직 시작 전)
+//   내 번호가 서버에 적힌 걸 확인한 뒤에만 「다른 기기」라고 판단해요 → 통신이 나쁠 때 혼자 하는 사람이 잘못 멈추지 않게
+let sessK = '', sessC = '', sessTodo = null, sessFail = 0, sessBusy = false;
+const sessCode = () => { const l = Array.isArray(P && P.chars) && P.chars.length ? P.chars : null; return (l && l[0].a) || accId(); };
+const sessKey = () => gLinked() && fbAuth.uid ? 'g_' + fbAuth.uid : sessCode();
+// 8초 안에 답이 없거나, 서버가 바쁘다고 하면(401·408·429·5xx) 실패로 봐요
+const sessReq = (k, opt) => Promise.race([(async () => { const r = await fbReq('/sess/' + k, opt); if (r.status === 401 || r.status === 408 || r.status === 429 || r.status >= 500) throw new Error('sess ' + r.status); const d = r.ok && !opt ? await r.json() : null, f = (d && d.fields) || {}; return { ok:r.ok, s:(f.s && f.s.stringValue) || '', u:(f.u && f.u.stringValue) || '', t:Number(f.t && f.t.integerValue) || 0 }; })(), new Promise((_, no) => setTimeout(() => no(new Error('sess slow')), 8000))]);
+function sessStart(){ if (!FB_ON() || !P || TEST_SRV) return; const r = crypto.getRandomValues(new Uint8Array(10)); sessId = ''; for (const x of r) sessId += ACC_ABC[x % 32]; sessOff = false; sessK = sessC = ''; sessTodo = null; sessFail = 0; return sessPut(); }
+// 내 번호 적기: 구글 연결이면 구글 문서와 첫 캐릭터 코드 문서 둘 다 · 연결 안 한 기기는 코드 문서에 적고, 바로 앞에 하던 기기가 구글 연결이면 그 구글 문서에도 적어 그 기기가 알아채게 해요 (있는 문서에만)
+async function sessPut(){ const id = sessId; sessBusy = true; sessAt = Date.now(); try {
+    await Promise.race([fbToken(), new Promise((_, no) => setTimeout(() => no(new Error('sess slow')), 8000))]); if (id !== sessId || !P) return;
+    if (!sessTodo){ const c = sessCode(), k = sessKey(); let g = k === c ? (lsGet('lumi_glink') ? fbAuth.uid : '') : '';
+      if (k === c) try { const o = await sessReq(c); if (o.u && o.u !== fbAuth.uid) g = o.u; } catch(e){ if (sessFail < 2) throw e; }
+      if (id !== sessId || !P) return; sessC = c; sessK = k; sessTodo = k === c ? (g ? [c, 'g_' + g] : [c]) : [c, k]; }
+    for (const k of sessTodo.slice()){ const r = await sessReq(k + (k === sessK || k === sessC ? '' : '?currentDocument.exists=true'), { method:'PATCH', body:JSON.stringify({ fields:{ s:{ stringValue:id }, t:{ integerValue:String(Date.now()) }, u:{ stringValue:(fbAuth && fbAuth.uid) || '' } } }) });
+      if (id !== sessId) return; sessTodo = sessTodo.filter(x => x !== k); if (!r.ok && k === sessC) sessC = ''; if (!r.ok && k === sessK) sessK = ''; }
+    sessFail = 0; } catch(e){ if (id === sessId){ sessFail++; sessAt = Date.now(); } } finally { if (id === sessId) sessBusy = false; } }
+async function sessCheck(){ if (sessOff){ sessKick(); return false; } if (!sessId || !FB_ON() || !P || TEST_SRV) return true;
+  if ((!sessTodo || sessTodo.length) && !sessBusy) sessPut();
+  if (!sessTodo || !sessK || sessTodo.includes(sessK) || sessTodo.includes(sessC)) return true;
+  const id = sessId; sessAt = Date.now(); try { const o = await sessReq(sessK); if (id !== sessId || !P) return true;
+    if (o.ok && o.s && o.s !== id){
+      // 구글 문서에 다른 로그인이 적었으면, 정말 같은 계정인지 코드 문서로 한 번 더 봐요 → 아니면 내 번호를 다시 적고 계속해요
+      if (sessK !== sessC && 'g_' + o.u !== sessK){ const c = sessC ? await sessReq(sessC) : null; if (id !== sessId || !P) return true; if (!c || !c.ok || !c.s || c.s === id){ sessFail = 0; if (!sessBusy){ sessTodo = sessTodo.concat(sessK); sessPut(); } return true; } }
+      sessNewAt = o.t; sessOff = true; sessKick(); return false; }
+    sessFail = 0; } catch(e){ if (id === sessId){ sessFail++; sessAt = Date.now(); } } return true; }
 // 1216-14 근님: 밀려난 기기는 게임을 완전히 멈춰요 · 닫을 수 없는 창을 맨 위에 덮고(✕ 없음) 사냥·저장·파티를 모두 끊어요 · 「이 기기에서 이어하기」만 남아요
 function sessKick(){ if (!P || sessFrz) return; save(true); sessFrz = true; autoOn && setAuto(false); clearInterval(restIv); if (ptTimer){ clearInterval(ptTimer); ptTimer = 0; } ptLeave();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -4887,8 +4910,8 @@ function sessKick(){ if (!P || sessFrz) return; save(true); sessFrz = true; auto
   o.innerHTML = '<div style="max-width:340px;width:100%;text-align:center;line-height:1.7;font-size:15px;color:#e8dcc4;border:2px solid #c8963a;border-radius:10px;background:#17100a;padding:24px 18px"><div style="font-size:18px;color:#ffd88a;margin-bottom:10px">📱 다른 기기에서 접속했어요</div>다른 기기에서 들어와서<br>이 기기에서는 게임이 멈췄어요<br><small style="color:#a8916a">한 계정은 한 기기에서만 할 수 있어요</small><button class="btn gold" id="sessGo" style="width:100%;margin-top:18px;font-size:16px;padding:12px">이 기기에서 이어하기</button></div>';
   document.body.appendChild(o);
   const b = $('sessGo'); b.onclick = async () => { b.disabled = true; b.textContent = '서버에서 불러오는 중…'; try { const cl = await cloudLoad(accId()); if (cl && ((cl.ts || 0) > (P.ts || 0) || (sessNewAt && (cl.ts || 0) > sessNewAt))) lsSet(SAVE_KEY, sgStr(cl)); } catch(e){} P = null; location.reload(); }; }
-setInterval(() => { if (P && !document.hidden && sessId && Date.now() - sessAt > 60000) sessCheck(); }, 5000);
-addEventListener('visibilitychange', () => { if (!document.hidden && P && sessId) sessCheck(); });
+setInterval(() => { if (P && !document.hidden && sessId && !sessBusy && Date.now() - sessAt > (sessFail && sessFail <= 6 ? 4000 : 60000)) sessCheck(); }, 5000);
+addEventListener('visibilitychange', () => { if (!document.hidden && P && sessId){ sessFail = 0; sessCheck(); } });
 async function cloudSave(force){
   if (!FB_ON() || !P || cloudBusy || P.dead || sessOff) return; pushRank(); if (!force && Date.now() - cloudAt < 180000) return; cloudBusy = true; cloudAt = Date.now();
   if (!force && sessId && !(await Promise.race([sessCheck(), new Promise(r => setTimeout(() => r(true), 5000))]))){ cloudBusy = false; return; }   // 1215-11 근님: 서버에 저장하기 직전에도 다른 기기 접속을 확인 → 밀려난 기기가 새 기기 저장을 덮어쓰지 않게
