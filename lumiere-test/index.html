@@ -382,7 +382,7 @@ px-i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgr
 #growC{flex-wrap:wrap;row-gap:1.2cqw} #growC .ft span{white-space:normal;max-width:none} #growC .fb{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}   /* 1215-09 성장 추천: 줄마다 다 보이게 · 버튼은 아래 한 줄 */
 button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 </style>
-<script src="i18n-en.js?v=1216-87.15"></script><script src="i18n.js?v=1216-87.15"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
+<script src="i18n-en.js?v=1216-87.16"></script><script src="i18n.js?v=1216-87.16"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
 </head>
 <body>
 <!-- 1216-70 근님: 처음 켤 때 나오던 오프닝 영상은 뺌 (같은 영상은 별의 상자 열 때만 나와요) -->
@@ -460,7 +460,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-93">1216-93 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-94">1216-94 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3840,9 +3840,12 @@ function tickerTick(){ if (!FB_ON() || document.hidden || resting || chatT || ty
 setInterval(tickerTick, 5000); setTimeout(tickerTick, 2000);
 // 1216-51 문의하기: 메일 앱을 열고 계정 코드 앞 4글자·닉네임·버전을 미리 적어 둬요 (전체 코드는 다른 기기에서 캐릭터를 불러올 수 있어 1216-52부터 가려요)
 const HELP_MAIL = 'lumiere.online.help@gmail.com';
-function helpHref(){ const v = (document.getElementById('ver') || {}).dataset;
-  const body = '아래에 문의 내용을 적어 주세요.\n\n\n\n------ 확인용 (지우지 말아 주세요) ------\n계정 코드(앞 4글자): ' + accFmt(accId()).slice(0, 4) + '-****-**\n닉네임: ' + ((P && P.nick) || '') + '\n버전: ' + ((v && v.ver) || '');
+function helpHref(code){ const v = (document.getElementById('ver') || {}).dataset;
+  const body = '아래에 문의 내용을 적어 주세요.\n\n\n\n------ 확인용 (지우지 말아 주세요) ------\n계정 코드(앞 4글자): ' + accFmt(code || accId()).slice(0, 4) + '-****-**\n닉네임: ' + ((P && P.nick) || '') + '\n버전: ' + ((v && v.ver) || '');
   return 'mailto:' + HELP_MAIL + '?subject=' + encodeURIComponent('루미에르 문의') + '&body=' + encodeURIComponent(body); }
+// 1216-56 게임을 떠나지 않게 창 안에서 열어요 · back: 보던 창으로 돌아가는 단추
+function docView(k, back){ const n = k === 'terms' ? '이용약관' : '개인정보처리방침';
+  modal((k === 'terms' ? '📜 ' : '🔒 ') + n, '<iframe src="' + k + '.html" title="' + n + '" style="display:block;width:100%;height:' + (back ? 58 : 66) + 'cqh;border:0;border-radius:4px;background:#0b0a10"></iframe>' + (back ? '<button class="btn big" id="docBk">돌아가기</button>' : '')); if (back) $('docBk').onclick = back; }
 function openMenu(){
   modal('⚙ 메뉴', '<div class="row"><div class="ic">🌐</div><div class="tx" data-noi18n>언어 · Language<small>' + ((window.LUMI_LANG || 'ko') === 'en' ? 'English' : '한국어') + '</small></div><button class="btn" id="langMB" data-noi18n>' + ((window.LUMI_LANG || 'ko') === 'en' ? '한국어' : 'English') + '</button></div>' + '<div class="row"><div class="ic">💾</div><div class="tx">자동 저장 중<small>12초마다 이 기기에 저장돼요 · 앱을 꺼둔 동안에도 마지막 던전에서 계속 사냥해요 (최대 8시간)</small></div></div>' +
     '<div class="row"><div class="ic">📖</div><div class="tx">조작<small>화면을 누르면 걸어가요 (누른 채 끌면 따라가요)<br>몬스터를 누르면 공격 · 자동 사냥은 전리품도 알아서 주워요<br>전설(주황) 이상은 미확인으로 떨어져요 → 감정!<br>가방에서 등급별 자동판매를 켤 수 있어요</small></div></div>' +
@@ -3876,6 +3879,7 @@ function openMenu(){
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">💬</div><div class="tx">문의하기<small>버그 · 계정 문제를 메일로 알려 주세요 · 계정 코드 앞 4글자 · 닉네임 · 버전이 자동으로 들어가요<br><span style="color:#bcd8ff">' + HELP_MAIL + '</span></small><div class="acts2" style="margin-top:1.4cqw"><a class="btn gold" id="helpB" href="' + helpHref() + '" style="text-decoration:none;text-align:center">✉ 메일 쓰기</a><button class="btn" id="helpCp">주소 복사</button></div></div></div>' +
     '<div class="row"><div class="ic">📜</div><div class="tx">이용약관<small>계정 · 유료 상품과 환불 · 금지 행위 · 서비스 종료</small></div><button class="btn" id="trmB">보기</button></div>' +   // 1216-56 이용약관
+    '<div class="row"><div class="ic">🔒</div><div class="tx">개인정보처리방침<small>모으는 정보 · 광고 · 계정과 데이터 삭제 방법</small></div><button class="btn" id="prvB">보기</button></div>' +   // 1216-94
     '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   if ($('langMB')) $('langMB').onclick = () => { if (window.LUMI_setLang) LUMI_setLang((window.LUMI_LANG || 'ko') === 'en' ? 'ko' : 'en'); };
@@ -3911,7 +3915,7 @@ function openMenu(){
   
   $('helpCp').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(HELP_MAIL); ok = true; } catch(e){} toast(ok ? '📋 문의 메일 주소를 복사했어요' : '문의 메일: ' + HELP_MAIL); };
   $('blkB').onclick = openBlocks;
-  $('trmB').onclick = () => modal('📜 이용약관', '<iframe src="terms.html" title="이용약관" style="display:block;width:100%;height:66cqh;border:0;border-radius:4px;background:#0b0a10"></iframe>');   // 1216-56 게임을 떠나지 않게 창 안에서 열어요
+  $('trmB').onclick = () => docView('terms'); $('prvB').onclick = () => docView('privacy');
   $('delB').onclick = openDelete;
 }
 
@@ -4011,7 +4015,7 @@ async function accDelete(acc){ $('dlAll').disabled = true; $('dlAll').textConten
   } catch(e){ fail++; }
   if (!(await ptWipe())) fail++;   // 1215-51 파티 서버(접속 목록·초대·파티)와 파티용 익명 계정, 기기의 파티 로그인도 지워요 (시험 주소에서도 돌아가요)
   for (const c of charList()) lsSet(SLOT + c.a, '');
-  for (const k of [SAVE_KEY, BAK_KEY, PREV_KEY, ACC_KEY, 'lumi_newAlt', OLD_SAVE_KEY, OLD_ACC_KEY, 'lumi_auth2', 'lumi_glink', 'lumi_block', 'lumi_hidmsg']) lsSet(k, '');
+  for (const k of [SAVE_KEY, BAK_KEY, PREV_KEY, ACC_KEY, 'lumi_newAlt', OLD_SAVE_KEY, OLD_ACC_KEY, 'lumi_auth2', 'lumi_glink', 'lumi_block', 'lumi_hidmsg', 'lumi_chatOk']) lsSet(k, '');
   fbAuth = null; P = null;
   modal('🗑 계정 삭제', '<div class="note" style="text-align:center;line-height:1.7;font-size:3.4cqw">' + (fail ? '이 기기의 기록은 지웠지만, 서버 기록 일부를 바로 지우지 못했어요.<br>아래 이메일로 닉네임과 계정 코드 앞 4글자를 알려 주시면 7일 안에 지워 드려요. 전체 코드는 보내지 마세요.<br><b style="font-weight:400;color:#bcd8ff">' + who.join('<br>') + '</b><br><span style="color:#ffd060">lumiere.online.help@gmail.com</span>' : '계정과 모든 기록을 지웠어요.<br>그동안 함께해 주셔서 고마워요.') + '</div><button class="btn gold big" id="dlOk">확인</button>');
   $('dlOk').onclick = () => location.reload(); }
@@ -4659,7 +4663,7 @@ const ADMOB_UNIT = 'ca-app-pub-2292002706504116/9552235467';   // 앱 ID ca-app-
 const adBtn = (id, label, kind) => '<button class="btn" id="' + id + '" style="border-color:#5aa8ff;color:#bfe0ff;display:block;width:100%;margin-top:2cqw;white-space:normal"' + (adLeft(kind) > 0 || webAd() ? '' : ' disabled') + '>' + (webAd() ? '📱 ' + label + ' <small style="opacity:.7">(앱에서만)</small>' : '📺 ' + label + ' <small style="opacity:.7">(남은 ' + adLeft(kind) + '/' + AD_LIM[kind] + ')</small>') + '</button>';
 function adCoinRow(){ return '<div class="row" style="border-color:#5aa8ff"><div class="ic">💠</div><div class="tx">광고 보고 희망코인 받기<small>1번에 💠' + AD_COIN + ' · 하루 ' + AD_LIM.coin + '번 · 오늘&nbsp;' + adLeft('coin') + '번&nbsp;남음' + (isAlt() ? '<br><span style="color:#ffd060">희망코인은 본캐릭터에서만 받아요</span>' : '') + '</small></div><button class="btn" id="adCoin" style="border-color:#5aa8ff;color:#bfe0ff"' + (webAd() || (adLeft('coin') > 0 && !isAlt()) ? '' : ' disabled') + '>' + (webAd() ? '📱 앱에서만' : '📺 보기') + '</button></div>'; }
 function adCoinBind(re){ if ($('adCoin')) $('adCoin').onclick = () => { if (isAlt()) return; watchAd('coin', () => { P.coin = (P.coin || 0) + coinR(AD_COIN); banner('💠 희망코인 +' + AD_COIN, '오늘 ' + adLeft('coin') + '번 더 받을 수 있어요'); sfx('coin'); re(); }); }; }
-function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_LIM.box + '번</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>가끔<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기', 'box') + adCoinRow());
+function openAdBox(){ modal('🎁 보급 상자', '<div class="note" style="text-align:center;margin-bottom:2cqw">광고를 보면 보급 상자를 열어요 · 하루 ' + AD_LIM.box + '번</div><div class="kv"><div>신수 먹이<b>🍖 15</b></div><div>골드<b>💰 ' + fmt(adGold()) + '</b></div><div>감정 주문서<b>📜 3</b></div><div>20% 확률<b>🍀 행운 주문서</b></div></div>' + adBtn('adBox', '상자 열기', 'box') + adCoinRow());
   adCoinBind(openAdBox);
   if ($('adBox')) $('adBox').onclick = () => watchAd('box', () => { P.food = (P.food || 0) + 15; P.gold += adGold(); P.scrolls = (P.scrolls || 0) + 3; const lk = Math.random() < 0.2; if (lk) P.luck = (P.luck || 0) + 1; banner('🎁 보급 상자', '먹이 15 · 골드 ' + fmt(adGold()) + ' · 주문서 3' + (lk ? ' · 🍀 행운 1' : '')); sfx('drop3'); openAdBox(); }); }
 const adGold = () => Math.round(200 + P.lv * P.lv * 4);
@@ -4856,17 +4860,25 @@ async function gAccGet(){ const d = await idt('lookup', { idToken:await fbToken(
 async function gAccSet(code){ await idt('update', { idToken:await fbToken(), displayName:'acc:' + code, returnSecureToken:false }); }
 const gLinked = () => !!(fbAuth && fbAuth.g);
 // 첫 화면: 구글로 시작 → 연결된 캐릭터가 있으면 서버에서 불러오고, 없으면 (이 기기 캐릭터 연결 또는) 새 캐릭터
-async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요 · 게스트로 시작해 주세요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); await gSignIn(); const code = await gAccGet();
-    if (code){ const o = await cloudLoad(code); if (o){ const cur = lsGet(SAVE_KEY); if (cur && accHas() && lsGet(ACC_KEY) !== code) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); audioInit(); P = o; startGame(false); return; } }
+async function gStart(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요 · 게스트로 시작해 주세요'); return; }
+  // 1216-94 도중에 실패하면 로그인 기록을 누르기 전으로 되돌려요 (남겨 두면 새로 만든 캐릭터가 구글에 연결된 원래 캐릭터 자리를 차지해요)
+  const prev = fbAuth, pg = lsGet('lumi_glink') || '', back = () => { fbAuth = prev; lsSet('lumi_auth2', prev ? JSON.stringify(prev) : ''); lsSet('lumi_glink', pg); };
+  try { toast('구글 계정 확인 중…'); await gSignIn(); await gGo(await gAccGet(), back); } catch(e){ back(); toast(gWhy(e), 6000); } }
+async function gGo(code, back){
+    if (code){ const c = await cloudTry(code), o = c.o; if (c.err){ gFail(code, back); return; } if (o){ const cur = lsGet(SAVE_KEY); if (cur && accHas() && lsGet(ACC_KEY) !== code) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); audioInit(); P = o; startGame(false); return; } }
     const loc = load();
     if (loc){ modal('🔗 구글 계정 연결', '<div class="note" style="font-size:3.4cqw;line-height:1.6;text-align:center">이 기기의 <b style="font-weight:400;color:#ffd88a">' + esc(loc.nick) + ' Lv.' + loc.lv + '</b>을(를)<br>이 구글 계정에 연결할까요?</div><button class="btn gold big" id="glY">연결하고 시작</button><button class="btn big" id="glN">새 캐릭터 만들기</button>');
-      $('glY').onclick = async () => { closeModal(); try { await gAccSet(accId()); } catch(e){} audioInit(); P = load(); startGame(false); setTimeout(() => cloudSave(true), 2000); toast('🔗 구글 계정에 연결했어요'); };
+      $('glY').onclick = async () => { closeModal(); let ok = true; try { await gAccSet(accId()); } catch(e){ ok = false; back(); } audioInit(); P = load(); startGame(false); setTimeout(() => cloudSave(true), 2000); toast(ok ? '🔗 구글 계정에 연결했어요' : '구글 계정에 연결하지 못했어요 · 설정에서 다시 연결해 주세요', ok ? undefined : 6000); };
       $('glN').onclick = () => { closeModal(); lsSet(ACC_KEY, ''); confirmNew = true; loginDone(); toast('새 모험가를 만들어 주세요'); }; return; }
     lsSet(ACC_KEY, ''); loginDone(); toast('새 모험가를 만들어 주세요');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); }
 }
+// 1216-94 구글 확인은 됐는데 서버에서 캐릭터를 못 가져왔을 때 · 창을 그냥 닫아도 괜찮게 먼저 되돌려 놓고, 「다시 불러오기」 때만 다시 써요
+function gFail(code, back){ const g = fbAuth, gl = lsGet('lumi_glink') || ''; back();
+  modal('☁ 캐릭터를 불러오지 못했어요', '<div class="note" style="font-size:3.4cqw;line-height:1.7;text-align:center">구글 계정은 확인했지만 서버에서 캐릭터를 가져오지 못했어요.<br><b style="font-weight:400;color:#ffd88a">저장된 캐릭터는 그대로 있어요.</b><br>인터넷을 확인하고 잠시 뒤 다시 불러와 주세요.</div><button class="btn gold big" id="gfR">다시 불러오기</button><button class="btn big" id="gfN">닫기</button><div class="note" style="margin-top:2.4cqw;text-align:center">계속 안 되면 메일로 알려 주세요<br><a id="gfM" href="' + helpHref(code) + '" style="color:#bcd8ff">' + HELP_MAIL + '</a></div>');
+  $('gfN').onclick = closeModal;
+  $('gfR').onclick = async () => { closeModal(); toast('☁ 서버에서 찾는 중…'); fbAuth = g; lsSet('lumi_auth2', JSON.stringify(g)); lsSet('lumi_glink', gl); try { await gGo(code, back); } catch(e){ back(); toast(gWhy(e), 6000); } }; }
 // 설정에서: 지금 캐릭터를 구글 계정에 연결
-async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth; try { toast('구글 계정 확인 중…'); const gd = await gSignIn(); const code = await gAccGet();
+async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구글 로그인을 쓰지 않아요'); return; } const prev = fbAuth, pg = lsGet('lumi_glink') || ''; try { toast('구글 계정 확인 중…'); const gd = await gSignIn(); const code = await gAccGet();
     const back = () => { fbAuth = prev; lsSet('lumi_auth2', prev ? JSON.stringify(prev) : ''); lsSet('lumi_glink', ''); };
     // 1214-21: 이미 다른 캐릭터에 연결된 구글이면 그 캐릭터 이름을 보여 주고, 지금 캐릭터로 옮길지 물어요
     if (code && code !== accId()){ let o = null; try { o = await cloudLoad(code); } catch(e){}
@@ -4876,7 +4888,7 @@ async function gLinkNow(){ if (TEST_SRV){ toast('테스트 서버에서는 구�
       $('gmY').onclick = async () => { try { await gAccSet(accId()); } catch(e){ back(); closeModal(); toast(gWhy(e), 6000); return; } sessStart(); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 이 캐릭터를 구글 로그인으로 불러올 수 있어요'); sfx('lvl'); };
       return; }
     await gAccSet(accId()); sessStart(); save(); cloudSave(true); closeModal(); banner('🔗 구글 계정 연결', '이제 폰을 바꿔도 구글 로그인으로 이어할 수 있어요'); sfx('lvl');
-  } catch(e){ fbAuth = prev; if (prev) lsSet('lumi_auth2', JSON.stringify(prev)); toast(gWhy(e), 6000); } }
+  } catch(e){ fbAuth = prev; lsSet('lumi_auth2', prev ? JSON.stringify(prev) : ''); lsSet('lumi_glink', pg); toast(gWhy(e), 6000); } }
 function loginDone(){ $('title').classList.remove('login'); title(); }
 
 async function fbReq(path, opt){ const t = await fbToken(); opt = opt || {}; opt.headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t }; return fetch(FB_DOC + path + (path.includes('?') ? '&' : '?') + 'key=' + FB_KEY, opt); }
@@ -4940,10 +4952,15 @@ async function whoSave(){ if (!FB_ON() || !P || TEST_SRV) return; try {
   if (whoSave.k === key && Date.now() - (whoSave.t || 0) < 6 * 3600e3) return;
   const r = await fbReq('/who/' + accId(), { method:'PATCH', body:JSON.stringify({ fields:{ nick:S(f.nick), cls:S(f.cls), lv:{ integerValue:String(f.lv) }, em:S(f.em), g:{ booleanValue:!!f.g }, dev:S(f.dev), app:{ booleanValue:!!f.app }, emu:{ booleanValue:!!f.emu }, gpu:S(f.gpu), uid:S(f.uid), ts:{ integerValue:String(Date.now()) } } }) });
   if (r.ok){ whoSave.k = key; whoSave.t = Date.now(); } } catch(e){} }
-async function cloudLoad(acc){ if (!FB_ON()) return null; try { const r = await fbReq('/saves/' + acc); if (!r.ok) return null; const d = await r.json(); if (!(d.fields && d.fields.data)) return null; const s = d.fields.data.stringValue, o = okSave(JSON.parse(s)); return o ? sgMark(o, s, 'cloud') : null; } catch(e){ return null; } }
+// 1216-94 { o:캐릭터 } · { none:1 } 저장된 게 정말 없음(지난 시즌 것도) · { err:1 } 서버 오류·통신 끊김·못 읽음 → 「없음」으로 보면 안 돼요
+async function cloudRead(acc){ if (!FB_ON()) return { none:1 }; try { const r = await fbReq('/saves/' + acc); if (r.status === 404) return { none:1 }; if (!r.ok) return { err:1 };
+  const d = await r.json(); if (!(d.fields && d.fields.data)) return { none:1 }; const s = d.fields.data.stringValue, j = JSON.parse(s), o = okSave(j);
+  return o ? { o:sgMark(o, s, 'cloud') } : j && j.ssn !== SEASON ? { none:1 } : { err:1 }; } catch(e){ return { err:1 }; } }
+const cloudLoad = async acc => (await cloudRead(acc)).o || null;
+const cloudTry = acc => Promise.race([cloudRead(acc), new Promise(ok => setTimeout(() => ok({ err:1 }), 20000))]);   // 20초 동안 답이 없으면 오류로 봐요
 // 계정 코드로 다른 기기의 캐릭터 가져오기
 async function accImport(code, done){ const a = accClean(code); if (a.length !== 10){ toast('계정 코드는 10글자예요 (예: K7QM-2XRP-9D)'); return; }
-  toast('☁ 서버에서 찾는 중…'); const o = await cloudLoad(a); if (!o){ toast('그 계정 코드로 저장된 캐릭터가 없어요'); return; }
+  toast('☁ 서버에서 찾는 중…'); const c = await cloudTry(a), o = c.o; if (!o){ toast(c.err ? '서버에서 캐릭터를 불러오지 못했어요 · 잠시 뒤 다시 해 주세요' : '그 계정 코드로 저장된 캐릭터가 없어요', c.err ? 5000 : undefined); return; }
   if (P) save(); const cur = lsGet(SAVE_KEY); if (cur) lsSet(PREV_KEY, cur); lsSet(ACC_KEY, a); lsSet(SAVE_KEY, sgStr(o)); P = null; done && done(o); setTimeout(() => location.reload(), 900); }
 
 // =================== 랭킹 · 채팅 (루미에르 전용 Firebase: rank / chat) ===================
@@ -5023,7 +5040,14 @@ async function chatPull(){ if (chatBusy && Math.abs(Date.now() - chatBusy) < 150
     chatDraw(); } catch(e){ const el = $('chatL'); if (el && !chatRows.length && !chatQ.length) el.innerHTML = '<div class="note" style="text-align:center">채팅 서버에 연결하지 못했어요</div>'; }
   if (chatBusy === my) chatBusy = 0; }
 // 이어서 빨리 보낸 글은 버리지 않고 3초 간격으로 차례차례 보내요 (3개까지 기다림) · 못 보낸 글은 목록에 남아 눌러서 다시 보낼 수 있어요
-function chatPush(t){ if (chatQ.filter(q => !q.bad).length >= 3){ toast('조금 천천히 보내 주세요'); return false; } chatQ.push({ t:t.trim().slice(0, 80) }); chatDraw(); const el = $('chatL'); if (el) el.scrollTop = el.scrollHeight; chatFlush(); return true; }
+// 1216-94 처음 글을 쓸 때 한 번, 이용약관 동의를 받아요 · 읽는 건 그대로 · 이 기기에만 기억 · 약관이 크게 바뀌어 다시 받아야 하면 CHAT_OK 글자만 바꿔요
+const CHAT_OK = '1', chatOked = () => lsGet('lumi_chatOk') === CHAT_OK;
+function chatAsk(t){ t = t.trim().slice(0, 80); const again = () => chatAsk(t), put = () => { const el = $('chatIn'); if (el) el.value = t; };
+  modal('💬 채팅을 쓰기 전에', '<div class="note" style="font-size:3.4cqw;line-height:1.7;text-align:center">채팅은 모든 모험가가 함께 봐요.<br>이용약관에 동의하면 글을 쓸 수 있어요.</div><div class="sec">이런 글은 쓸 수 없어요</div><div class="note" style="line-height:1.8">· 욕설 · 비하 · 괴롭힘<br>· 음란하거나 불쾌한 글<br>· 도배 · 광고 · 사기<br>· 다른 사람의 개인정보</div><div class="note" style="margin-top:1.6cqw">어기면 글이 다른 사람에게 보이지 않게 되거나 지워질 수 있어요</div><div style="display:flex;gap:2cqw;margin-top:2.4cqw"><button class="btn" style="flex:1" id="coT">📜 이용약관</button><button class="btn" style="flex:1" id="coP">🔒 개인정보처리방침</button></div><button class="btn gold big" id="coY">동의하고 보내기</button><button class="btn big" id="coN">나중에</button>');
+  $('coT').onclick = () => docView('terms', again); $('coP').onclick = () => docView('privacy', again);
+  $('coY').onclick = () => { lsSet('lumi_chatOk', CHAT_OK); openChat('chat'); if (!chatPush(t)) put(); };
+  $('coN').onclick = () => { openChat('chat'); put(); }; }
+function chatPush(t){ if (!chatOked()){ chatAsk(t); return false; } if (chatQ.filter(q => !q.bad).length >= 3){ toast('조금 천천히 보내 주세요'); return false; } chatQ.push({ t:t.trim().slice(0, 80) }); chatDraw(); const el = $('chatL'); if (el) el.scrollTop = el.scrollHeight; chatFlush(); return true; }
 async function chatFlush(){ if (chatRun) return; chatRun = true;
   try { for (let q; q = chatQ.find(x => !x.bad); ){ const w = 3000 - (Date.now() - chatSendAt); if (w > 0 && w <= 3000) await new Promise(r => setTimeout(r, w));
     if (!await chatSend(q.t, false, q)){ q.bad = true; toast('보내지 못했어요'); chatDraw(); } } } finally { chatRun = false; } }
@@ -8005,6 +8029,7 @@ loadAssets().then(() => {
   if (!load() && !parseSave(PREV_KEY)) $('title').classList.add('login');   // 처음이면 로그인 화면부터 (구글 / 게스트)
   $('gLogin').onclick = () => { audioInit(); gStart(); }; $('guestB').onclick = () => { audioInit(); sfx('flip'); loginDone(); };
   title(); requestAnimationFrame(frame);
+  if (TEST_SRV && /[?&]see=(login|chat)/.test(location.search)) setTimeout(() => /see=login/.test(location.search) ? gFail('0000000000', () => {}) : chatAsk('안녕하세요'), 2500);   // 1216-94 보기용 (시험 주소만)
   if (TEST_SRV && /[?&]raidshare=1/.test(location.search)) setTimeout(() => { const q = (u, n, c, v, x) => Object.assign({ u, n, c, v }, x), L = [q('a', '예시닉네임하나', 'necro', 41, { p:41, me:1 }), q('b', '예시둘', 'assassin', 33, { p:33 }), q('c', '예시셋', 'knight', 18, { p:18 }), q('d', '예시넷', 'cleric', 8, { p:8, l:1 })];
     raidResult({ G:RAID_GR[0], tt:421, gold:6500000, gk:Object.keys(GEMS)[0] + 3, got:[], ep:'예시', dn:'예시', rg:null, sh:L }); $('rdOk').onclick = closeModal; }, 1200);   // 시험 주소에서만: 지어낸 이름으로 결과 창 모양 보기 (서버 안 씀)
 });
