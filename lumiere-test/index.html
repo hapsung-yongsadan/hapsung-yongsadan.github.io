@@ -382,7 +382,7 @@ px-i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgr
 #growC{flex-wrap:wrap;row-gap:1.2cqw} #growC .ft span{white-space:normal;max-width:none} #growC .fb{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}   /* 1215-09 성장 추천: 줄마다 다 보이게 · 버튼은 아래 한 줄 */
 button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 </style>
-<script src="i18n-en.js?v=1216-87.14"></script><script src="i18n.js?v=1216-87.14"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
+<script src="i18n-en.js?v=1216-87.15"></script><script src="i18n.js?v=1216-87.15"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
 </head>
 <body>
 <!-- 1216-70 근님: 처음 켤 때 나오던 오프닝 영상은 뺌 (같은 영상은 별의 상자 열 때만 나와요) -->
@@ -460,7 +460,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-91">1216-91 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-93">1216-93 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3800,6 +3800,7 @@ function testImport(){ if (!TEST_SRV) return; const o = testLive();
     const s2 = sgStr(o2); lsSet(SAVE_KEY, s2); lsSet(BAK_KEY, s2); P = null; location.reload(); }; }
 const T_MYTH = [112, 115, 118, 120, 122, 125, 128, 130];
 function testCheat(k){ if (!TEST_SRV || !P) return;
+  if (k === 'pay'){ if (payTry()){ payTryOff(); toast('결제 연습을 끄고, 연습으로 산 기록을 지웠어요'); keepScroll(openTestTools); } else { lsSet('lumi_paytry', '1'); coinTab = 'prem'; premAsk = null; openCoinShop(); } return; }
   if (k === 'lv'){ if (P.lv >= MAX_LV){ toast('이미 Lv.' + MAX_LV + '이에요'); return; } const n = MAX_LV - P.lv; P.lv = MAX_LV; P.xp = 0; P.pts = (P.pts || 0) + n * 2; P.sp = (P.sp || 0) + n; ST = calc(); P.hp = ST.maxHp; P.mp = ST.maxMp; setTimeout(ltCheck, 800); skSync(true); toast('⚡ Lv.' + MAX_LV + ' · 능력치 ' + n * 2 + '점 · 기술 ' + n + '점'); }
   else if (k === 'res'){ P.gold = (P.gold || 0) + 100000000; P.mat = P.mat || { dust:0, crys:0, ess:0 }; for (const m of ['dust','crys','ess']) P.mat[m] = (P.mat[m] || 0) + 5000; P.coin = (P.coin || 0) + 100000; P.scrolls = (P.scrolls || 0) + 500; P.pots = P.pots || { hp:0, mp:0 }; P.pots.hp = (P.pots.hp || 0) + 200; P.pots.mp = (P.pots.mp || 0) + 200; toast('💰 골드 1억 · 재료 각 5,000 · 💠10만 · 감정서 500 · 물약 200개씩'); }
   else if (k === 'raid'){ P.ess = P.ess || {}; for (const e of ESS) P.ess[e.k] = (P.ess[e.k] || 0) + 40; P.gold = (P.gold || 0) + 3000000000; const fit = P.bag.length < bagMax(); if (fit) P.bag.push(mkItem('weapon', P.cls, 130, 7, { known:true })); toast('⚔ 희망의 정수 각 40 · 골드 30억' + (fit ? ' · 태초 무기 Lv.130' : ' (가방이 가득해 태초 무기는 못 넣었어요)')); }
@@ -3817,7 +3818,8 @@ function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
     row('💰', '골드·재료 넉넉히', '골드 1억 · 가루·결정·정수 각 5,000 · 💠10만 · 감정서 500 · 물약 200', 'res', '받기') +
     row('✦', '높은 레벨 신화 장비 8개', 'Lv.' + T_MYTH.join(' · ') + ' · 부위 무작위 · 초월 레벨 올리기 재료로', 'myth', '받기') +
     row('⚔', '레이드 장비·영원 시험', '희망의 정수 각 40 · 골드 30억 · 태초 무기 Lv.130 · 대장간 › 📜 제작 › ⚔ 레이드 · ♾ 영원', 'raid', '받기') +
-    row('✧', '초월 무기 Lv.110', '레벨 올리기 시험용 · 대장간 › 📜 제작 맨 아래에서 올려요', 'trans', '받기'));
+    row('✧', '초월 무기 Lv.110', '레벨 올리기 시험용 · 대장간 › 📜 제작 맨 아래에서 올려요', 'trans', '받기') +
+    row('💳', '결제 연습', payTry() ? '켜져 있어요 · 끄면 연습으로 산 기록이 모든 캐릭터에서 지워져요' : '진짜 돈은 나가지 않아요 · 켜면 희망상점에 프리미엄 칸이 나와요', 'pay', payTry() ? '끄기' : '켜기'));
   $('modB').querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { const k = b.dataset.tc; if (k === 'imp') testImport(); else testCheat(k); }); }
 const moreDot = () => MORE.some(m => (!m.show || m.show()) && m.dot && m.dot());
 function openMore(){ let lg = ''; modal('☰ 더보기', '<div class="moreG">' + MORE.filter(m => !m.show || m.show()).map(m => { const d = m.dot && m.dot(), hd = m.g !== lg ? '<div class="moreH">' + m.g + '</div>' : ''; lg = m.g; return hd + '<button data-mo="' + m.id + '">' + m.em + '<small>' + m.n + '</small>' + (d ? '<i>' + d + '</i>' : '') + '</button>'; }).join('') + '</div>');
@@ -3919,7 +3921,7 @@ function openMenu(){
 // 대표 캐릭터 = 레벨이 가장 높은 캐릭터 → 랭킹 등록 · 희망코인 보상(일일 퀘스트 · 업적 · 탑 · 월드 보스 · 시즌)은 대표만
 // 부캐릭터 성장 보너스는 없음(1208 그니님 결정) · 바꿔 들어간 캐릭터는 오프라인 보상이 없어요(켜 둔 캐릭터만 방치)
 const CHAR_MAX = 7, SLOT = 'lumi_slot_';   // 1208 직업 7개를 모두 키울 수 있게 7칸
-const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll','stash','pets','pet','petI','merc','mercUp','mercJob','shm'];   // 1215-30 근님: 창고·신수·용병도 계정 공유 (골드는 캐릭터마다 따로)
+const SHARED = ['coin','owned','usedC','magnet','magOn','pack','att','chars','titles','coll','stash','pets','pet','petI','merc','mercUp','mercJob','shm','premBuy','payTok','noad'];   // 1215-30 근님: 창고·신수·용병도 계정 공유 (골드는 캐릭터마다 따로)
 // 1215-30 처음 함께 쓰게 되는 캐릭터의 창고·신수·용병은 지금 것에 더해요 (없어지는 것 없게) · P.shm = 이미 합친 캐릭터 코드 (두 번 더하지 않게)
 function shareMerge(o, code){ const me = accId(); P.shm = Array.isArray(P.shm) ? P.shm : []; if (!P.shm.includes(me)) P.shm.push(me); if (P.shm.includes(code)) return 0; for (const c of [code, ...(Array.isArray(o.shm) ? o.shm : [])]) if (!P.shm.includes(c)) P.shm.push(c); let n = 0;   /* 1215-32 그 캐릭터가 이미 합친 캐릭터도 기록 (두 번 더하지 않게) */
   const S = stashL(); for (const it of (Array.isArray(o.stash) ? o.stash : [])) if (it){ it.id = ++UID; S.push(it); n++; }
@@ -3932,9 +3934,20 @@ const mainChar = () => { const l = charList(); let m = l.find(c => c.m); if (!m)
 const isAlt = () => !!P && charList().length > 1 && mainChar().a !== accId();
 const coinR = v => isAlt() ? 0 : v;
 function shareTo(o){ if (P.pets && P.pet){ const i = P.pets.indexOf(P.pet); if (i >= 0) P.petI = i; } for (const k of SHARED) if (P[k] !== undefined) o[k] = JSON.parse(JSON.stringify(P[k])); else delete o[k]; return o; }
+// 산 기록(premBuy 산 상품 · payTok 이미 지급한 결제 번호 · noad 광고 제거)은 계정에 하나: 캐릭터마다 따로 적힌 예전 기록은 더하기만 해요 (지우지 않고, 몇 번을 합쳐도 같아요)
+function payMerge(o){ if (!o || typeof o !== 'object' || !P) return 0; let n = 0;
+  for (const k of ['premBuy','payTok']){ const a = Array.isArray(P[k]) ? P[k] : [], x = [...new Set(Array.isArray(o[k]) ? o[k] : [])].filter(v => typeof v === 'string' && v && !a.includes(v)); if (x.length){ P[k] = x.concat(a); n++; } }
+  if (o.noad === true && !P.noad){ P.noad = true; n++; } return n; }
+// 같은 계정 다른 캐릭터의 산 기록 모으기 · 이 기기에 있는 것은 켤 때마다, 서버(net)는 결제가 켜져 있을 때만 봐요 · 서버 확인이 안 되면 false
+async function payGather(net){ const p0 = P; if (!P) return false; let ok = true, n = 0;
+  try { for (const c of charList()){ if (c.a === accId()) continue; if (/"(premBuy|payTok|noad)":/.test(lsGet(SLOT + c.a) || '')) n += payMerge(parseSave(SLOT + c.a));
+    if (net && FB_ON()){ const o = await payCloud(c.a); if (P !== p0) return false; if (o === false) ok = false; else n += payMerge(o); } } } catch(e){ ok = false; }
+  if (n && P === p0) save(); return ok; }
+// 저장이 없으면 null, 서버가 바쁘거나 답이 없으면 false
+const payCloud = a => Promise.race([(async () => { try { const r = await fbReq('/saves/' + a); if (!r.ok) return [401, 408, 429].includes(r.status) || r.status >= 500 ? false : null; const d = await r.json(), s = d.fields && d.fields.data && d.fields.data.stringValue; return s ? JSON.parse(s) : null; } catch(e){ return false; } })(), new Promise(r => setTimeout(() => r(false), 8000))]);
 async function charSwitch(code){ if (code === accId()) return; save(true); lsSet(SLOT + accId(), lsGet(SAVE_KEY) || ''); toast('👥 캐릭터를 바꾸는 중…'); try { await cloudSave(true); } catch(e){}
   let o = parseSave(SLOT + code); { const cl = await cloudLoad(code); if (cl && (!o || (cl.ts || 0) > (o.ts || 0))) o = cl; }   /* 1215-25 근님: 다른 폰에서 더 키운 캐릭터를 이 기기의 옛 사본으로 덮지 않게 (서버가 더 새것이면 서버) */ if (!o){ toast('그 캐릭터를 찾지 못했어요 · 인터넷 연결을 확인해 주세요'); return; }
-  charList(); shareMerge(o, code); shareTo(o); { const last = +o.ts || 0; o.ts = Date.now(); o.restAt = last && last < o.ts ? last : null; }   /* 1215-29 근님: 다른 캐릭터를 하는 동안에도 이 캐릭터는 마지막 사냥터에서 방치 사냥 (자리 비운 보상과 같은 계산, 최대 8시간) */
+  charList(); shareMerge(o, code); payMerge(o); shareTo(o); { const last = +o.ts || 0; o.ts = Date.now(); o.restAt = last && last < o.ts ? last : null; }   /* 1215-29 근님: 다른 캐릭터를 하는 동안에도 이 캐릭터는 마지막 사냥터에서 방치 사냥 (자리 비운 보상과 같은 계산, 최대 8시간) */
   lsSet(ACC_KEY, code); lsSet(SAVE_KEY, sgStr(o)); lsSet(BAK_KEY, sgStr(o)); lsSet(SLOT + code, sgStr(o));
   if (gLinked()) try { await gAccSet(code); } catch(e){}
   P = null; location.reload(); }
@@ -5467,7 +5480,7 @@ const PREM = [
   { sec:'🌟 정기·영구 상품', k:'noad', ic:'🚫', n:'광고 제거 (영구)', w:9900, d:'광고 없이 광고 보상을 바로 받아요 · 오프라인 보상 2배·부활·상자 등 모든 광고 버튼 포함' },
   { k:'bless', ic:'🌅', n:'희망의 축복 30일', w:5900, d:'바로 💠300 + 30일 동안 매일 💠50 · 그동안 희망 패키지 효과 · 오프라인 보상 최대 8시간 → 12시간' },
   { k:'pass', ic:'🎟', n:'시즌 패스 (8주)', w:9900, d:'일일 퀘스트로 패스 단계를 올려요 · 무료 칸은 누구나, 유료 칸은 💠·한정 코스튬·편의 아이템' },
-  { sec:'🌱 성장 응원 패키지 (각 한 번만)', k:'g20', ic:'🌱', n:'1차 전직 응원 (Lv.20)', w:3300, lv:20, d:'경험치 2배 2시간 · 행운의 주문서 3 · 하락 방지 부적 3 · 가방 +6칸 · 💠150' },
+  { sec:'🌱 성장 응원 패키지 (계정에서 각 한 번만)', k:'g20', ic:'🌱', n:'1차 전직 응원 (Lv.20)', w:3300, lv:20, d:'경험치 2배 2시간 · 행운의 주문서 3 · 하락 방지 부적 3 · 가방 +6칸 · 💠150' },
   { k:'g45', ic:'🌿', n:'2차 전직 응원 (Lv.45)', w:5500, lv:45, d:'경험치 2배 2시간 · 행운의 주문서 5 · 하락 방지 부적 5 · 가방 +6칸 · 💠300' },
   { k:'g75', ic:'🌳', n:'악몽 도전 응원 (Lv.75)', w:9900, lv:75, d:'경험치 2배 2시간 · 행운의 주문서 10 · 하락 방지 부적 10 · 가방 +6칸 · 💠600' },
   { sec:'👑 고급 코스튬 (현금 전용, 출시 때 공개)', k:'cosA', ic:'👑', n:'고급 외형 코스튬', w:9900, d:'직업별 특별 외형 · 모습만 바뀌고 능력치는 그대로예요' },
@@ -5480,10 +5493,19 @@ const PREM = [
 const PAY_ID = { c100:'lumi_coin_100', c520:'lumi_coin_520', c1100:'lumi_coin_1100', c3200:'lumi_coin_3200', c6500:'lumi_coin_6500', noad:'lumi_noad', g20:'lumi_growth_20', g45:'lumi_growth_45', g75:'lumi_growth_75' };
 const PAY_KEY = Object.fromEntries(Object.entries(PAY_ID).map(([k, v]) => [v, k]));
 const GROW = { g20:[3, 150], g45:[5, 300], g75:[10, 600] };   // 행운의 주문서·하락 방지 부적 개수, 💠
-const payPlug = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NativePurchases;
+const payPlug = () => payTry() ? PAY_TRY : window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NativePurchases;
+// 결제 연습: 시험 주소의 🧪 테스트 도구에서만 켜져요 · 진짜 결제 대신 이 기기에만 적는 가짜 결제 (본 게임 주소에서는 켜지지 않아요)
+const payTry = () => TEST_SRV && lsGet('lumi_paytry') === '1';
+const PAY_TRY = { ls(){ try { return JSON.parse(lsGet('lumi_paytry_own') || '[]'); } catch(e){ return []; } }, put(l){ lsSet('lumi_paytry_own', JSON.stringify(l)); },
+  async getProducts(){ return { products:[] }; }, async getPurchases(){ return { purchases:this.ls() }; },
+  async purchaseProduct(o){ const l = this.ls(), id = o.productIdentifier; if (l.some(t => t.productIdentifier === id)) throw new Error('ITEM_ALREADY_OWNED'); const t = { productIdentifier:id, purchaseToken:'try-' + Date.now() + '-' + Math.floor(Math.random() * 1e6), purchaseState:'1', isAcknowledged:false }; this.put(l.concat(t)); return t; },
+  async acknowledgePurchase(o){ this.put(this.ls().map(t => t.purchaseToken === o.purchaseToken ? Object.assign(t, { isAcknowledged:true }) : t)); }, async consumePurchase(o){ this.put(this.ls().filter(t => t.purchaseToken !== o.purchaseToken)); } };
+function payTryOff(){ if (!TEST_SRV || !P) return; lsSet('lumi_paytry', ''); lsSet('lumi_paytry_own', ''); const cut = o => { delete o.premBuy; delete o.payTok; delete o.noad; return o; }; cut(P);
+  for (const c of charList()){ const o = parseSave(SLOT + c.a); if (o) lsSet(SLOT + c.a, sgStr(cut(o))); } gdOk(); save(true); }
 // 1214-02 정식 출시는 광고만: 현금 결제(프리미엄 탭·Google Play 결제)는 코드만 남겨 두고 꺼 둠 · 다시 켜려면 CASH_ON = true (판매자 계정 = 주소 공개 문제 해결 뒤)
 const CASH_ON = false;
-const payOn = () => CASH_ON && isApp() && !!payPlug();
+const cashOn = () => CASH_ON || payTry();
+const payOn = () => payTry() || (CASH_ON && isApp() && !!payPlug());
 let payPrice = {}, payBusy = false;
 const payPriceOf = q => payPrice[q.k] || q.w.toLocaleString() + '원';
 async function payLoad(){ const N = payPlug(); if (!payOn() || payLoad.st) return; payLoad.st = 1;
@@ -5505,33 +5527,44 @@ async function payFinish(k, t){ const N = payPlug(), tok = t && (t.purchaseToken
   const st = String(t.purchaseState == null ? '' : t.purchaseState).toUpperCase(); if (st === 'PENDING' || st === '2') return 'pend';
   const g = payGrant(k, tok);
   try { if (k === 'noad'){ if (t.isAcknowledged !== true) await N.acknowledgePurchase({ purchaseToken:tok }); } else await N.consumePurchase({ purchaseToken:tok }); } catch(e){} return g ? 'ok' : 'dup'; }
+// 한 번만 살 수 있는 상품을 이 계정에서 이미 샀는지
+const payHas = k => k === 'noad' ? !!P.noad : !!GROW[k] && (P.premBuy || []).includes(k);
+const payHasT = k => k === 'noad' ? '이미 광고 제거를 샀어요' : '이 계정에서 이미 산 상품이에요';
+const PAY_NOREC = '구매 기록을 확인하지 못했어요 · 인터넷을 확인하고 다시 해 주세요';
 async function payBuy(k){ const N = payPlug(); if (!payOn() || payBusy || !PAY_ID[k]) return; const q = PREM.find(x => x.k === k);
-  if (q.lv && P.lv < q.lv) return; if (k === 'noad' && P.noad){ toast('이미 광고 제거를 샀어요'); return; }
-  payBusy = true; toast('Google Play 결제 창을 여는 중…');
+  if (q.lv && P.lv < q.lv) return; if (payHas(k)){ toast(payHasT(k)); return; }
+  payBusy = true; if (!payTry()) toast('Google Play 결제 창을 여는 중…');
+  { const sure = await payGather(true); if (!P || !sure || payHas(k)){ payBusy = false; if (P) toast(sure ? payHasT(k) : PAY_NOREC); if (P && $('mod').classList.contains('on') && coinTab === 'prem') keepScroll(openCoinShop); return; } }
   try { const t = await N.purchaseProduct({ productIdentifier:PAY_ID[k], productType:'inapp', quantity:1, autoAcknowledgePurchases:false });
     if (await payFinish(k, t) === 'pend') toast('결제가 처리 중이에요 · 끝나면 다음에 게임을 켤 때 받아요'); }
   catch(e){ const c = (e && (e.code || e.message)) || ''; toast(/CANCEL/i.test(c) ? '결제를 취소했어요' : /PENDING/i.test(c) ? '결제가 처리 중이에요 · 끝나면 다음에 게임을 켤 때 받아요' : /OWNED/i.test(c) ? '이미 산 상품이에요 · 구매 기록을 확인할게요' : '결제를 마치지 못했어요 · 잠시 뒤 다시 해 주세요');
     if (/OWNED/i.test(c)) payRestore(true); }
   payBusy = false; premAsk = null; if ($('mod').classList.contains('on') && coinTab === 'prem') keepScroll(openCoinShop); }
-async function payRestore(say){ const N = payPlug(); if (!payOn() || !P) return;
-  try { const r = await N.getPurchases({ productType:'inapp' }); let n = 0;
+async function payRestore(say){ const N = payPlug(); if (!payOn() || !P || payRestore.b) return; payRestore.b = 1;
+  try { const sure = await payGather(true), r = await N.getPurchases({ productType:'inapp' }); let n = 0, w = 0; if (!P) return;
     for (const t of (r && r.purchases) || []){ const k = PAY_KEY[t.productIdentifier]; if (!k) continue;
       if (k === 'noad'){ if (!P.noad){ P.noad = true; n++; save(); } if (t.isAcknowledged === false) try { await N.acknowledgePurchase({ purchaseToken:t.purchaseToken || t.transactionId }); } catch(e){} continue; }
-      if (t.isAcknowledged === true) continue; if (await payFinish(k, t) === 'ok') n++; }
-    if (say && !n) toast('새로 받을 구매가 없어요'); } catch(e){ if (say) toast('구매 기록을 불러오지 못했어요'); } }
-function premShop(){ payLoad(); let h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">' + (payOn() ? '💳 Google Play로 결제해요 · 가격은 Google Play에 표시된 금액이에요' : isApp() ? '💳 앱을 최신 버전으로 업데이트하면 구매할 수 있어요' : '💳 현금 상품은 앱에서 Google Play로 구매할 수 있어요 · 웹에서는 결제되지 않아요') + '</div>';
+      if (t.isAcknowledged === true) continue; if (!sure){ w++; continue; }   // 다른 캐릭터가 이미 받았는지 모르면 미뤄요 (두 번 지급하지 않게 · 프리미엄 칸을 열거나 다시 켜면 이어서 받아요)
+      if (await payFinish(k, t) === 'ok') n++; }
+    payRestore.w = w ? Date.now() : 0; if (w) toast(PAY_NOREC); else if (say && !n) toast('새로 받을 구매가 없어요'); } catch(e){ if (say) toast('구매 기록을 불러오지 못했어요'); } finally { payRestore.b = 0; } }
+// 사기 전 환불 안내 (이용약관 7번과 같은 내용) · 상품마다 해당하는 줄만
+const payRule = q => (q.k === 'noad' ? ['산 날부터 7일 안이고, 아직 한 번도 쓰지 않았을 때 환불받을 수 있어요.', '광고를 보지 않고 광고 보상을 한 번이라도 받으면 쓴 것으로 봐요.', '표시나 광고, 계약 내용과 다른 경우와 미성년자 결제 취소에는 이 제한을 적용하지 않아요.']
+  : q.c ? ['산 날부터 7일 안에는 쓰지 않은 만큼 환불받을 수 있어요.', '이미 쓴 희망코인은 환불이 제한될 수 있어요.']
+  : ['산 날부터 7일 안에는 쓰지 않은 만큼 환불받을 수 있어요.', '이미 쓴 재화와 아이템은 환불이 제한될 수 있어요. 경험치 2배는 받는 즉시 시작돼요.', '희망코인은 모든 캐릭터가 함께 쓰고, 나머지는 지금 하는 캐릭터가 받아요.']);
+function premShop(){ payLoad(); if (payRestore.w && Date.now() - payRestore.w > 30000) payRestore(false); let h = '<div class="note" style="margin-bottom:1.6cqw;color:#ffd060">' + (payTry() ? '🧪 결제 연습 · 진짜 돈은 나가지 않아요' : payOn() ? '💳 Google Play로 결제해요 · 가격은 Google Play에 표시된 금액이에요' : isApp() ? '💳 앱을 최신 버전으로 업데이트하면 구매할 수 있어요' : '💳 현금 상품은 앱에서 Google Play로 구매할 수 있어요 · 웹에서는 결제되지 않아요') + '</div>';
   for (const q of PREM){ if (q.sec) h += '<div class="sec">' + q.sec + '</div>';
-    const lock = q.lv && P.lv < q.lv, soon = !PAY_ID[q.k], done = !q.c && (q.k === 'noad' ? P.noad : (P.premBuy || []).includes(q.k));
+    const lock = q.lv && P.lv < q.lv, soon = !PAY_ID[q.k], done = payHas(q.k);
     const d = q.c && (P.premBuy || []).includes(q.k) ? q.d.replace(/처음 사면 2배 · [\d,]+개( · )?/, '') || '첫 구매 2배는 받았어요' : q.d;
     h += '<div class="row"' + (premAsk === q.k ? ' style="border-color:#ffd060"' : '') + '><div class="ic">' + q.ic + '</div><div class="tx">' + q.n + '<small>' + d + '</small></div><button class="btn gold" data-pm="' + q.k + '"' + (lock || done || soon ? ' disabled' : '') + '>' + (done ? '구매함' : soon ? '준비 중' : lock ? 'Lv.' + q.lv + '부터' : payPriceOf(q)) + '</button></div>';
-    if (premAsk === q.k) h += '<div class="row" style="display:block;border:2px solid #c8963a;background:rgba(40,28,8,.7);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.3cqw;color:#ffd060">' + q.n + ' · ' + payPriceOf(q) + '<small style="color:#e8d8b8">' + (payOn() ? '아래 버튼을 누르면 Google Play 결제 창이 열려요 · 결제가 끝나면 바로 받아요' : isApp() ? '앱을 최신 버전으로 업데이트하면 구매할 수 있어요.' : '웹에서는 결제가 열리지 않아요. 앱에서 구매할 수 있어요.') + '</small></div>' + (payOn() ? '<button class="btn gold big" data-pay="' + q.k + '"' + (payBusy ? ' disabled' : '') + '>💳 ' + payPriceOf(q) + ' 결제하기</button>' : '') + '</div>'; }
-  h += '<div class="note" style="margin-top:2cqw;line-height:1.5">· 현금 상품에는 무작위(확률형) 상품이 없어요. 받는 것은 모두 표시된 그대로예요.<br>· 사지 않은 상품과 쓰지 않은 💠는 구매 후 7일 안에 청약 철회(환불)할 수 있어요. 이미 쓴 💠·시작된 기간 상품은 제외돼요.<br>· 미성년자가 법정대리인 동의 없이 결제하면 취소될 수 있어요.<br>· 현금 상품도 장비·강화 재료·골드는 팔지 않아요.</div>';
+    if (premAsk === q.k) h += '<div class="row" style="display:block;border:2px solid #c8963a;background:rgba(40,28,8,.7);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.3cqw;color:#ffd060">' + q.n + ' · ' + payPriceOf(q) + '<small style="color:#e8d8b8">' + (payTry() ? '연습이라 결제 창 없이 바로 받아요' : payOn() ? '아래 버튼을 누르면 Google Play 결제 창이 열려요 · 결제가 끝나면 바로 받아요' : isApp() ? '앱을 최신 버전으로 업데이트하면 구매할 수 있어요.' : '웹에서는 결제가 열리지 않아요. 앱에서 구매할 수 있어요.') + '</small></div><div class="note" style="margin:1.4cqw 0;padding:1.6cqw 2cqw;border:1px solid #6a5630;border-radius:4px;line-height:1.55;text-align:left;color:#e8d8b8"><b style="font-weight:400;color:#ffd060">환불 안내</b><br>' + payRule(q).map(x => '· ' + x).join('<br>') + '</div>' + (payOn() ? '<button class="btn gold big" data-pay="' + q.k + '"' + (payBusy ? ' disabled' : '') + '>' + (payTry() ? '🧪 ' + payPriceOf(q) + ' 연습 결제' : '💳 ' + payPriceOf(q) + ' 결제하기') + '</button>' : '') + '</div>'; }
+  h += '<div class="sec">환불 안내</div><div class="note" style="line-height:1.55">' + ['산 날부터 7일 안에는 청약을 철회하고 환불받을 수 있어요. 상품을 나중에 받았다면 받은 날부터 7일이에요.', '이미 쓴 재화와 아이템은 환불이 제한될 수 있어요. 나눌 수 있는 상품은 쓰지 않은 만큼 환불해요.', '「광고 제거(영구)」는 산 날부터 7일 안이고, 아직 한 번도 쓰지 않았을 때 환불받을 수 있어요. 광고를 보지 않고 광고 보상을 한 번이라도 받으면 쓴 것으로 봐요.', '상품이 표시나 광고, 계약 내용과 다르면 받은 날부터 3개월 안, 그 사실을 안 날 또는 알 수 있었던 날부터 30일 안에 환불받을 수 있어요.', '미성년자가 법정대리인의 동의 없이 결제했다면, 본인이나 법정대리인이 그 결제를 취소할 수 있어요.', '환불을 이유로 위약금이나 수수료를 받지 않아요. 환불한 상품과 그 상품으로 받은 재화, 혜택은 거둘 수 있어요.', '산 지 48시간 안에는 Google Play에서, 그 뒤에는 문의 이메일로 환불을 요청할 수 있어요.'].map(x => '· ' + x).join('<br>') + '</div><button class="btn big" data-prt="1" style="margin-top:1.4cqw">📜 이용약관의 환불 내용 보기</button>';
+  h += '<div class="sec">알아 두세요</div><div class="note" style="line-height:1.55">· 산 기록은 같은 계정의 모든 캐릭터가 함께 써요. 한 번만 살 수 있는 상품은 계정에서 한 번만 살 수 있어요.<br>· 현금 상품에는 무작위(확률형) 상품이 없어요. 받는 것은 모두 표시된 그대로예요.<br>· 현금 상품도 장비·강화 재료·골드는 팔지 않아요.</div>';
   return h; }
 function openCoinShop(){
-  if (coinTab === 'prem' && !CASH_ON) coinTab = 'cos';
+  if (coinTab === 'prem' && !cashOn()) coinTab = 'cos';
   if (coinTab !== 'pet') petAsk = null; let h = '<div class="talk">' + npcPH('wizzard_f') + '<p><b>희망의 상인 루나</b><br>희망코인은 일일 퀘스트 · 업적 · 쿠폰 · 광고로 모을 수 있어요. ' + '「별의 계승자」 말고는 코스튬이 모습만 바꿔요.' + '<br><span style="color:#8ad8ff">💠 ' + fmt(P.coin || 0) + '</span></p></div>';
   h += adCoinRow();
-  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (gachaOn() ? '<button data-t="gacha"' + (coinTab === 'gacha' ? ' class="on"' : '') + '>🌟 별의 상자</button>' : '') + (CASH_ON ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
+  h += '<div class="tabs"><button data-t="cos"' + (coinTab === 'cos' ? ' class="on"' : '') + '>👗 코스튬</button><button data-t="pet"' + (coinTab === 'pet' ? ' class="on"' : '') + '>🐉 코인 신수</button><button data-t="conv"' + (coinTab === 'conv' ? ' class="on"' : '') + '>🎒 편의</button>' + (gachaOn() ? '<button data-t="gacha"' + (coinTab === 'gacha' ? ' class="on"' : '') + '>🌟 별의 상자</button>' : '') + (cashOn() ? '<button data-t="prem"' + (coinTab === 'prem' ? ' class="on"' : '') + '>💳 프리미엄</button>' : '') + '</div>';
   if (coinTab === 'cos'){ for (const t of ['skin','aura','wing','weapon','step','name']){ h += '<div class="sec">' + COS_T[t] + (P.cos[t] ? ' · 장착: ' + COS[P.cos[t]].n : '') + '</div>';
       for (const [id, c] of Object.entries(COS)) if (c.t === t && (!(c.beta || c.hid) || P.owned.includes(id))){ const own = P.owned.includes(id), on = P.cos[t] === id;
         const no = c.kind && c.kind !== wpKind();
@@ -5543,7 +5576,7 @@ function openCoinShop(){
         h += '<div class="row" style="display:block;border:2px solid #ff3a3a;background:rgba(60,0,0,.55);margin-top:-1cqw"><div class="tx" style="text-align:center;font-size:3.5cqw;color:#ff5a5a">' + (petAsk.two ? '🔥 ' + SPECIES[sp].n + ' 돌파 재료를' : '🐉 ' + SPECIES[sp].n + (((SPECIES[sp].n.charCodeAt(SPECIES[sp].n.length - 1) - 0xAC00) % 28) ? '을' : '를')) + ' 살까요?<small style="color:#e8c8b8">💠' + fmt(pr) + ' 사용 · 지금 💠' + fmt(P.coin || 0) + ' → 남는 코인 <b style="font-weight:400;color:#ffd060">💠' + fmt((P.coin || 0) - pr) + '</b></small></div>' +
           '<div class="acts2" style="margin-top:1.2cqw"><button class="btn" data-pa="no">취소</button><button class="btn gold" data-pa="yes" style="background:linear-gradient(#c8323a,#7a1018);border-color:#ff6a6a;color:#fff">💠' + fmt(pr) + ' 구매</button></div></div>'; } }
       h += '<div class="note" style="margin-top:1.4cqw">이미 가진 신수는 <b style="font-weight:400;color:#ffd060">돌파 재료</b>로 60% 가격에 하나 더 살 수 있어요 (신수 창 → 🔥 신수 돌파에서 흡수)</div>'; }
-  else if (coinTab === 'prem' && CASH_ON) h += premShop();
+  else if (coinTab === 'prem' && cashOn()) h += premShop();
   else if (coinTab === 'gacha' && gachaOn()) h += gachaHtml();
   else { h += '<div class="row" style="border-color:#ffd060"><div class="ic">🧳</div><div class="tx">희망 패키지 30일<small>어디서나 상점 · 대장간 · 감정 · 신수 사육사 · 용병단장 + 성채 귀환/사냥터 복귀 포탈' + (packOn() ? '<br><span style="color:#9aff7a">남은 기간 ' + packLeft() + '</span>' : '') + '</small></div><button class="btn gold" data-pk="1"' + ((P.coin || 0) >= 1500 ? '' : ' disabled') + '>💠1,500</button></div>'; }
   if (coinTab === 'conv') for (const c of CONV){ const ok = !c.ok || c.ok(); h += '<div class="row"><div class="ic">' + ({ bag:'🎒', medal:'🎖', scroll:'📜', food:'🍖', luck:'🍀', prot:'🛡', xp:'⚡', sreset:'✦', preset:'⚔', clsChg:'🔄', gearChg:'🧰', pathChg:'🔀', eprot:'🕊' }[c.k] || '✦') + '</div><div class="tx">' + c.n + '<small>' + c.d.replace('{b}', bagMax()) + (c.k === 'xp' && (P.xpBoost || 0) > Date.now() ? '<br><span style="color:#9aff7a">남은 시간 ' + Math.ceil((P.xpBoost - Date.now()) / 60000) + '분</span>' : '') + '</small></div><button class="btn gold"' + (['scroll','food','luck','prot','xp','bag'].includes(c.k) ? ' data-hold' : '') + ' data-c="' + c.k + '"' + ((P.coin || 0) >= c.p && ok ? '' : ' disabled') + '>' + (ok ? '💠' + c.p : c.k === 'pathChg' ? 'Lv.20 전직 후' : '최대') + '</button></div>'; }
@@ -5559,6 +5592,7 @@ function openCoinShop(){
   B.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { if (!TEST_SRV) return; P.coin = (P.coin || 0) + 10000; gdOk(); sfx('coin'); re(); });
   B.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { premAsk = premAsk === b.dataset.pm ? null : b.dataset.pm; sfx('pick'); keepScroll(openCoinShop); });
   B.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => payBuy(b.dataset.pay));
+  B.querySelectorAll('[data-prt]').forEach(b => b.onclick = () => modal('📜 이용약관', '<iframe src="terms.html#refund" title="이용약관" style="display:block;width:100%;height:66cqh;border:0;border-radius:4px;background:#0b0a10"></iframe>'));
   B.querySelectorAll('[data-mgb]').forEach(b => b.onclick = () => { if (!pay(1200, '자석 신수')) return; P.magnet = true; P.magOn = true; banner('🧲 자석 신수', '신수가 주변 전리품을 끌어와요'); re(); });
   B.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { P.magOn = P.magOn === false; toast('🧲 자석 ' + (P.magOn ? '켜짐' : '꺼짐')); re(); });
   B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { if (!pay(1500, '희망 패키지 30일')) return; P.pack = Math.max(Date.now(), P.pack || 0) + 30 * 86400000; banner('🧳 희망 패키지', '오른쪽 🧳 원격 버튼으로 어디서나 이용하세요 · ' + packLeft()); re(); });
@@ -6751,7 +6785,7 @@ function startGame(fresh){ allies = []; corpses = []; adSyncD = false;
   if (!P.qv){ P.q.i = Q_OLD[Math.min(P.q.i, Q_OLD.length - 1)] ?? 0; if (P.q.i === 28) P.q.acc = false; P.qv = 2; }
   $('title').classList.add('hide'); P.cd = [0,0,0,0]; skSync(false); P.buff = {}; P.dead = false; ST = calc(); P.hp = Math.min(P.hp, ST.maxHp); P.mp = Math.min(P.mp, ST.maxMp);
   if (!fresh){ offAuto(P.restAt || P.ts); novaComp(); setTimeout(patchCheck, 4500); } else { P.seenPatch = PATCH.v; clockSync(); }
-  setTimeout(() => payRestore(false), 6000);   // 1213-09 끝나지 않은 Google Play 결제 마저 받기
+  payGather(false); setTimeout(() => { if (payOn()) payRestore(false); else if (cashOn()) payGather(true); }, 6000);   // 1213-09 끝나지 않은 Google Play 결제 마저 받기
   enterTown(); mercSpawn(); ctrDraw(); gdStart();
   if (fresh){ setTimeout(() => banner('루미에르 성채', '수호천사 세라(!)에게 말을 걸어보세요'), 300); setTimeout(() => toast('💡 화면을 누르면 그곳으로 걸어가요'), 1800); }
 }
