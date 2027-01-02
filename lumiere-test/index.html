@@ -10,7 +10,7 @@
 <title>루미에르 온라인</title>
 <script>if (/\/lumiere-test\//.test(location.pathname)) document.write('<meta name="robots" content="noindex, nofollow">');</script>  <!-- 1216-01 출시 판: 시험 주소에서만 검색 안 잡힘 · 본 게임에 그대로 올려도 돼요 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   /* 1211-02 글꼴: 갈무리11 (Lee Minseo · SIL OFL 1.1, assets/fonts/OFL-Galmuri.md) · 게임에 쓰는 글자만 담은 가벼운 파일 */
   @font-face{font-family:'Galmuri11';src:url('assets/fonts/Galmuri11.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -19,7 +19,7 @@
   html,body{height:100%;background:#050308;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:'Galmuri11','Jua',system-ui,sans-serif;color:#efe6d6}
   body{word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}   /* 1216-01 줄바꿈 11개: 낱말 가운데서 꺾지 않고, 끝 글자 하나만 떨어지지 않게 */
   #wrap{position:fixed;left:0;top:0;width:100%;height:var(--vh,100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;justify-content:center;align-items:center;container-type:size}
-  #stage{position:relative;aspect-ratio:9/16;width:min(100cqw, calc(100cqh * 9 / 16));height:auto;overflow:hidden;background:#07050c;container-type:size}
+  #stage{position:relative;width:min(100cqw, calc(100cqh * 9 / 16));height:min(100cqh, calc(100cqw * 21 / 9));overflow:hidden;background:#07050c;container-type:size}
   canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}   /* 1214-47 폰 렉: 큰 화면 캔버스는 pixelated 확대를 끄고(앱 화면에서 느린 확대 경로 의심), 게임 안 그림은 imageSmoothingEnabled=false로 그대로 또렷하게 */
   button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   input{font-family:inherit;-webkit-user-select:text;user-select:text;font-size:16px}
@@ -180,11 +180,20 @@
   /* ---- 창 ---- */
   .modal{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:3cqw}
   .modal.on{display:flex}
+  /* 앱답게: 누르면 살짝 눌리고, 창은 짧게 올라오며 열려요 */
+  button:not(:disabled):active,.cl:active,.orb:active{scale:.95;filter:brightness(1.22)}
+  #bless .bc:active{scale:none}
+  @keyframes winIn{from{opacity:0;transform:translateY(3cqw)}}
+  .modal.on .box{animation:winIn .15s ease-out}
+  body.lite .modal.on .box{animation:none}
+  @media (prefers-reduced-motion:reduce){ .modal.on .box{animation:none} }
+  #netP{position:absolute;left:50%;top:29cqw;transform:translateX(-50%);z-index:47;display:none;width:max-content;max-width:62cqw;padding:1.2cqw 2.6cqw;border-radius:4px;background:rgba(60,20,8,.94);border:1.5px solid #ff9a4a;color:#ffe6c8;font-size:2.8cqw;line-height:1.45;text-align:center;pointer-events:none}
+  #netP.on{display:block}
   .bagPop{position:sticky;bottom:-3cqw;margin:2cqw 0 -3cqw;padding:2.4cqw 2cqw 3cqw;background:linear-gradient(180deg,rgba(18,12,8,.97),#0a0604);border-top:2px solid #c8963a;box-shadow:0 -8px 20px rgba(0,0,0,.7);max-height:62cqh;overflow-y:auto;z-index:3}
   .box{width:100%;max-height:90cqh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1e1712,#0e0a08);border:2px solid #8a6a3a;border-radius:6px;padding:3.2cqw;box-shadow:0 0 0 2px #000,0 10px 40px #000,inset 0 0 30px rgba(0,0,0,.6)}
   .mh{display:flex;justify-content:space-between;align-items:center;font-family:'Galmuri11','Jua',sans-serif;font-weight:700;font-size:5cqw;color:#ffd88a;margin-bottom:2.4cqw;border-bottom:1px solid #4a3a22;padding-bottom:2cqw}
   .mh button{width:8cqw;height:8cqw;border-radius:4px;background:#2a1e14;border:1.5px solid #6a5232;font-size:4cqw;font-family:'Galmuri11','Jua'}
-  .scr{overflow-y:auto;touch-action:pan-y;flex:1;min-height:0}
+  .scr{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;flex:1;min-height:0}
   .row{display:flex;align-items:center;gap:2.4cqw;padding:2cqw;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid #3a2e1e;margin-bottom:1.4cqw}
   .row .ic{width:11cqw;height:11cqw;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:6cqw;background:#0c0806;border:1.5px solid #3a2e1e}
   .row .ic canvas{width:90%;height:90%;image-rendering:pixelated}
@@ -382,7 +391,7 @@ px-i{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;backgr
 #growC{flex-wrap:wrap;row-gap:1.2cqw} #growC .ft span{white-space:normal;max-width:none} #growC .fb{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}   /* 1215-09 성장 추천: 줄마다 다 보이게 · 버튼은 아래 한 줄 */
 button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 </style>
-<script src="i18n-en.js?v=1216-87.19"></script><script src="i18n.js?v=1216-87.19"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
+<script src="i18n-en.js?v=1216-87.20"></script><script src="i18n.js?v=1216-87.20"></script>  <!-- 영어판: 한국어는 그대로, 영어를 고르면 화면 글만 바꿔요 -->
 </head>
 <body>
 <!-- 1216-70 근님: 처음 켤 때 나오던 오프닝 영상은 뺌 (같은 영상은 별의 상자 열 때만 나와요) -->
@@ -441,6 +450,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
   <div id="banner"><b></b><small></small></div>
 
   <div id="bless"></div>
+  <div id="netP">인터넷이 끊겼어요<br>사냥은 계속되고 이 폰에 저장돼요</div>
   <div class="modal" id="mod"><div class="box"><div class="mh"><span id="modT"></span><button id="modX">✕</button></div><div class="scr" id="modB"></div></div></div>
   <div class="modal" id="idM"><div class="box"><div class="mh"><span id="idT">감정</span><button id="idX">✕</button></div><div class="scr" id="idB"></div></div></div>
 
@@ -460,7 +470,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-100">1216-100 · 1월 2일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-101">1216-101 · 1월 2일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -472,7 +482,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
 //  · 클래식 RPG 능력치 찍기 · 방치(자리 비움) 보상 · 알부터 키우는 신수
 //  화면: 720×1280 논리 좌표, 도트 그림은 4배(PX)로 확대해서 그림
 // =====================================================================
-const W = 720, H = 1280, PX = 4, TS = 16 * PX;   // 타일 한 칸 = 64
+const W = 720, PX = 4, TS = 16 * PX; let H = 1280;   // H는 resize()가 폰 세로 길이에 맞춰 1280~1680으로 바꿔요 (긴 폰의 위아래 검은 띠 없애기 · 그리기와 터치에만 써요) · 타일 한 칸 = 64
 const cv = document.getElementById('cv'), cx2 = cv.getContext('2d'); let cx = cx2, GX = null;   // 1215-01 GPU 그리기: 켜지면 cx가 GPU 쪽 그리기로 바뀌어요
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -2175,7 +2185,7 @@ async function wakeGrab(){ if (!wakeOn() || document.hidden) return false;
     wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); return true; } catch(e){ return false; } }
 async function wakeDrop(){ try { const K = wakeKA(); if (K) await K.allowSleep(); if (wakeL) await wakeL.release(); } catch(e){} wakeL = null; }
 async function wakeSet(on){ lsSet('lumi_wake', on ? '1' : '0'); if (!on){ await wakeDrop(); toast('🔆 화면 켜두기 꺼짐 · 폰 설정대로 화면이 꺼져요'); return; }
-  const ok = await wakeGrab(); toast(ok ? '🔆 화면 켜두기 켜짐 · 배터리를 더 써요' : '이 브라우저는 화면 켜두기를 지원하지 않아요 · 폰 설정에서 화면 꺼짐 시간을 늘려 주세요'); }
+  const ok = await wakeGrab(); toast(ok ? '🔆 화면 켜두기 켜짐 · 배터리를 더 써요' : '이 폰에서는 화면 켜두기가 안 돼요 · 폰 설정에서 화면 꺼짐 시간을 늘려 주세요'); }
 addEventListener('visibilitychange', () => { if (!document.hidden) wakeGrab(); });
 ['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { if (wakeOn() && !wakeL && !wakeKA()) wakeGrab(); }, { passive:true }));
 function num(x, y, v, c, big, small, out){
@@ -2682,7 +2692,7 @@ function render0(dt){
   drawJoy();
 }
 function drawLight(sx, sy){
-  const s = 0.25, lw = W * s, lh = H * s; if (LC.width !== lw){ LC.width = lw; LC.height = lh; }
+  const s = 0.25, lw = W * s, lh = H * s; if (LC.width !== lw || LC.height !== Math.floor(lh)){ LC.width = lw; LC.height = lh; }
   const amb = MAP.town ? 0.55 : MAP.zone.amb;
   lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lw, lh); lx.fillStyle = 'rgba(' + moodOf().d + ',' + amb + ')'; lx.fillRect(0, 0, lw, lh);
   lx.globalCompositeOperation = 'destination-out';
@@ -2953,7 +2963,9 @@ function resTick(now){ rsN++; if (!rsAt){ rsAt = now; return; } if (now - rsAt <
   if (rsBad >= 3 && resK > floor + 0.001){ resK = Math.max(floor, resK * 0.85); rsBad = 0; lsSet('lumi_resk', resK.toFixed(3)); resize(); }
   else if (rsGood >= 30 && resK < 1){ resK = Math.min(1, resK / 0.85); rsGood = 0; lsSet('lumi_resk', resK.toFixed(3)); resize(); } }
 function resBase(r){ const d = Math.min(GQ === 'hi' ? 3 : GQ === 'mid' ? 2 : 1.25, window.devicePixelRatio || 1), cap = GQ === 'hi' ? 2.4e6 : GQ === 'mid' ? 1.6e6 : 9e5, a = Math.max(1, r.width * r.height); return Math.min(d, Math.sqrt(cap / a)); }
-function resize(){ const r = cv.getBoundingClientRect(), d = Math.max(Math.min(1, window.devicePixelRatio || 1), resBase(r) * resK);   /* 1214-47: 보통은 1214-31(렉 없던 때) 기본과 같은 2배, 가볍게 1.25배, 높음은 기기 그대로(최대 3) */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
+function resize(){ const r = cv.getBoundingClientRect(); if (r.width > 0) H = Math.max(1280, Math.min(1680, Math.round(W * r.height / r.width)));
+  const d = Math.max(Math.min(1, window.devicePixelRatio || 1), resBase(r) * resK * (LITE ? Math.sqrt(1280 / H) : 1));   // 가볍게는 화면이 길어져도 칠할 점 수를 전과 같게
+     /* 1214-47: 보통은 1214-31(렉 없던 때) 기본과 같은 2배, 가볍게 1.25배, 높음은 기기 그대로(최대 3) */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }   // 1214-19: 절전 모드 해상도 1.5→1.25 (폰이 칠할 점 약 30% 줄어요)
 addEventListener('resize', resize);
 // 아이폰 사파리·카톡 브라우저: 아래 툴바에 가려지지 않게 실제 보이는 높이에 맞춤
 // 키보드가 올라와 있을 때는 높이를 바꾸지 않음 (채팅 칠 때 화면이 튀지 않게) · 키보드가 내려가면 제자리로
@@ -3063,6 +3075,21 @@ function closeModal(){ $('mod').classList.remove('on'); }
 // 1214-66 창을 만지는 때를 기억해요(위 frame에서 그동안 게임을 쉬게) · 창이 열려 있으면 게임 화면은 절반만 다시 그려요(어둡게 가려져 차이가 거의 없어요)
 let modTouchAt = 0, modTick = false; { const f = () => { modTouchAt = performance.now(); }; for (const e of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) $('mod').addEventListener(e, f, { passive:true }); $('modB').addEventListener('scroll', f, { passive:true }); }
 $('modX').onclick = closeModal;
+// 앱답게: 놀다가 인터넷이 끊기면 알려 주고, 이어지면 사라져요 (사냥·이 폰 저장은 그대로)
+function netShow(){ const off = navigator.onLine === false, el = $('netP'), was = el.classList.contains('on'); el.classList.toggle('on', off); if (was && !off) toast('인터넷이 다시 이어졌어요'); }
+addEventListener('offline', netShow); addEventListener('online', netShow); netShow();
+// 글자·그림을 길게 눌러도 메뉴가 안 뜨게 (입력칸은 그대로)
+document.addEventListener('contextmenu', e => { const t = e.target && e.target.tagName; if (t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault(); });
+// 뒤로 가기: 열린 창부터 닫고, 닫을 것이 없으면 두 번 눌러야 나가요 · 앱에 App 부품(@capacitor/app)이 들어 있을 때만 움직여요
+let backAt = -1e9;
+function backKey(){ const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App, on = id => { const e = $(id); return !!(e && e.classList.contains('on')); };
+  if (!$('sessLock')){
+    if ($('nwSkip')){ $('nwSkip').click(); return 'skip'; } if ($('starFx')) return 'fx'; if (on('idM')){ const x = $('idX'); x.onclick && x.onclick(); return 'id'; } if (on('mod')){ $('modX').click(); return 'mod'; }
+    if (resting){ endRest(); return 'rest'; } if (on('bless')) return 'bless';
+    for (const id of ['featC', 'growC']) if ($(id)){ $(id).remove(); return id; } }
+  const t = performance.now(); if (t - backAt > 2000){ backAt = t; toast('한 번 더 누르면 게임을 나가요'); return 'ask'; }
+  backAt = -1e9; try { save(true); } catch(e){} try { A && (A.minimizeApp ? A.minimizeApp() : A.exitApp()); } catch(e){} return 'out'; }
+function backInit(n){ if (!isApp()) return; const A = Capacitor.Plugins && Capacitor.Plugins.App; if (A && A.addListener){ try { A.addListener('backButton', backKey); } catch(e){} } else if (n < 10) setTimeout(() => backInit(n + 1), 1000); }
 function keepScroll(fn){ const b = $('modB'), s = b.scrollTop; fn(); b.scrollTop = s; }
 $('mBag').onclick = () => { newLoot = false; bagSel = -1; bagPick = null; openBag(); };
 $('mChar').onclick = () => openChar();
@@ -3798,7 +3825,7 @@ const MORE = [  // 1208 정리: 성장 · 매일 · 도전 · 함께 · 상점 �
 function testLive(){ if (!TEST_SRV) return null; let o = null; try { o = okSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch(e){}
   if (!o) try { o = okSave(JSON.parse(localStorage.getItem(BAK_KEY) || 'null')); } catch(e){} return o; }
 function testImport(){ if (!TEST_SRV) return; const o = testLive();
-  if (!o){ modal('📥 본 게임 캐릭터 불러오기', '<div class="note">이 브라우저에서 본 게임 캐릭터를 찾지 못했어요.<br><br>본 게임을 이 브라우저(같은 폰·같은 앱)에서 한 번 열었다가 다시 눌러 주세요. 다른 기기에서 하던 캐릭터라면 본 게임 ⚙ 설정 → 저장 코드 → 복사 후, 여기서 ⚙ 설정 → 저장 코드 → 넣기로 옮길 수 있어요.</div>'); return; }
+  if (!o){ modal('📥 본 게임 캐릭터 불러오기', '<div class="note">이 폰에서 본 게임 캐릭터를 찾지 못했어요.<br><br>본 게임을 이 폰(같은 앱)에서 한 번 열었다가 다시 눌러 주세요. 다른 기기에서 하던 캐릭터라면 본 게임 ⚙ 설정 → 저장 코드 → 복사 후, 여기서 ⚙ 설정 → 저장 코드 → 넣기로 옮길 수 있어요.</div>'); return; }
   const cur = load();
   modal('📥 본 게임 캐릭터 불러오기', '<div class="row"><div class="ic">⚔</div><div class="tx">' + esc(o.nick) + ' · ' + CLASSES[o.cls].name + ' Lv.' + o.lv + '<small>본 게임 캐릭터를 시험 주소로 복사해요 · 본 게임 저장은 읽기만 하고 바뀌지 않아요</small></div></div>' +
     '<div class="note" style="margin:2cqw 0">' + (cur ? '지금 테스트 캐릭터(' + esc(cur.nick) + ' Lv.' + cur.lv + ')는 ⚙ 설정 → 보관된 캐릭터로 옮겨져요. ' : '') + '여기서 바뀐 것(레벨·장비·재료)은 본 게임에 전혀 반영되지 않아요.</div><button class="btn gold big" id="tImpGo">복사해서 시작</button>');
@@ -3819,7 +3846,7 @@ function testCheat(k){ if (!TEST_SRV || !P) return;
 function openTestTools(){ if (!TEST_SRV) return; const lv = testLive();
   const row = (em, t, d, k, b) => '<div class="row"><div class="ic">' + em + '</div><div class="tx">' + t + '<small>' + d + '</small></div><button class="btn' + (k === 'imp' ? ' gold' : '') + '" data-tc="' + k + '">' + b + '</button></div>';
   modal('🧪 테스트 도구', '<div class="note" style="margin-bottom:2cqw">시험 주소에서만 보여요 · 여기서 바뀐 건 본 게임과 상관없어요</div>' +
-    row('📥', '본 게임 캐릭터 불러오기', lv ? esc(lv.nick) + ' Lv.' + lv.lv + ' · 본 게임 저장은 바뀌지 않아요' : '이 브라우저에 본 게임 캐릭터가 없어요', 'imp', '불러오기') +
+    row('📥', '본 게임 캐릭터 불러오기', lv ? esc(lv.nick) + ' Lv.' + lv.lv + ' · 본 게임 저장은 바뀌지 않아요' : '이 폰에 본 게임 캐릭터가 없어요', 'imp', '불러오기') +
     row('⚡', '레벨 ' + MAX_LV, '능력치·기술 점수도 같이 받아요', 'lv', '올리기') +
     row('💰', '골드·재료 넉넉히', '골드 1억 · 가루·결정·정수 각 5,000 · 💠10만 · 감정서 500 · 물약 200', 'res', '받기') +
     row('✦', '높은 레벨 신화 장비 8개', 'Lv.' + T_MYTH.join(' · ') + ' · 부위 무작위 · 초월 레벨 올리기 재료로', 'myth', '받기') +
@@ -3871,7 +3898,7 @@ function openMenu(){
     '<div class="row"><div class="ic">🔢</div><div class="tx">데미지 숫자<small>' + DMG_N[dmgMode] + ' · ' + ['때린 숫자를 모두 보여요 (가까이 뜨는 건 합쳐요)', '치명타 숫자만 보여요', '때린 숫자를 숨겨요'][dmgMode] + '<br>내가 받는 피해 · 회복 · 골드는 늘 보여요</small></div><button class="btn" id="dmgB">' + DMG_N[(dmgMode + 1) % 3] + '</button></div>' +
     '<div class="row"><div class="ic">⏭</div><div class="tx">강화 · 각성 연출<small>' + (fxSkip() ? '꺼짐 · 결과만 바로 알려 줘요' : '켜짐 · 연출 중에 눌러서 건너뛸 수 있어요') + '</small></div><button class="btn" id="fxB">' + (fxSkip() ? '켜기' : '끄기') + '</button></div>' +
     '<div class="row"><div class="ic">🐉</div><div class="tx">데리고 다니는 신수<small>' + (petHide() ? '숨김 · 모습만 안 보이고 함께 싸워요' : '보임') + '</small></div><button class="btn" id="petHB">' + (petHide() ? '보이기' : '숨기기') + '</button></div>' +
-    '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 브라우저는 화면 켜두기를 지원하지 않아요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
+    '<div class="row"><div class="ic">🔆</div><div class="tx">화면 켜두기<small>' + (wakeOn() ? '켜짐 · 게임을 켜 둔 동안 폰 화면이 꺼지지 않아요 · 배터리를 더 써요' : '꺼짐 · 폰 설정대로 화면이 꺼져요') + (wakeOn() && !wakeOk() ? '<br><span style="color:#ffd060">이 폰에서는 화면 켜두기가 안 돼요</span>' : '') + '</small></div><button class="btn" id="wakeB">' + (wakeOn() ? '끄기' : '켜기') + '</button></div>' +
     '<div class="sec">🔊 소리</div>' +
     '<div class="row"><div class="ic">🔊</div><div class="tx">효과음<small>' + (sfxOn ? '켜짐' : '꺼짐') + '</small></div><button class="btn" id="sfxB">' + (sfxOn ? '끄기' : '켜기') + '</button></div>' +
     '<div class="row"><div class="ic">🎵</div><div class="tx">배경음악 · 환경음<small>' + (bgmOn ? '켜짐 · 성채 · 던전 · 보스마다 곡이 바뀌어요' : '꺼짐') + '</small></div><button class="btn" id="bgmB">' + (bgmOn ? '끄기' : '켜기') + '</button></div>' +
@@ -3881,7 +3908,7 @@ function openMenu(){
     '<div class="sec">👤 계정 · 저장</div>' +
     '<div class="row"' + (gLinked() ? ' style="border-color:#4285f4"' : '') + '><div class="ic" style="color:#4285f4;font-weight:900">G</div><div class="tx">구글 계정<small>' + (gLinked() ? '<span style="color:#9aff7a">연결됨</span> · 폰을 바꿔도 구글 로그인으로 이어할 수 있어요' : '연결하면 폰을 바꾸거나 앱을 지워도 캐릭터가 남아요') + '</small></div>' + (gLinked() ? '' : '<button class="btn gold" id="gLinkB">연결</button>') + '</div>' +
     '<div class="row"><div class="ic">☁</div><div class="tx">서버 저장 · 계정 코드<small><b style="font-weight:400;font-size:4cqw;color:#bcd8ff;letter-spacing:.4cqw">' + accFmt(accId()) + '</b><br>' + (!FB_ON() ? '<span style="color:#ffd060">서버 준비 중 · 지금은 기기에 저장돼요</span>' : cloudOk === false ? '<span class="dn">서버에 연결하지 못했어요 · 기기에는 저장돼요</span>' : cloudWhen ? '마지막 서버 저장 ' + Math.max(0, Math.round((Date.now() - cloudWhen) / 60000)) + '분 전' : '3분마다 · 앱을 닫을 때 서버에 저장돼요') + '<br>폰을 바꾸면 이 코드로 불러와요 · 남에게 알려주지 마세요</small><div class="acts2" style="margin-top:1.4cqw"><button class="btn gold" id="accCp">📋 코드 복사</button><button class="btn" id="accLd">다른 계정 불러오기</button></div></div></div>' +
-    '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기·브라우저로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
+    '<div class="row"><div class="ic">📦</div><div class="tx">저장 코드<small>내 캐릭터를 글자 코드로 복사해 두거나, 다른 기기로 옮겨요</small></div><button class="btn" id="expB">복사</button><button class="btn" id="impB">넣기</button></div>' +
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">💬</div><div class="tx">문의하기<small>버그 · 계정 문제를 메일로 알려 주세요 · 계정 코드 앞 4글자 · 닉네임 · 버전이 자동으로 들어가요<br><span style="color:#bcd8ff">' + HELP_MAIL + '</span></small><div class="acts2" style="margin-top:1.4cqw"><a class="btn gold" id="helpB" href="' + helpHref() + '" style="text-decoration:none;text-align:center">✉ 메일 쓰기</a><button class="btn" id="helpCp">주소 복사</button></div></div></div>' +
     '<div class="row"><div class="ic">📜</div><div class="tx">이용약관<small>계정 · 유료 상품과 환불 · 금지 행위 · 서비스 종료</small></div><button class="btn" id="trmB">보기</button></div>' +   // 1216-56 이용약관
@@ -7076,7 +7103,7 @@ function nwBg(sx, sy){
   if (!nwSky){ const RP = nwRamp(['#ffd2ae', '#ffe2bd', '#fbeecb', '#d8ecd6', '#b4e1dc', '#9ad6da']), N1 = nwNoise(3), N2 = nwNoise(8); nwSky = nwCv(180, 320, g => { const id = g.createImageData(180, 320), d = id.data; for (let y = 0, p = 0; y < 320; y++) for (let x = 0; x < 180; x++, p += 4){ let v = nwDi(RP, y / 300, x, y); const q = Math.hypot(x - 90, y - 46); if (q < 24) v = q < 21 ? [255, 252, 232] : [255, 244, 208]; const cl = N1(x * 0.03, y * 0.09) * 0.7 + N2(x * 0.11, y * 0.2) * 0.3; if (cl > 0.6) v = cl > 0.66 ? [255, 251, 243] : [255, 240, 224]; d[p] = v[0]; d[p + 1] = v[1]; d[p + 2] = v[2]; d[p + 3] = 255; } g.putImageData(id, 0, 0); }); }
   if (MAP.town){ cx.fillStyle = sy < 0 ? '#8fd6e2' : '#5fb6c2'; cx.fillRect(0, 0, W, H); return; }
   if (nwDef().bg) return nwDef().bg(sx, sy);
-  cx.drawImage(nwSky, 0, 0, 180, 320, 0, 0, W, H); if (MAP.fl < 3){ cx.fillStyle = MAP.fl === 1 ? 'rgba(70,110,170,.26)' : 'rgba(110,150,190,.1)'; cx.fillRect(0, 0, W, H); } }
+  { const w = 180 * 1280 / H; cx.drawImage(nwSky, (180 - w) / 2, 0, w, 320, 0, 0, W, H); } if (MAP.fl < 3){ cx.fillStyle = MAP.fl === 1 ? 'rgba(70,110,170,.26)' : 'rgba(110,150,190,.1)'; cx.fillRect(0, 0, W, H); } }
 function nwExit(e){ if (MAP.town){ spr('nw_boat1', e.x - 190, e.y + 60 + Math.sin(T * 1.5) * 4, { s:4 }); } else { cx.save(); cx.globalAlpha = 0.9; glowAt(glow('rgba(255,250,220,.9)', 'rgba(255,240,190,0)'), e.x, e.y + 10, 90, 44); cx.restore(); spr('nw_lamp1', e.x - 84, e.y + 30); spr('nw_lamp1', e.x + 84, e.y + 30); } }
 const nwRing = r => { cx.beginPath(); cx.ellipse(0, 0, r, r * 0.55, 0, 0, Math.PI * 2); cx.stroke(); };
 function nwGround(sx, sy){   // 땅 위 · 캐릭터 아래
@@ -7107,13 +7134,13 @@ function nwOpening(){ setAuto(false); closeModal(); NWO = { t:0, st:0, game:fals
 function nwoGame(){ if (!NWO || NWO.game) return; NWO.game = true; NWO.t = NWS[3]; NWO.g = 0; nwHud(true); enterNaru(true); save(); }
 function nwStep(v, water){ try { if (!AC || !sfxG) return; const n = Math.floor(AC.sampleRate * (water ? 0.22 : 0.09)), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, water ? 1.6 : 4); const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = water ? 'bandpass' : 'lowpass'; f.frequency.value = water ? 1500 : 420; f.Q.value = 0.8; g.gain.value = v; s.connect(f); f.connect(g); g.connect(sfxG); s.start(); } catch(e){} }
 function nwoTick(dt){ const o = NWO; o.t += dt; if (o.game){ o.g += dt; if (o.g > 6.5) NWO = null; return; } const n = Math.floor(o.t / 0.42); if (o.t > NWS[0] && o.t < NWS[2] + 0.4 && n !== o.n){ o.n = n; nwStep(0.5, o.t > 4.2); } if (o.t > 0.7 && !o.bm){ o.bm = 1; sfx('boom'); } if (o.t >= NWS[3]) nwoGame(); }
-function nwoDraw(){ const sc = cv.width / W, t = NWO.t; cx.setTransform(sc, 0, 0, sc, 0, 0); cx.imageSmoothingEnabled = false; cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; const E = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+function nwoDraw(){ const sc0 = cv.width / W, k0 = H / 1280, sc = sc0 * k0, t = NWO.t; cx.setTransform(sc, 0, 0, sc, sc0 * W * (1 - k0) / 2, 0); cx.imageSmoothingEnabled = false; cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; const E = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
   if (t < NWS[0]){   // 녹스가 무릎을 꿇고 문이 열려요 (칠흑만 정복하고 녹스는 아직 안 잡은 캐릭터에게는 문만 보여요)
     if (!nwHall) nwHall = nwCv(180, 320, g => { const N1 = nwNoise(4); g.fillStyle = '#0a0710'; g.fillRect(0, 0, 180, 320); for (let y = 0; y < 190; y++) for (let x = 0; x < 180; x += 1){ const by = Math.floor(y / 12), bx = Math.floor((x + (by % 2) * 9) / 18), e = y % 12 === 0 || (x + (by % 2) * 9) % 18 === 0, v = N1(bx * 1.7, by * 2.3); g.fillStyle = e ? '#0c0913' : v > 0.6 ? '#1d1728' : v > 0.3 ? '#191322' : '#15101d'; g.fillRect(x, y, 1, 1); }
       for (let y = 190; y < 320; y++) for (let x = 0; x < 180; x++){ const d = (y - 176) / 144, X = (x - 90) / d, e = Math.abs(X % 30) < 1 / d || Math.floor(18 / d) !== Math.floor(18 / ((y - 175) / 144)); g.fillStyle = e ? '#0d0a14' : N1(Math.floor(X / 30) + 9, Math.floor(18 / d)) > 0.5 ? '#241c30' : '#1f1829'; g.fillRect(x, y, 1, 1); }
       for (const x of [16, 146]){ g.fillStyle = '#2a2138'; g.fillRect(x, 20, 18, 178); g.fillStyle = '#3a2f4c'; g.fillRect(x + 2, 20, 4, 178); g.fillStyle = '#181222'; g.fillRect(x + 14, 20, 4, 178); g.fillStyle = '#3a2f4c'; g.fillRect(x - 3, 192, 24, 8); }
       g.fillStyle = '#4a3c30'; for (let y = 0; y < 128; y++){ const hw = y < 40 ? Math.round(Math.sqrt(1 - ((40 - y) / 40) ** 2) * 44) : 44; g.fillRect(90 - hw, 64 + y, hw * 2, 1); } g.fillStyle = '#07050c'; for (let y = 6; y < 128; y++){ const hw = y < 42 ? Math.round(Math.sqrt(1 - ((42 - y) / 36) ** 2) * 37) : 37; g.fillRect(90 - hw, 64 + y, hw * 2, 1); } });
-    const op = E((t - 0.7) / 1.9); cx.drawImage(nwHall, 0, 0, 180, 320, 0, 0, W, H);
+    const op = E((t - 0.7) / 1.9); cx.drawImage(nwHall, 0, 0, 180, 320, 0, 0, W, 1280);
     for (let y = 6; y < 128; y++){ const hw = (y < 42 ? Math.sqrt(1 - ((42 - y) / 36) ** 2) * 37 : 37), a = Math.max(0.6, hw * op); if (op <= 0) break; cx.fillStyle = 'rgb(255,' + Math.round(246 - y * 0.2) + ',' + Math.round(222 - y * 0.35) + ')'; const w2 = Math.round(a) * 4; cx.fillRect(360 - w2, (64 + y) * 4, w2 * 2, 4); }
     if (op > 0){ cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = op * 0.85; glowAt(glow('rgba(255,236,190,.85)', 'rgba(255,210,150,0)'), 360, 540, 330 + op * 180, 420 + op * 160); cx.globalAlpha = op * 0.5; glowAt(glow('rgba(255,226,170,.8)', 'rgba(255,210,150,0)'), 360, 960, 200 + op * 260, 300); cx.restore(); }
     const kn = ZONES.find(z => z.id === 15), K = kn ? kn.boss : { k:'big_demon', hue:0 }, fr = frameOf(K.k, 'idle', 0), kd = E(t / 0.7), f = ATL.f[fr]; if (f && (P.bossKills || {})[15]){ cx.save(); cx.translate(360, 985); cx.scale(1, 1 - kd * 0.24); spr(fr, 0, 0, { s:9, hue:K.hue || 0, flash:0.72, fc:'#0d0814', rot:kd * 0.12 }); cx.restore(); }
@@ -7902,7 +7929,7 @@ const V5 = (() => {
       o(g, t, e){ const s = es(rp(t, 0, 0.5)), F = (a, k) => { const q = -2.9 + a * 4.9 + t * 0.25; return [Math.cos(q) * (170 + k * 9), -40 + Math.sin(q) * (88 + k * 9)]; }; for (let k = 0; k < 5; k++) ln(g, Array.from({ length:Math.max(2, Math.round(40 * s)) }, (_, i) => F(i / 39, k)), k % 2 ? '226,206,255' : '255,226,160', 0.55 * e, 3); const b = 1 - (t % 0.6) / 0.6; for (let i = 0; i < 8; i++){ const v = i / 7.4 + 0.03; if (v > s + 0.05) continue; const [x, y0] = F(v, 2), y = y0 - (i % 2 ? b : 1 - b) * 9; if (!fxLo()) gl(g, x, y - 10, 40, NC[i % 5], 0.6 * e); note(g, x - 4, y, 1.3, NC[i % 5], e, i % 2); note(g, x - 4, y, 0.65, W0, 0.8 * e, i % 2); } const q = -0.7 + Math.sin(t / 0.6 * Math.PI) * 0.7; ln(g, [[14, -58], [14 + Math.cos(q) * 64, -58 + Math.sin(q) * 64]], W0, e, 5); star(g, 14 + Math.cos(q) * 66, -58 + Math.sin(q) * 66, 16, W0, e); } } };
   const o5 = o => o && o.src && o.src.length ? o.src : [[110, -10], [60, 62], [-90, 54], [-120, -46]];
   return { L, draw(top, sx, sy){ const o = J5.v; if (!o || !P.job5) return; const S = SK5[o.k], t = T - o.t0, end = Math.max(S.life, S.keep || 0); if (t >= end || t < 0){ if (top) J5.v = J5.f.mist > 0 ? o : null; return; } if (o.k === 'wizardA' && !J5.stars && t > S.life) return;
-      const low = fxLo() ? 4 : 3, w = Math.ceil(W / low), h = Math.ceil(H / low), i = top ? 1 : 0; let c = C[i]; if (!c || c.width !== w){ c = C[i] = document.createElement('canvas'); c.width = w; c.height = h; c.__gxDyn = 1; } const g = c.getContext('2d'), x = o.fol ? P.x : o.x, y = o.fol ? P.y : o.y, l = L[o.k];
+      const low = fxLo() ? 4 : 3, w = Math.ceil(W / low), h = Math.ceil(H / low), i = top ? 1 : 0; let c = C[i]; if (!c || c.width !== w || c.height !== h){ c = C[i] = document.createElement('canvas'); c.width = w; c.height = h; c.__gxDyn = 1; } const g = c.getContext('2d'), x = o.fol ? P.x : o.x, y = o.fol ? P.y : o.y, l = L[o.k];
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.setTransform(1 / low, 0, 0, 1 / low, (x - sx) / low, (y - sy) / low); if (l.rot){ g.translate(0, -38); g.rotate(Math.atan2(o.uy, o.ux)); } else if (o.face < 0 && !o.fol && o.k !== 'clericB' && o.k !== 'necroA') g.scale(-1, 1); sd = 11;
       const e = 1 - rp(t, end - 0.35, end), oo = o.face < 0 && !l.rot && !o.fol && o.k !== 'clericB' && o.k !== 'necroA' ? Object.assign({}, o, { to:o.to.map(q => [-q[0], q[1]]) }) : o; if (!top && o.k !== 'wizardB' && o.k !== 'assassinA' && !l.rot) gl(g, 0, -20, 330, '22,18,58', 0.5 * e * rp(t, 0, 0.15) * (1 - 0.55 * rp(t, S.life * 0.7, S.life + 0.4)), 230);   /* 밝은 땅에서도 빛이 보이게 발밑을 살짝 어둡게 */
       (top ? l.o : l.u)(g, t, e, oo);
@@ -8049,12 +8076,13 @@ function nwqGo(){ closeModal(); if (P.dead) return; const q = nwqC(), s = nwqS()
     if (!NW_OPEN && P.job5){ P.job5 = false; P.job5x = 1; } else if (NW_OPEN && P.job5x){ P.job5 = true; delete P.job5x; }   // 닫혀 있는 동안 5차 전직은 쉬어요 · 다시 열면 돌아와요
     return s0(fresh); }; }
 
-resize(); fpsShow();
+resize(); fpsShow(); backInit(0);
 loadAssets().then(() => {
   ['pHp','pMp'].forEach((id, i) => iconTo($(id).querySelector('canvas'), i ? 'd:flask_big_blue' : 'd:flask_big_red'));
   if (!load() && !parseSave(PREV_KEY)) $('title').classList.add('login');   // 처음이면 로그인 화면부터 (구글 / 게스트)
   $('gLogin').onclick = () => { audioInit(); gStart(); }; $('guestB').onclick = () => { audioInit(); sfx('flip'); loginDone(); };
   title(); requestAnimationFrame(frame);
+  if (TEST_SRV && /[?&]see=net/.test(location.search)) setTimeout(() => $('netP').classList.add('on'), 2500);   // 1216-101 보기용 (시험 주소만)
   if (TEST_SRV && /[?&]see=(login|chat)/.test(location.search)) setTimeout(() => /see=login/.test(location.search) ? gFail('0000000000', () => {}) : chatAsk('안녕하세요'), 2500);   // 1216-94 보기용 (시험 주소만)
   if (TEST_SRV && /[?&]raidshare=1/.test(location.search)) setTimeout(() => { const q = (u, n, c, v, x) => Object.assign({ u, n, c, v }, x), L = [q('a', '예시닉네임하나', 'necro', 41, { p:41, me:1 }), q('b', '예시둘', 'assassin', 33, { p:33 }), q('c', '예시셋', 'knight', 18, { p:18 }), q('d', '예시넷', 'cleric', 8, { p:8, l:1 })];
     raidResult({ G:RAID_GR[0], tt:421, gold:6500000, gk:Object.keys(GEMS)[0] + 3, got:[], ep:'예시', dn:'예시', rg:null, sh:L }); $('rdOk').onclick = closeModal; }, 1200);   // 시험 주소에서만: 지어낸 이름으로 결과 창 모양 보기 (서버 안 씀)
