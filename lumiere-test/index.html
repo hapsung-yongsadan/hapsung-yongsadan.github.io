@@ -460,7 +460,11 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
+<<<<<<< Updated upstream
     <div id="ver" data-ver="1216-96">1216-96 · 1월 2일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+=======
+    <div id="ver" data-ver="1216-96">1216-96 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+>>>>>>> Stashed changes
   </div>
 </div></div>
 
@@ -3880,7 +3884,7 @@ function openMenu(){
     (parseSave(PREV_KEY) ? '<div class="row"><div class="ic">🗃</div><div class="tx">보관된 캐릭터<small>' + esc(parseSave(PREV_KEY).nick) + ' Lv.' + parseSave(PREV_KEY).lv + ' · 새로 만들기 전에 있던 캐릭터</small></div><button class="btn" id="prvB">바꾸기</button></div>' : '') +
     '<div class="row"><div class="ic">💬</div><div class="tx">문의하기<small>버그 · 계정 문제를 메일로 알려 주세요 · 계정 코드 앞 4글자 · 닉네임 · 버전이 자동으로 들어가요<br><span style="color:#bcd8ff">' + HELP_MAIL + '</span></small><div class="acts2" style="margin-top:1.4cqw"><a class="btn gold" id="helpB" href="' + helpHref() + '" style="text-decoration:none;text-align:center">✉ 메일 쓰기</a><button class="btn" id="helpCp">주소 복사</button></div></div></div>' +
     '<div class="row"><div class="ic">📜</div><div class="tx">이용약관<small>계정 · 유료 상품과 환불 · 금지 행위 · 서비스 종료</small></div><button class="btn" id="trmB">보기</button></div>' +   // 1216-56 이용약관
-    '<div class="row"><div class="ic">🔒</div><div class="tx">개인정보처리방침<small>모으는 정보 · 광고 · 계정과 데이터 삭제 방법</small></div><button class="btn" id="prvB">보기</button></div>' +   // 1216-94
+    '<div class="row"><div class="ic">🔒</div><div class="tx">개인정보처리방침<small>모으는 정보 · 광고 · 계정과 데이터 삭제 방법</small></div><button class="btn" id="pvcB">보기</button></div>' +   // 1216-94
     '<div class="row"><div class="ic">🗑</div><div class="tx">계정 삭제<small>서버 기록(저장 · 랭킹 · 채팅 · 로그인)까지 모두 지워요 · 되돌릴 수 없어요</small></div><button class="btn red" id="delB">삭제</button></div>' +
     '<div class="note" style="margin-top:2cqw;text-align:center">그림: 0x72 DungeonTileset II · Pixel-boy (Sparklin Labs) — 모두 CC0<br>글꼴: 갈무리 Galmuri (Lee Minseo) — SIL OFL 1.1<br>배경음악·효과음: 루미에르 직접 제작</div>');
   if ($('langMB')) $('langMB').onclick = () => { if (window.LUMI_setLang) LUMI_setLang((window.LUMI_LANG || 'ko') === 'en' ? 'ko' : 'en'); };
@@ -3916,7 +3920,7 @@ function openMenu(){
   
   $('helpCp').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(HELP_MAIL); ok = true; } catch(e){} toast(ok ? '📋 문의 메일 주소를 복사했어요' : '문의 메일: ' + HELP_MAIL); };
   $('blkB').onclick = openBlocks;
-  $('trmB').onclick = () => docView('terms'); $('prvB').onclick = () => docView('privacy');
+  $('trmB').onclick = () => docView('terms'); $('pvcB').onclick = () => docView('privacy');
   $('delB').onclick = openDelete;
 }
 
