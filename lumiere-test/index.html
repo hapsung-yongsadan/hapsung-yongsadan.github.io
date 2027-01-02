@@ -460,7 +460,7 @@ button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-selec
     <button id="startB">어둠 속으로</button>
     <button id="accB">☁ 계정 코드로 내 캐릭터 불러오기</button>
     <div id="accBox" class="hide"><input id="accIn" maxlength="14" placeholder="계정 코드 (예: K7QM-2XRP-9D)" autocomplete="off"><button id="accGo">불러오기</button></div>
-    <div id="ver" data-ver="1216-94">1216-94 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
+    <div id="ver" data-ver="1216-95">1216-95 · 1월 1일 패치 · 그림: 0x72, Pixel-boy (CC0) · 장비·UI 아이콘: 루미에르 자체 그림 · 글꼴: 갈무리 (OFL)</div>
   </div>
 </div></div>
 
@@ -3005,7 +3005,7 @@ addEventListener('keydown', e => { if (!P || sessFrz) return; if (e.target && /^
 function lootLog(h){ let t = $('loot'); if (!t){ t = document.createElement('div'); t.id = 'loot'; ($('toast').parentNode).appendChild(t); }
   const last = t.lastElementChild; if (last && last.dataset.h === h && !last.classList.contains('out')){ last.dataset.n = (+last.dataset.n || 1) + 1; last.innerHTML = h + ' <b style="color:#ffd88a;font-weight:400">×' + last.dataset.n + '</b>'; clearTimeout(last._t); last._t = setTimeout(() => { last.classList.add('out'); setTimeout(() => last.remove(), 500); }, 3000); return; }
   const el = document.createElement('div'); el.dataset.h = h; el.innerHTML = h; t.appendChild(el); while (t.children.length > 6) t.firstChild.remove(); el._t = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, 3000); }
-function toast(h, ms){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
+function toast(h, ms){ const el = document.createElement('div'); el.innerHTML = h; const t = $('toast'); t.style.zIndex = onTitle() ? '46' : ''; t.appendChild(el); while (t.children.length > 4) t.firstChild.remove(); setTimeout(() => el.remove(), 2600); }
 let banT = null;
 function banner(a, b){ const el = $('banner'); el.querySelector('b').textContent = a; el.querySelector('small').textContent = b || ''; el.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => el.classList.remove('on'), 2400); }
 
@@ -3053,7 +3053,8 @@ function tgInfo(){ const el = $('tgInfo'), m0 = P.target && !P.target.dead ? P.t
   if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.classList.add('on'); el.classList.toggle('boss', !!m.boss); const bi = el.querySelector('.hb i'); if (bi) bi.style.width = Math.max(0, m.hp / m.max * 100) + '%'; }
 
 // =================== 창 공통 ===================
-function modal(t, h){ { const fc = document.getElementById('featC'); if (fc) fc.remove(); } $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
+const onTitle = () => !$('title').classList.contains('hide');   // 1216-95 첫 화면이 떠 있는 동안에는 창·알림을 그 위로(전에는 뒤에 가려 안 보였어요)
+function modal(t, h){ $('mod').style.zIndex = onTitle() ? '45' : ''; { const fc = document.getElementById('featC'); if (fc) fc.remove(); } $('modT').innerHTML = t; const b = $('modB'); b.innerHTML = h; flushIcons(b); $('mod').classList.add('on'); }
 function closeModal(){ $('mod').classList.remove('on'); }
 // 1214-66 창을 만지는 때를 기억해요(위 frame에서 그동안 게임을 쉬게) · 창이 열려 있으면 게임 화면은 절반만 다시 그려요(어둡게 가려져 차이가 거의 없어요)
 let modTouchAt = 0, modTick = false; { const f = () => { modTouchAt = performance.now(); }; for (const e of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) $('mod').addEventListener(e, f, { passive:true }); $('modB').addEventListener('scroll', f, { passive:true }); }
